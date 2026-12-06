@@ -79,6 +79,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - Axis numbers 16 px, axis titles 19 px; the y title centred along the axis (all in `Sim.axes`).
 - Curves: exact and approximation both solid lines, told apart by colour (ink = exact, red = approximation). No dashes.
 - Numbers: `Sim.fmt` (small values as 4.705×10⁻⁴). Units stated once (e.g. "השדות ביחידות של μ₀I/a").
+  Physical units go in the axis titles themselves (Guy, 2026-12-06): `'T (\\mathrm{K})'`; `Sim.rich` sets `\mathrm{…}` upright.
 - Legend inside the graph (`Sim.legend`, Guy, 2026-12-06): not in the caption and no y-axis title of several symbols.
   Pass the curve points as `avoid` so it picks a free corner; it shrinks on narrow plots.
 - Axes stay still while a point or wall is dragged (Guy, 2026-12-06: the graph "קופץ באופן מוזר ומעצבן"): fixed ranges

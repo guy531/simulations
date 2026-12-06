@@ -168,7 +168,7 @@
     const pts = k => { const out = []; for (let j = 1; j <= 500; j++) out.push(k(j / 500)); return out; };
     if (isC) {
       const TM = 2000;   // fixed (Guy): the top of the T and Θ_E sliders
-      A = Sim.axes(ctx, w, h, { xmin: 0, xmax: TM, ymin: 0, ymax: 28, xlabel: 'T', ylabel: 'c' });
+      A = Sim.axes(ctx, w, h, { xmin: 0, xmax: TM, ymin: 0, ymax: 28, xlabel: 'T (\\mathrm{K})', ylabel: 'c (\\mathrm{J mol}^{-1}\\mathrm{ K}^{-1})' });
       const bx = A.box; ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
       ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2;
       Sim.poly(ctx, [[bx.l, A.Y(R3)], [bx.r, A.Y(R3)]]); Sim.poly(ctx, [[A.X(298), bx.t], [A.X(298), bx.b]]);
@@ -223,7 +223,7 @@
     else if (c3 < 0.1) { bd.className = 'badge'; bd.textContent = 'רוב האוסצילטורים קפואים ברמת היסוד'; }
     else { bd.className = 'badge'; bd.textContent = 'תחום הביניים: אפקט קוונטי'; }
     Sim.math($('capGraph'), S.gmode === 'c'
-      ? 'קיבול החום המולרי $c$, ביחידות $\\mathrm{J\\,mol^{-1}K^{-1}}$, מול $T$ בקלווין: המודל של איינשטיין, הגבול $3R$ והגבול בטמפרטורה נמוכה, והמדידות מהטבלה בהרצאה. גררו את הנקודה; אחר כך החצים במקלדת.'
+      ? 'קיבול החום המולרי $c$ מול $T$:המודל של איינשטיין, הגבול $3R$ והגבול בטמפרטורה נמוכה, והמדידות מהטבלה בהרצאה. גררו את הנקודה; אחר כך החצים במקלדת.'
       : 'רמת העירור $\\langle n\\rangle$ מול $k_BT/\\hbar\\omega$, עם שני הגבולות. העיגול הירוק: הממוצע של 144 האוסצילטורים. גררו את הנקודה; אחר כך החצים במקלדת.');
   }
 

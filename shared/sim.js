@@ -98,8 +98,9 @@
     opt = opt || {};
     const size = opt.size || 14, font = opt.font || ('italic ' + size + 'px ' + (colors().math || 'serif'));
     const parts = [];
-    str.replace(/([_^])\{([^}]*)\}|([^_^]+)/g, (m, kind, inner, plain) => {
-      parts.push(plain != null ? { t: plain, k: '' } : { t: inner, k: kind });
+    // \mathrm{…} is upright as a whole, like KaTeX (units: T (\mathrm{K}))
+    str.replace(/\\mathrm\{([^}]*)\}|([_^])\{([^}]*)\}|([^_^\\]+|\\)/g, (m, rm, kind, inner, plain) => {
+      parts.push(rm != null ? { t: rm, k: '', rm: true } : plain != null ? { t: plain, k: '' } : { t: inner, k: kind });
     });
     const small = font.replace(/(\d+)px/, (m, n) => Math.round(n * 0.72) + 'px');
     // Like KaTeX: only single letters are italic. A word as a sub/superscript (B_{out}, E_{dip}) is a label, function
@@ -110,7 +111,7 @@
     const segs = [];
     parts.forEach(p => {
       const [it, upr] = fonts[p.k ? 's' : ''], word = p.k && /^[A-Za-z]{2,}$/.test(p.t);
-      if (word) { segs.push({ t: p.t, k: p.k, f: upr }); return; }
+      if (word || p.rm) { segs.push({ t: p.t, k: p.k, f: upr }); return; }
       p.t.replace(/[A-Za-z]+|[Ͱ-Ͽ]|[^A-Za-zͰ-Ͽ]+/g, m => {
         if (/^[A-Za-z]+$/.test(m) && !FN.test(m)) { for (const ch of m) segs.push({ t: ch, k: p.k, f: it }); }
         else segs.push({ t: m, k: p.k, f: /^[Ͱ-Ͽ]$/.test(m) ? it : upr });

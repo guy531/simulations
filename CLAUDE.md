@@ -102,7 +102,8 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - In HTML, write < and > in formulas as \lt and \gt (a raw `r<R` opens a tag and breaks the whole formula).
 - Word subscripts are upright (B_out, not italic): `Sim.rich` does it for any sub/superscript of 2+ letters,
   in KaTeX_Main (KaTeX_Math has italic letters only, so dropping "italic" is not enough). Pages redraw when fonts load.
-- Unit vectors on a canvas: draw the hat by hand (the combining ^ in n̂ lands in the wrong place).
+- Unit vectors on a canvas: the combining ^ in n̂ lands in the wrong place and a hand-drawn caret looks odd; draw the
+  letter, then KaTeX_Main's circumflex ˆ (U+02C6) centred over the letter's ink (`hatLetter` in boundary.html).
 - Hebrew text on a canvas: set `ctx.direction = 'rtl'` for it (back to 'ltr' after) and wrap numbers in it in U+2066…U+2069.
 - KaTeX inside RTL: `.katex { direction: ltr }`; use \mathrm{} not \text{} for word subscripts.
 - The browser pane shows file:// pages as static snapshots: check through `python -m http.server 8765`;

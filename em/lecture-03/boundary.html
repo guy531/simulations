@@ -199,8 +199,11 @@
     ctx.save(); ctx.fillStyle = ctx.strokeStyle = col; ctx.font = 'bold 18px ' + Sim.colors().math; ctx.textBaseline = 'alphabetic';
     const wd = ctx.measureText(ch).width, x0 = align === 'right' ? x - wd : align === 'center' ? x - wd / 2 : x;
     ctx.textAlign = 'left'; ctx.fillText(ch, x0, y);
-    const top = y - (ch === 't' ? 15 : 12), mx = x0 + wd / 2 + 1;
-    ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(mx - 4, top - 1); ctx.lineTo(mx, top - 5); ctx.lineTo(mx + 4, top - 1); ctx.stroke();
+    // the hat is KaTeX's own circumflex (bold, upright), centred over the letter's ink and just above it
+    const m = ctx.measureText(ch), inkMid = x0 + (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+    ctx.font = 'bold 18px KaTeX_Main'; const hm = ctx.measureText('ˆ');
+    const hx = inkMid + 1 - (hm.actualBoundingBoxRight - hm.actualBoundingBoxLeft) / 2;
+    ctx.fillText('ˆ', hx, y - m.actualBoundingBoxAscent - 2 - hm.actualBoundingBoxDescent);
     ctx.restore();
   }
 

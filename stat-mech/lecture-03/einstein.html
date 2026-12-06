@@ -167,7 +167,7 @@
     let A, items, f, X, Xcur;
     const pts = k => { const out = []; for (let j = 1; j <= 500; j++) out.push(k(j / 500)); return out; };
     if (isC) {
-      const TM = Math.max(1500, 1.6 * S.Th);
+      const TM = 2000;   // fixed (Guy): the top of the T and Θ_E sliders
       A = Sim.axes(ctx, w, h, { xmin: 0, xmax: TM, ymin: 0, ymax: 28, xlabel: 'T', ylabel: 'c' });
       const bx = A.box; ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
       ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2;
@@ -180,8 +180,11 @@
       const meas = [['יהלום', 6.1], ['גופרית', 22.4], ['אלומיניום', 24.4], ['בדיל', 26.4]];
       meas.forEach(([name, v], k) => {
         ctx.fillStyle = c.curve3; ctx.beginPath(); ctx.arc(A.X(298), A.Y(v), 5, 0, 2 * Math.PI); ctx.fill();
-        ctx.font = '13px ' + c.font; ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-        ctx.fillText(name, A.X(298) - 8, A.Y(v) + (k === 2 ? 6 : k === 3 ? -6 : 0)); ctx.direction = 'ltr';
+        // right of the line (left of it, 0 to 298 K is too narrow), on a halo so the curve does not hide it
+        ctx.font = '13px ' + c.font; ctx.direction = 'rtl'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        const ty = A.Y(v) + (k === 2 ? 6 : k === 3 ? -6 : 0);
+        ctx.strokeStyle = c.plot; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeText(name, A.X(298) + 9, ty);
+        ctx.fillStyle = c.curve3; ctx.fillText(name, A.X(298) + 9, ty); ctx.direction = 'ltr';
       });
       ctx.restore();
       f = T => R3 * cOver3R(T / S.Th); X = T => T; Xcur = S.T;

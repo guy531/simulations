@@ -162,7 +162,9 @@
     ctx.font = TICK + 'px ' + c.mono;
     const yw = Math.max(...yt.map(v => ctx.measureText(label(v, o.ylog)).width));
     const titleStrip = o.ylabel ? TITLE + 12 : 6;
-    const box = { l: Math.ceil(titleStrip + yw + 8), r: w - 16, t: top, b: bottom };
+    // right margin: room for half of the last x number, which may sit on the edge (2000 was cut)
+    const xw = ctx.measureText(label(o.xmax, o.xlog)).width;
+    const box = { l: Math.ceil(titleStrip + yw + 8), r: w - Math.max(16, Math.ceil(xw / 2) + 3), t: top, b: bottom };
     const X = v => box.l + (tx(v) - x0) / (x1 - x0) * (box.r - box.l);
     const Y = v => box.b - (ty(v) - y0) / (y1 - y0) * (box.b - box.t);
     const xt = o.xlog ? logTicks(x0, x1) : ticks(o.xmin, o.xmax, Math.max(3, Math.floor((box.r - box.l) / 80)));

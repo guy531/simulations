@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>המוצק של איינשטיין</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 3: הצבר הקנוני</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>המוצק של איינשטיין</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>המוצק</h2>
+      <label class="ctl"><div class="row"><span>הטמפרטורה $T$</span><span class="val" id="TVal"></span></div>
+        <input id="T" type="range" min="0.7" max="3.3" step="0.005" value="2.474"></label>
+      <label class="ctl"><div class="row"><span>טמפרטורת איינשטיין $\Theta_E$</span><span class="val" id="ThVal"></span></div>
+        <input id="Th" type="range" min="50" max="2000" step="10" value="300"></label>
+      <div class="btns"><button class="btn" id="typical">מוצק טיפוסי, $300\,\mathrm{K}$</button><button class="btn" id="diamond">יהלום, $1320\,\mathrm{K}$</button></div>
+    </section>
+    <section class="card">
+      <h2>תצוגה</h2>
+      <div class="seg" role="radiogroup" aria-label="הגרף">
+        <label><input type="radio" name="gmode" value="c" checked>קיבול החום</label>
+        <label><input type="radio" name="gmode" value="n">רמת העירור</label>
+      </div>
+    </section>
+    <section class="card">
+      <h2>בטמפרטורה $T$</h2>
+      <table class="readout">
+        <tr><td>$k_BT/\hbar\omega=T/\Theta_E$</td><td id="rx"></td></tr>
+        <tr><td>$\langle n\rangle$</td><td id="rn"></td></tr>
+        <tr><td>$\langle n\rangle$ של 144 האוסצילטורים</td><td id="rns"></td></tr>
+        <tr><td>$c/3R$</td><td id="rc3"></td></tr>
+        <tr><td>$c$ ביחידות $\mathrm{J/(mol\,K)}$</td><td id="rc"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="map" class="plot"></canvas>
+      <div class="cap">144 אוסצילטורים במגע עם אמבט חום. בכל אוסצילטור מספר הקוונטים $n$ (הצבע והמספר), והתנודה גדולה יותר כש־$n$ גדול. למטה: ההיסטוגרמה של $n$ מול התפלגות בולצמן $p(n)=(1-e^{-\beta\hbar\omega})\,e^{-\beta\hbar\omega n}$.</div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap" id="capGraph"></div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>במוצק של איינשטיין כל אטום מתנודד סביב נקודת שיווי המשקל שלו כמו אוסצילטור הרמוני, כולם באותה תדירות $\omega$ ובלי תלות זה בזה.
+  לכל אוסצילטור $\varepsilon_n=\left(n+\tfrac12\right)\hbar\omega$, ופונקציית החלוקה היא מכפלה,
+  $$Z=z^{3N},\qquad z=\sum_{n=0}^{\infty}e^{-\beta\hbar\omega(n+1/2)}=\frac{e^{-\beta\hbar\omega/2}}{1-e^{-\beta\hbar\omega}} .$$
+  רמת העירור הממוצעת היא התפלגות בוז–איינשטיין,
+  $$\langle n\rangle=\frac{1}{e^{\hbar\omega/k_BT}-1}\simeq\begin{cases}e^{-\hbar\omega/k_BT}, & k_BT\ll\hbar\omega\\[2pt] k_BT/\hbar\omega, & k_BT\gg\hbar\omega\end{cases}$$
+  ומ־$F=-k_BT\ln Z$ ו־$C=T(\partial S/\partial T)_N$ קיבול החום המולרי הוא
+  $$c=3R\left(\frac{\Theta_E}{T}\right)^2\frac{e^{\Theta_E/T}}{\left(e^{\Theta_E/T}-1\right)^2},\qquad \Theta_E\equiv\frac{\hbar\omega}{k_B}.$$
+  כש־$T\gg\Theta_E$ מקבלים את הערך הקלסי $c=3R\simeq25\ \mathrm{J\,mol^{-1}K^{-1}}$ (דולונג–פטי), וכש־$T\ll\Theta_E$ קיבול החום דועך, $c\simeq3R(\Theta_E/T)^2e^{-\Theta_E/T}$: האוסצילטורים "קפואים" ברמת היסוד.
+  לרוב המוצקים $\Theta_E\simeq300\ \mathrm{K}$; ליהלום $\Theta_E\simeq1320\ \mathrm{K}$, ולכן בטמפרטורת החדר קיבול החום שלו רחוק מ־$3R$.</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p><b>האוסצילטורים</b> (תוספת): 144 אוסצילטורים שמחליפים אנרגיה עם אמבט. בכל רגע כל אוסצילטור "נוגע" באמבט בהסתברות קטנה, ואז מקבל מספר קוונטים חדש מהתפלגות בולצמן שלו.
+  כשמשנים את $T$ רואים את ההתפלגות זזה לערך החדש. ההיסטוגרמה מתקרבת להתפלגות הגיאומטרית $p(n)$, והממוצע שלה ל־$\langle n\rangle$.</p>
+  <p><b>הגרף</b> מראה את $c(T)$ עם הגבול הקלסי $3R$ והגבול בטמפרטורה נמוכה, ואת המדידות מהטבלה בהרצאה ב־$298\ \mathrm{K}$:
+  אלומיניום 24.4, בדיל 26.4, גופרית 22.4 ויהלום 6.1, ביחידות של $\mathrm{J\,mol^{-1}K^{-1}}$. עם $\Theta_E=1320\ \mathrm{K}$ המודל נותן ליהלום $c(298\ \mathrm{K})\simeq6.0$.
+  במצב השני הגרף מראה את $\langle n\rangle$ מול $k_BT/\hbar\omega$, עם שני הגבולות, כמו הציור בהרצאה. גררו את הנקודה על הגרף כדי לשנות את $T$.</p>
+  <p>הבדיקות: $c$ מהנוסחה שווה ל־$T\,\partial S/\partial T$ מנגזרת נומרית של $S=-\partial F/\partial T$ עד $10^{-9}$ (יחסית);
+  כש־$T\gg\Theta_E$, $c/3R\simeq1-\tfrac{1}{12}(\Theta_E/T)^2$; ו־$\langle n\rangle$ שווה ל־$\sum_n n\,p(n)$ עד דיוק המחשב.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>בחרו יהלום ושימו $T=298\ \mathrm{K}$. כמה קוונטים יש בממוצע באוסצילטור? כמה אוסצילטורים מתוך 144 בכלל מעוררים?</li>
+    <li>באיזו טמפרטורה קיבול החום של מוצק טיפוסי מגיע ל־90% מ־$3R$? ושל יהלום?</li>
+    <li>בטמפרטורה גבוהה $\langle n\rangle\simeq k_BT/\hbar\omega$. כמה אנרגיה יש אז לאוסצילטור, ואיך זה מתאים לעקרון החלוקה השווה?</li>
+    <li>קררו פתאום מ־$1000\ \mathrm{K}$ ל־$100\ \mathrm{K}$ והסתכלו על ההיסטוגרמה. מה קורה לאנרגיה של האוסצילטורים, ולאן היא הולכת?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const R = 8.314462618, R3 = 3 * R;
+  const S = { T: 10 ** 2.474, Th: 300, gmode: 'c' };
+  const G = 12, NOSC = G * G;
+
+  /* ---------- physics ---------- */
+  const nMean = y => 1 / Math.expm1(1 / y);                       // y = k_B T / ħω = T / Θ_E
+  const cOver3R = y => { const x = 1 / y; if (x > 700) return 0; return x * x * Math.exp(x) / Math.expm1(x) ** 2; };
+  const cLow = y => { const x = 1 / y; return x * x * Math.exp(-x); };
+  // F/(3N ħω) and S/(3N k_B) as functions of y, for the check c = T ∂S/∂T
+  const sOf = y => { const x = 1 / y; return -Math.log(-Math.expm1(-x)) + x / Math.expm1(x); };
+
+  // the oscillators: n_i, each one meets the bath now and then and takes a fresh Boltzmann value
+  const n = new Int32Array(NOSC), phase = Float64Array.from({ length: NOSC }, () => Math.random() * 2 * Math.PI);
+  const drawN = y => { const lx = -1 / y; return Math.floor(Math.log(1 - Math.random()) / lx); }; // geometric: P(n) = (1−e^{−x}) e^{−xn}
+  for (let i = 0; i < NOSC; i++) n[i] = drawN(S.T / S.Th);
+
+  /* ---------- drawing ---------- */
+  const map = $('map'), graph = $('graph');
+  let geoG = null, clock = 0;
+
+  function drawMap() {
+    const g = Sim.fit(map); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), y = S.T / S.Th, nm = nMean(y);
+    // the lattice on top, the histogram below
+    const histH = Math.max(120, h * 0.34), latH = h - histH - 16;
+    const cell = Math.min((w - 30) / G, (latH - 16) / G), x0 = (w - cell * G) / 2, y0 = 10 + (latH - 10 - cell * G) / 2;
+    const nTop = Math.max(3, Math.ceil(nm * 3 + 2));
+    ctx.strokeStyle = c.grid; ctx.lineWidth = 1;
+    for (let k = 0; k <= G; k++) { ctx.beginPath(); ctx.moveTo(x0 + k * cell, y0 + cell / 2); ctx.lineTo(x0 + k * cell, y0 + cell * G - cell / 2); ctx.stroke(); }
+    for (let i = 0; i < NOSC; i++) {
+      const r = Math.floor(i / G), k = i % G, a = Math.min(0.42, 0.06 * Math.sqrt(n[i] + 0.5)) * cell;
+      const cx = x0 + (k + 0.5) * cell + a * Math.cos(clock * 6 + phase[i]), cy = y0 + (r + 0.5) * cell + a * Math.sin(clock * 4.3 + phase[i] * 1.7);
+      const f = Math.min(1, n[i] / nTop);
+      ctx.fillStyle = n[i] === 0 ? c.muted : c.accent; ctx.globalAlpha = n[i] === 0 ? 0.35 : 0.35 + 0.65 * f;
+      ctx.beginPath(); ctx.arc(cx, cy, cell * 0.3, 0, 2 * Math.PI); ctx.fill(); ctx.globalAlpha = 1;
+      if (cell > 26 && n[i] > 0) { ctx.fillStyle = f > 0.5 ? c.plot : c.ink; ctx.font = Math.round(cell * 0.3) + 'px ' + c.mono; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(n[i], cx, cy + 1); }
+    }
+    // the histogram of n against p(n)
+    const nMax = Math.max(4, Math.min(40, Math.ceil(nm * 4 + 3)));
+    const cnt = new Array(nMax + 1).fill(0); let over = 0;
+    for (let i = 0; i < NOSC; i++) { if (n[i] <= nMax) cnt[n[i]]++; else over++; }
+    const pn = k => -Math.expm1(-1 / y) * Math.exp(-k / y);
+    const ytop = Math.max(...cnt.map(v => v / NOSC), pn(0)) * 1.15;
+    ctx.save(); ctx.translate(0, latH + 6);
+    const A = Sim.axes(ctx, w, histH, { xmin: -0.6, xmax: nMax + 0.6, ymin: 0, ymax: ytop, xlabel: 'n' }), bx = A.box;
+    const bw = Math.max(2, 0.7 * (A.X(1) - A.X(0)));
+    for (let k = 0; k <= nMax; k++) { ctx.fillStyle = c.accent; ctx.globalAlpha = 0.65; ctx.fillRect(A.X(k) - bw / 2, A.Y(cnt[k] / NOSC), bw, A.Y(0) - A.Y(cnt[k] / NOSC)); }
+    ctx.globalAlpha = 1; ctx.strokeStyle = c.curve; ctx.lineWidth = 2.4;
+    for (let k = 0; k <= nMax; k++) { ctx.beginPath(); ctx.moveTo(A.X(k) - bw / 2 - 2, A.Y(pn(k))); ctx.lineTo(A.X(k) + bw / 2 + 2, A.Y(pn(k))); ctx.stroke(); }
+    const avoid = []; for (let k = 0; k <= nMax; k++) for (let j = 0; j <= 4; j++) avoid.push([A.X(k), A.Y(Math.max(cnt[k] / NOSC, pn(k)) * j / 4)]);
+    Sim.legend(ctx, bx, [{ color: c.accent, kind: 'area', text: 'החלק מהאוסצילטורים' }, { color: c.curve, math: 'p(n)' }], { avoid });
+    ctx.restore();
+  }
+
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), isC = S.gmode === 'c';
+    let A, items, f, X, Xcur;
+    const pts = k => { const out = []; for (let j = 1; j <= 500; j++) out.push(k(j / 500)); return out; };
+    if (isC) {
+      const TM = Math.max(1500, 1.6 * S.Th);
+      A = Sim.axes(ctx, w, h, { xmin: 0, xmax: TM, ymin: 0, ymax: 28, xlabel: 'T', ylabel: 'c' });
+      const bx = A.box; ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+      ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2;
+      Sim.poly(ctx, [[bx.l, A.Y(R3)], [bx.r, A.Y(R3)]]); Sim.poly(ctx, [[A.X(298), bx.t], [A.X(298), bx.b]]);
+      ctx.fillStyle = c.muted; Sim.rich(ctx, '3R', bx.r - 8, A.Y(R3) - 8, { size: 16, align: 'right' });
+      ctx.font = '14px ' + c.mono; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText('298 K', A.X(298) + 5, bx.b - 4);
+      ctx.strokeStyle = c.accent; ctx.lineWidth = 2; Sim.poly(ctx, pts(s => { const T = s * 0.45 * S.Th, v = R3 * cLow(T / S.Th); return [A.X(T), A.Y(Math.min(40, v))]; }));
+      ctx.strokeStyle = c.curve; ctx.lineWidth = 2.6; Sim.poly(ctx, [[A.X(0), A.Y(0)]].concat(pts(s => { const T = s * TM; return [A.X(T), A.Y(R3 * cOver3R(T / S.Th))]; })));
+      // the lecture's table, at 298 K
+      const meas = [['יהלום', 6.1], ['גופרית', 22.4], ['אלומיניום', 24.4], ['בדיל', 26.4]];
+      meas.forEach(([name, v], k) => {
+        ctx.fillStyle = c.curve3; ctx.beginPath(); ctx.arc(A.X(298), A.Y(v), 5, 0, 2 * Math.PI); ctx.fill();
+        ctx.font = '13px ' + c.font; ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(name, A.X(298) - 8, A.Y(v) + (k === 2 ? 6 : k === 3 ? -6 : 0)); ctx.direction = 'ltr';
+      });
+      ctx.restore();
+      f = T => R3 * cOver3R(T / S.Th); X = T => T; Xcur = S.T;
+      items = [{ color: c.curve, text: 'המודל של איינשטיין' }, { color: c.accent, text: 'הגבול בטמפרטורה נמוכה' }, { color: c.curve3, kind: 'dot', text: 'מדידות, ⁦298 K⁩' }];
+      geoG = { A, toT: v => v, max: TM };
+    } else {
+      const YM = 3.5;
+      A = Sim.axes(ctx, w, h, { xmin: 0, xmax: YM, ymin: 0, ymax: 3, xlabel: 'k_{B}T/ħω', ylabel: '⟨n⟩' });
+      const bx = A.box; ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = c.curve3; Sim.poly(ctx, [[A.X(0), A.Y(0)], [A.X(YM), A.Y(YM)]]);
+      ctx.strokeStyle = c.accent; Sim.poly(ctx, pts(s => { const y = s * 0.7; return [A.X(y), A.Y(Math.exp(-1 / y))]; }));
+      ctx.strokeStyle = c.curve; ctx.lineWidth = 2.6; Sim.poly(ctx, [[A.X(0), A.Y(0)]].concat(pts(s => { const y = s * YM; return [A.X(y), A.Y(nMean(y))]; })));
+      // the oscillators' own mean
+      const ns = n.reduce((a, b) => a + b, 0) / NOSC, yc = S.T / S.Th;
+      if (yc <= YM) { ctx.strokeStyle = c.curve3; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(yc), A.Y(ns), 7, 0, 2 * Math.PI); ctx.stroke(); }
+      ctx.restore();
+      f = y => nMean(y); X = y => y; Xcur = S.T / S.Th;
+      items = [{ color: c.curve, math: '⟨n⟩' }, { color: c.accent, math: 'e^{−ħω/kT}' }, { color: c.curve3, math: 'k_{B}T/ħω' }];
+      geoG = { A, toT: v => v * S.Th, max: YM };
+    }
+    const bx = A.box, inView = Xcur <= geoG.max;
+    if (inView) { ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(Xcur), A.Y(f(Xcur)), 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
+    const avoid = []; for (let j = 0; j <= 60; j++) { const v = geoG.max * j / 60; avoid.push([A.X(v), A.Y(f(v))]); if (isC) avoid.push([A.X(v), A.Y(R3)]); else avoid.push([A.X(v), A.Y(v)]); }
+    if (isC) for (let v = 0; v <= 28; v += 2) avoid.push([A.X(298), A.Y(v)], [A.X(298) - 60, A.Y(v)]);
+    Sim.legend(ctx, bx, items, { avoid });
+  }
+
+  function readouts() {
+    const y = S.T / S.Th, ns = n.reduce((a, b) => a + b, 0) / NOSC, c3 = cOver3R(y);
+    $('TVal').textContent = (S.T < 100 ? S.T.toFixed(1) : Math.round(S.T)) + ' K'; $('ThVal').textContent = S.Th + ' K';
+    $('rx').textContent = Sim.fmt(y, 4); $('rn').textContent = Sim.fmt(nMean(y), 4); $('rns').textContent = Sim.fmt(ns, 3);
+    $('rc3').textContent = Sim.fmt(c3, 4); $('rc').textContent = Sim.fmt(R3 * c3, 4);
+    const bd = $('badge');
+    if (c3 > 0.95) { bd.className = 'badge ok'; Sim.math(bd, 'קרוב לערך הקלסי $3R$'); }
+    else if (c3 < 0.1) { bd.className = 'badge'; bd.textContent = 'רוב האוסצילטורים קפואים ברמת היסוד'; }
+    else { bd.className = 'badge'; bd.textContent = 'תחום הביניים: אפקט קוונטי'; }
+    Sim.math($('capGraph'), S.gmode === 'c'
+      ? 'קיבול החום המולרי $c$, ביחידות $\\mathrm{J\\,mol^{-1}K^{-1}}$, מול $T$ בקלווין: המודל של איינשטיין, הגבול $3R$ והגבול בטמפרטורה נמוכה, והמדידות מהטבלה בהרצאה. גררו את הנקודה; אחר כך החצים במקלדת.'
+      : 'רמת העירור $\\langle n\\rangle$ מול $k_BT/\\hbar\\omega$, עם שני הגבולות. העיגול הירוק: הממוצע של 144 האוסצילטורים. גררו את הנקודה; אחר כך החצים במקלדת.');
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawMap(); drawGraph(); }, [map, graph]);
+  const setT = T => { S.T = Math.max(5, Math.min(2000, T)); $('T').value = Math.log10(S.T); redraw(); };
+  $('T').addEventListener('input', e => { S.T = 10 ** +e.target.value; redraw(); });
+  $('Th').addEventListener('input', e => { S.Th = +e.target.value; redraw(); });
+  $('typical').addEventListener('click', () => { S.Th = 300; $('Th').value = 300; redraw(); });
+  $('diamond').addEventListener('click', () => { S.Th = 1320; $('Th').value = 1320; redraw(); });
+  document.querySelectorAll('input[name=gmode]').forEach(r => r.addEventListener('change', () => { S.gmode = r.value; redraw(); }));
+
+  // the oscillators keep meeting the bath
+  let last = null;
+  function tick(now) {
+    if (last != null) {
+      const dt = Math.min(0.1, (now - last) / 1000); clock += dt;
+      const pr = 1 - Math.exp(-dt / 0.8), y = S.T / S.Th;
+      for (let i = 0; i < NOSC; i++) if (Math.random() < pr) n[i] = drawN(y);
+      redraw();
+    }
+    last = now; requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // drag the point on the graph along T
+  let dragging = false;
+  const fromPointer = e => {
+    if (!geoG) return;
+    const r = graph.getBoundingClientRect(), bx = geoG.A.box, v = (e.clientX - r.left - bx.l) / (bx.r - bx.l) * geoG.max;
+    setT(geoG.toT(Math.max(1e-3, v)));
+  };
+  graph.addEventListener('pointerdown', e => { dragging = true; graph.setPointerCapture(e.pointerId); fromPointer(e); });
+  graph.addEventListener('pointermove', e => { if (dragging) fromPointer(e); });
+  graph.addEventListener('pointerup', () => { dragging = false; });
+  graph.addEventListener('pointercancel', () => { dragging = false; });
+  Sim.arrowKeys(graph, { x: [$('T'), 1] });
+
+  window.einstein = { nMean, cOver3R, cLow, sOf, S, n };
+})();
+</script>
+</body>
+</html>

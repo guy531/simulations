@@ -89,6 +89,7 @@
       const [m, e] = v.toExponential(Math.max(0, (digits == null ? 3 : digits) - 1)).split('e');
       return m + '×10' + String(+e).split('').map(ch => SUP[ch]).join('');
     }
+    if (a >= 1000) return String(Math.round(v)); // toPrecision would write 1.00e+3
     return v.toPrecision(digits == null ? 3 : digits).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
   }
 

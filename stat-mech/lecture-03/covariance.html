@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דוגמה 2: הקווריאנס cov(E,M) = −∂⟨M⟩/∂β</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 3: הצבר הקנוני</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>דוגמה 2: הקווריאנס cov(E,M) = −∂⟨M⟩/∂β</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>המערכת</h2>
+      <label class="ctl"><div class="row"><span>הטמפרטורה $k_BT$</span><span class="val" id="TVal"></span></div>
+        <input id="T" type="range" min="0.3" max="5" step="0.01" value="1.5"></label>
+      <label class="ctl"><div class="row"><span>הצימוד בין שכנים $J$</span><span class="val" id="JVal"></span></div>
+        <input id="J" type="range" min="-1" max="1.5" step="0.05" value="1"></label>
+      <label class="ctl"><div class="row"><span>השדה $h$</span><span class="val" id="hVal"></span></div>
+        <input id="h" type="range" min="-1" max="1" step="0.05" value="0.3"></label>
+      <label class="ctl"><div class="row"><span>מספר הספינים $N$</span><span class="val" id="NVal"></span></div>
+        <input id="N" type="range" min="4" max="100" step="2" value="20"></label>
+      <div class="btns"><button class="btn primary" id="play">▶ דגימה</button><button class="btn" id="clear">ניקוי</button></div>
+    </section>
+    <section class="card">
+      <h2>לספין (מחולק ב־$N$)</h2>
+      <table class="readout">
+        <tr><td>מספר הדגימות</td><td id="rn"></td></tr>
+        <tr><td>$\mathrm{cov}(E,M)$ מהדגימות</td><td id="rc"></td></tr>
+        <tr><td>$-\partial\langle M\rangle/\partial\beta$ מדויק</td><td id="rd"></td></tr>
+        <tr><td>$\langle M\rangle$ מהדגימות</td><td id="rm"></td></tr>
+        <tr><td>$\langle M\rangle$ מדויק</td><td id="rme"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="map" class="plot"></canvas>
+      <div class="cap" id="capMap"></div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap">$\langle M\rangle/N$ מול $\beta$ (חישוב מדויק). השיפוע של המשיק בנקודה הוא $\partial\langle M\rangle/\partial\beta$, ולפי הדוגמה הוא שווה למינוס הקווריאנס שבציור. גררו את הנקודה; אחר כך החצים במקלדת.</div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה (דוגמה 2, מ־Callen)</h2>
+  <p>לכל גודל מדיד $X$ עם ממוצע $\langle X\rangle=\sum_iX_ip_i$, כאשר $X_i$ לא תלוי בטמפרטורה,
+  $$\mathrm{cov}(E,X)=\big\langle(E-\langle E\rangle)(X-\langle X\rangle)\big\rangle=-\frac{\partial\langle X\rangle}{\partial\beta}.$$
+  ההוכחה: $\partial p_i/\partial\beta=-p_i\,(E_i-\langle E\rangle)$, ולכן $\partial\langle X\rangle/\partial\beta=-\big(\langle EX\rangle-\langle E\rangle\langle X\rangle\big)$.
+  בחלק ב׳ של הדוגמה $X=P$, ועם יחס מקסוול מקבלים $\mathrm{cov}(E,P)=k_BT^2\left(\partial\langle P\rangle/\partial T\right)_{V,N}$.</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p><b>המערכת</b> (בחירה שלנו): שרשרת איזינג פתוחה בשדה, $E=-J\sum_i\sigma_i\sigma_{i+1}-h\sum_i\sigma_i$, ו־$X=M=\sum_i\sigma_i$.
+  עם $J=0$ זה הפרה־מגנט מההרצאה (ביחידות שבהן $\mu_B=1$), ואז $E=-hM$: הענן נופל על ישר, ו־$\mathrm{cov}(E,M)=-h\,\mathrm{Var}(M)$.
+  עם $J\ne0$ האנרגיה והמגנטיזציה לא פרופורציוניות, והענן מתפרש.</p>
+  <p><b>הציור</b> מראה מצבים שנדגמו בדיוק מהתפלגות בולצמן (דגימה קדימה עם מטריצות מעבר, בלי שרשרת מרקוב), כל מצב נקודה $(E/N,\,M/N)$.
+  הנקודות נופלות על סריג, כי $E$ ו־$M$ מקבלים ערכים בדידים. האליפסה מראה את הפיזור של הענן; הנטייה שלה היא הסימן של הקווריאנס.</p>
+  <p><b>הגרף</b> מראה את $\langle M\rangle$ כפונקציה של $\beta$, מחושב בדיוק בעזרת מטריצות מעבר. השיפוע שלו בנקודה הנוכחית, מינוס, צריך להיות שווה לקווריאנס שנמדד מהענן,
+  עד שגיאה סטטיסטית שקטנה כמו $1/\sqrt{n}$ עם מספר הדגימות $n$.</p>
+  <p>הבדיקות: עבור שרשרת עם 10 ספינים, ספירה של כל $2^{10}$ המצבים נותנת $\langle EM\rangle-\langle E\rangle\langle M\rangle$ ששווה ל־$-\partial\langle M\rangle/\partial\beta$ מהחישוב המדויק עד $10^{-8}$ (גזירה נומרית);
+  $\langle M\rangle$ מהמטריצות שווה לספירה הישירה עד $10^{-14}$; והקווריאנס מהדגימות מתכנס לערך המדויק.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>שימו $J=0$. מה צורת הענן? מה הסימן של הקווריאנס כש־$h\gt0$, ולמה?</li>
+    <li>שימו $h=0$. מה $\langle M\rangle$ לכל $\beta$, ומה הקווריאנס? האם הענן סימטרי?</li>
+    <li>עם $J\gt0$ ו־$h\gt0$: באיזה $\beta$ השיפוע של $\langle M\rangle$ הכי גדול? איך הענן נראה שם?</li>
+    <li>הגדילו את $N$. איך משתנה הרוחב של הענן ב־$E/N$ וב־$M/N$? (רמז: תנודות של גדלים אקסטנסיביים.)</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const S = { T: 1.5, J: 1, h: 0.3, N: 20, playing: false };
+  const BMIN = 0.2, BMAX = 3.4;
+
+  /* ---------- exact: transfer matrices for the open chain ---------- */
+  // ⟨M⟩ and ln Z at (β, J, h, N): forward and backward messages, normalized at each site
+  function exact(b, J, h, N) {
+    const phi = s => Math.exp(b * h * s), psi = (s, t) => Math.exp(b * J * s * t), sp = [1, -1];
+    const fw = [], bw = new Array(N); let lnZ = 0;
+    let a = sp.map(phi); let z = a[0] + a[1]; a = a.map(v => v / z); lnZ += Math.log(z); fw.push(a);
+    for (let i = 1; i < N; i++) {
+      const na = sp.map(t => phi(t) * (a[0] * psi(1, t) + a[1] * psi(-1, t)));
+      z = na[0] + na[1]; a = na.map(v => v / z); lnZ += Math.log(z); fw.push(a);
+    }
+    let bb = [1, 1]; bw[N - 1] = bb;
+    for (let i = N - 2; i >= 0; i--) {
+      const nb = sp.map(s => psi(s, 1) * phi(1) * bb[0] + psi(s, -1) * phi(-1) * bb[1]);
+      z = nb[0] + nb[1]; bb = nb.map(v => v / z); bw[i] = bb;
+    }
+    let M = 0;
+    for (let i = 0; i < N; i++) { const u = fw[i][0] * bw[i][0], d = fw[i][1] * bw[i][1]; M += (u - d) / (u + d); }
+    return { M, lnZ, bw };
+  }
+  const dMdb = (b, J, h, N) => { const e = 1e-5; return (exact(b + e, J, h, N).M - exact(b - e, J, h, N).M) / (2 * e); };
+  // brute force over all states of a short chain: ⟨M⟩, cov(E, M)
+  function brute(b, J, h, n) {
+    let Z = 0, sE = 0, sM = 0, sEM = 0, Emin = Infinity; const L = [];
+    for (let m = 0; m < 1 << n; m++) {
+      let E = 0, M = 0;
+      for (let i = 0; i < n; i++) { const s = ((m >> i) & 1) * 2 - 1; M += s; if (i < n - 1) E -= J * s * (((m >> (i + 1)) & 1) * 2 - 1); }
+      E -= h * M; L.push([E, M]); Emin = Math.min(Emin, E);
+    }
+    for (const [E, M] of L) { const w = Math.exp(-b * (E - Emin)); Z += w; sE += w * E; sM += w * M; sEM += w * E * M; }
+    return { M: sM / Z, cov: sEM / Z - sE * sM / Z / Z };
+  }
+
+  /* ---------- exact sampling (forward, with the backward messages) ---------- */
+  let msgs = null, samples = [], last = null;
+  const energyOf = (sp, J, h) => { let E = 0, M = 0; for (let i = 0; i < sp.length; i++) { M += sp[i]; if (i) E -= J * sp[i] * sp[i - 1]; } return [E - h * M, M]; };
+  function prepare() { msgs = exact(1 / S.T, S.J, S.h, S.N).bw; }
+  function draw1() {
+    const b = 1 / S.T, sp = new Int8Array(S.N);
+    let w1 = Math.exp(b * S.h) * msgs[0][0], w2 = Math.exp(-b * S.h) * msgs[0][1];
+    sp[0] = Math.random() * (w1 + w2) < w1 ? 1 : -1;
+    for (let i = 1; i < S.N; i++) {
+      w1 = Math.exp(b * (S.J * sp[i - 1] + S.h)) * msgs[i][0]; w2 = Math.exp(b * (-S.J * sp[i - 1] - S.h)) * msgs[i][1];
+      sp[i] = Math.random() * (w1 + w2) < w1 ? 1 : -1;
+    }
+    return sp;
+  }
+  function addSamples(k) { for (let j = 0; j < k; j++) { const sp = draw1(); last = sp; samples.push(energyOf(sp, S.J, S.h)); } if (samples.length > 40000) samples.splice(0, samples.length - 40000); }
+  function stats() {
+    const n = samples.length; if (n < 2) return null;
+    let mE = 0, mM = 0; for (const [E, M] of samples) { mE += E; mM += M; } mE /= n; mM /= n;
+    let vE = 0, vM = 0, c = 0, c2 = 0;
+    for (const [E, M] of samples) { const a = E - mE, d = M - mM; vE += a * a; vM += d * d; c += a * d; c2 += (a * d) ** 2; }
+    const cov = c / (n - 1), err = Math.sqrt(Math.max(0, c2 / n - (c / n) ** 2) / n);
+    return { n, mE, mM, vE: vE / (n - 1), vM: vM / (n - 1), cov, err };
+  }
+
+  /* ---------- drawing ---------- */
+  const map = $('map'), graph = $('graph');
+  let geoG = null;
+
+  function drawMap() {
+    const g = Sim.fit(map); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), st = stats(), N = S.N;
+    const eR = Math.abs(S.J) + Math.abs(S.h) + 0.05;
+    const A = Sim.axes(ctx, w, h, { xmin: -eR, xmax: eR, ymin: -1.05, ymax: 1.05, xlabel: 'E/N', ylabel: 'M/N' }), bx = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    // the cloud: the points sit on a lattice, so draw each distinct point once, its size growing with how often it came
+    const cnt = new Map(); for (const [E, M] of samples) { const k = E.toFixed(6) + ',' + M; cnt.set(k, (cnt.get(k) || 0) + 1); }
+    let big = 1; cnt.forEach(v => { if (v > big) big = v; });
+    ctx.fillStyle = c.curve;
+    cnt.forEach((v, k) => { const [E, M] = k.split(',').map(Number); ctx.globalAlpha = 0.25 + 0.6 * Math.sqrt(v / big); ctx.beginPath(); ctx.arc(A.X(E / N), A.Y(M / N), 1.6 + 5 * Math.sqrt(v / big), 0, 2 * Math.PI); ctx.fill(); });
+    ctx.globalAlpha = 1;
+    if (st && st.n > 10) {
+      // the 2σ ellipse of the cloud
+      const a = st.vE / N / N, d = st.vM / N / N, b = st.cov / N / N, tr = (a + d) / 2, det = Math.sqrt(Math.max(0, ((a - d) / 2) ** 2 + b * b));
+      const l1 = tr + det, l2 = Math.max(0, tr - det), th = Math.atan2(l1 - a, b || 1e-300);
+      const cx = st.mE / N, cy = st.mM / N, pts = [];
+      for (let k = 0; k <= 72; k++) { const t = k / 72 * 2 * Math.PI, u = 2 * Math.sqrt(l1) * Math.cos(t), v = 2 * Math.sqrt(l2) * Math.sin(t); pts.push([A.X(cx + u * Math.cos(th) - v * Math.sin(th)), A.Y(cy + u * Math.sin(th) + v * Math.cos(th))]); }
+      ctx.strokeStyle = c.accent; ctx.lineWidth = 2.4; Sim.poly(ctx, pts);
+      ctx.strokeStyle = c.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(A.X(cx) - 8, A.Y(cy)); ctx.lineTo(A.X(cx) + 8, A.Y(cy)); ctx.moveTo(A.X(cx), A.Y(cy) - 8); ctx.lineTo(A.X(cx), A.Y(cy) + 8); ctx.stroke();
+    }
+    if (last) { const [E, M] = energyOf(last, S.J, S.h); ctx.fillStyle = c.curve3; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(E / N), A.Y(M / N), 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+    const avoid = []; cnt.forEach((v, k) => { const [E, M] = k.split(',').map(Number); avoid.push([A.X(E / N), A.Y(M / N)]); });
+    Sim.legend(ctx, bx, [{ color: c.curve, kind: 'dot', text: 'מצבים שנדגמו' }, { color: c.curve3, kind: 'dot', text: 'הדגימה האחרונה' }, { color: c.accent, text: 'פיזור הענן, 2σ' }], { avoid });
+  }
+
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), N = S.N, b0 = 1 / S.T;
+    const bs = []; for (let k = 0; k <= 160; k++) bs.push(BMIN + (BMAX - BMIN) * k / 160);
+    const Ms = bs.map(b => exact(b, S.J, S.h, N).M / N);
+    const lo = Math.min(...Ms, 0), hi = Math.max(...Ms, 0), pad = 0.08 * (hi - lo || 1);
+    const A = Sim.axes(ctx, w, h, { xmin: BMIN, xmax: BMAX, ymin: Math.max(-1, lo - pad), ymax: Math.min(1, hi + pad) || 0.1, xlabel: 'β' }), bx = A.box;
+    geoG = A;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    ctx.strokeStyle = c.curve; ctx.lineWidth = 2.6; Sim.poly(ctx, bs.map((b, k) => [A.X(b), A.Y(Ms[k])]));
+    const M0 = exact(b0, S.J, S.h, N).M / N, sl = dMdb(b0, S.J, S.h, N) / N, db = 0.45;
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 2; Sim.poly(ctx, [[A.X(b0 - db), A.Y(M0 - sl * db)], [A.X(b0 + db), A.Y(M0 + sl * db)]]);
+    ctx.restore();
+    ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(b0), A.Y(M0), 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    const avoid = bs.map((b, k) => [A.X(b), A.Y(Ms[k])]); for (let k = -5; k <= 5; k++) avoid.push([A.X(b0 + db * k / 5), A.Y(M0 + sl * db * k / 5)]);
+    Sim.legend(ctx, bx, [{ color: c.curve, math: '⟨M⟩/N' }, { color: c.accent, text: 'המשיק בנקודה' }], { avoid });
+  }
+
+  let bruteKey = '', bruteVal = null;
+  function readouts() {
+    $('TVal').textContent = S.T.toFixed(2); $('JVal').textContent = S.J.toFixed(2); $('hVal').textContent = S.h.toFixed(2); $('NVal').textContent = S.N;
+    const st = stats(), N = S.N, b0 = 1 / S.T, d = -dMdb(b0, S.J, S.h, N) / N, Me = exact(b0, S.J, S.h, N).M / N;
+    $('rn').textContent = samples.length;
+    $('rc').textContent = st ? Sim.fmt(st.cov / N, 4) + ' ± ' + Sim.fmt(st.err / N, 2) : '—';
+    $('rd').textContent = Sim.fmt(d, 4); $('rme').textContent = Sim.fmt(Me, 4); $('rm').textContent = st ? Sim.fmt(st.mM / N, 4) : '—';
+    const bd = $('badge');
+    if (!st || st.n < 200) { bd.className = 'badge'; bd.textContent = 'אספו לפחות 200 דגימות'; }
+    else if (Math.abs(st.cov / N - d) <= 2 * st.err / N + 1e-12) { bd.className = 'badge ok'; bd.textContent = 'שווים בתוך שתי שגיאות תקן'; }
+    else { bd.className = 'badge'; bd.textContent = 'רחוקים יותר משתי שגיאות תקן'; }
+    Sim.math($('capMap'), 'כל נקודה היא מצב של השרשרת שנדגם בדיוק מהתפלגות בולצמן, ב־$(E/N,\\,M/N)$; נקודה גדולה יותר: מצב שחזר יותר פעמים. ' +
+      (Math.abs(S.J) < 1e-9 ? 'עם $J=0$ הענן על הישר $E=-hM$.' : 'עם $J=0$ הענן היה נופל על ישר.'));
+    $('play').textContent = S.playing ? '❚❚ עצירה' : '▶ דגימה';
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawMap(); drawGraph(); }, [map, graph]);
+  function reset() { samples = []; last = null; prepare(); addSamples(400); redraw(); }
+  ['T', 'J', 'h', 'N'].forEach(id => $(id).addEventListener('input', e => { S[id] = +e.target.value; reset(); }));
+  $('clear').addEventListener('click', () => { samples = []; last = null; redraw(); });
+  function tick() { if (!S.playing) return; addSamples(Math.max(10, Math.round(4000 / S.N))); redraw(); requestAnimationFrame(tick); }
+  $('play').addEventListener('click', () => { S.playing = !S.playing; if (S.playing) requestAnimationFrame(tick); redraw(); });
+
+  // drag the point on the graph: β, and so T = 1/β
+  let dragging = false;
+  const fromPointer = e => {
+    if (!geoG) return;
+    const r = graph.getBoundingClientRect(), bx = geoG.box, b = BMIN + (e.clientX - r.left - bx.l) / (bx.r - bx.l) * (BMAX - BMIN);
+    S.T = Math.round(Math.max(0.3, Math.min(5, 1 / Math.max(0.2, b))) * 100) / 100; $('T').value = S.T; reset();
+  };
+  graph.addEventListener('pointerdown', e => { dragging = true; graph.setPointerCapture(e.pointerId); fromPointer(e); });
+  graph.addEventListener('pointermove', e => { if (dragging) fromPointer(e); });
+  graph.addEventListener('pointerup', () => { dragging = false; });
+  graph.addEventListener('pointercancel', () => { dragging = false; });
+  Sim.arrowKeys(graph, { x: [$('T'), -1] });
+
+  reset();
+  window.covSim = { exact, dMdb, brute, stats, addSamples, S, reset };
+})();
+</script>
+</body>
+</html>

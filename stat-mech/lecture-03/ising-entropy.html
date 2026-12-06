@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דוגמה 1: האנטרופיה של שרשרת איזינג</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 3: הצבר הקנוני</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>דוגמה 1: האנטרופיה של שרשרת איזינג</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>השרשרת</h2>
+      <label class="ctl"><div class="row"><span>הטמפרטורה $k_BT/J$</span><span class="val" id="TVal"></span></div>
+        <input id="T" type="range" min="0.05" max="6" step="0.01" value="1"></label>
+      <label class="ctl"><div class="row"><span>מספר הספינים $N$</span><span class="val" id="NVal"></span></div>
+        <input id="N" type="range" min="20" max="400" step="10" value="160"></label>
+      <div class="btns"><button class="btn" id="sample">דגימה חדשה</button><button class="btn" id="play">▶ דגימות</button></div>
+    </section>
+    <section class="card">
+      <h2>תצוגה</h2>
+      <div class="seg" role="radiogroup" aria-label="הגרף">
+        <label><input type="radio" name="gmode" value="s" checked>האנטרופיה</label>
+        <label><input type="radio" name="gmode" value="c">קיבול החום</label>
+      </div>
+    </section>
+    <section class="card">
+      <h2>בטמפרטורה $T$</h2>
+      <table class="readout">
+        <tr><td>$s/k_B$</td><td id="rs"></td></tr>
+        <tr><td>$c_h/k_B$</td><td id="rc"></td></tr>
+        <tr><td>ההסתברות לקיר $q$</td><td id="rq"></td></tr>
+        <tr><td>החלק של הקירות בדגימה</td><td id="rw"></td></tr>
+        <tr><td>ספירה ישירה של $2^{12}$ מצבים</td><td id="rb"></td></tr>
+        <tr><td>הנוסחה של $Z$ עם $N=12$</td><td id="rf"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="map" class="plot"></canvas>
+      <div class="cap">דגימה אחת של השרשרת בטמפרטורה $T$, משמאל לימין ושורה אחר שורה. ספין למעלה באדום, למטה בכחול; הקווים הירוקים הם קירות בין תחומים. בטמפרטורה נמוכה התחומים ארוכים.</div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap" id="capGraph"></div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>מודל איזינג החד־ממדי בלי שדה, $E(\{\sigma\})=-J\sum_{i=1}^{N-1}\sigma_i\sigma_{i+1}$, עם $\sigma_i=\pm1$. פונקציית החלוקה, מההרצאה הקודמת, היא
+  $Z=2(2\cosh\beta J)^{N-1}$, ובגבול התרמודינמי האנרגיה החופשית לספין היא $f=-k_BT\ln(2\cosh\beta J)$. מכאן האנטרופיה לספין
+  $$s=-\left(\frac{\partial f}{\partial T}\right)_{h=0}=k_B\ln(2\cosh\beta J)-\frac{J}{T}\tanh\beta J ,$$
+  ואותה תוצאה מתקבלת מ־$s=\frac1N\left(k_B\ln Z+U/T\right)$. שני הגבולות:
+  $$s\to k_B\ln2\quad(T\to\infty),\qquad s\simeq k_B\,\frac{2J}{k_BT}\,e^{-2J/k_BT}\quad(T\to0).$$
+  בגבול הנמוך $s$ חלקה לגמרי ב־$T=0$ (כל הנגזרות שלה מתאפסות) ואין לה טור טיילור סביב $T=0$. קיבול החום הוא $c_h=T(\partial s/\partial T)_{h=0}=k_B\left(\beta J/\cosh\beta J\right)^2$.</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p><b>הגרף</b> מראה את $s/k_B$ (או את $c_h/k_B$) מול $k_BT/J$, עם שני הגבולות מההרצאה. הגבול בטמפרטורה גבוהה כאן הוא $\ln2-\tfrac12(\beta J)^2$, מהפיתוחים $\cosh x\simeq1+x^2/2$ ו־$\tanh x\simeq x$ שבהרצאה.
+  גררו את הנקודה על הגרף כדי לשנות את $T$; אחר כך החצים במקלדת ממשיכים להזיז אותה.</p>
+  <p><b>השרשרת</b> (תוספת): בלי שדה, הקשרים בין שכנים בלתי תלויים זה בזה. כל קשר הוא "קיר" ($\sigma_i\ne\sigma_{i+1}$) בהסתברות
+  $$q=\frac{e^{-\beta J}}{e^{\beta J}+e^{-\beta J}}=\frac{1}{1+e^{2\beta J}},$$
+  והספין הראשון הוא $\pm1$ בהסתברות חצי. כך אפשר לדגום מצבים בדיוק, בלי שרשרת מרקוב. וזו גם דרך לראות את האנטרופיה:
+  האנטרופיה של השרשרת היא האנטרופיה של הספין הראשון ועוד זו של $N-1$ קשרים בלתי תלויים,
+  $$S=k_B\ln2+(N-1)\,k_B\left[-q\ln q-(1-q)\ln(1-q)\right],$$
+  ולכן $s/k_B$ בגבול התרמודינמי היא האנטרופיה של מטבע לא הוגן שנופל על "קיר" בהסתברות $q$. בטמפרטורה גבוהה $q\to\frac12$ ו־$s\to\ln2$; בטמפרטורה נמוכה הקירות נדירים, $q\simeq e^{-2J/k_BT}$.</p>
+  <p>הבדיקות: לכל $T$, הסכום $-\sum p\ln p$ על כל $2^{12}=4096$ המצבים של שרשרת עם 12 ספינים שווה ל־$\ln Z+\beta U$ מהנוסחה $Z=2(2\cosh\beta J)^{N-1}$ עד $10^{-12}$;
+  הנוסחה של המטבע שווה לנוסחה של ההרצאה עד דיוק המחשב; והחלק של הקירות בדגימה קרוב ל־$q$, עם סטייה בסדר גודל $\sqrt{q(1-q)/N}$.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>הורידו את $T$ ל־$0.3J/k_B$. כמה קירות יש בשרשרת של 400 ספינים? השוו ל־$(N-1)q$.</li>
+    <li>בטמפרטורה גבוהה השרשרת נראית אקראית לגמרי. מאיזו טמפרטורה בערך כבר רואים תחומים?</li>
+    <li>איפה $c_h$ מקסימלי? (רמז: $\beta J\tanh\beta J=1$.) איך זה קשור לנקודה שבה $s$ עולה הכי מהר?</li>
+    <li>למה אין מעבר פאזה בשרשרת חד־ממדית? כמה עולה באנרגיה קיר אחד, וכמה מקומות יש לו?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const S = { T: 1, N: 160, gmode: 's', playing: false };
+  const TMAX = 6;
+
+  /* ---------- physics (k_B = J = 1) ---------- */
+  const sExact = T => { const b = 1 / T; return Math.log(2 * Math.cosh(b)) - b * Math.tanh(b); };
+  const cExact = T => { const b = 1 / T; return (b / Math.cosh(b)) ** 2; };
+  const qWall = T => 1 / (1 + Math.exp(2 / T));
+  const hBin = q => (q > 0 ? -q * Math.log(q) : 0) - (q < 1 ? (1 - q) * Math.log(1 - q) : 0);
+  const sLow = T => 2 / T * Math.exp(-2 / T), sHigh = T => Math.log(2) - 0.5 / (T * T);
+  // the lecture's finite chain: ln Z + βU with Z = 2(2cosh βJ)^{N−1}, U = −(N−1) J tanh βJ
+  const sFinite = (T, N) => Math.log(2) + (N - 1) * Math.log(2 * Math.cosh(1 / T)) - (N - 1) / T * Math.tanh(1 / T);
+  // brute force over all 2^n states: −Σ p ln p
+  function sBrute(T, n) {
+    const E = [], b = 1 / T; let Emin = 0;
+    for (let m = 0; m < 1 << n; m++) { let e = 0; for (let i = 0; i < n - 1; i++) e -= (((m >> i) & 1) * 2 - 1) * (((m >> (i + 1)) & 1) * 2 - 1); E.push(e); }
+    Emin = Math.min(...E);
+    const w = E.map(e => Math.exp(-b * (e - Emin))), Z = w.reduce((a, v) => a + v, 0);
+    return w.reduce((s, v) => { const p = v / Z; return p > 0 ? s - p * Math.log(p) : s; }, 0);
+  }
+  // an exact sample: the first spin ±1, then each bond is a wall with probability q
+  let spins = [];
+  function sample() {
+    const q = qWall(S.T); spins = [Math.random() < 0.5 ? 1 : -1];
+    for (let i = 1; i < S.N; i++) spins.push(Math.random() < q ? -spins[i - 1] : spins[i - 1]);
+  }
+
+  /* ---------- drawing ---------- */
+  const map = $('map'), graph = $('graph');
+  let geoG = null;
+
+  function drawMap() {
+    const g = Sim.fit(map); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors();
+    const N = spins.length, m = 14;
+    // rows of equal length that fill the panel: pick the column count for the biggest cells
+    let best = { cell: 0 };
+    for (let cols = 5; cols <= N; cols++) { const rows = Math.ceil(N / cols), cell = Math.min((w - 2 * m) / cols, (h - 2 * m - 30) / (rows * 1.25)); if (cell > best.cell) best = { cols, rows, cell }; }
+    const { cols, rows, cell } = best, rowH = cell * 1.25;
+    const x0 = (w - cols * cell) / 2, y0 = 30 + (h - 30 - rows * rowH) / 2;
+    let walls = 0;
+    for (let i = 0; i < N; i++) {
+      const r = Math.floor(i / cols), k = i % cols, cx = x0 + (k + 0.5) * cell, cy = y0 + (r + 0.5) * rowH, up = spins[i] > 0;
+      ctx.fillStyle = up ? c.accent : c.curve; ctx.globalAlpha = 0.1; ctx.fillRect(x0 + k * cell, cy - rowH * 0.45, cell, rowH * 0.9); ctx.globalAlpha = 1;
+      ctx.strokeStyle = ctx.fillStyle = up ? c.accent : c.curve; ctx.lineWidth = Math.max(1.2, cell * 0.11);
+      const L = rowH * 0.36; Sim.arrow(ctx, cx, cy + (up ? L : -L), cx, cy + (up ? -L : L), Math.max(4, cell * 0.38));
+      if (i > 0 && spins[i] !== spins[i - 1]) {
+        walls++;
+        if (k > 0) { ctx.strokeStyle = c.curve3; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(x0 + k * cell, cy - rowH * 0.48); ctx.lineTo(x0 + k * cell, cy + rowH * 0.48); ctx.stroke(); }
+        else { ctx.fillStyle = c.curve3; ctx.beginPath(); ctx.arc(x0 + 2, cy, 3, 0, 2 * Math.PI); ctx.fill(); }
+      }
+    }
+    ctx.fillStyle = c.ink; ctx.font = '16px ' + c.font; ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText('⁦' + walls + '⁩ קירות מתוך ⁦' + (N - 1) + '⁩ קשרים; בממוצע ⁦' + Sim.fmt((N - 1) * qWall(S.T), 3) + '⁩', w / 2, 8);
+    ctx.direction = 'ltr';
+    return walls;
+  }
+
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), isS = S.gmode === 's';
+    const ymax = isS ? 0.8 : 0.5;
+    const A = Sim.axes(ctx, w, h, { xmin: 0, xmax: TMAX, ymin: 0, ymax, xlabel: 'k_{B}T/J' }), bx = A.box;
+    geoG = A;
+    const Ts = []; for (let k = 1; k <= 600; k++) Ts.push(TMAX * k / 600);
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    const clipY = v => Math.max(-1, Math.min(ymax * 1.5, v));
+    const items = [];
+    if (isS) {
+      ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; Sim.poly(ctx, [[bx.l, A.Y(Math.log(2))], [bx.r, A.Y(Math.log(2))]]);
+      ctx.fillStyle = c.muted; Sim.rich(ctx, 'ln 2', bx.r - 8, A.Y(Math.log(2)) - 8, { size: 16, align: 'right' });
+      ctx.lineWidth = 2; ctx.strokeStyle = c.accent; Sim.poly(ctx, Ts.filter(T => T < 2.2).map(T => [A.X(T), A.Y(clipY(sLow(T)))]));
+      ctx.strokeStyle = c.curve3; Sim.poly(ctx, Ts.filter(T => T > 0.55).map(T => [A.X(T), A.Y(clipY(sHigh(T)))]));
+      items.push({ color: c.curve, math: 's/k_{B}' }, { color: c.accent, text: 'הגבול בטמפרטורה נמוכה' }, { color: c.curve3, text: 'הגבול בטמפרטורה גבוהה' });
+    } else items.push({ color: c.curve, math: 'c_{h}/k_{B}' });
+    const f = isS ? sExact : cExact;
+    ctx.strokeStyle = c.curve; ctx.lineWidth = 2.6; Sim.poly(ctx, [[A.X(0), A.Y(0)]].concat(Ts.map(T => [A.X(T), A.Y(f(T))])));
+    ctx.restore();
+    // the point at T: drag it
+    ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(A.X(S.T), A.Y(f(S.T)), 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    const avoid = Ts.filter((_, k) => k % 6 === 0).map(T => [A.X(T), A.Y(f(T))]);
+    if (isS) Ts.filter((_, k) => k % 6 === 0).forEach(T => { avoid.push([A.X(T), A.Y(Math.log(2))]); if (T < 2.2) avoid.push([A.X(T), A.Y(clipY(sLow(T)))]); if (T > 0.55) avoid.push([A.X(T), A.Y(clipY(sHigh(T)))]); });
+    avoid.push([A.X(S.T), A.Y(f(S.T))]);
+    Sim.legend(ctx, bx, items, { avoid });
+  }
+
+  let bruteCache = {};
+  function readouts(walls) {
+    $('TVal').textContent = S.T.toFixed(2); $('NVal').textContent = S.N;
+    const q = qWall(S.T);
+    $('rs').textContent = Sim.fmt(sExact(S.T), 5); $('rc').textContent = Sim.fmt(cExact(S.T), 5);
+    $('rq').textContent = Sim.fmt(q, 4); $('rw').textContent = Sim.fmt(walls / (S.N - 1), 4);
+    const key = S.T.toFixed(2); if (!(key in bruteCache)) bruteCache[key] = sBrute(S.T, 12);
+    const b = bruteCache[key], fN = sFinite(S.T, 12);
+    $('rb').textContent = Sim.fmt(b, 8); $('rf').textContent = Sim.fmt(fN, 8);
+    const bd = $('badge'), ok = Math.abs(b - fN) < 1e-9;
+    bd.className = 'badge' + (ok ? ' ok' : ''); bd.textContent = ok ? 'הספירה הישירה שווה לנוסחה' : 'הספירה הישירה שונה מהנוסחה';
+    Sim.math($('capGraph'), S.gmode === 's'
+      ? 'האנטרופיה לספין $s/k_B$, בין $\\ln2$ בטמפרטורה גבוהה לבין $\\tfrac{2J}{k_BT}e^{-2J/k_BT}$ בטמפרטורה נמוכה. גררו את הנקודה; אחר כך החצים במקלדת.'
+      : 'קיבול החום לספין $c_h/k_B=(\\beta J/\\cosh\\beta J)^2$. גררו את הנקודה; אחר כך החצים במקלדת.');
+    $('play').textContent = S.playing ? '❚❚ עצירה' : '▶ דגימות';
+  }
+
+  const redraw = Sim.redrawOn(() => { const walls = drawMap(); readouts(walls == null ? 0 : walls); drawGraph(); }, [map, graph]);
+  $('T').addEventListener('input', e => { S.T = +e.target.value; sample(); redraw(); });
+  $('N').addEventListener('input', e => { S.N = +e.target.value; sample(); redraw(); });
+  $('sample').addEventListener('click', () => { sample(); redraw(); });
+  let timer = null;
+  $('play').addEventListener('click', () => {
+    S.playing = !S.playing;
+    if (S.playing) timer = setInterval(() => { sample(); redraw(); }, 450); else clearInterval(timer);
+    redraw();
+  });
+  document.querySelectorAll('input[name=gmode]').forEach(r => r.addEventListener('change', () => { S.gmode = r.value; redraw(); }));
+
+  // drag the point on the graph along T
+  let dragging = false;
+  const fromPointer = e => {
+    if (!geoG) return;
+    const b = graph.getBoundingClientRect(), bx = geoG.box, x = e.clientX - b.left;
+    S.T = Math.round(Math.max(0.05, Math.min(TMAX, (x - bx.l) / (bx.r - bx.l) * TMAX)) * 100) / 100;
+    $('T').value = S.T; sample(); redraw();
+  };
+  graph.addEventListener('pointerdown', e => { dragging = true; graph.setPointerCapture(e.pointerId); fromPointer(e); });
+  graph.addEventListener('pointermove', e => { if (dragging) fromPointer(e); });
+  graph.addEventListener('pointerup', () => { dragging = false; });
+  graph.addEventListener('pointercancel', () => { dragging = false; });
+  Sim.arrowKeys(graph, { x: [$('T'), 1] });
+
+  sample();
+  window.isingEntropy = { sExact, cExact, qWall, hBin, sBrute, sFinite, sLow, sHigh };
+})();
+</script>
+</body>
+</html>

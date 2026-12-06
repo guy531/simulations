@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>החוק השני: האנטרופיה היחסית D קטנה</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 3: הצבר הקנוני</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>החוק השני: האנטרופיה היחסית D קטנה</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>המערכת</h2>
+      <div class="seg" role="radiogroup" aria-label="המערכת">
+        <label><input type="radio" name="mode" value="iso" checked>מבודדת</label>
+        <label><input type="radio" name="mode" value="bath">במגע עם אמבט</label>
+      </div>
+      <label class="ctl" id="TCtl" hidden><div class="row"><span>הטמפרטורה של האמבט $k_BT$</span><span class="val" id="TVal"></span></div>
+        <input id="T" type="range" min="0.3" max="5" step="0.05" value="1.2"></label>
+      <label class="ctl"><div class="row"><span>מספר העותקים בצבר</span><span class="val" id="NVal"></span></div>
+        <input id="N" type="range" min="50" max="3000" step="50" value="600"></label>
+    </section>
+    <section class="card">
+      <h2>ההתחלה</h2>
+      <div class="seg" role="radiogroup" aria-label="ההתפלגות בהתחלה">
+        <label><input type="radio" name="init" value="one" checked>הכול במצב אחד</label>
+        <label><input type="radio" name="init" value="rand">אקראית</label>
+      </div>
+      <div class="btns"><button class="btn primary" id="play">▶ הרפיה</button><button class="btn" id="again">מההתחלה</button></div>
+    </section>
+    <section class="card">
+      <h2>ברגע $t$</h2>
+      <table class="readout">
+        <tr><td>הזמן $t$</td><td id="rt"></td></tr>
+        <tr><td>$D(p\Vert p^{\mathrm{eq}})$</td><td id="rD"></td></tr>
+        <tr><td>$S_G/k_B$</td><td id="rS"></td></tr>
+        <tr><td>$S_G/k_B$ בשיווי משקל</td><td id="rSeq"></td></tr>
+        <tr class="bath"><td>$\beta(F-F^{\mathrm{eq}})$</td><td id="rF"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="map" class="plot"></canvas>
+      <div class="cap" id="capMap"></div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap" id="capGraph"></div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>מערכת שמתחילה מחוץ לשיווי משקל מתוארת בהתפלגות $p_i$ שאינה התפלגות שיווי המשקל $p_i^{\mathrm{eq}}$. כמה היא רחוקה ממנה מודדת האנטרופיה היחסית (Kullback–Leibler)
+  $$D(p\Vert p^{\mathrm{eq}})=\sum_ip_i\ln\frac{p_i}{p_i^{\mathrm{eq}}}\ \ge 0,$$
+  עם שוויון רק כש־$p=p^{\mathrm{eq}}$ (אי־שוויון גיבס). בצבר הקנוני, $p_i^{\mathrm{eq}}=e^{-\beta E_i}/Z$, ולכן
+  $$S_G=\frac{\langle E\rangle}{T}+k_B\ln Z-k_BD .$$
+  במערכת מבודדת $\langle E\rangle$ ו־$Z$ קבועים, ולכן $S_G=\text{const}-k_BD$: אם המערכת מתקרבת לשיווי משקל, $D$ קטנה ו־$S_G$ גדלה, $\Delta S_G\ge0$.</p>
+  <p>ההרצאה מדגישה שאין הוכחה כללית שמערכת אכן מגיעה לשיווי משקל; זו הנחה (הנחת הארגודיות).</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p><b>המערכת</b> (בחירה שלנו): 12 מיקרו־מצבים. כדי שהמערכת תגיע לשיווי משקל צריך לתת לה דינמיקה, וזו תוספת שאינה בהרצאה:
+  בכל יחידת זמן כל עותק בצבר מנסה בממוצע פעם אחת לקפוץ למצב אחר שנבחר באקראי, וכשהקפיצה מעלה את האנרגיה ב־$\Delta E$ היא מתקבלת בהסתברות $e^{-\beta\Delta E}$ (כלל מטרופוליס).
+  הכלל הזה מקיים איזון מפורט, $W_{j\to i}\,p^{\mathrm{eq}}_j=W_{i\to j}\,p^{\mathrm{eq}}_i$, ולכן $p^{\mathrm{eq}}$ היא ההתפלגות שהמערכת מתקרבת אליה.</p>
+  <p><b>העמודות</b> הן $p_i(t)$ מפתרון מדויק של משוואת המאסטר $\dot p_i=\sum_j\left(W_{j\to i}\,p_j-W_{i\to j}\,p_i\right)$.
+  <b>הנקודות</b> הן החלק של העותקים שנמצאים בכל מצב בצבר של $N$ עותקים שקופצים באקראי: עם יותר עותקים הן קרובות יותר לעמודות.</p>
+  <p><b>מבודדת:</b> לכל המצבים אותה אנרגיה, ולכן $p^{\mathrm{eq}}$ אחידה, $S_G^{\mathrm{eq}}=k_B\ln 12$ ו־$S_G=k_B\ln12-k_BD$ עולה עד הערך הזה.</p>
+  <p><b>במגע עם אמבט:</b> למצבים אנרגיות שונות, ו־$p^{\mathrm{eq}}$ היא התפלגות בולצמן. כאן $D=\beta\left(F[p]-F^{\mathrm{eq}}\right)$, כאשר $F[p]=\langle E\rangle-TS_G$:
+  האנרגיה החופשית של המערכת יורדת. האנטרופיה של המערכת לבדה לא חייבת לגדול: התחילו עם הכול במצב העליון, והיא עולה ואחר כך יורדת.
+  מה שגדל הוא האנטרופיה של המערכת יחד עם האמבט.</p>
+  <p>הבדיקות: $D$ לא עולה באף צעד (זהו משפט עבור כל דינמיקה מרקובית שההתפלגות הנייחת שלה היא $p^{\mathrm{eq}}$), במצב המבודד $S_G+k_BD=k_B\ln12$ בכל רגע, ובמגע עם אמבט $D=\beta(F-F^{\mathrm{eq}})$ עד דיוק המחשב.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>במצב המבודד: מה הערך של $D$ בהתחלה כשהכול במצב אחד? (רמז: $\ln 12$.)</li>
+    <li>גררו עמודות כדי לבנות התפלגות התחלתית משלכם. האם תצליחו למצוא התפלגות שבה $D$ עולה?</li>
+    <li>במגע עם אמבט, עם $k_BT$ נמוך: התחילו עם הכול במצב העליון. מה קורה ל־$S_G$? ול־$D$?</li>
+    <li>הקטינו את מספר העותקים ל־50. עד כמה ההיסטוגרמה של הצבר רחוקה מההתפלגות המדויקת, ואיך זה משתנה עם $N$?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  // the microstates: energies in units of ε (in the isolated system all of them have the same energy)
+  const EN = [0, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5], M = EN.length;
+  const S = { mode: 'iso', T: 1.2, N: 600, init: 'one', t: 0, playing: false };
+  const DT = 0.01;
+  let TMAX = 6;   // the run's length: relaxing in a cold bath takes longer
+
+  const energy = i => S.mode === 'iso' ? 0 : EN[i];
+  function eqDist() { const w = EN.map((_, i) => Math.exp(-energy(i) / S.T)), z = w.reduce((a, b) => a + b, 0); return w.map(v => v / z); }
+  // rates W[j][i] = rate of j → i: propose any other state, accept with min(1, e^{−βΔE})
+  function rates() { return Array.from({ length: M }, (_, j) => Array.from({ length: M }, (_, i) => i === j ? 0 : Math.min(1, Math.exp(-(energy(i) - energy(j)) / S.T)) / (M - 1))); }
+  let W = rates(), peq = eqDist();
+  const deriv = p => { const d = new Array(M).fill(0); for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) if (i !== j) { const f = W[j][i] * p[j]; d[i] += f; d[j] -= f; } return d; };
+  function step(p, h) { // RK4
+    const k1 = deriv(p), k2 = deriv(p.map((v, i) => v + h / 2 * k1[i])), k3 = deriv(p.map((v, i) => v + h / 2 * k2[i])), k4 = deriv(p.map((v, i) => v + h * k3[i]));
+    return p.map((v, i) => v + h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+  }
+  const KL = p => p.reduce((s, v, i) => v > 0 ? s + v * Math.log(v / peq[i]) : s, 0);
+  const ent = p => p.reduce((s, v) => v > 0 ? s - v * Math.log(v) : s, 0);
+  const meanE = p => p.reduce((s, v, i) => s + v * energy(i), 0);
+  const betaF = p => meanE(p) / S.T - ent(p);   // βF = βU − S/k_B
+
+  // the state of a run
+  let p0, p, hist, copies, rising;
+  function newInit() {
+    if (S.init === 'one') { p0 = new Array(M).fill(0); p0[S.mode === 'iso' ? 0 : M - 1] = 1; }
+    else { let u = EN.map(() => Math.random() ** 2); const z = u.reduce((a, b) => a + b, 0); p0 = u.map(v => v / z); }
+  }
+  function restart() {
+    W = rates(); peq = eqDist(); p = p0.slice(); S.t = 0; rising = 0; TMAX = S.mode === 'iso' ? 6 : 20;
+    hist = [[0, KL(p), ent(p)]];
+    // the ensemble: N copies drawn from p0
+    copies = new Int16Array(S.N);
+    const cum = []; p0.reduce((s, v, i) => (cum[i] = s + v), 0);
+    for (let k = 0; k < S.N; k++) { const r = Math.random() * cum[M - 1]; let i = 0; while (i < M - 1 && cum[i] < r) i++; copies[k] = i; }
+  }
+  function advance(steps) {
+    for (let s = 0; s < steps && S.t < TMAX - 1e-9; s++) {
+      const D0 = KL(p); p = step(p, DT); S.t += DT; const D1 = KL(p);
+      if (D1 > D0 + 1e-13) rising++;
+      // each copy tries a jump with probability DT
+      for (let k = 0; k < copies.length; k++) {
+        if (Math.random() >= DT) continue;
+        const i = copies[k]; let j = Math.floor(Math.random() * (M - 1)); if (j >= i) j++;
+        const dE = energy(j) - energy(i);
+        if (dE <= 0 || Math.random() < Math.exp(-dE / S.T)) copies[k] = j;
+      }
+      if (s % 2 === 1) hist.push([S.t, D1, ent(p)]);
+    }
+  }
+
+  /* ---------- drawing ---------- */
+  const map = $('map'), graph = $('graph');
+  let geo = null;
+  function drawMap() {
+    const g = Sim.fit(map); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors();
+    const cnt = new Array(M).fill(0); for (const k of copies) cnt[k]++;
+    // the scale: a few fixed heights, so it jumps rarely while the columns move
+    const top = Math.max(...p, ...peq, ...cnt.map(n => n / copies.length)) * 1.1, ymax = [0.25, 0.5, 0.75, 1.1].find(v => v >= top) || 1.1;
+    const A = Sim.axes(ctx, w, h, { xmin: 0, xmax: 1, ymin: 0, ymax, ylabel: 'p_{i}' }), bx = A.box;
+    // columns: grouped by energy in the bath, evenly spaced when isolated
+    const gaps = S.mode === 'iso' ? 0 : 5, unit = (bx.r - bx.l) / (M + gaps * 0.6 + 0.6);
+    const xs = []; let x = bx.l + unit * 0.3;
+    for (let i = 0; i < M; i++) { if (i > 0 && energy(i) !== energy(i - 1)) x += unit * 0.6; xs.push(x + unit / 2); x += unit; }
+    geo = { xs, unit, A, ymax };
+    const bw = unit * 0.72;
+    for (let i = 0; i < M; i++) {
+      ctx.fillStyle = c.accent; ctx.globalAlpha = 0.7; ctx.fillRect(xs[i] - bw / 2, A.Y(p[i]), bw, A.Y(0) - A.Y(p[i])); ctx.globalAlpha = 1;
+      ctx.strokeStyle = c.curve; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(xs[i] - bw / 2 - 3, A.Y(peq[i])); ctx.lineTo(xs[i] + bw / 2 + 3, A.Y(peq[i])); ctx.stroke();
+      ctx.fillStyle = c.curve3; ctx.beginPath(); ctx.arc(xs[i], A.Y(cnt[i] / copies.length), 5, 0, 2 * Math.PI); ctx.fill();
+    }
+    // energy labels under the groups (bath); the x axis has no numbers
+    ctx.fillStyle = c.plot; ctx.fillRect(bx.l - 14, bx.b + 2, bx.r - bx.l + 28, 22);
+    ctx.fillStyle = c.muted;
+    if (S.mode === 'bath') {
+      for (let e = 0; e <= 5; e++) { const idx = xs.filter((_, i) => EN[i] === e); const xm = (idx[0] + idx[idx.length - 1]) / 2; Sim.rich(ctx, 'E=' + e, xm, bx.b + 6, { size: 15, align: 'center', baseline: 'top' }); }
+    } else {
+      ctx.font = '15px ' + c.font; ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText('12 מצבים עם אותה אנרגיה', (bx.l + bx.r) / 2, bx.b + 6); ctx.direction = 'ltr';
+    }
+    const avoid = []; for (let i = 0; i < M; i++) for (let k = 0; k <= 6; k++) avoid.push([xs[i], A.Y(Math.max(p[i], peq[i], cnt[i] / copies.length) * k / 6)]);
+    Sim.legend(ctx, bx, [{ color: c.accent, kind: 'area', math: 'p_{i}(t)' }, { color: c.curve, math: 'p_{i}^{eq}' }, { color: c.curve3, kind: 'dot', text: 'החלק מהעותקים בצבר' }], { avoid });
+  }
+
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors();
+    const Seq = ent(peq), D0 = hist[0][1];
+    const ymax = Math.max(Math.log(M), D0, ...hist.map(q => q[2])) * 1.08;
+    const A = Sim.axes(ctx, w, h, { xmin: 0, xmax: TMAX, ymin: 0, ymax, xlabel: 't' }), bx = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    ctx.strokeStyle = c.curve3; ctx.lineWidth = 1.6; Sim.poly(ctx, [[bx.l, A.Y(Seq)], [bx.r, A.Y(Seq)]]);
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = c.curve; Sim.poly(ctx, hist.map(q => [A.X(q[0]), A.Y(q[2])]));
+    ctx.strokeStyle = c.accent; Sim.poly(ctx, hist.map(q => [A.X(q[0]), A.Y(q[1])]));
+    const last = hist[hist.length - 1];
+    ctx.fillStyle = c.accent; ctx.beginPath(); ctx.arc(A.X(last[0]), A.Y(last[1]), 5, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = c.curve; ctx.beginPath(); ctx.arc(A.X(last[0]), A.Y(last[2]), 5, 0, 2 * Math.PI); ctx.fill();
+    ctx.restore();
+    const avoid = [];
+    hist.forEach((q, k) => { if (k % 5 === 0) avoid.push([A.X(q[0]), A.Y(q[1])], [A.X(q[0]), A.Y(q[2])]); });
+    for (let k = 0; k <= 20; k++) avoid.push([bx.l + (bx.r - bx.l) * k / 20, A.Y(Seq)]);
+    // where the curves will go: D towards 0, S towards S_eq
+    for (let k = 0; k <= 20; k++) { const xx = bx.l + (bx.r - bx.l) * k / 20; avoid.push([xx, A.Y(0) - 4]); }
+    Sim.legend(ctx, bx, [{ color: c.accent, math: 'D(p‖p^{eq})' }, { color: c.curve, math: 'S_{G}/k_{B}' }, { color: c.curve3, math: 'S_{G}^{eq}/k_{B}' }], { avoid });
+  }
+
+  function readouts() {
+    $('TVal').textContent = S.T.toFixed(2); $('NVal').textContent = S.N;
+    const D = KL(p);
+    $('rt').textContent = S.t.toFixed(2); $('rD').textContent = Sim.fmt(D, 4); $('rS').textContent = Sim.fmt(ent(p), 4);
+    $('rSeq').textContent = Sim.fmt(ent(peq), 4);
+    $('rF').textContent = Sim.fmt(betaF(p) - betaF(peq), 4);
+    document.querySelectorAll('tr.bath').forEach(tr => { tr.hidden = S.mode === 'iso'; });
+    const bd = $('badge');
+    if (rising) { bd.className = 'badge'; Sim.math(bd, '$D$ עלתה'); }
+    else { bd.className = 'badge ok'; Sim.math(bd, '$D$ לא עולה באף צעד'); }
+    $('play').textContent = S.playing ? '❚❚ עצירה' : '▶ הרפיה';
+  }
+  function captions() {
+    Sim.math($('capMap'), S.mode === 'iso'
+      ? 'ההסתברויות $p_i(t)$ של 12 המיקרו־מצבים, מול ההתפלגות האחידה $p^{\\mathrm{eq}}_i=1/12$ (הקווים). הנקודות: החלק של העותקים בצבר שנמצאים בכל מצב. גררו עמודה כדי לבנות התפלגות התחלתית.'
+      : 'ההסתברויות $p_i(t)$ של 12 המיקרו־מצבים, לפי האנרגיה, מול התפלגות בולצמן $p^{\\mathrm{eq}}_i$ (הקווים). הנקודות: החלק של העותקים בצבר שנמצאים בכל מצב. גררו עמודה כדי לבנות התפלגות התחלתית.');
+    Sim.math($('capGraph'), S.mode === 'iso'
+      ? 'האנטרופיה היחסית $D$ יורדת לאפס והאנטרופיה $S_G$ עולה עד $\\ln 12$; כאן $S_G+k_BD$ קבוע.'
+      : 'האנטרופיה היחסית $D=\\beta(F-F^{\\mathrm{eq}})$ יורדת לאפס. האנטרופיה של המערכת לבדה יכולה גם לרדת.');
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawMap(); drawGraph(); }, [map, graph]);
+  function fresh(newStart) { if (newStart) newInit(); restart(); captions(); redraw(); }
+
+  let last = null;
+  function tick(now) {
+    if (!S.playing) { last = null; return; }
+    if (last != null) { const dtw = Math.min(0.1, (now - last) / 1000); advance(Math.max(1, Math.round(dtw * 1.6 / DT))); }
+    last = now;
+    if (S.t >= TMAX - 1e-9) S.playing = false;
+    redraw(); requestAnimationFrame(tick);
+  }
+  $('play').addEventListener('click', () => {
+    if (S.t >= TMAX - 1e-9) restart();
+    S.playing = !S.playing; if (S.playing) requestAnimationFrame(tick); redraw();
+  });
+  $('again').addEventListener('click', () => { S.playing = false; fresh(false); });
+  document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => { S.mode = r.value; $('TCtl').hidden = S.mode === 'iso'; S.playing = false; fresh(S.init === 'one'); }));
+  document.querySelectorAll('input[name=init]').forEach(r => r.addEventListener('change', () => { S.init = r.value; S.playing = false; fresh(true); }));
+  $('T').addEventListener('input', e => { S.T = +e.target.value; S.playing = false; fresh(false); });
+  $('N').addEventListener('input', e => { S.N = +e.target.value; S.playing = false; fresh(false); });
+
+  // drag a column: it gets the height under the pointer, the others share the rest in their proportions
+  let drag = -1;
+  function setColumn(e) {
+    const b = map.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, { xs, unit, A, ymax } = geo;
+    if (drag < 0) { let best = 1e9; xs.forEach((xx, i) => { if (Math.abs(xx - x) < best) { best = Math.abs(xx - x); drag = i; } }); if (best > unit) { drag = -1; return; } }
+    const v = Math.max(0, Math.min(1, Math.min(ymax, (A.box.b - y) / (A.box.b - A.box.t) * ymax)));
+    const rest = p0.reduce((s, q, i) => i === drag ? s : s + q, 0);
+    p0 = p0.map((q, i) => i === drag ? v : rest > 1e-12 ? q / rest * (1 - v) : (1 - v) / (M - 1));
+    S.playing = false; restart(); redraw();
+  }
+  map.addEventListener('pointerdown', e => { if (!geo) return; drag = -1; map.setPointerCapture(e.pointerId); setColumn(e); });
+  map.addEventListener('pointermove', e => { if (drag >= 0) setColumn(e); });
+  map.addEventListener('pointerup', () => { drag = -1; });
+  map.addEventListener('pointercancel', () => { drag = -1; });
+
+  fresh(true);
+  window.secondLaw = { S, KL, ent, betaF, get p() { return p; }, get peq() { return peq; }, advance, restart, get hist() { return hist; }, get rising() { return rising; }, setInit: q => { p0 = q.slice(); restart(); } };
+})();
+</script>
+</body>
+</html>

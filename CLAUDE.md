@@ -39,7 +39,8 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
   One simulation per worked example (the grey boxes) of the typed lecture notes, then extras.
   Site "lecture 3" = magnetostatics (it sits at the end of the typed lecture 2 document).
 - Quantum Mechanics II → `qm2/` (English)
-- Statistical Mechanics → `stat-mech/`
+- Statistical Mechanics (מכניקה סטטיסטית, 20314) → `stat-mech/`, grouped by lecture (the typed lecture notes "הרצאה N").
+  Lecture 3 = the canonical ensemble. Units on its pages: k_B = 1, energies in the system's own unit (J, ε, ħω).
 - Physics Fundamentals (יסודות הפיסיקה, 20125) → `yesodot/` (by study units)
 
 ## Conventions
@@ -118,6 +119,8 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - HTML-made formulas (italics, a prime glyph, Unicode subscripts) look odd, and RTL bidi moves primes, colons and
   flips inequalities: hence the all-KaTeX rule under "Page layout". `\lt`/`\gt` inside `$…$`.
 - Hebrew text on a canvas: set `ctx.direction = 'rtl'` for it (back to 'ltr' after) and wrap numbers in it in U+2066…U+2069.
+- `Sim.fmt` wrote 1000 as "1.00e+3" (toPrecision); values ≥ 1000 are now rounded integers.
+- Curve colours: `--curve2` is the same red as `--accent`; a third curve uses `--curve3` (green).
 - KaTeX inside RTL: `.katex { direction: ltr }`; use \mathrm{} not \text{} for word subscripts.
 - The browser pane shows file:// pages as static snapshots: check through `python -m http.server 8765`;
   after editing shared JS, reload with the cache bypassed. A hidden pane throttles animation frames (timings lie).
@@ -128,4 +131,9 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
    closed around the null ring s = √(5/6)R), the Legendre expansion of 1/|r−r′| (eq. 2.151; asked by Guy, "be creative": a displaced point charge,
    exact vs N-term equipotentials, divergence inside r = r′, partial sums, and a table of how the ε Taylor terms regroup into P_n),
    the square loop (multipole).
+2. Stat mech lecture 3 (Guy asked for all five at once, 2026-12-06; waiting for his comments):
+   heat-work (particle in a box: δQ = Σ E dp, δW = −Σ p dE along the path; extra), second-law (D(p‖p_eq) under a
+   Metropolis master equation + an ensemble of copies; extra), ising-entropy (example 1; exact chain sampling, the entropy
+   as the binary entropy of domain walls), covariance (example 2, Callen; open Ising chain in a field, exact sampling by
+   transfer matrices), einstein (oscillators re-thermalizing, histogram vs p(n), c(T) with the lecture's 298 K table).
    Open question for Guy: the in-graph legend (`Sim.legend`) is used so far only on the spinning shell and the ball.

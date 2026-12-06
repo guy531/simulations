@@ -37,6 +37,8 @@
       <h2>תצוגה</h2>
       <label class="ctl"><div class="row"><span>גודל התצוגה</span><span class="val" id="viewVal"></span></div>
         <input id="view" type="range" min="1.5" max="20" step="0.5" value="4"></label>
+      <label class="ctl"><div class="row"><span>מספר קווי השדה</span><span class="val" id="nVal"></span></div>
+        <input id="nLines" type="range" min="2" max="20" step="1" value="8"></label>
       <label class="check"><input type="checkbox" id="showExact" checked> קווי השדה של הלולאה <span class="legend-swatch" style="border-color:var(--curve)"></span></label>
       <label class="check"><input type="checkbox" id="showDip"> קווי השדה של הדיפול <span class="legend-swatch" style="border-color:var(--curve2)"></span></label>
       <label class="check"><input type="checkbox" id="logScale"> גרף בסקאלה לוגריתמית</label>
@@ -166,10 +168,11 @@
     }
     return out;
   }
-  const SEEDS = seeds(8);
   // Each line gets the dipole line r = C sin²θ that it becomes far from the loop:
   // C = where it crosses the plane of the loop outside the loop, or, for a line that leaves through FAR, C = r / sin²θ there.
-  const lines = SEEDS.map(x0 => {
+  // n = lines on each side of the axis; computed once per n and kept
+  const lineCache = {};
+  const linesFor = n => lineCache[n] || (lineCache[n] = seeds(n).map(x0 => {
     const f = trace(x0, 0, +1);
     let pts = f.pts, C = null;
     if (!f.closed) pts = trace(x0, 0, -1).pts.reverse().concat(f.pts.slice(1));
@@ -179,16 +182,17 @@
     }
     if (!f.closed) { const [xe, ze] = f.pts[f.pts.length - 1], r = Math.hypot(xe, ze), st = Math.abs(xe) / r; if (st > 1e-6) C = r / (st * st); }
     return { x0, pts, closed: f.closed, C };
-  });
+  }));
 
   /* ---------- page state ---------- */
   const $ = id => document.getElementById(id);
-  const S = { z: 2, view: 4 };
+  const S = { z: 2, view: 4, n: 8 };
   const map = $('map'), graph = $('graph');
 
   function drawMap() {
     const g = Sim.fit(map); if (!g) return;
     const { ctx, w, h } = g, c = Sim.colors();
+    const lines = linesFor(S.n);
     const sc = Math.min(w, h) / (2 * S.view), cx = w / 2, cy = h / 2;
     const X = x => cx + x * sc, Y = z => cy - z * sc;
 
@@ -301,6 +305,7 @@
     const ex = axisExact(S.z), dp = S.z > 0 ? axisDip(S.z) : Infinity, err = (dp - ex) / ex;
     $('zVal').textContent = S.z.toFixed(2) + 'a';
     $('viewVal').textContent = '±' + S.view + 'a';
+    $('nVal').textContent = S.n;
     $('rZ').textContent = 'z = ' + S.z.toFixed(2) + 'a';
     $('rEx').textContent = Sim.fmt(ex, 4);
     $('rDip').textContent = isFinite(dp) ? Sim.fmt(dp, 4) : '∞';
@@ -314,6 +319,7 @@
   const redraw = Sim.redrawOn(() => { readouts(); drawMap(); drawGraph(); }, [map, graph]);
   $('z').addEventListener('input', e => { S.z = +e.target.value; redraw(); });
   $('view').addEventListener('input', e => { S.view = +e.target.value; redraw(); });
+  $('nLines').addEventListener('input', e => { S.n = +e.target.value; redraw(); });
   ['showExact', 'showDip', 'logScale'].forEach(id => $(id).addEventListener('change', redraw));
 
   // drag the probe point along the axis
@@ -329,7 +335,7 @@
   map.addEventListener('pointercancel', () => { dragging = false; });
 
   // exposed for checks from the console
-  window.squareLoop = { loopB, axisExact, axisDip };
+  window.squareLoop = { loopB, axisExact, axisDip, linesFor };
 })();
 </script>
 </body>

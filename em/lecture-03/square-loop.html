@@ -58,8 +58,12 @@
 
   <main class="stage">
     <div class="panel">
-      <canvas id="map" class="plot"></canvas>
-      <div class="cap">חתך במישור <i>xz</i>. הלולאה שוכבת במישור <i>xy</i> ונראית מהצד כקו. הזרם נכנס לדף ב־⊗ ויוצא ב־⊙.</div>
+      <div class="canvas-wrap">
+        <canvas id="map" class="plot"></canvas>
+        <button class="btn overlay" id="mode3d" aria-pressed="false">תצוגה תלת־ממדית</button>
+      </div>
+      <div class="cap" id="capXZ">חתך במישור <i>xz</i>. הלולאה שוכבת במישור <i>xy</i> ונראית מהצד כקו. הזרם נכנס לדף ב־⊗ ויוצא ב־⊙.</div>
+      <div class="cap" id="cap3D" hidden>הלולאה במרחב. גררו את הציור כדי לסובב אותו. קווי השדה מוצגים בשני מישורי הסימטריה, <i>xz</i> (המישור של החתך, מסומן ברקע) ו־<i>yz</i>.</div>
     </div>
     <div class="panel">
       <canvas id="graph" class="plot"></canvas>
@@ -186,10 +190,23 @@
 
   /* ---------- page state ---------- */
   const $ = id => document.getElementById(id);
-  const S = { z: 2, view: 4, n: 8 };
+  const S = { z: 2, view: 4, n: 8, three: false, az: -0.65, el: 0.38 };
   const map = $('map'), graph = $('graph');
 
-  function drawMap() {
+  // The dipole line r = C sin²θ for x ≥ 0, as pieces of [x, z] points; only the part with r ≤ R (the rest is out of view).
+  function dipoleCurve(C, R) {
+    const thm = C <= R ? PI / 2 : Math.asin(Math.sqrt(R / C));
+    const pieces = C <= R ? [[0, PI]] : [[0, thm], [PI - thm, PI]];
+    return pieces.map(([t0, t1]) => {
+      const pts = [];
+      for (let i = 0; i <= 600; i++) { const th = t0 + (t1 - t0) * i / 600, r = C * Math.sin(th) ** 2; pts.push([r * Math.sin(th), r * Math.cos(th)]); }
+      return pts;
+    });
+  }
+
+  function drawMap() { if (S.three) draw3D(); else drawXZ(); }
+
+  function drawXZ() {
     const g = Sim.fit(map); if (!g) return;
     const { ctx, w, h } = g, c = Sim.colors();
     const lines = linesFor(S.n);
@@ -220,18 +237,8 @@
       ctx.strokeStyle = c.curve2; ctx.lineWidth = 1.6;
       lines.forEach(L => {
         if (!L.C) return;
-        // only the part within reach of the view (r ≤ R): the whole loop if it is small, else its two ends near the axis
         const R = 1.5 * S.view * Math.max(w, h) / Math.min(w, h);
-        const thm = L.C <= R ? PI / 2 : Math.asin(Math.sqrt(R / L.C));
-        const pieces = L.C <= R ? [[0, PI]] : [[0, thm], [PI - thm, PI]];
-        for (const s of [1, -1]) for (const [t0, t1] of pieces) {
-          const pts = [];
-          for (let i = 0; i <= 600; i++) {
-            const th = t0 + (t1 - t0) * i / 600, r = L.C * Math.sin(th) ** 2;
-            pts.push([X(s * r * Math.sin(th)), Y(r * Math.cos(th))]);
-          }
-          Sim.poly(ctx, pts);
-        }
+        for (const s of [1, -1]) for (const piece of dipoleCurve(L.C, R)) Sim.poly(ctx, piece.map(p => [X(s * p[0]), Y(p[1])]));
       });
       ctx.setLineDash([]);
     }
@@ -275,6 +282,88 @@
     } else {
       ctx.fillStyle = c.accent; ctx.font = '15px ' + c.font; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
       ctx.fillText('▲ הנקודה מעל התצוגה', px - 12, 8);
+    }
+  }
+
+  /* ---------- 3D view: orthographic projection, turned by az (about z) and tilted by el ---------- */
+  function draw3D() {
+    const g = Sim.fit(map); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), V = S.view;
+    const lines = linesFor(S.n);
+    const sc = Math.min(w, h) / (2.25 * V), cx = w / 2, cy = h / 2 + 0.05 * h;
+    const ca = Math.cos(S.az), sa = Math.sin(S.az), ce = Math.cos(S.el), se = Math.sin(S.el);
+    const inBox = (x, y, z) => Math.abs(x) <= V * 1.02 && Math.abs(y) <= V * 1.02 && Math.abs(z) <= V * 1.02;
+    const P = (x, y, z) => { const x1 = x * ca - y * sa, y1 = x * sa + y * ca; return [cx + sc * x1, cy - sc * (z * ce + y1 * se)]; };
+    const P3 = (x, y, z) => inBox(x, y, z) ? P(x, y, z) : [NaN, NaN];
+    // a curve [u, z] drawn in the plane xz (axis 'x') or yz (axis 'y')
+    const inPlane = (pts, axis, s) => pts.map(([u, z]) => axis === 'x' ? P3(s * u, 0, z) : P3(0, s * u, z));
+
+    // grid on the plane of the loop (z = 0), like the notebook background
+    const step = Sim.ticks(0, V, 4)[1] || 1, n = Math.floor(V / step);
+    ctx.lineWidth = 1; ctx.strokeStyle = c.grid;
+    for (let i = -n; i <= n; i++) {
+      Sim.poly(ctx, [P(i * step, -V, 0), P(i * step, V, 0)]);
+      Sim.poly(ctx, [P(-V, i * step, 0), P(V, i * step, 0)]);
+    }
+    // the plane of the cross-section (xz), faintly
+    ctx.fillStyle = c.accent; ctx.globalAlpha = 0.06;
+    ctx.beginPath(); [[-V, -V], [V, -V], [V, V], [-V, V]].forEach(([x, z], i) => { const q = P(x, 0, z); i ? ctx.lineTo(...q) : ctx.moveTo(...q); });
+    ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+
+    // field lines in the two planes of symmetry (the yz ones are the xz ones turned by 90°)
+    ctx.lineWidth = 1.5;
+    if ($('showDip').checked) {
+      ctx.strokeStyle = c.curve2;
+      lines.forEach(L => { if (!L.C) return; for (const piece of dipoleCurve(L.C, 1.8 * V)) for (const s of [1, -1]) {
+        ctx.globalAlpha = 0.45; Sim.poly(ctx, inPlane(piece, 'y', s));
+        ctx.globalAlpha = 1; Sim.poly(ctx, inPlane(piece, 'x', s));
+      } });
+    }
+    if ($('showExact').checked) {
+      ctx.strokeStyle = c.curve;
+      lines.forEach(L => { for (const s of [1, -1]) {
+        ctx.globalAlpha = 0.45; Sim.poly(ctx, inPlane(L.pts, 'y', s));
+        ctx.globalAlpha = 1; Sim.poly(ctx, inPlane(L.pts, 'x', s));
+      } });
+    }
+    ctx.globalAlpha = 1;
+
+    // axes with labels at their positive ends
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; ctx.fillStyle = c.muted;
+    [[1, 0, 0, 'x'], [0, 1, 0, 'y'], [0, 0, 1, 'z']].forEach(([ax, ay, az, name]) => {
+      const a = P(-V * ax, -V * ay, -V * az), b = P(V * ax, V * ay, V * az);
+      ctx.setLineDash([4, 4]); Sim.poly(ctx, [a, b]); ctx.setLineDash([]);
+      Sim.arrow(ctx, ...P(V * 0.9 * ax, V * 0.9 * ay, V * 0.9 * az), ...b, 10);
+      ctx.fillStyle = c.ink; Sim.rich(ctx, name, b[0] + 6, b[1] - 6, { size: 19 }); ctx.fillStyle = c.muted;
+    });
+
+    // the loop, with arrows for the current (counterclockwise seen from +z)
+    ctx.strokeStyle = ctx.fillStyle = c.accent; ctx.lineWidth = 3.5;
+    ctx.beginPath(); C.forEach(([x, y], i) => { const q = P(x, y, 0); i ? ctx.lineTo(...q) : ctx.moveTo(...q); }); ctx.closePath(); ctx.stroke();
+    ctx.lineWidth = 2.5;
+    for (let i = 0; i < 4; i++) {
+      const [x0, y0] = C[i], [x1, y1] = C[(i + 1) % 4], mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+      const a = P(mx - (x1 - x0) * 0.12, my - (y1 - y0) * 0.12, 0), b = P(mx + (x1 - x0) * 0.12, my + (y1 - y0) * 0.12, 0);
+      Sim.arrow(ctx, ...a, ...b, 13);
+    }
+    ctx.fillStyle = c.accent; ctx.font = 'italic 18px ' + c.math; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const lab = P(1.15, -1.15, 0); ctx.fillText('I', lab[0], lab[1]);
+
+    // probe point P on the axis, with the two field arrows along z
+    if (S.z <= V * 1.02) {
+      const [px, py] = P(0, 0, S.z), up = P(0, 0, S.z + 1)[1] - py; // screen length of one unit along z (negative = up)
+      const ex = axisExact(S.z), dp = S.z > 0 ? axisDip(S.z) : Infinity, base = 46, Ld = Math.min(base * dp / ex, 150);
+      const k = up / sc; // = -cos(el): arrows shrink when seen from above
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = ctx.fillStyle = c.curve2; Sim.arrow(ctx, px + 7, py, px + 7, py + Ld * k, 11);
+      ctx.strokeStyle = ctx.fillStyle = c.curve; Sim.arrow(ctx, px - 7, py, px - 7, py + base * k, 11);
+      ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(px, py, 6, 0, 2 * PI); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = c.ink; ctx.font = 'italic 17px ' + c.math; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText('P', px - 16, py + 2);
+    } else {
+      ctx.fillStyle = c.accent; ctx.font = '15px ' + c.font; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+      ctx.fillText('▲ הנקודה מעל התצוגה', w - 12, 46);
     }
   }
 
@@ -322,15 +411,30 @@
   $('nLines').addEventListener('input', e => { S.n = +e.target.value; redraw(); });
   ['showExact', 'showDip', 'logScale'].forEach(id => $(id).addEventListener('change', redraw));
 
-  // drag the probe point along the axis
-  let dragging = false;
+  // 3D toggle
+  $('mode3d').addEventListener('click', () => {
+    S.three = !S.three;
+    $('mode3d').textContent = S.three ? 'חתך xz' : 'תצוגה תלת־ממדית';
+    $('mode3d').setAttribute('aria-pressed', String(S.three));
+    $('capXZ').hidden = S.three; $('cap3D').hidden = !S.three;
+    map.style.cursor = S.three ? 'grab' : '';
+    redraw();
+  });
+
+  // dragging: in the cross-section it moves P along the axis; in 3D it turns the picture
+  let dragging = false, last = null;
   const setFromPointer = e => {
     const r = map.getBoundingClientRect(), sc = Math.min(r.width, r.height) / (2 * S.view);
     const z = Math.max(0, Math.min(20, (r.height / 2 - (e.clientY - r.top)) / sc));
     S.z = Math.round(z * 20) / 20; $('z').value = S.z; redraw();
   };
-  map.addEventListener('pointerdown', e => { dragging = true; map.setPointerCapture(e.pointerId); setFromPointer(e); });
-  map.addEventListener('pointermove', e => { if (dragging) setFromPointer(e); });
+  const turn = e => {
+    S.az -= (e.clientX - last[0]) * 0.01;
+    S.el = Math.max(-1.45, Math.min(1.45, S.el + (e.clientY - last[1]) * 0.01));
+    last = [e.clientX, e.clientY]; redraw();
+  };
+  map.addEventListener('pointerdown', e => { dragging = true; last = [e.clientX, e.clientY]; map.setPointerCapture(e.pointerId); if (!S.three) setFromPointer(e); });
+  map.addEventListener('pointermove', e => { if (dragging) (S.three ? turn : setFromPointer)(e); });
   map.addEventListener('pointerup', () => { dragging = false; });
   map.addEventListener('pointercancel', () => { dragging = false; });
 

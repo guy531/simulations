@@ -49,7 +49,7 @@
         <label><input type="radio" name="init" value="one" checked>הכול במצב אחד</label>
         <label><input type="radio" name="init" value="rand">אקראית</label>
       </div>
-      <div class="btns"><button class="btn primary" id="play">▶ הרפיה</button><button class="btn" id="again">מההתחלה</button></div>
+      <div class="btns"><button class="btn primary" id="play">▶ הפעלה</button><button class="btn" id="again">מההתחלה</button></div>
     </section>
     <section class="card">
       <h2>ברגע $t$</h2>
@@ -229,7 +229,7 @@
     const bd = $('badge');
     if (rising) { bd.className = 'badge'; Sim.math(bd, '$D$ עלתה'); }
     else { bd.className = 'badge ok'; Sim.math(bd, '$D$ לא עולה באף צעד'); }
-    $('play').textContent = S.playing ? '❚❚ עצירה' : '▶ הרפיה';
+    $('play').textContent = S.playing ? '❚❚ עצירה' : '▶ הפעלה';
   }
   function captions() {
     Sim.math($('capMap'), S.mode === 'iso'

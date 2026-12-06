@@ -191,12 +191,12 @@
     Sim.arrow(ctx, X(0), Y(0), X(om[0] * 1.45), Y(om[2] * 1.45), 13);
     ctx.font = 'bold 19px ' + c.math; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText('ω', X(om[0] * 1.55) + 4, Y(om[2] * 1.55));
-    // the angle ψ from the z axis
-    if (S.psi > 0.05) {
-      ctx.strokeStyle = c.accent; ctx.lineWidth = 1.2; ctx.beginPath();
-      ctx.arc(X(0), Y(0), sc * 0.55, -PI / 2, -PI / 2 + S.psi); ctx.stroke();
-      const m = S.psi / 2; ctx.fillStyle = c.accent; ctx.font = 'italic 17px ' + c.math; ctx.textAlign = 'center';
-      ctx.fillText('ψ', X(0.72 * Math.sin(m)), Y(0.72 * Math.cos(m)));
+    // the angle ψ from the z axis, outside the shell where the picture is clear
+    if (S.psi > 0.03) {
+      ctx.strokeStyle = c.accent; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.arc(X(0), Y(0), sc * 1.22, -PI / 2, -PI / 2 + S.psi); ctx.stroke();
+      const m = S.psi / 2; ctx.fillStyle = c.accent; ctx.font = 'italic 21px ' + c.math; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('ψ', X(1.36 * Math.sin(m)), Y(1.36 * Math.cos(m)));
     }
 
     // A along the z axis: −ŷ is out of this page (x right, z up), so A_y < 0 is ⊙
@@ -294,6 +294,14 @@
     ctx.strokeStyle = c.accent; ctx.lineWidth = 1.2; ctx.setLineDash([2, 4]);
     Sim.poly(ctx, [P(...e3.map(v => -v * 1.6)), P(...e3)]); ctx.setLineDash([]);
     ctx.lineWidth = 3; ctx.fillStyle = c.accent; Sim.arrow(ctx, ...P(...e3), ...P(...e3.map(v => v * 1.6)), 13);
+    // the angle ψ between the z axis and ω, in the xz plane
+    if (S.psi > 0.03) {
+      const arc = []; for (let i = 0; i <= 40; i++) { const t = S.psi * i / 40; arc.push(P(1.25 * Math.sin(t), 0, 1.25 * Math.cos(t))); }
+      ctx.strokeStyle = c.accent; ctx.lineWidth = 2; Sim.poly(ctx, arc);
+      const lp = P(1.42 * Math.sin(S.psi / 2), 0, 1.42 * Math.cos(S.psi / 2));
+      ctx.fillStyle = c.accent; ctx.font = 'italic 21px ' + c.math; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ψ', lp[0], lp[1]);
+      ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; Sim.poly(ctx, [P(0, 0, 1), P(0, 0, 1.25)]);
+    }
     const wl = P(...e3.map(v => v * 1.72)); ctx.font = 'bold 19px ' + c.math; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('ω', wl[0] + 4, wl[1]);
 
     // one ring θ = const about z, with v = ω × r' at 12 points and its average −sinψ cosθ ŷ at the centre

@@ -67,9 +67,7 @@
     </div>
     <div class="panel">
       <canvas id="graph" class="plot"></canvas>
-      <div class="cap">לאורך הקו האופקי דרך <i>P</i>: <span class="legend-swatch" style="border-color:var(--curve3)"></span> <i>A<sub>y</sub></i>
-        &nbsp; <span style="color:var(--curve2)">●</span> אינטגרציה ישירה
-        &nbsp; <span class="legend-swatch" style="border-color:var(--curve)"></span> <i>B<sub>z</sub></i>. האזור הצבוע: בתוך הקליפה.</div>
+      <div class="cap">לאורך הקו האופקי דרך <i>P</i>. הקו המקווקו מסמן את <i>P</i>.</div>
     </div>
   </main>
 </div>
@@ -336,14 +334,15 @@
   function drawGraph() {
     const g = Sim.fit(graph); if (!g) return;
     const { ctx, w, h } = g, c = Sim.colors();
-    const A = Sim.axes(ctx, w, h, { xmin: -4, xmax: 4, ymin: -0.4, ymax: 0.75, xlabel: 'x/R', ylabel: 'A_{y},  B_{z}' }), bx = A.box;
+    const A = Sim.axes(ctx, w, h, { xmin: -4, xmax: 4, ymin: -0.4, ymax: 0.75, xlabel: 'x/R' }), bx = A.box;
     ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
     if (Math.abs(S.z) < 1) { const hx = Math.sqrt(1 - S.z * S.z); ctx.fillStyle = c.accent; ctx.globalAlpha = 0.08; ctx.fillRect(A.X(-hx), bx.t, A.X(hx) - A.X(-hx), bx.b - bx.t); ctx.globalAlpha = 1; }
     ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx.l, A.Y(0) + .5); ctx.lineTo(bx.r, A.Y(0) + .5); ctx.stroke();
     const xs = []; for (let i = 0; i <= 800; i++) xs.push(-4 + 8 * i / 800);
     ctx.lineWidth = 2.4;
-    ctx.strokeStyle = c.curve; Sim.poly(ctx, xs.map(x => [A.X(x), A.Y(Bxz(x, S.z)[1])]));
-    ctx.strokeStyle = c.curve3; Sim.poly(ctx, xs.map(x => [A.X(x), A.Y(Ay(x, S.z))]));
+    const ptsB = xs.map(x => [A.X(x), A.Y(Bxz(x, S.z)[1])]), ptsA = xs.map(x => [A.X(x), A.Y(Ay(x, S.z))]);
+    ctx.strokeStyle = c.curve; Sim.poly(ctx, ptsB);
+    ctx.strokeStyle = c.curve3; Sim.poly(ctx, ptsA);
     ctx.fillStyle = c.curve2;
     numLine(Math.round(S.z * 20) / 20).forEach(([x, a]) => { ctx.beginPath(); ctx.arc(A.X(x), A.Y(a), 3.5, 0, 2 * PI); ctx.fill(); });
     ctx.strokeStyle = c.accent; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
@@ -351,6 +350,11 @@
     const dot = (y, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(A.X(S.x), y, 5.5, 0, 2 * PI); ctx.fill(); };
     dot(A.Y(Bxz(S.x, S.z)[1]), c.curve); dot(A.Y(Ay(S.x, S.z)), c.curve3);
     ctx.restore();
+    const items = [{ color: c.curve3, math: 'A_{y}' }, { color: c.curve2, kind: 'dot', text: 'אינטגרציה ישירה' }, { color: c.curve, math: 'B_{z}' }];
+    if (Math.abs(S.z) < 1) items.push({ color: c.accent, kind: 'area', text: 'בתוך הקליפה' });
+    // the jump of B_z at the shell is a vertical segment: add its points so the legend keeps off it too
+    const jumps = []; [-1, 1].forEach(sg => { if (Math.abs(S.z) < 1) { const x = sg * Math.sqrt(1 - S.z * S.z); for (let v = -0.4; v <= 0.75; v += 0.02) if ((v - Bxz(x - sg * 1e-6, S.z)[1]) * (v - Bxz(x + sg * 1e-6, S.z)[1]) < 0) jumps.push([A.X(x), A.Y(v)]); } });
+    Sim.legend(ctx, bx, items, { avoid: ptsA.concat(ptsB, jumps) });
   }
 
   function readouts() {

@@ -47,7 +47,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - Zero-padded numbering: `lecture-01`, `unit-01`, …
 - One simulation = one HTML file that works standalone by URL; uses only `shared/` + CDN.
 - Adding a simulation = the file + one entry in `shared/catalog.js` (title, short description).
-- Files: `shared/site.css` (tokens, layout), `shared/sim.js` (theme, KaTeX, canvas helpers: fit, axes, rich, arrow, poly,
+- Files: `shared/site.css` (tokens, layout), `shared/sim.js` (theme, KaTeX, canvas helpers: fit, axes, rich, arrow, poly, legend,
   redrawOn), `shared/pages.js` (home page from the catalog). Each group in the catalog has an `id` (e.g. `lecture-03`).
 
 ## Guidelines for new simulations (learned from `em/lecture-03/square-loop.html`; copy it as the template)
@@ -72,6 +72,8 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - Axis numbers 16 px, axis titles 19 px; the y title centred along the axis (all in `Sim.axes`).
 - Curves: exact and approximation both solid lines, told apart by colour (ink = exact, red = approximation). No dashes.
 - Numbers: `Sim.fmt` (small values as 4.705×10⁻⁴). Units stated once (e.g. "השדות ביחידות של μ₀I/a").
+- Legend inside the graph (`Sim.legend`, Guy, 2026-12-06): not in the caption and no y-axis title of several symbols.
+  Pass the curve points as `avoid` so it picks a free corner; it shrinks on narrow plots.
 - Canvases draw LTR (`ctx.direction`), sliders are LTR (values grow to the right); text around them is RTL.
 
 ### Explaining a concept (not a worked example)

@@ -175,6 +175,53 @@
     ctx.stroke();
   }
 
+  // A legend inside the plot: a soft panel in a corner of box, one row per item.
+  // item: { color, kind: 'line' | 'dot' | 'area', math: 'A_{y}' (drawn by rich) or text: 'Hebrew words' }.
+  // opt.corner: 'tl' (default), 'tr', 'bl', 'br'; or opt.avoid: points [x, y] in pixels (the curves), and the corner
+  // that hides the fewest of them is used. Smaller on narrow plots. Returns the panel's rectangle.
+  function legend(ctx, box, items, opt) {
+    opt = opt || {};
+    const small = box.r - box.l < 420;
+    const c = colors(), size = small ? 13 : 16, rowH = small ? 19 : 24, pad = small ? 6 : 9, sw = small ? 20 : 28, gap = small ? 6 : 9;
+    const textFont = size - 1 + 'px ' + c.font;
+    const labelW = it => {
+      if (it.math) { ctx.save(); ctx.fillStyle = 'transparent'; const w = rich(ctx, it.math, -1e4, -1e4, { size }); ctx.restore(); return w; }
+      ctx.font = textFont; return ctx.measureText(it.text).width;
+    };
+    const W = pad * 2 + sw + gap + Math.max(...items.map(labelW)), H = pad * 2 + rowH * items.length - 4;
+    const m = small ? 6 : 10;
+    const at = k => [k[1] === 'l' ? box.l + m : box.r - m - W, k[0] === 't' ? box.t + m : box.b - m - H];
+    let corner = opt.corner || 'tl';
+    if (opt.avoid) {
+      let best = Infinity;
+      ['tl', 'tr', 'bl', 'br'].forEach(k => {
+        const [x, y] = at(k);
+        const n = opt.avoid.filter(p => p[0] > x - 4 && p[0] < x + W + 4 && p[1] > y - 4 && p[1] < y + H + 4).length;
+        if (n < best) { best = n; corner = k; }
+      });
+    }
+    const [x0, y0] = at(corner);
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0, y0, W, H, 5) : ctx.rect(x0, y0, W, H);
+    ctx.globalAlpha = 0.93; ctx.fillStyle = c.plot; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.stroke();
+    items.forEach((it, i) => {
+      const yc = y0 + pad + rowH * i + rowH / 2 - 2, xs = x0 + pad;
+      ctx.strokeStyle = ctx.fillStyle = it.color;
+      if (it.kind === 'dot') { ctx.beginPath(); ctx.arc(xs + sw / 2, yc, 4, 0, 2 * Math.PI); ctx.fill(); }
+      else if (it.kind === 'area') { ctx.globalAlpha = 0.16; ctx.fillRect(xs, yc - 8, sw, 16); ctx.globalAlpha = 1; }
+      else { ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(xs + 1, yc); ctx.lineTo(xs + sw - 1, yc); ctx.stroke(); }
+      ctx.fillStyle = c.ink; const xt = xs + sw + gap;
+      if (it.math) rich(ctx, it.math, xt, yc, { size, baseline: 'middle' });
+      else {
+        ctx.font = textFont; ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(it.text, xt + labelW(it), yc + 1); ctx.direction = 'ltr';
+      }
+    });
+    ctx.restore();
+    return { x: x0, y: y0, w: W, h: H };
+  }
+
   // Calls fn on load, on resize of any watched element, and on theme change; at most once per frame.
   function redrawOn(fn, els) {
     let queued = false;
@@ -188,6 +235,6 @@
     return run;
   }
 
-  window.Sim = { colors, fit, ticks, fmt, rich, arrow, axes, poly, redrawOn, store };
+  window.Sim = { colors, fit, ticks, fmt, rich, arrow, axes, poly, legend, redrawOn, store };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPage); else initPage();
 })();

@@ -40,6 +40,13 @@
     document.title = s.title + ' · ' + g.title;
     pick.innerHTML = g.sims.map(x => '<option value="' + esc(toCourse + x.file) + '"' + (x === s ? ' selected' : '') + '>' + esc(x.title) + '</option>').join('');
     pick.addEventListener('change', () => { location.href = pick.value; });
+    // reset every parameter of the simulation: load the page afresh. A navigation, not reload(): on reload some
+    // browsers (Firefox) put back the sliders' last positions.
+    const reset = document.createElement('button');
+    reset.type = 'button'; reset.className = 'btn reset-btn'; reset.textContent = '↺ איפוס';
+    reset.title = 'כל הפרמטרים חוזרים לערכי ההתחלה'; reset.setAttribute('aria-label', 'איפוס כל הפרמטרים');
+    reset.addEventListener('click', () => { location.replace(location.pathname + location.search); });
+    pick.after(reset);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initSimHeader); else initSimHeader();
 })();

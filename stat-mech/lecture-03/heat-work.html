@@ -220,7 +220,7 @@
     const { ctx, w, h } = g, c = Sim.colors(), now = state(S.L, S.T);
     const lp = st => Array.from(st.p, (p, i) => [st.E[i], Math.log(p)]).filter(q => q[0] <= S.Em * 1.0001);
     const P1 = lp(now), P0 = lp(start);
-    const ymin = Math.max(-14, Math.min(...P1.map(q => q[1]), ...P0.map(q => q[1]), -1)) - 0.5;
+    const ymin = -12;   // fixed: a range that followed the points made the graph jump while the wall moved
     const A = Sim.axes(ctx, w, h, { xmin: 0, xmax: S.Em, ymin, ymax: 0.5, xlabel: 'E_{n}', ylabel: 'ln p_{n}' }), bx = A.box;
     ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
     // the Boltzmann line now: ln p = −E/T − ln Z
@@ -233,10 +233,8 @@
     P0.forEach(q => { ctx.beginPath(); ctx.arc(A.X(q[0]), A.Y(q[1]), 4.5, 0, 2 * PI); ctx.stroke(); });
     ctx.fillStyle = c.accent; P1.forEach(q => { ctx.beginPath(); ctx.arc(A.X(q[0]), A.Y(q[1]), 4.5, 0, 2 * PI); ctx.fill(); });
     ctx.restore();
-    const avoid = P0.concat(P1).map(q => [A.X(q[0]), A.Y(q[1])]);
-    for (let k = 0; k <= 20; k++) { const E = S.Em * k / 20; avoid.push([A.X(E), A.Y(-E / S.T - now.lnZ)]); }
     Sim.legend(ctx, bx, [{ color: c.accent, kind: 'dot', text: 'עכשיו' }, { color: c.ink, kind: 'ring', text: 'בהתחלה' },
-      { color: c.curve, math: '−E/k_{B}T − ln Z' }], { avoid });
+      { color: c.curve, math: '−E/k_{B}T − ln Z' }], { corner: S.T < 0.12 * S.Em ? 'tr' : 'bl' });   // by where the line runs, so it does not hop while dragging
   }
 
   function readouts() {

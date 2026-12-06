@@ -81,6 +81,8 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - Numbers: `Sim.fmt` (small values as 4.705×10⁻⁴). Units stated once (e.g. "השדות ביחידות של μ₀I/a").
 - Legend inside the graph (`Sim.legend`, Guy, 2026-12-06): not in the caption and no y-axis title of several symbols.
   Pass the curve points as `avoid` so it picks a free corner; it shrinks on narrow plots.
+- Axes stay still while a point or wall is dragged (Guy, 2026-12-06: the graph "קופץ באופן מוזר ומעצבן"): fixed ranges
+  or ranges set by a view slider, never ranges that follow the data; the legend corner likewise not chosen per frame.
 - Canvases draw LTR (`ctx.direction`), sliders are LTR (values grow to the right); text around them is RTL.
 
 ### Explaining a concept (not a worked example)

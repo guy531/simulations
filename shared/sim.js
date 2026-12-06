@@ -90,14 +90,15 @@
     let width = 0;
     parts.forEach(p => { ctx.font = p.k ? small : font; p.w = ctx.measureText(p.t).width; width += p.w; });
     let cx = opt.align === 'center' ? x - width / 2 : opt.align === 'right' ? x - width : x;
-    const base = ctx.textBaseline; ctx.textBaseline = 'alphabetic';
+    // parts are placed one after another from cx, so draw each from its left end (whatever align the caller left set)
+    const base = ctx.textBaseline, al = ctx.textAlign; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
     const dy = opt.baseline === 'middle' ? size * 0.35 : opt.baseline === 'top' ? size * 0.8 : 0;
     parts.forEach(p => {
       ctx.font = p.k ? small : font;
       ctx.fillText(p.t, cx, y + dy + (p.k === '_' ? size * 0.28 : p.k === '^' ? -size * 0.38 : 0));
       cx += p.w;
     });
-    ctx.textBaseline = base;
+    ctx.textBaseline = base; ctx.textAlign = al;
     return width;
   }
 

@@ -40,26 +40,26 @@
 </header>
 
 <div class="sim">
-  <aside class="side">
+  <aside class="side" data-math>
     <section class="card">
       <h2>הנקודות</h2>
-      <label class="ctl"><div class="row"><span>המקור: <bdi dir="ltr">r′</bdi></span><span class="val" id="rpVal"></span></div>
+      <label class="ctl"><div class="row"><span>מרחק המקור מהראשית, $r'$</span><span class="val" id="rpVal"></span></div>
         <input id="rp" type="range" min="0.2" max="1.5" step="0.01" value="1"></label>
-      <label class="ctl"><div class="row"><span>הנקודה <i>P</i>: <i>r</i></span><span class="val" id="rVal"></span></div>
+      <label class="ctl"><div class="row"><span>מרחק $P$ מהראשית, $r$</span><span class="val" id="rVal"></span></div>
         <input id="r" type="range" min="0.05" max="4" step="0.01" value="1.8"></label>
-      <label class="ctl"><div class="row"><span>הזווית <i>α</i></span><span class="val" id="aVal"></span></div>
+      <label class="ctl"><div class="row"><span>הזווית $\alpha$</span><span class="val" id="aVal"></span></div>
         <input id="a" type="range" min="0" max="180" step="1" value="40"></label>
     </section>
     <section class="card">
       <h2>הטור</h2>
-      <label class="ctl"><div class="row"><span>האיברים עד <bdi dir="ltr"><i>n</i> = <i>N</i></bdi></span><span class="val" id="NVal"></span></div>
+      <label class="ctl"><div class="row"><span>האיברים עד $n=N$</span><span class="val" id="NVal"></span></div>
         <input id="N" type="range" min="0" max="20" step="1" value="2"></label>
     </section>
     <section class="card">
       <h2>תצוגה</h2>
       <div class="seg" role="radiogroup" aria-label="הגרף">
         <label><input type="radio" name="gmode" value="sum" checked>סכומים חלקיים</label>
-        <label><input type="radio" name="gmode" value="eps">מ־<i>ε</i> ללז'נדר</label>
+        <label><input type="radio" name="gmode" value="eps">מ־$\epsilon$ ללז'נדר</label>
       </div>
       <label class="ctl"><div class="row"><span>גודל התצוגה</span><span class="val" id="viewVal"></span></div>
         <input id="view" type="range" min="1.5" max="6" step="0.1" value="2.6"></label>
@@ -67,11 +67,11 @@
         <input id="nLines" type="range" min="2" max="16" step="1" value="8"></label>
     </section>
     <section class="card">
-      <h2>ב־<i>P</i></h2>
+      <h2>ב־$P$</h2>
       <table class="readout">
-        <tr><td><bdi dir="ltr">r′/r</bdi></td><td id="rT"></td></tr>
-        <tr><td><bdi dir="ltr">1/|r − r′|</bdi> מדויק</td><td id="rEx"></td></tr>
-        <tr><td>סכום האיברים עד <i>N</i></td><td id="rS"></td></tr>
+        <tr><td>$r'/r$</td><td id="rT"></td></tr>
+        <tr><td>$1/|\mathbf{r}-\mathbf{r}'|$ מדויק</td><td id="rEx"></td></tr>
+        <tr><td>סכום האיברים עד $N$</td><td id="rS"></td></tr>
         <tr><td>שגיאה יחסית</td><td id="rErr"></td></tr>
       </table>
       <div class="badge" id="badge"></div>
@@ -330,8 +330,9 @@
     $('rT').textContent = Sim.fmt(t, 4); $('rEx').textContent = Sim.fmt(E, 5); $('rS').textContent = Sim.fmt(sum, 5);
     const err = Math.abs(sum - E) / E; $('rErr').textContent = err < 1e-15 ? '< 10⁻¹⁵' : Sim.fmt(err, 3);
     const bd = $('badge');
-    if (t < 1) { bd.className = 'badge ok'; bd.textContent = 'r > r′: הטור מתכנס'; }
-    else { bd.className = 'badge'; bd.textContent = 'r < r′: הטור מתבדר'; }
+    // the inequality kept left-to-right inside the Hebrew sentence (LRI … PDI)
+    if (t < 1) { bd.className = 'badge ok'; bd.textContent = 'הטור מתכנס: ⁦r > r′⁩'; }
+    else { bd.className = 'badge'; bd.textContent = 'הטור מתבדר: ⁦r < r′⁩'; }
   }
 
   const redraw = Sim.redrawOn(() => { readouts(); drawMap(); if (S.gmode === 'sum') drawGraph(); else markTable(); }, [map, graph]);

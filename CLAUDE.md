@@ -107,7 +107,11 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
   in KaTeX_Main (KaTeX_Math has italic letters only, so dropping "italic" is not enough). Pages redraw when fonts load.
 - Unit vectors on a canvas: the combining ^ in n̂ lands in the wrong place and a hand-drawn caret looks odd; draw the
   letter, then KaTeX_Main's circumflex ˆ (U+02C6) centred over the letter's ink (`hatLetter` in boundary.html).
-- A JS string inside a Python edit: '\t' in Python writes a tab into the file (so `\text` in a KaTeX string became a tab + "ext"); prefer the Edit tool.
+- TeX inside a Python edit script: Python turns `\t`, `\a`, `\b`, `\f` into control characters (`\text` became a tab +
+  "ext", `\alpha` a bell + "lpha"); edit TeX with the Edit tool, then grep the file for control characters.
+- Sidebar labels and readouts with symbols beyond one plain letter (r′, 1/|r − r′|, n = N): write them as KaTeX `$…$`
+  with `data-math` on the `<aside>`. HTML italics plus a prime glyph look odd, and RTL bidi moves the prime and colons.
+  In text set from JS (badges), wrap a formula in U+2066…U+2069 so an inequality is not flipped.
 - Hebrew text on a canvas: set `ctx.direction = 'rtl'` for it (back to 'ltr' after) and wrap numbers in it in U+2066…U+2069.
 - KaTeX inside RTL: `.katex { direction: ltr }`; use \mathrm{} not \text{} for word subscripts.
 - The browser pane shows file:// pages as static snapshots: check through `python -m http.server 8765`;

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>קובייה מוליכה: חוק ביו־סבר על הציר</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#em">אלקטרומגנטיות אנליטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 3: מגנטוסטטיקה</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>קובייה מוליכה: חוק ביו־סבר על הציר</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side">
+    <section class="card">
+      <h2>הנקודה על הציר</h2>
+      <label class="ctl"><div class="row"><span>גובה <i>z</i></span><span class="val" id="zVal"></span></div>
+        <input id="z" type="range" min="0" max="20" step="0.05" value="2"></label>
+    </section>
+    <section class="card">
+      <h2>תצוגה</h2>
+      <label class="ctl"><div class="row"><span>גודל התצוגה</span><span class="val" id="viewVal"></span></div>
+        <input id="view" type="range" min="1.5" max="20" step="0.5" value="3"></label>
+      <label class="ctl"><div class="row"><span>מספר קווי השדה</span><span class="val" id="nVal"></span></div>
+        <input id="nLines" type="range" min="2" max="20" step="1" value="8"></label>
+      <label class="check"><input type="checkbox" id="showExact" checked> קווי השדה של הקובייה <span class="legend-swatch" style="border-color:var(--curve)"></span></label>
+      <label class="check"><input type="checkbox" id="showEl"> קווי השדה של אלמנט הזרם <span class="legend-swatch" style="border-color:var(--curve2)"></span></label>
+      <label class="check"><input type="checkbox" id="showMid"> ביטוי הביניים בגרף <span class="legend-swatch" style="border-color:var(--curve3)"></span></label>
+      <label class="check"><input type="checkbox" id="logScale"> גרף בסקאלה לוגריתמית</label>
+    </section>
+    <section class="card">
+      <h2>מדידות</h2>
+      <table class="readout">
+        <tr><td>שדה מדויק</td><td id="rEx"></td></tr>
+        <tr><td>קירוב <i>z</i> ≫ <i>a</i></td><td id="rEl"></td></tr>
+        <tr><td>שגיאת הקירוב</td><td id="rErr"></td></tr>
+        <tr id="rowMid" hidden><td>ביטוי הביניים</td><td id="rMid"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px">השדות ביחידות של <bdi dir="ltr">μ₀J₀a</bdi>, בכיוון <bdi dir="ltr">−ŷ</bdi>.</div>
+    </section>
+  </aside>
+
+  <main class="stage">
+    <div class="panel">
+      <div class="canvas-wrap">
+        <canvas id="map" class="plot"></canvas>
+        <button class="btn overlay" id="mode3d" aria-pressed="false">תצוגה תלת־ממדית</button>
+      </div>
+      <div class="cap" id="capYZ">חתך במישור <i>yz</i> דרך מרכז הקובייה. הזרם יוצא מהדף (⊙, בכיוון <i>x</i>), וקווי השדה מקיפים אותו. גררו בציור כדי להזיז את <i>P</i>, וגלגלת העכבר משנה את גודל התצוגה.</div>
+      <div class="cap" id="cap3D" hidden>הקובייה וקווי השדה במרחב. כל קו שדה הוא לולאה שטוחה במישור <i>x</i> קבוע, והקווים שמאחור חלשים יותר. גררו את הציור כדי לסובב אותו, או את <i>P</i> כדי להזיז אותה, וגלגלת העכבר משנה את גודל התצוגה. מישור החתך <i>yz</i> מסומן ברקע.</div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap"><span class="legend-swatch" style="border-color:var(--curve)"></span> השדה המדויק על הציר
+        &nbsp; <span class="legend-swatch" style="border-color:var(--curve2)"></span> הקירוב <bdi dir="ltr">μ₀J₀a³/4πz²</bdi>
+        <span id="capMid" hidden>&nbsp; <span class="legend-swatch" style="border-color:var(--curve3)"></span> ביטוי הביניים</span></div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>הבעיה</h2>
+  <p>קובייה מוליכה בעלת אורך צלע $a$ מונחת כך שמרכזה בראשית הצירים והפאות שלה מאונכות לצירים.
+     דרכה זורם זרם בצפיפות אחידה $J_0$ בכיוון $\hat{\mathbf{x}}$. נחשב בעזרת חוק ביו־סבר את התרומה של הקובייה לשדה
+     המגנטי בנקודה $(0,0,z)$ על ציר $z$, ונבדוק מתי הקירוב $z\gg a$ עובד.</p>
+
+  <h2>חוק ביו־סבר</h2>
+  <p>עם $\mathbf{J}(\mathbf{r}')=J_0\hat{\mathbf{x}}$ בתוך הקובייה ($-\tfrac{a}{2}\le x',y',z'\le\tfrac{a}{2}$),
+  $$\mathbf{B}(\mathbf{r})=\frac{\mu_0}{4\pi}\int_V\frac{\mathbf{J}(\mathbf{r}')\times(\mathbf{r}-\mathbf{r}')}{|\mathbf{r}-\mathbf{r}'|^3}\,d^3r',
+  \qquad \hat{\mathbf{x}}\times(-x',-y',z-z')=(z'-z)\,\hat{\mathbf{y}}-y'\,\hat{\mathbf{z}}.$$
+  רכיב $z$ מתאפס, כי הוא אי־זוגי ב־$y'$, ונשאר
+  $$\mathbf{B}=-\frac{\mu_0 J_0}{4\pi}\int_{-a/2}^{a/2}\!\!\int_{-a/2}^{a/2}\!\!\int_{-a/2}^{a/2}
+    \frac{(z-z')\,dx'\,dy'\,dz'}{\left(x'^2+y'^2+(z-z')^2\right)^{3/2}}\;\hat{\mathbf{y}}.$$</p>
+
+  <h2>הקירוב $z\gg a$</h2>
+  <p>כאשר $z\gg x',y',z'$ המכנה הוא בערך $(z-z')^3$, והאינטגרציה על $x',y'$ נותנת $a^2$:
+  $$\mathbf{B}\approx-\frac{\mu_0 J_0 a^2}{4\pi}\int_{-a/2}^{a/2}\frac{dz'}{(z-z')^2}\,\hat{\mathbf{y}}
+    =-\frac{\mu_0 J_0 a^2}{4\pi}\,\frac{a}{z^2-a^2/4}\,\hat{\mathbf{y}}\approx-\frac{\mu_0 J_0 a^3}{4\pi z^2}\,\hat{\mathbf{y}}.$$
+  זהו השדה של אלמנט זרם $I\,d\mathbf{l}$ עם $I=J_0a^2$ ו־$dl=a$. בסימולציה, "ביטוי הביניים" הוא $\dfrac{a^3}{z^2-a^2/4}$, ו"הקירוב" הוא $\dfrac{a^3}{z^2}$.</p>
+
+  <h2>השדה המדויק (תוספת)</h2>
+  <p>את האינטגרל אפשר לפתור בצורה סגורה. האינטגרציה על $z'$ נותנת
+  $\left[\left(x'^2+y'^2+(z-z')^2\right)^{-1/2}\right]$ בגבולות, ולכן
+  $$B=\frac{\mu_0J_0}{4\pi}\Big[F\!\left(z-\tfrac{a}{2}\right)-F\!\left(z+\tfrac{a}{2}\right)\Big],\qquad
+    F(h)=\iint_{\text{square}}\frac{dx'\,dy'}{\sqrt{x'^2+y'^2+h^2}}
+    =4a\ln\frac{a/2+R}{\sqrt{a^2/4+h^2}}-4|h|\arctan\frac{a^2}{4|h|R},$$
+  עם $R=\sqrt{a^2/2+h^2}$. הסימולציה משתמשת בנוסחה הזו (בדקנו אותה מול אינטגרציה נומרית ישירה, התאמה ל־6 ספרות).</p>
+
+  <h2>כמה טוב הקירוב? (תוספת)</h2>
+  <p>נפתח את האינטגרנד לסדר שני ב־$1/z$:
+  $$\frac{z-z'}{\left(\rho'^2+(z-z')^2\right)^{3/2}}\approx\frac{1}{z^2}\left[1+\frac{2z'}{z}+\frac{3z'^2-\tfrac32\rho'^2}{z^2}\right],\qquad \rho'^2=x'^2+y'^2.$$
+  בממוצע על הקובייה $\langle z'\rangle=0$, $\langle z'^2\rangle=a^2/12$ ו־$\langle\rho'^2\rangle=a^2/6$, ולכן גם האיבר מסדר $a^2/z^2$ מתאפס.
+  בזכות הסימטריה של הקובייה השגיאה של $\mu_0J_0a^3/4\pi z^2$ קטנה כמו $0.073\,(a/z)^4$ בלבד: כ־1% כבר ב־$z\approx1.6a$.
+  ביטוי הביניים שומר את האיבר $3z'^2$ אבל לא את $-\tfrac32\rho'^2$ שמבטל אותו, ולכן השגיאה שלו גדולה יותר, כ־$(a/z)^2/4$.</p>
+
+  <h2>קווי השדה (תוספת)</h2>
+  <p>הפוטנציאל הווקטורי $\mathbf{A}=\dfrac{\mu_0}{4\pi}\displaystyle\int\frac{\mathbf{J}\,d^3r'}{|\mathbf{r}-\mathbf{r}'|}$ מקביל ל־$\hat{\mathbf{x}}$,
+  ולכן $\mathbf{B}=\nabla\times(A_x\hat{\mathbf{x}})=(0,\ \partial_zA_x,\ -\partial_yA_x)$:
+  לשדה אין רכיב $x$, כל קו שדה נמצא במישור $x$ קבוע, וקווי השדה הם קווי גובה של $A_x$.
+  $A_x$ הוא בדיוק הפוטנציאל של קובייה טעונה באופן אחיד, שיש לו נוסחה סגורה. הקווים מצוירים בהפרשים שווים של $A_x$,
+  ולכן הצפיפות שלהם יחסית לגודל השדה. רחוק מהקובייה $A_x\approx\mu_0J_0a^3/4\pi r$, והקווים הופכים למעגלים.</p>
+  <p>שימו לב: זו התרומה של הקובייה בלבד. הזרם נכנס ויוצא דרך הפאות $x=\pm a/2$, והשדה של החוטים במעגל לא נכלל.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>הזיזו את $P$ מ־$z=0$ כלפי מעלה. מאיזה גובה השגיאה יורדת מתחת ל־10%? מתחת ל־1%? השוו ללולאה הריבועית, שבה השגיאה קטנה רק כמו $(a/z)^2$.</li>
+    <li>הציגו את ביטוי הביניים בגרף. מי מהקירובים מדויק יותר, ולמה?</li>
+    <li>היכן על הציר השדה הכי חזק? מה קורה לו בתוך הקובייה, ומה ערכו במרכז?</li>
+    <li>עברו לתצוגה התלת־ממדית וסובבו אותה כך שציר $x$ מצביע אליכם. למה במישורים שמחוץ לקובייה יש פחות קווים?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const PI = Math.PI, b = 0.5; // units: a = 1 (half side b = a/2); fields in μ0 J0 a
+
+  /* ---------- the field on the axis ---------- */
+  // F(h) = ∫∫ over the square face (side a) of dx dy / sqrt(x² + y² + h²), closed form
+  function F(h) {
+    h = Math.abs(h);
+    const R = Math.sqrt(2 * b * b + h * h);
+    return 8 * b * Math.log((b + R) / Math.hypot(b, h)) - (h > 0 ? 4 * h * Math.atan(b * b / (h * R)) : 0);
+  }
+  const axisExact = z => (F(z - b) - F(z + b)) / (4 * PI); // |B_y| at (0, 0, z); B points along −y for z > 0
+  const axisEl = z => 1 / (4 * PI * z * z);                // current element I·a, I = J0 a²
+  const axisMid = z => 1 / (4 * PI * (z * z - b * b));    // the lecture's intermediate step, z > a/2
+
+  /* ---------- vector potential: A_x = μ0 J0 / 4π · Φ, Φ = ∫ dV / |r − r'| over the cube (closed form) ---------- */
+  // (written out without closures: it runs a few hundred thousand times per set of lines)
+  function prim(x, y, z) {
+    const r = Math.sqrt(x * x + y * y + z * z);
+    if (r === 0) return 0;
+    let s = 0;
+    if (x * y !== 0 && z + r > 0) s += x * y * Math.log(z + r);
+    if (y * z !== 0 && x + r > 0) s += y * z * Math.log(x + r);
+    if (z * x !== 0 && y + r > 0) s += z * x * Math.log(y + r);
+    if (x !== 0) s -= x * x / 2 * Math.atan(y * z / (x * r));
+    if (y !== 0) s -= y * y / 2 * Math.atan(x * z / (y * r));
+    if (z !== 0) s -= z * z / 2 * Math.atan(x * y / (z * r));
+    return s;
+  }
+  function Phi(x, y, z) {
+    const x1 = x - b, x2 = x + b, y1 = y - b, y2 = y + b, z1 = z - b, z2 = z + b;
+    return prim(x2, y1, z1) - prim(x1, y1, z1) + prim(x1, y2, z1) - prim(x2, y2, z1)
+         + prim(x1, y1, z2) - prim(x2, y1, z2) + prim(x2, y2, z2) - prim(x1, y2, z2);
+  }
+  const PHI0 = Phi(0, 0, 0); // ≈ 2.3801 a², the largest value
+
+  /* ---------- field lines: the contours Φ = L in the plane x = x0 ----------
+     Φ falls along every ray from (x0, 0, 0) (checked), so on each ray the level is found by bisection. */
+  const NA = 240;
+  // Φ is even in y and in z, so one quarter (0 ≤ θ ≤ 90°) is found and mirrored into the other three.
+  function contour(x0, L) {
+    if (Phi(x0, 0, 0) <= L) return null;
+    const Q = NA / 4, q = [];
+    let rp = null;
+    for (let i = 0; i <= Q; i++) {
+      const th = PI / 2 * i / Q, c = Math.cos(th), s = Math.sin(th), f = r => Phi(x0, r * c, r * s) - L;
+      let lo = rp ? rp / 1.4 : 0, hi = rp ? rp * 1.4 : 1 / L + 1;
+      if (f(lo) < 0) lo = 0;
+      while (f(hi) > 0) hi *= 2;
+      for (let k = 0, K = rp ? 24 : 44; k < K; k++) { const m = (lo + hi) / 2; if (f(m) > 0) lo = m; else hi = m; }
+      rp = (lo + hi) / 2; q.push([rp * c, rp * s]);
+    }
+    // θ from 0 to 360°: quarter, then mirrored in z, in y, in both
+    const pts = q.slice();
+    for (let i = Q - 1; i >= 0; i--) pts.push([-q[i][0], q[i][1]]);
+    for (let i = 1; i <= Q; i++) pts.push([-q[i][0], -q[i][1]]);
+    for (let i = Q - 1; i >= 0; i--) pts.push([q[i][0], -q[i][1]]);
+    return pts;
+  }
+  // levels equally spaced in A_x, so the density of lines follows |B|
+  const levels = n => Array.from({ length: n }, (_, k) => PHI0 * (k + 1) / (n + 1));
+  const cache2 = {}, cache3 = {};
+  const linesFor = n => cache2[n] || (cache2[n] = levels(n).map(L => ({ L, pts: contour(0, L) })));
+  const PLANES = [-0.8, -0.4, 0, 0.4, 0.8];
+  const lines3For = n => cache3[n] || (cache3[n] = PLANES.flatMap(x0 => levels(n).map(L => ({ x0, L, pts: x0 === 0 ? linesFor(n).find(l => l.L === L).pts : contour(x0, L) }))));
+  // the current element's line at the same level: a circle of radius sqrt(1/L² − x0²) in the plane x = x0
+  const elRadius = (x0, L) => { const q = 1 / (L * L) - x0 * x0; return q > 0 ? Math.sqrt(q) : null; };
+
+  /* ---------- page state ---------- */
+  const $ = id => document.getElementById(id);
+  const S = { z: 2, view: 3, n: 8, three: false, az: -0.65, el: 0.38 };
+  const map = $('map'), graph = $('graph');
+  let view3 = null; // set by draw3D: where P is on the canvas, and the projection of the z axis
+
+  function drawMap() { if (S.three) draw3D(); else drawYZ(); }
+
+  function arrowsAtP(ctx, c, px, py, dx, dy, ex, el) {
+    // two arrows from P along (dx, dy) (a unit vector on the screen), lengths in proportion to the fields
+    const base = 46, Le = Math.min(base * el / ex, 150), ox = -dy * 7, oy = dx * 7;
+    ctx.lineWidth = 3;
+    if (isFinite(Le) && Le > 0) { ctx.strokeStyle = ctx.fillStyle = c.curve2; Sim.arrow(ctx, px + ox, py + oy, px + ox + dx * Le, py + oy + dy * Le, 11); }
+    if (ex > 0) { ctx.strokeStyle = ctx.fillStyle = c.curve; Sim.arrow(ctx, px - ox, py - oy, px - ox + dx * base, py - oy + dy * base, 11); }
+    ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(px, py, 6, 0, 2 * PI); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c.ink; ctx.font = 'italic 17px ' + c.math; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText('P', px + 14, py + 2);
+  }
+
+  function drawYZ() {
+    const g = Sim.fit(map); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors();
+    const lines = linesFor(S.n);
+    const sc = Math.min(w, h) / (2 * S.view), cx = w / 2, cy = h / 2;
+    const X = y => cx + y * sc, Y = z => cy - z * sc;
+
+    // notebook grid every nice step, labelled along the edges
+    const step = Sim.ticks(0, S.view, 4)[1] || 1;
+    ctx.lineWidth = 1; ctx.strokeStyle = c.grid;
+    for (let v = -Math.floor(w / 2 / sc / step) * step; X(v) <= w; v += step) { ctx.beginPath(); ctx.moveTo(Math.round(X(v)) + .5, 0); ctx.lineTo(Math.round(X(v)) + .5, h); ctx.stroke(); }
+    for (let v = -Math.floor(h / 2 / sc / step) * step; Y(v) >= 0; v += step) { ctx.beginPath(); ctx.moveTo(0, Math.round(Y(v)) + .5); ctx.lineTo(w, Math.round(Y(v)) + .5); ctx.stroke(); }
+    ctx.fillStyle = c.muted; ctx.font = '16px ' + c.mono; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    for (let v = step; X(v) < w - 20; v += step) { ctx.fillText(Sim.fmt(v), X(v), h - 4); ctx.fillText(Sim.fmt(-v), X(-v), h - 4); }
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    for (let v = step; Y(v) > 18; v += step) { ctx.fillText(Sim.fmt(v), 5, Y(v)); ctx.fillText(Sim.fmt(-v), 5, Y(-v)); }
+
+    // axes
+    ctx.strokeStyle = c.muted; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(X(0) + .5, 0); ctx.lineTo(X(0) + .5, h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, Y(0) + .5); ctx.lineTo(w, Y(0) + .5); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = c.ink;
+    Sim.rich(ctx, 'z/a', X(0) + 8, 20, { size: 19 });
+    Sim.rich(ctx, 'y/a', w - 36, Y(0) - 9, { size: 19 });
+
+    // the cube's cross-section, with the current coming out of the page
+    ctx.fillStyle = c.accent; ctx.globalAlpha = 0.12; ctx.fillRect(X(-b), Y(b), sc, sc); ctx.globalAlpha = 1;
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 2; ctx.strokeRect(X(-b), Y(b), sc, sc);
+    if (sc > 40) for (const yy of [-0.3, 0, 0.3]) for (const zz of [-0.3, 0, 0.3]) {
+      const qx = X(yy), qy = Y(zz), r = Math.min(7, sc * 0.06);
+      ctx.strokeStyle = c.accent; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(qx, qy, r, 0, 2 * PI); ctx.stroke();
+      ctx.fillStyle = c.accent; ctx.beginPath(); ctx.arc(qx, qy, Math.max(1.5, r * 0.32), 0, 2 * PI); ctx.fill();
+    }
+
+    // current element lines: circles of radius 1/L
+    ctx.lineWidth = 1.6;
+    if ($('showEl').checked) {
+      ctx.strokeStyle = c.curve2;
+      lines.forEach(l => { const R = elRadius(0, l.L); if (R) { ctx.beginPath(); ctx.arc(X(0), Y(0), R * sc, 0, 2 * PI); ctx.stroke(); } });
+    }
+    // exact lines, with an arrow on top showing the direction of B (counterclockwise: the current comes out of the page)
+    if ($('showExact').checked) {
+      ctx.strokeStyle = c.curve; ctx.fillStyle = c.curve;
+      lines.forEach(l => {
+        if (!l.pts) return;
+        Sim.poly(ctx, l.pts.map(p => [X(p[0]), Y(p[1])]));
+        const t = l.pts[NA / 4], x = X(t[0]), y = Y(t[1]);
+        if (sc * t[1] > 14) Sim.arrow(ctx, x + 6, y, x - 6, y, 9);
+      });
+    }
+
+    // probe point with the two arrows along −y (lengths in proportion to the two fields)
+    const py = Y(S.z), px = X(0);
+    if (py > 4 && py < h - 4) arrowsAtP(ctx, c, px, py, -1, 0, axisExact(S.z), S.z > 0 ? axisEl(S.z) : Infinity);
+    else {
+      ctx.fillStyle = c.accent; ctx.font = '15px ' + c.font; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+      ctx.fillText('▲ הנקודה מעל התצוגה', px - 12, 8);
+    }
+  }
+
+  /* ---------- 3D view: orthographic projection, turned by az (about z) and tilted by el ---------- */
+  function draw3D() {
+    const g = Sim.fit(map); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), V = S.view;
+    const lines = lines3For(S.n);
+    const sc = Math.min(w, h) / (2.25 * V), cx = w / 2, cy = h / 2 + 0.05 * h;
+    view3 = { cy, sc, ce: Math.cos(S.el), p: null };
+    const ca = Math.cos(S.az), sa = Math.sin(S.az), ce = Math.cos(S.el), se = Math.sin(S.el);
+    const inBox = (x, y, z) => Math.abs(x) <= V * 1.02 && Math.abs(y) <= V * 1.02 && Math.abs(z) <= V * 1.02;
+    const P = (x, y, z) => { const x1 = x * ca - y * sa, y1 = x * sa + y * ca; return [cx + sc * x1, cy - sc * (z * ce + y1 * se)]; };
+    const P3 = (x, y, z) => inBox(x, y, z) ? P(x, y, z) : [NaN, NaN];
+    // planes on the far side are drawn fainter (depth of (x0, 0, 0) towards the viewer)
+    const alphaFor = x0 => 0.6 - 0.35 * (x0 / 0.8) * sa;
+
+    // grid on the plane z = 0, like the notebook background
+    const step = Sim.ticks(0, V, 4)[1] || 1, n = Math.floor(V / step);
+    ctx.lineWidth = 1; ctx.strokeStyle = c.grid;
+    for (let i = -n; i <= n; i++) { Sim.poly(ctx, [P(i * step, -V, 0), P(i * step, V, 0)]); Sim.poly(ctx, [P(-V, i * step, 0), P(V, i * step, 0)]); }
+    // the plane of the cross-section (yz), faintly
+    ctx.fillStyle = c.accent; ctx.globalAlpha = 0.06;
+    ctx.beginPath(); [[-V, -V], [V, -V], [V, V], [-V, V]].forEach(([y, z], i) => { const q = P(0, y, z); i ? ctx.lineTo(...q) : ctx.moveTo(...q); });
+    ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+
+    // field lines: flat loops in the planes x = x0
+    ctx.lineWidth = 1.4;
+    if ($('showEl').checked) {
+      ctx.strokeStyle = c.curve2;
+      const seen = new Set();
+      lines.forEach(l => {
+        const R = elRadius(l.x0, l.L), key = l.x0 + ':' + l.L; if (!R || seen.has(key)) return; seen.add(key);
+        ctx.globalAlpha = alphaFor(l.x0);
+        const pts = []; for (let i = 0; i <= 180; i++) { const t = 2 * PI * i / 180; pts.push(P3(l.x0, R * Math.cos(t), R * Math.sin(t))); }
+        Sim.poly(ctx, pts);
+      });
+    }
+    if ($('showExact').checked) {
+      ctx.strokeStyle = c.curve;
+      lines.forEach(l => { if (!l.pts) return; ctx.globalAlpha = alphaFor(l.x0); Sim.poly(ctx, l.pts.map(([y, z]) => P3(l.x0, y, z))); });
+    }
+    ctx.globalAlpha = 1;
+
+    // axes with labels at their positive ends
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; ctx.fillStyle = c.muted;
+    [[1, 0, 0, 'x'], [0, 1, 0, 'y'], [0, 0, 1, 'z']].forEach(([ax, ay, az, name]) => {
+      const a = P(-V * ax, -V * ay, -V * az), e = P(V * ax, V * ay, V * az);
+      ctx.setLineDash([4, 4]); Sim.poly(ctx, [a, e]); ctx.setLineDash([]);
+      Sim.arrow(ctx, ...P(V * 0.9 * ax, V * 0.9 * ay, V * 0.9 * az), ...e, 10);
+      ctx.fillStyle = c.ink; Sim.rich(ctx, name, e[0] + 6, e[1] - 6, { size: 19 }); ctx.fillStyle = c.muted;
+    });
+
+    // the cube: faint faces, edges, and arrows for the current along x on the top face
+    const corner = (i) => [(i & 1 ? b : -b), (i & 2 ? b : -b), (i & 4 ? b : -b)];
+    ctx.fillStyle = c.accent; ctx.globalAlpha = 0.08;
+    [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]].forEach(f => {
+      ctx.beginPath(); f.forEach((k, i) => { const q = P(...corner(k)); i ? ctx.lineTo(...q) : ctx.moveTo(...q); }); ctx.closePath(); ctx.fill();
+    });
+    ctx.globalAlpha = 1; ctx.strokeStyle = c.accent; ctx.lineWidth = 2;
+    for (let i = 0; i < 8; i++) for (const bit of [1, 2, 4]) if (!(i & bit)) Sim.poly(ctx, [P(...corner(i)), P(...corner(i | bit))]);
+    ctx.fillStyle = c.accent; ctx.lineWidth = 2.2;
+    for (const yy of [-0.25, 0.25]) Sim.arrow(ctx, ...P(-0.3, yy, b), ...P(0.3, yy, b), 11);
+    ctx.font = 'italic 18px ' + c.math; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const lab = P(0.75, -0.75, b); Sim.rich(ctx, 'J_{0}', lab[0], lab[1], { size: 18 });
+
+    // probe point P on the axis, with the two field arrows along −y
+    if (S.z <= V * 1.02) {
+      const [px, py] = P(0, 0, S.z), q = P(0, -1, S.z), d = Math.hypot(q[0] - px, q[1] - py);
+      view3.p = [px, py];
+      const k = d / sc; // foreshortening of the y direction
+      ctx.save();
+      if (d > 1e-6) arrowsAtP(ctx, c, px, py, (q[0] - px) / d * k, (q[1] - py) / d * k, axisExact(S.z), S.z > 0 ? axisEl(S.z) : Infinity);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = c.accent; ctx.font = '15px ' + c.font; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+      ctx.fillText('▲ הנקודה מעל התצוגה', w - 12, 46);
+    }
+  }
+
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), log = $('logScale').checked;
+    const o = log ? { xmin: 0.1, xmax: 100, ymin: 1e-6, ymax: 10, xlog: true, ylog: true }
+                  : { xmin: 0, xmax: 20, ymin: 0, ymax: 0.25 };
+    o.xlabel = 'z/a'; o.ylabel = 'B  (μ₀J₀a)';
+    const A = Sim.axes(ctx, w, h, o), bx = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    const zs = []; for (let i = 0; i <= 800; i++) zs.push(log ? Math.pow(10, -1 + 3 * i / 800) : 20 * i / 800);
+    const clipY = v => Math.max(A.Y(v), bx.t - 10);
+    // the cube's extent on the axis
+    ctx.fillStyle = c.accent; ctx.globalAlpha = 0.08; ctx.fillRect(A.X(log ? 0.1 : 0), bx.t, A.X(b) - A.X(log ? 0.1 : 0), bx.b - bx.t); ctx.globalAlpha = 1;
+    ctx.lineWidth = 2.4;
+    if ($('showMid').checked) { ctx.strokeStyle = c.curve3; Sim.poly(ctx, zs.filter(z => z > b * 1.0005).map(z => [A.X(z), clipY(axisMid(z))])); }
+    ctx.strokeStyle = c.curve2; Sim.poly(ctx, zs.filter(z => z > 0).map(z => [A.X(z), clipY(axisEl(z))]));
+    ctx.strokeStyle = c.curve; Sim.poly(ctx, zs.map(z => [A.X(z), A.Y(axisExact(z))]));
+    // current height
+    const zc = log ? Math.max(S.z, 0.1) : S.z;
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(A.X(zc), bx.t); ctx.lineTo(A.X(zc), bx.b); ctx.stroke(); ctx.setLineDash([]);
+    const dot = (y, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(A.X(zc), y, 5, 0, 2 * PI); ctx.fill(); };
+    if ($('showMid').checked && S.z > b) dot(A.Y(axisMid(S.z)), c.curve3);
+    if (S.z > 0) dot(A.Y(axisEl(S.z)), c.curve2);
+    if (S.z > 0 || !log) dot(A.Y(axisExact(S.z)), c.curve);
+    ctx.restore();
+  }
+
+  function readouts() {
+    const ex = axisExact(S.z), el = S.z > 0 ? axisEl(S.z) : Infinity, err = (el - ex) / ex, mid = $('showMid').checked;
+    const pct = e => !isFinite(e) ? '∞' : (Math.abs(e) * 100 < 0.1 ? (e * 100).toFixed(4) : Sim.fmt(e * 100, 3)) + '%';
+    $('zVal').textContent = S.z.toFixed(2) + 'a';
+    $('viewVal').textContent = '±' + Math.round(S.view * 10) / 10 + 'a';
+    $('nVal').textContent = S.n;
+    $('rEx').textContent = Sim.fmt(ex, 4);
+    $('rEl').textContent = isFinite(el) ? Sim.fmt(el, 4) : '∞';
+    $('rErr').textContent = ex > 0 ? pct(err) : '∞';
+    $('rowMid').hidden = !mid; $('capMid').hidden = !mid;
+    $('rMid').textContent = S.z > b ? Sim.fmt(axisMid(S.z), 4) : '—';
+    const bd = $('badge');
+    if (S.z <= b) { bd.className = 'badge'; bd.textContent = 'בתוך הקובייה: הקירוב לא מתאים'; }
+    else if (err < 0.01) { bd.className = 'badge ok'; bd.textContent = 'הקירוב טוב (שגיאה < 1%)'; }
+    else if (err < 0.1) { bd.className = 'badge'; bd.textContent = 'הקירוב סביר (שגיאה < 10%)'; }
+    else { bd.className = 'badge'; bd.textContent = 'קרוב מדי לקובייה'; }
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawMap(); drawGraph(); }, [map, graph]);
+  $('z').addEventListener('input', e => { S.z = +e.target.value; redraw(); });
+  $('view').addEventListener('input', e => { S.view = +e.target.value; redraw(); });
+  $('nLines').addEventListener('input', e => { S.n = +e.target.value; redraw(); });
+  ['showExact', 'showEl', 'showMid', 'logScale'].forEach(id => $(id).addEventListener('change', redraw));
+
+  // mouse wheel over the picture: zoom (same range as the slider)
+  map.addEventListener('wheel', e => {
+    e.preventDefault();
+    const v = S.view * Math.exp(e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015));
+    S.view = Math.max(1.5, Math.min(20, v)); $('view').value = S.view; redraw();
+  }, { passive: false });
+
+  // 3D toggle
+  $('mode3d').addEventListener('click', () => {
+    S.three = !S.three;
+    $('mode3d').textContent = S.three ? 'חתך yz' : 'תצוגה תלת־ממדית';
+    $('mode3d').setAttribute('aria-pressed', String(S.three));
+    $('capYZ').hidden = S.three; $('cap3D').hidden = !S.three;
+    map.style.cursor = S.three ? 'grab' : '';
+    redraw();
+  });
+
+  // dragging: in the cross-section it moves P along the axis; in 3D it turns the picture, or moves P when grabbed near it
+  let dragging = false, last = null, movingP = false;
+  const nearP = e => {
+    if (!view3 || !view3.p) return false;
+    const r = map.getBoundingClientRect();
+    return Math.hypot(e.clientX - r.left - view3.p[0], e.clientY - r.top - view3.p[1]) < 16;
+  };
+  const moveP3 = e => {
+    if (Math.abs(view3.ce) < 0.15) return; // looking straight down the axis: height cannot be read
+    const r = map.getBoundingClientRect();
+    const z = Math.max(0, Math.min(20, (view3.cy - (e.clientY - r.top)) / (view3.sc * view3.ce)));
+    S.z = Math.round(z * 20) / 20; $('z').value = S.z; redraw();
+  };
+  const setFromPointer = e => {
+    const r = map.getBoundingClientRect(), sc = Math.min(r.width, r.height) / (2 * S.view);
+    const z = Math.max(0, Math.min(20, (r.height / 2 - (e.clientY - r.top)) / sc));
+    S.z = Math.round(z * 20) / 20; $('z').value = S.z; redraw();
+  };
+  const turn = e => {
+    S.az += (e.clientX - last[0]) * 0.01;
+    S.el = Math.max(-1.45, Math.min(1.45, S.el + (e.clientY - last[1]) * 0.01));
+    last = [e.clientX, e.clientY]; redraw();
+  };
+  map.addEventListener('pointerdown', e => {
+    dragging = true; last = [e.clientX, e.clientY]; map.setPointerCapture(e.pointerId);
+    movingP = S.three && nearP(e);
+    if (!S.three) setFromPointer(e);
+  });
+  map.addEventListener('pointermove', e => {
+    if (dragging) (!S.three ? setFromPointer : movingP ? moveP3 : turn)(e);
+    else if (S.three) map.style.cursor = nearP(e) ? 'ns-resize' : 'grab';
+  });
+  map.addEventListener('pointerup', () => { dragging = false; movingP = false; });
+  map.addEventListener('pointercancel', () => { dragging = false; });
+
+  // exposed for checks from the console
+  window.cube = { F, Phi, axisExact, axisEl, axisMid, contour, linesFor, lines3For, get view3() { return view3; } };
+})();
+</script>
+</body>
+</html>

@@ -99,7 +99,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
   after editing shared JS, reload with the cache bypassed. A hidden pane throttles animation frames (timings lie).
 
 ## Next steps
-1. Push (ask Guy first); nothing has been published yet.
-2. Remaining magnetostatics examples, in lecture order (ask Guy which first): Biot–Savart cube, Ampère thick wire,
+1. Cube (`em/lecture-03/cube.html`) built, not yet reviewed by Guy: check its 3D view and 375 px layout, take his comments.
+2. Remaining magnetostatics examples, in lecture order (ask Guy which first): Ampère thick wire,
    rotating charged shell (tilted axis), rotating shell about z (A and uniform B inside), rotating solid ball (m = ωQR²/5).
    The square loop (multipole example) is done.

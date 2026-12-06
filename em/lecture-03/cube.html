@@ -62,7 +62,7 @@
         <canvas id="map" class="plot"></canvas>
         <button class="btn overlay" id="mode3d" aria-pressed="false">תצוגה תלת־ממדית</button>
       </div>
-      <div class="cap" id="capYZ">חתך במישור <i>yz</i> דרך מרכז הקובייה. הזרם יוצא מהדף (⊙, בכיוון <i>x</i>), וקווי השדה מקיפים אותו. גררו בציור כדי להזיז את <i>P</i>, וגלגלת העכבר משנה את גודל התצוגה.</div>
+      <div class="cap" id="capYZ">חתך במישור <i>yz</i> דרך מרכז הקובייה. הזרם יוצא מהדף (⊙, בכיוון <i>x</i>), וקווי השדה מקיפים אותו. גררו בציור כדי להזיז את <i>P</i> (ואחר כך בחצים במקלדת), וגלגלת העכבר משנה את גודל התצוגה.</div>
       <div class="cap" id="cap3D" hidden>הקובייה וקווי השדה במרחב. כל קו שדה הוא לולאה שטוחה במישור <i>x</i> קבוע, והקווים שמאחור חלשים יותר. גררו את הציור כדי לסובב אותו, או את <i>P</i> כדי להזיז אותה, וגלגלת העכבר משנה את גודל התצוגה. מישור החתך <i>yz</i> מסומן ברקע.</div>
     </div>
     <div class="panel">
@@ -455,6 +455,8 @@
     else if (S.three) map.style.cursor = nearP(e) ? 'ns-resize' : 'grab';
   });
   map.addEventListener('pointerup', () => { dragging = false; movingP = false; });
+  // arrow keys after a drag keep moving the point
+  Sim.arrowKeys(map, { y: [$('z'), 1] });
   map.addEventListener('pointercancel', () => { dragging = false; });
 
   // exposed for checks from the console

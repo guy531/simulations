@@ -62,7 +62,7 @@
         <canvas id="map" class="plot"></canvas>
         <button class="btn overlay" id="mode3d" aria-pressed="false">תצוגה תלת־ממדית</button>
       </div>
-      <div class="cap" id="capXZ">חתך במישור <i>xz</i>. <b>A</b> בכיוון <bdi dir="ltr">φ̂</bdi>, מאונך לדף: נכנס (⊗) מימין ויוצא (⊙) משמאל, וגודל הסימן יחסי ל־|<b>A</b>|. קווי השדה הם קווי גובה של <bdi dir="ltr">r sinθ A<sub>φ</sub></bdi>. גררו בציור כדי להזיז את <i>P</i>.</div>
+      <div class="cap" id="capXZ">חתך במישור <i>xz</i>. <b>A</b> בכיוון <bdi dir="ltr">φ̂</bdi>, מאונך לדף: נכנס (⊗) מימין ויוצא (⊙) משמאל, וגודל הסימן יחסי ל־|<b>A</b>|. קווי השדה הם קווי גובה של <bdi dir="ltr">r sinθ A<sub>φ</sub></bdi>. גררו בציור כדי להזיז את <i>P</i>, ואחר כך אפשר להמשיך בחצים במקלדת.</div>
       <div class="cap" id="cap3D" hidden>הקליפה מסתובבת סביב <i>z</i>. קווי <b>B</b> נמצאים במישורים דרך הציר, וחצי <b>A</b> (ירוקים) מקיפים את הציר. הקווים שמאחור חלשים יותר. גררו כדי לסובב, וגלגלת העכבר משנה את גודל התצוגה.</div>
     </div>
     <div class="panel">
@@ -417,6 +417,8 @@
   map.addEventListener('pointerdown', e => { dragging = true; last = [e.clientX, e.clientY]; map.setPointerCapture(e.pointerId); if (!S.three) setFromPointer(e); });
   map.addEventListener('pointermove', e => { if (dragging) (S.three ? turn : setFromPointer)(e); });
   map.addEventListener('pointerup', () => { dragging = false; });
+  // arrow keys after a drag keep moving the point
+  Sim.arrowKeys(map, { x: [$('x'), 1], y: [$('z'), 1] });
   map.addEventListener('pointercancel', () => { dragging = false; });
 
   window.spinShell = { Ay, Bxz, Anum, linePieces };

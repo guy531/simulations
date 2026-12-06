@@ -47,7 +47,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - Zero-padded numbering: `lecture-01`, `unit-01`, …
 - One simulation = one HTML file that works standalone by URL; uses only `shared/` + CDN.
 - Adding a simulation = the file + one entry in `shared/catalog.js` (title, short description).
-- Files: `shared/site.css` (tokens, layout, `.seg` radio buttons), `shared/sim.js` (theme, KaTeX, canvas helpers: fit, axes, rich, arrow, poly, legend,
+- Files: `shared/site.css` (tokens, layout, `.seg` radio buttons), `shared/sim.js` (theme, KaTeX, canvas helpers: fit, axes, rich, arrow, poly, legend, arrowKeys,
   redrawOn), `shared/pages.js` (home page from the catalog). Each group in the catalog has an `id` (e.g. `lecture-03`).
 
 ## Guidelines for new simulations (learned from `em/lecture-03/square-loop.html`; copy it as the template)
@@ -81,7 +81,8 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
   (e.g. a magnifying glass in the natural frame), and show the limits in the derivation happening (h → 0) with exact numbers.
 
 ### Interaction (what Guy asked for)
-- Drag the key point (e.g. P) directly in the picture; the slider follows. Mouse wheel over the picture zooms.
+- Drag the key point (e.g. P) directly in the picture; the slider follows. After a drag the arrow keys keep moving it
+  (`Sim.arrowKeys(map, {x: [slider, sign], y: [slider, sign]})`, Guy, 2026-12-06); the caption says so. Mouse wheel over the picture zooms.
 - Keep a manual view-size slider (Guy rejected an automatic view size).
 - A slider for the number of field lines when lines are drawn.
 - A button on the picture ("תצוגה תלת־ממדית" / "חתך xz") switches a cross-section to a 3D view of the system:

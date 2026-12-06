@@ -222,6 +222,22 @@
     return { x: x0, y: y0, w: W, h: H };
   }
 
+  // Arrow keys move the point of a picture after it was dragged (or after Tab reaches the picture):
+  // each key steps a slider and fires its 'input' event, so the page's own slider code does the rest.
+  // map: { x: [slider, sign], y: [slider, sign] } for ←/→ and ↑/↓ (sign −1 when "up" lowers the slider). Shift: 10 steps.
+  function arrowKeys(canvas, map) {
+    canvas.tabIndex = 0;
+    canvas.addEventListener('pointerdown', () => canvas.focus({ preventScroll: true }));
+    canvas.addEventListener('keydown', e => {
+      const k = { ArrowRight: ['x', 1], ArrowLeft: ['x', -1], ArrowUp: ['y', 1], ArrowDown: ['y', -1] }[e.key];
+      if (!k || !map[k[0]]) return;
+      e.preventDefault();
+      const [el, sign] = map[k[0]], n = e.shiftKey ? 10 : 1;
+      if (k[1] * sign > 0) el.stepUp(n); else el.stepDown(n);
+      el.dispatchEvent(new Event('input'));
+    });
+  }
+
   // Calls fn on load, on resize of any watched element, and on theme change; at most once per frame.
   function redrawOn(fn, els) {
     let queued = false;
@@ -235,6 +251,6 @@
     return run;
   }
 
-  window.Sim = { colors, fit, ticks, fmt, rich, arrow, axes, poly, legend, redrawOn, store };
+  window.Sim = { colors, fit, ticks, fmt, rich, arrow, axes, poly, legend, arrowKeys, redrawOn, store };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPage); else initPage();
 })();

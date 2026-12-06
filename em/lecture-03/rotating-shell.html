@@ -62,7 +62,7 @@
         <canvas id="map" class="plot"></canvas>
         <button class="btn overlay" id="mode3d" aria-pressed="false">תצוגה תלת־ממדית</button>
       </div>
-      <div class="cap" id="capXZ">חתך במישור <i>xz</i>, שבו נמצא ציר הסיבוב <b dir="ltr">ω</b>. הקליפה נעה דרך הדף: נכנסת (⊗) מצד אחד של הציר ויוצאת (⊙) מהצד השני, ו־<i>A</i> על ציר <i>z</i> מאונך לדף (גודל הסימן יחסי ל־|<i>A</i>|). הטבעת (כשמסומנת) נראית מהצד כקו ירוק. גררו בציור כדי להזיז את <i>P</i>.</div>
+      <div class="cap" id="capXZ">חתך במישור <i>xz</i>, שבו נמצא ציר הסיבוב <b dir="ltr">ω</b>. הקליפה נעה דרך הדף: נכנסת (⊗) מצד אחד של הציר ויוצאת (⊙) מהצד השני, ו־<i>A</i> על ציר <i>z</i> מאונך לדף (גודל הסימן יחסי ל־|<i>A</i>|). הטבעת (כשמסומנת) נראית מהצד כקו ירוק. גררו בציור כדי להזיז את <i>P</i>, ואחר כך אפשר להמשיך בחצים במקלדת.</div>
       <div class="cap" id="cap3D" hidden>הקליפה מסתובבת סביב <b dir="ltr">ω</b>, והחצים על ציר <i>z</i> הם <i>A</i> (כולם בכיוון <bdi dir="ltr">∓ŷ</bdi>). גררו את הציור כדי לסובב אותו, או את <i>P</i> כדי להזיז אותה; גלגלת העכבר משנה את גודל התצוגה.</div>
     </div>
     <div class="panel">
@@ -433,6 +433,8 @@
     else if (S.three) map.style.cursor = nearP(e) ? 'ns-resize' : 'grab';
   });
   map.addEventListener('pointerup', () => { dragging = false; movingP = false; });
+  // arrow keys after a drag keep moving the point
+  Sim.arrowKeys(map, { y: [$('z'), 1] });
   map.addEventListener('pointercancel', () => { dragging = false; });
 
   window.rotShell = { Aformula, Anum, numPoints };

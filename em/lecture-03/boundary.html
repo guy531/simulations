@@ -68,7 +68,7 @@
   <main class="stage">
     <div class="panel">
       <canvas id="map" class="plot"></canvas>
-      <div class="cap">הקליפה הטעונה המסתובבת (הדוגמה הקודמת) נושאת זרם משטחי <bdi dir="ltr">K = σωR sinθ φ̂</bdi>: בפנים השדה אחיד ובחוץ שדה דיפול. הריבוע הוא האזור שבזכוכית המגדלת; גררו את <i>Q</i> לאורך הקליפה.</div>
+      <div class="cap">הקליפה הטעונה המסתובבת (הדוגמה הקודמת) נושאת זרם משטחי <bdi dir="ltr">K = σωR sinθ φ̂</bdi>: בפנים השדה אחיד ובחוץ שדה דיפול. הריבוע הוא האזור שבזכוכית המגדלת; גררו את <i>Q</i> לאורך הקליפה, ואחר כך אפשר להמשיך בחצים במקלדת.</div>
     </div>
     <div class="panel">
       <canvas id="zoom" class="plot"></canvas>
@@ -398,6 +398,8 @@
   map.addEventListener('pointerdown', e => { dragging = true; map.setPointerCapture(e.pointerId); setFromPointer(e); });
   map.addEventListener('pointermove', e => { if (dragging) setFromPointer(e); });
   map.addEventListener('pointerup', () => { dragging = false; });
+  // arrow keys after a drag: Q moves along the shell (↑ toward the north pole)
+  Sim.arrowKeys(map, { x: [$('th'), 1], y: [$('th'), -1] });
   map.addEventListener('pointercancel', () => { dragging = false; });
 
   window.boundary = { B3, Bsph, sides, gauss, ampere, S, hOf };

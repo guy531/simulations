@@ -149,3 +149,7 @@ canvas.grid-bg { background-color: var(--plot); }
 .seg label { flex: 1; text-align: center; font-size: 13px; white-space: nowrap; padding: 4px 2px; border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; }
 .seg input { display: none; }
 .seg label:has(input:checked) { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+/* a picture takes the arrow keys (Sim.arrowKeys): a ring only when reached by the keyboard */
+canvas.plot:focus { outline: none; }
+canvas.plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

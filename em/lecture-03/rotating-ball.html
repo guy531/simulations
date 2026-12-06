@@ -77,7 +77,7 @@
         <canvas id="map" class="plot"></canvas>
         <button class="btn overlay" id="mode3d" aria-pressed="false">תצוגה תלת־ממדית</button>
       </div>
-      <div class="cap" id="capXZ">חתך במישור <i>xz</i>. הפס הירוק הוא הפרוסה בגובה <i>z</i>, והטבעת ברדיוס <i>ρ</i> חותכת את הדף ב־⊗ (המטען נכנס לדף) וב־⊙ (יוצא). החלק הצבוע הוא מה שנבנה עד כה. גררו את הטבעת בציור.</div>
+      <div class="cap" id="capXZ">חתך במישור <i>xz</i>. הפס הירוק הוא הפרוסה בגובה <i>z</i>, והטבעת ברדיוס <i>ρ</i> חותכת את הדף ב־⊗ (המטען נכנס לדף) וב־⊙ (יוצא). החלק הצבוע הוא מה שנבנה עד כה. גררו את הטבעת בציור, ואחר כך אפשר להמשיך בחצים במקלדת.</div>
       <div class="cap" id="cap3D" hidden>הכדור מסתובב סביב <i>z</i>. הדיסקה הירוקה היא הפרוסה, והטבעת המודגשת עליה נושאת זרם <bdi dir="ltr">dI</bdi>. גררו כדי לסובב, וגלגלת העכבר משנה את גודל התצוגה.</div>
     </div>
     <div class="panel">
@@ -506,6 +506,8 @@
   map.addEventListener('pointerdown', e => { dragging = true; last = [e.clientX, e.clientY]; map.setPointerCapture(e.pointerId); if (!S.three) setFromPointer(e); });
   map.addEventListener('pointermove', e => { if (dragging) (S.three ? turn : setFromPointer)(e); });
   map.addEventListener('pointerup', () => { dragging = false; });
+  // arrow keys after a drag: ←/→ change ρ, ↑/↓ move the slice
+  Sim.arrowKeys(map, { x: [$('rho'), 1], y: [$('z'), 1] });
   map.addEventListener('pointercancel', () => { dragging = false; });
 
   window.rotBall = { ringDens, sliceDens, mBuilt, mVoxels, Psi, Bsz, contours, equatorCrossings };

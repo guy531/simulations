@@ -160,6 +160,18 @@
     return { n, mE, mM, vE: vE / (n - 1), vM: vM / (n - 1), cov, err };
   }
 
+  // exact ⟨E⟩/N and ⟨M⟩/N at (β, h): ⟨E⟩ = −∂ ln Z/∂β
+  function means(b, h) {
+    const e = 1e-5, N = S.N, x = exact(b, S.J, h, N);
+    return [-(exact(b + e, S.J, h, N).lnZ - exact(b - e, S.J, h, N).lnZ) / (2 * e) / N, x.M / N];
+  }
+  let mcKey = '', mcVal = null;
+  function meansCurve() {   // ⟨M⟩/N against ⟨E⟩/N at the set T and J, h over the slider's −1 to 1; cached per (T, J, N)
+    const key = S.T + ',' + S.J + ',' + S.N; if (key === mcKey) return mcVal;
+    const pts = []; for (let k = 0; k <= 200; k++) pts.push(means(1 / S.T, -1 + 2 * k / 200));
+    mcKey = key; mcVal = pts; return pts;
+  }
+
   /* ---------- drawing ---------- */
   const map = $('map'), graph = $('graph');
   let geoG = null;
@@ -167,7 +179,7 @@
   function drawMap() {
     const g = Sim.fit(map); if (!g) return;
     const { ctx, w, h } = g, c = Sim.colors(), st = stats(), N = S.N;
-    const eR = Math.abs(S.J) + Math.abs(S.h) + 0.05;
+    const eR = 2.55;   // fixed: |E/N| <= |J| + |h| <= 2.5 over all the sliders' ranges
     const A = Sim.axes(ctx, w, h, { xmin: -eR, xmax: eR, ymin: -1.05, ymax: 1.05, xlabel: 'E/N', ylabel: 'M/N' }), bx = A.box;
     ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
     // the cloud: the points sit on a lattice, so draw each distinct point once, its size growing with how often it came
@@ -176,6 +188,10 @@
     ctx.fillStyle = c.curve;
     cnt.forEach((v, k) => { const [E, M] = k.split(',').map(Number); ctx.globalAlpha = 0.25 + 0.6 * Math.sqrt(v / big); ctx.beginPath(); ctx.arc(A.X(E / N), A.Y(M / N), 1.6 + 5 * Math.sqrt(v / big), 0, 2 * Math.PI); ctx.fill(); });
     ctx.globalAlpha = 1;
+    // the exact means (⟨E⟩/N, ⟨M⟩/N) at the set T as h runs over the slider's range, and the current h on it
+    const mc = meansCurve();
+    ctx.strokeStyle = c.curve3; ctx.lineWidth = 2.6; Sim.poly(ctx, mc.map(([E, M]) => [A.X(E), A.Y(M)]));
+    const m0 = means(1 / S.T, S.h);
     if (st && st.n > 10) {
       // the 2σ ellipse of the cloud
       const a = st.vE / N / N, d = st.vM / N / N, b = st.cov / N / N, tr = (a + d) / 2, det = Math.sqrt(Math.max(0, ((a - d) / 2) ** 2 + b * b));
@@ -185,10 +201,12 @@
       ctx.strokeStyle = c.accent; ctx.lineWidth = 2.4; Sim.poly(ctx, pts);
       ctx.strokeStyle = c.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(A.X(cx) - 8, A.Y(cy)); ctx.lineTo(A.X(cx) + 8, A.Y(cy)); ctx.moveTo(A.X(cx), A.Y(cy) - 8); ctx.lineTo(A.X(cx), A.Y(cy) + 8); ctx.stroke();
     }
-    if (last) { const [E, M] = energyOf(last, S.J, S.h); ctx.fillStyle = c.curve3; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(E / N), A.Y(M / N), 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
+    ctx.fillStyle = c.curve3; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(m0[0]), A.Y(m0[1]), 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    if (last) { const [E, M] = energyOf(last, S.J, S.h); ctx.strokeStyle = c.curve; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(A.X(E / N), A.Y(M / N), 8, 0, 2 * Math.PI); ctx.stroke(); }
     ctx.restore();
-    const avoid = []; cnt.forEach((v, k) => { const [E, M] = k.split(',').map(Number); avoid.push([A.X(E / N), A.Y(M / N)]); });
-    Sim.legend(ctx, bx, [{ color: c.curve, kind: 'dot', text: 'מצבים שנדגמו' }, { color: c.curve3, kind: 'dot', text: 'הדגימה האחרונה' }, { color: c.accent, text: 'פיזור הענן, 2σ' }], { avoid });
+    const avoid = mc.map(([E, M]) => [A.X(E), A.Y(M)]); cnt.forEach((v, k) => { const [E, M] = k.split(',').map(Number); avoid.push([A.X(E / N), A.Y(M / N)]); });
+    Sim.legend(ctx, bx, [{ color: c.curve, kind: 'dot', text: 'מצבים שנדגמו' }, { color: c.curve, kind: 'ring', text: 'הדגימה האחרונה' },
+      { color: c.accent, text: 'פיזור הענן, 2σ' }, { color: c.curve3, text: 'הממוצעים לכל h' }], { corner: S.h >= 0 ? 'br' : 'tr' });   // E/N > 0 is rare at T > 0: the right side stays free
   }
 
   function drawGraph() {
@@ -196,8 +214,7 @@
     const { ctx, w, h } = g, c = Sim.colors(), N = S.N, b0 = 1 / S.T;
     const bs = []; for (let k = 0; k <= 160; k++) bs.push(BMIN + (BMAX - BMIN) * k / 160);
     const Ms = bs.map(b => exact(b, S.J, S.h, N).M / N);
-    const lo = Math.min(...Ms, 0), hi = Math.max(...Ms, 0), pad = 0.08 * (hi - lo || 1);
-    const A = Sim.axes(ctx, w, h, { xmin: BMIN, xmax: BMAX, ymin: Math.max(-1, lo - pad), ymax: Math.min(1, hi + pad) || 0.1, xlabel: 'β' }), bx = A.box;
+    const A = Sim.axes(ctx, w, h, { xmin: BMIN, xmax: BMAX, ymin: -1.05, ymax: 1.05, xlabel: 'β' }), bx = A.box;   // fixed: |M/N| <= 1
     geoG = A;
     ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
     ctx.strokeStyle = c.curve; ctx.lineWidth = 2.6; Sim.poly(ctx, bs.map((b, k) => [A.X(b), A.Y(Ms[k])]));
@@ -220,7 +237,7 @@
     if (!st || st.n < 200) { bd.className = 'badge'; bd.textContent = 'אספו לפחות 200 דגימות'; }
     else if (Math.abs(st.cov / N - d) <= 2 * st.err / N + 1e-12) { bd.className = 'badge ok'; bd.textContent = 'שווים בתוך שתי שגיאות תקן'; }
     else { bd.className = 'badge'; bd.textContent = 'רחוקים יותר משתי שגיאות תקן'; }
-    Sim.math($('capMap'), 'כל נקודה היא מצב של השרשרת שנדגם בדיוק מהתפלגות בולצמן, ב־$(E/N,\\,M/N)$; נקודה גדולה יותר: מצב שחזר יותר פעמים. ' +
+    Sim.math($('capMap'), 'כל נקודה היא מצב של השרשרת שנדגם בדיוק מהתפלגות בולצמן, ב־$(E/N,\\,M/N)$; נקודה גדולה יותר: מצב שחזר יותר פעמים. העקומה הירוקה: הממוצעים המדויקים $(\\langle E\\rangle/N,\\,\\langle M\\rangle/N)$ בטמפרטורה שנקבעה, לכל $h$ בין $-1$ ל־$1$; הנקודה עליה היא ה־$h$ הנוכחי. ' +
       (Math.abs(S.J) < 1e-9 ? 'עם $J=0$ הענן על הישר $E=-hM$.' : 'עם $J=0$ הענן היה נופל על ישר.'));
     $('play').textContent = S.playing ? '❚❚ עצירה' : '▶ דגימה';
   }

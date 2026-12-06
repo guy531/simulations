@@ -255,6 +255,8 @@
     canvas.addEventListener('pointerdown', () => canvas.focus({ preventScroll: true }));
     canvas.addEventListener('keydown', e => {
       const k = { ArrowRight: ['x', 1], ArrowLeft: ['x', -1], ArrowUp: ['y', 1], ArrowDown: ['y', -1] }[e.key];
+      // map may be a function (dx, dy, n): the page moves its point itself, e.g. right/left/up/down on the screen
+      if (k && typeof map === 'function') { e.preventDefault(); map(k[0] === 'x' ? k[1] : 0, k[0] === 'y' ? k[1] : 0, e.shiftKey ? 10 : 1); return; }
       if (!k || !map[k[0]]) return;
       e.preventDefault();
       const [el, sg] = map[k[0]], sign = typeof sg === 'function' ? sg() : sg, n = e.shiftKey ? 10 : 1;

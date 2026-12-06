@@ -45,6 +45,8 @@
       <h2>הנקודות</h2>
       <label class="ctl"><div class="row"><span>מרחק המקור מהראשית, $r'$</span><span class="val" id="rpVal"></span></div>
         <input id="rp" type="range" min="0.2" max="1.5" step="0.01" value="1"></label>
+      <label class="ctl"><div class="row"><span>הכיוון של $\mathbf{r}'$ (מציר $z$)</span><span class="val" id="tpVal"></span></div>
+        <input id="tp" type="range" min="-180" max="180" step="1" value="0"></label>
       <label class="ctl"><div class="row"><span>מרחק $P$ מהראשית, $r$</span><span class="val" id="rVal"></span></div>
         <input id="r" type="range" min="0.05" max="4" step="0.01" value="1.8"></label>
       <label class="ctl"><div class="row"><span>הזווית $\alpha$</span><span class="val" id="aVal"></span></div>
@@ -83,7 +85,7 @@
   <main class="stage" data-math>
     <div class="panel">
       <canvas id="map" class="plot"></canvas>
-      <div class="cap">הפוטנציאל $1/|\mathbf{r}-\mathbf{r}'|$ של מטען שהוזז מהראשית ל־$r'$. קווי שוויון הפוטנציאל: מדויקים (כהים) ושל סכום האיברים עד $N$ (אדומים). בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$, ואחר כך אפשר להמשיך בחצים במקלדת.</div>
+      <div class="cap">הפוטנציאל $1/|\mathbf{r}-\mathbf{r}'|$ של מטען שהוזז מהראשית ל־$r'$. קווי שוויון הפוטנציאל: מדויקים (כהים) ושל סכום האיברים עד $N$ (אדומים). בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$ (הנקודה הירוקה); אחר כך החצים במקלדת מזיזים את הנקודה שגררתם ימינה, שמאלה, למעלה ולמטה.</div>
     </div>
     <div class="panel">
       <canvas id="graph" class="plot"></canvas>
@@ -109,7 +111,8 @@
 
   <h2>מה רואים בסימולציה</h2>
   <p><b>מטען שהוזז מהראשית.</b> $1/|\mathbf{r}-\mathbf{r}'|$ הוא הפוטנציאל (עד קבוע) של מטען נקודתי שנמצא ב־$\mathbf{r}'$.
-  בציור $\mathbf{r}'$ על ציר $z$, ולכן $\alpha$ היא הזווית הקוטבית של $P$. כל איבר בטור הוא פוטנציאל של מטען או של מולטיפול שיושב בראשית:
+  בהתחלה $\mathbf{r}'$ על ציר $z$, ואז $\alpha$ היא הזווית הקוטבית של $P$. אפשר לגרור את $\mathbf{r}'$ לכל כיוון: הטור תלוי רק ב־$r$, ב־$r'$ ובזווית $\alpha$ ביניהם,
+  ולכן כל התמונה של הקווים מסתובבת יחד עם $\mathbf{r}'$, והפיתוח הוא תמיד סביב הכיוון שלו. כל איבר בטור הוא פוטנציאל של מטען או של מולטיפול שיושב בראשית:
   $n=0$ מטען נקודתי בראשית ($1/r$), $n=1$ דיפול ($\cos\alpha/r^2$), $n=2$ קוודרופול, וכן הלאה.
   עם $N=0$ הקווים האדומים הם מעגלים סביב הראשית; כל איבר נוסף מזיז אותם לעבר המעגלים המדויקים סביב המטען.</p>
   <p><b>היכן הטור מתכנס.</b> האיברים קטנים כמו $(r'/r)^n$ (כי $|P_n|\le1$), ולכן הטור מתכנס כש־$r\gt r'$, ומהר יותר ככל ש־$r'/r$ קטן.
@@ -134,7 +137,20 @@
   const PI = Math.PI;
   const $ = id => document.getElementById(id);
   // P is at distance r from the origin, at angle α from r′ (which is on the z axis); side = which side of the axis P is drawn on
-  const S = { rp: 1, r: 1.8, a: 40 * PI / 180, side: 1, N: 2, view: 2.6, n: 8, gmode: 'sum' };
+  const S = { rp: 1, tp: 0, r: 1.8, a: 40 * PI / 180, side: 1, px: 0, pz: 0, N: 2, view: 2.6, n: 8, gmode: 'sum' };
+  // r′ points at angle tp from the z axis (toward +x); P is kept as a point (px, pz) of the plane, and r, α (from r′) and
+  // the side of r′ it is on follow from it. Moving r′ leaves P where it is.
+  const fromP = () => {
+    const r = Math.hypot(S.px, S.pz), ux = Math.sin(S.tp), uz = Math.cos(S.tp);
+    S.r = r; if (r < 1e-9) return;
+    S.a = Math.acos(Math.max(-1, Math.min(1, (S.px * ux + S.pz * uz) / r)));
+    const cr = S.px * uz - S.pz * ux; if (Math.abs(cr) > 1e-9) S.side = cr < 0 ? -1 : 1;
+  };
+  const toP = () => {
+    const ux = Math.sin(S.tp), uz = Math.cos(S.tp), ca = Math.cos(S.a), sa = S.side * Math.sin(S.a);
+    S.px = S.r * (ca * ux + sa * uz); S.pz = S.r * (ca * uz - sa * ux);
+  };
+  toP();
   const NMAX = 20;
 
   /* ---------- math ---------- */
@@ -148,9 +164,9 @@
   // the terms (r′/r)^n P_n(x) / r, n = 0..n
   const terms = (r, x, rp, n) => { const t = rp / r; return legendre(n, x).map((p, k) => t ** k * p / r); };
   // partial sum to n = N at a point (x, z) of the plane (r′ on the z axis): used for the contour map
-  function partial(xx, zz, rp, N) {
+  function partial(xx, zz, rp, N, tp = 0) {
     const r = Math.hypot(xx, zz); if (r < 1e-9) return NaN;
-    const x = zz / r, t = rp / r;
+    const x = (xx * Math.sin(tp) + zz * Math.cos(tp)) / r, t = rp / r;   // x = cos α, α measured from r′
     let p0 = 1, p1 = x, sum = 1, tn = 1;
     if (N >= 1) { tn = t; sum += tn * p1; }
     for (let k = 1; k < N; k++) { const p2 = ((2 * k + 1) * x * p1 - k * p0) / (k + 1); p0 = p1; p1 = p2; tn *= t; sum += tn * p2; }
@@ -180,12 +196,12 @@
   // contours of the partial sum, levels V_k = k V0 (k = 1..n), marching squares on a grid over the view
   const contourCache = {};
   function contours(w, h, sc, V0, n) {
-    const key = [w, h, sc.toFixed(3), V0.toFixed(5), n, S.rp, S.N].join();
+    const key = [w, h, sc.toFixed(3), V0.toFixed(5), n, S.rp, S.tp, S.N].join();
     if (contourCache[key]) return contourCache[key];
     const cell = 2.5, I = Math.ceil(w / cell), J = Math.ceil(h / cell);
     const X0 = -w / 2 / sc, Z0 = h / 2 / sc, d = cell / sc;
     const G = new Float64Array((I + 1) * (J + 1));
-    for (let i = 0; i <= I; i++) for (let j = 0; j <= J; j++) G[i * (J + 1) + j] = partial(X0 + i * d, Z0 - j * d, S.rp, S.N);
+    for (let i = 0; i <= I; i++) for (let j = 0; j <= J; j++) G[i * (J + 1) + j] = partial(X0 + i * d, Z0 - j * d, S.rp, S.N, S.tp);
     const out = [];
     for (let i = 0; i < I; i++) for (let j = 0; j < J; j++) {
       const A0 = G[i * (J + 1) + j], B0 = G[(i + 1) * (J + 1) + j], C0 = G[(i + 1) * (J + 1) + j + 1], D0 = G[i * (J + 1) + j + 1];
@@ -229,31 +245,34 @@
     ctx.fillStyle = c.accent; ctx.globalAlpha = 0.07; ctx.beginPath(); ctx.arc(X(0), Y(0), S.rp * sc, 0, 2 * PI); ctx.fill(); ctx.globalAlpha = 1;
     ctx.strokeStyle = c.accent; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(X(0), Y(0), S.rp * sc, 0, 2 * PI); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = c.accent; ctx.font = '15px ' + c.font; ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    ctx.fillText('הטור מתבדר', X(0), Y(-S.rp * 0.55)); ctx.direction = 'ltr';
+    ctx.fillText('הטור מתבדר', X(-0.55 * S.rp * Math.sin(S.tp)), Y(-0.55 * S.rp * Math.cos(S.tp))); ctx.direction = 'ltr';
+    const qx = S.rp * Math.sin(S.tp), qz = S.rp * Math.cos(S.tp);   // r′
 
     // equipotentials: V_k = k V0, the outermost one just beyond the view's corner
     const V0 = 1 / (1.45 * S.view * Math.max(w, h) / Math.min(w, h));
     const showEx = $('showEx').checked, showSum = $('showSum').checked;
     ctx.strokeStyle = c.curve; ctx.lineWidth = 1.5;
-    if (showEx) for (let k = 1; k <= S.n; k++) { const R = 1 / (k * V0); ctx.beginPath(); ctx.arc(X(0), Y(S.rp), R * sc, 0, 2 * PI); ctx.stroke(); }
+    if (showEx) for (let k = 1; k <= S.n; k++) { const R = 1 / (k * V0); ctx.beginPath(); ctx.arc(X(qx), Y(qz), R * sc, 0, 2 * PI); ctx.stroke(); }
     const seg = showSum ? contours(w, h, sc, V0, S.n) : [];
     ctx.strokeStyle = c.accent; ctx.lineWidth = 1.8; ctx.beginPath();
     for (let q = 0; q < seg.length; q += 4) { ctx.moveTo(seg[q], seg[q + 1]); ctx.lineTo(seg[q + 2], seg[q + 3]); }
     ctx.stroke();
 
     // the vectors: r′ (green), r (ink), r − r′ (muted), and the angle α
-    const px = X(S.side * S.r * Math.sin(S.a)), pz = Y(S.r * Math.cos(S.a)), sx = X(0), sz = Y(S.rp);
+    const px = X(S.px), pz = Y(S.pz), sx = X(qx), sz = Y(qz);
     ctx.lineWidth = 2.2; ctx.strokeStyle = ctx.fillStyle = c.curve3; Sim.arrow(ctx, X(0), Y(0), sx, sz, 11);
     ctx.strokeStyle = ctx.fillStyle = c.ink; Sim.arrow(ctx, X(0), Y(0), px, pz, 11);
     ctx.lineWidth = 1.5; ctx.strokeStyle = ctx.fillStyle = c.muted; if (Math.hypot(px - sx, pz - sz) > 16) Sim.arrow(ctx, sx, sz, px, pz, 9);
     const ra = Math.min(0.32 * S.r, 0.45 * S.rp, 0.5) * sc;
     if (S.a > 0.02 && ra > 8) {
-      ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 1.3; ctx.beginPath();
-      if (S.side > 0) ctx.arc(X(0), Y(0), ra, -PI / 2, -PI / 2 + S.a); else ctx.arc(X(0), Y(0), ra, -PI / 2 - S.a, -PI / 2);
-      ctx.stroke();
-      const m = S.a / 2; Sim.rich(ctx, 'α', X(0) + S.side * (ra + 10) * Math.sin(m), Y(0) - (ra + 10) * Math.cos(m), { size: 18, align: 'center', baseline: 'middle' });
+      // the arc from r′ to r (screen angles: y grows downward), the short way round
+      const f1 = Math.atan2(-qz, qx), f2 = Math.atan2(-S.pz, S.px);
+      let d = f2 - f1; while (d > PI) d -= 2 * PI; while (d <= -PI) d += 2 * PI;
+      ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(X(0), Y(0), ra, f1, f1 + d, d < 0); ctx.stroke();
+      const m = f1 + d / 2; Sim.rich(ctx, 'α', X(0) + (ra + 10) * Math.cos(m), Y(0) + (ra + 10) * Math.sin(m), { size: 18, align: 'center', baseline: 'middle' });
     }
-    ctx.fillStyle = c.curve3; Sim.rich(ctx, 'r′', sx - S.side * 10, sz - 4, { size: 18, align: S.side > 0 ? 'right' : 'left' });
+    // r′'s name on the side away from P
+    ctx.fillStyle = c.curve3; Sim.rich(ctx, 'r′', sx - S.side * 16 * Math.cos(S.tp), sz - S.side * 16 * Math.sin(S.tp), { size: 18, align: 'center', baseline: 'middle' });
     // the charge at r′ and P
     ctx.fillStyle = c.curve3; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sz, 6, 0, 2 * PI); ctx.fill(); ctx.stroke();
     ctx.fillStyle = c.accent; ctx.beginPath(); ctx.arc(px, pz, 6, 0, 2 * PI); ctx.fill(); ctx.stroke();
@@ -265,7 +284,7 @@
     // keep the legend off P, the source and the curves (pick the emptiest corner)
     const avoid = [[px, pz], [px, pz - 14], [sx, sz]];
     for (let q = 0; q < seg.length; q += 16) avoid.push([seg[q], seg[q + 1]]);
-    if (showEx) for (let k = 1; k <= S.n; k++) { const R = sc / (k * V0); for (let i = 0; i < 48; i++) avoid.push([X(0) + R * Math.cos(i * PI / 24), Y(S.rp) + R * Math.sin(i * PI / 24)]); }
+    if (showEx) for (let k = 1; k <= S.n; k++) { const R = sc / (k * V0); for (let i = 0; i < 48; i++) avoid.push([X(qx) + R * Math.cos(i * PI / 24), Y(qz) + R * Math.sin(i * PI / 24)]); }
     const items = [];
     if (showEx) items.push({ color: c.curve, math: '1/|r - r′|' });
     if (showSum) items.push({ color: c.accent, text: 'סכום האיברים עד N' });
@@ -331,7 +350,7 @@
 
   function readouts() {
     const x = Math.cos(S.a), E = exact(S.r, x, S.rp), T = terms(S.r, x, S.rp, S.N), sum = T.reduce((s, v) => s + v, 0), t = S.rp / S.r;
-    $('rpVal').textContent = S.rp.toFixed(2); $('rVal').textContent = S.r.toFixed(2); $('aVal').textContent = Math.round(S.a * 180 / PI) + '°';
+    $('rpVal').textContent = S.rp.toFixed(2); $('rVal').textContent = S.r.toFixed(2); $('aVal').textContent = Math.round(S.a * 180 / PI) + '°'; $('tpVal').textContent = Math.round(S.tp * 180 / PI) + '°';
     $('NVal').textContent = S.N; $('viewVal').textContent = '±' + (Math.round(S.view * 10) / 10); $('nVal').textContent = S.n;
     $('rT').textContent = Sim.fmt(t, 4); $('rEx').textContent = Sim.fmt(E, 5); $('rS').textContent = Sim.fmt(sum, 5);
     const err = Math.abs(sum - E) / E; $('rErr').textContent = err < 1e-15 ? '< 10⁻¹⁵' : Sim.fmt(err, 3);
@@ -341,9 +360,11 @@
   }
 
   const redraw = Sim.redrawOn(() => { readouts(); drawMap(); if (S.gmode === 'sum') drawGraph(); else markTable(); }, [map, graph]);
-  $('rp').addEventListener('input', e => { S.rp = +e.target.value; redraw(); });
-  $('r').addEventListener('input', e => { S.r = +e.target.value; redraw(); });
-  $('a').addEventListener('input', e => { S.a = +e.target.value * PI / 180; redraw(); });
+  $('rp').addEventListener('input', e => { S.rp = +e.target.value; fromP(); syncSliders(); redraw(); });
+  $('tp').addEventListener('input', e => { S.tp = +e.target.value * PI / 180; fromP(); syncSliders(); redraw(); });
+  $('r').addEventListener('input', e => { S.r = +e.target.value; toP(); redraw(); });
+  $('a').addEventListener('input', e => { S.a = +e.target.value * PI / 180; toP(); redraw(); });
+  const syncSliders = () => { $('r').value = S.r; $('a').value = Math.round(S.a * 180 / PI); $('rp').value = S.rp; $('tp').value = Math.round(S.tp * 180 / PI); };
   $('N').addEventListener('input', e => { S.N = +e.target.value; redraw(); });
   $('view').addEventListener('input', e => { S.view = +e.target.value; redraw(); });
   $('nLines').addEventListener('input', e => { S.n = +e.target.value; redraw(); });
@@ -363,23 +384,33 @@
     S.view = Math.max(1.5, Math.min(6, v)); $('view').value = S.view; redraw();
   }, { passive: false });
 
-  // drag P anywhere: r and α follow (α is measured from r′, on either side of the axis)
-  let dragging = false;
-  const setFromPointer = e => {
-    if (!geo) return;
-    const b = map.getBoundingClientRect(), x = (e.clientX - b.left - geo.cx) / geo.sc, z = (geo.cy - (e.clientY - b.top)) / geo.sc;
-    S.r = Math.round(Math.max(0.05, Math.min(4, Math.hypot(x, z))) * 100) / 100;
-    S.a = Math.round(Math.atan2(Math.abs(x), z) * 180 / PI) * PI / 180; if (Math.abs(x) > 1e-6) S.side = x < 0 ? -1 : 1;
-    $('r').value = S.r; $('a').value = Math.round(S.a * 180 / PI); redraw();
+  // drag P or the source r′ anywhere; the arrow keys then move the one dragged last right/left/up/down
+  let dragging = null, target = 'P';
+  const placeSrc = (x, z) => {
+    S.rp = Math.round(Math.max(0.2, Math.min(1.5, Math.hypot(x, z))) * 100) / 100;
+    if (Math.hypot(x, z) > 1e-6) S.tp = Math.round(Math.atan2(x, z) * 180 / PI) * PI / 180;
   };
-  map.addEventListener('pointerdown', e => { dragging = true; map.setPointerCapture(e.pointerId); setFromPointer(e); });
-  map.addEventListener('pointermove', e => { if (dragging) setFromPointer(e); });
+  const placeP = (x, z) => {
+    const r = Math.hypot(x, z), k = r > 4 ? 4 / r : r < 0.05 ? 0.05 / Math.max(r, 1e-9) : 1;
+    S.px = Math.round(x * k * 100) / 100; S.pz = Math.round(z * k * 100) / 100;
+  };
+  const place = (x, z) => { if (target === 'src') placeSrc(x, z); else placeP(x, z); fromP(); syncSliders(); redraw(); };
+  const toPlane = e => { const b = map.getBoundingClientRect(); return [(e.clientX - b.left - geo.cx) / geo.sc, (geo.cy - (e.clientY - b.top)) / geo.sc]; };
+  map.addEventListener('pointerdown', e => {
+    if (!geo) return;
+    const [x, z] = toPlane(e), dq = Math.hypot(x - S.rp * Math.sin(S.tp), z - S.rp * Math.cos(S.tp)) * geo.sc, dp = Math.hypot(x - S.px, z - S.pz) * geo.sc;
+    target = dq < 16 && dq < dp ? 'src' : 'P'; dragging = true; map.setPointerCapture(e.pointerId); place(x, z);
+  });
+  map.addEventListener('pointermove', e => { if (dragging) place(...toPlane(e)); });
   map.addEventListener('pointerup', () => { dragging = false; });
   map.addEventListener('pointercancel', () => { dragging = false; });
-  // arrow keys after a drag: ←/→ turn P about the origin (α), ↑/↓ move it out and in (r)
-  Sim.arrowKeys(map, { x: [$('a'), () => S.side], y: [$('r'), 1] });
+  Sim.arrowKeys(map, (dx, dz, n) => {
+    const st = 0.02 * n;
+    if (target === 'src') place(S.rp * Math.sin(S.tp) + dx * st, S.rp * Math.cos(S.tp) + dz * st);
+    else place(S.px + dx * st, S.pz + dz * st);
+  });
 
-  window.legendreSim = { legendre, exact, terms, partial, ck, cell };
+  window.legendreSim = { legendre, exact, terms, partial, ck, cell, S, fromP, toP };
 })();
 </script>
 </body>

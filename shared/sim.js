@@ -92,7 +92,8 @@
     });
     const small = font.replace(/(\d+)px/, (m, n) => Math.round(n * 0.72) + 'px');
     // a word as a sub/superscript (B_{out}, E_{dip}) is a label, not a product of variables: upright, like \mathrm
-    const smallWord = small.replace(/\bitalic\s+/, '');
+    // (KaTeX_Math only has italic letters, so the upright face is KaTeX_Main)
+    const smallWord = small.replace(/\bitalic\s+/, '').replace('KaTeX_Math', 'KaTeX_Main');
     parts.forEach(p => { if (p.k && /^[A-Za-z]{2,}$/.test(p.t)) p.word = true; });
     const fontOf = p => !p.k ? font : p.word ? smallWord : small;
     let width = 0;
@@ -181,6 +182,8 @@
     if (window.ResizeObserver) { const ro = new ResizeObserver(run); els.forEach(e => ro.observe(e)); }
     window.addEventListener('resize', run);
     themeListeners.push(run);
+    // fonts (KaTeX, Heebo) may arrive after the first drawing: draw again when they do
+    if (document.fonts) { document.fonts.ready.then(run); document.fonts.addEventListener('loadingdone', run); }
     run();
     return run;
   }

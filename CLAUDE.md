@@ -100,7 +100,8 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - `[hidden]` is forced to `display:none` in site.css (classes like `.ctl` set display and beat it otherwise).
 - `Sim.rich` must set its own textAlign (it inherited 'right' and shifted titles).
 - In HTML, write < and > in formulas as \lt and \gt (a raw `r<R` opens a tag and breaks the whole formula).
-- Word subscripts are upright (B_out, not italic): `Sim.rich` does it for any sub/superscript of 2+ letters.
+- Word subscripts are upright (B_out, not italic): `Sim.rich` does it for any sub/superscript of 2+ letters,
+  in KaTeX_Main (KaTeX_Math has italic letters only, so dropping "italic" is not enough). Pages redraw when fonts load.
 - Unit vectors on a canvas: draw the hat by hand (the combining ^ in n̂ lands in the wrong place).
 - Hebrew text on a canvas: set `ctx.direction = 'rtl'` for it (back to 'ltr' after) and wrap numbers in it in U+2066…U+2069.
 - KaTeX inside RTL: `.katex { direction: ltr }`; use \mathrm{} not \text{} for word subscripts.

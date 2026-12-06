@@ -93,6 +93,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
   symmetry (lines in a mirror plane stay in it), closure of field lines, and timing of heavy computations.
 
 ### Pitfalls met
+- `[hidden]` is forced to `display:none` in site.css (classes like `.ctl` set display and beat it otherwise).
 - `Sim.rich` must set its own textAlign (it inherited 'right' and shifted titles).
 - KaTeX inside RTL: `.katex { direction: ltr }`; use \mathrm{} not \text{} for word subscripts.
 - The browser pane shows file:// pages as static snapshots: check through `python -m http.server 8765`;
@@ -100,5 +101,5 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 
 ## Next steps
 1. Remaining magnetostatics examples, in lecture order (ask Guy which first): Ampère thick wire,
-   rotating charged shell (tilted axis), rotating shell about z (A and uniform B inside), rotating solid ball (m = ωQR²/5).
-   Done: the cube (Biot–Savart) and the square loop (multipole example).
+   rotating shell about z (A and uniform B inside), rotating solid ball (m = ωQR²/5).
+   Done: the cube (Biot–Savart), the rotating shell with a tilted axis (A on the z axis), the square loop (multipole).

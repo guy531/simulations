@@ -200,10 +200,10 @@
     ctx.lineWidth = 1; ctx.strokeStyle = c.grid;
     for (let v = -Math.floor(w / 2 / sc / step) * step; X(v) <= w; v += step) { ctx.beginPath(); ctx.moveTo(Math.round(X(v)) + .5, 0); ctx.lineTo(Math.round(X(v)) + .5, h); ctx.stroke(); }
     for (let v = -Math.floor(h / 2 / sc / step) * step; Y(v) >= 0; v += step) { ctx.beginPath(); ctx.moveTo(0, Math.round(Y(v)) + .5); ctx.lineTo(w, Math.round(Y(v)) + .5); ctx.stroke(); }
-    ctx.fillStyle = c.muted; ctx.font = '12px ' + c.mono; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    for (let v = step; X(v) < w - 20; v += step) { ctx.fillText(Sim.fmt(v), X(v), h - 3); ctx.fillText(Sim.fmt(-v), X(-v), h - 3); }
+    ctx.fillStyle = c.muted; ctx.font = '16px ' + c.mono; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    for (let v = step; X(v) < w - 20; v += step) { ctx.fillText(Sim.fmt(v), X(v), h - 4); ctx.fillText(Sim.fmt(-v), X(-v), h - 4); }
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    for (let v = step; Y(v) > 14; v += step) { ctx.fillText(Sim.fmt(v), 4, Y(v)); ctx.fillText(Sim.fmt(-v), 4, Y(-v)); }
+    for (let v = step; Y(v) > 18; v += step) { ctx.fillText(Sim.fmt(v), 5, Y(v)); ctx.fillText(Sim.fmt(-v), 5, Y(-v)); }
 
     // axes
     ctx.strokeStyle = c.muted; ctx.setLineDash([4, 4]);
@@ -211,8 +211,8 @@
     ctx.beginPath(); ctx.moveTo(0, Y(0) + .5); ctx.lineTo(w, Y(0) + .5); ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle = c.ink;
-    Sim.rich(ctx, 'z/a', X(0) + 8, 16, { size: 15 });
-    Sim.rich(ctx, 'x/a', w - 30, Y(0) - 8, { size: 15 });
+    Sim.rich(ctx, 'z/a', X(0) + 8, 20, { size: 19 });
+    Sim.rich(ctx, 'x/a', w - 36, Y(0) - 9, { size: 19 });
 
     // dipole lines (dashed): r = C sin²θ, C = where the loop's line crosses the plane outside the loop
     if ($('showDip').checked) {

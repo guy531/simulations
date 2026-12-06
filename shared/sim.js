@@ -112,33 +112,45 @@
     ctx.closePath(); ctx.fill();
   }
 
-  /* Axes with grid. o = {xmin,xmax,ymin,ymax,xlog,ylog,xlabel,ylabel}. Returns {X, Y, box}. */
+  /* Axes with grid. o = {xmin,xmax,ymin,ymax,xlog,ylog,xlabel,ylabel}. Returns {X, Y, box}.
+     Sizes: tick numbers TICK px, axis titles TITLE px. The y title is centred on the plot's height and in the
+     strip between the canvas edge and the tick numbers. */
+  const TICK = 16, TITLE = 19;
   function axes(ctx, w, h, o) {
-    const c = colors(), FS = 14;
-    const box = { l: 58, r: w - 14, t: 14, b: h - 42 };
+    const c = colors();
+    const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+    const pow = v => { const e = Math.round(Math.log10(v)); return e >= -2 && e <= 3 ? fmt(v) : '10' + String(e).split('').map(ch => SUP[ch]).join(''); };
+    const label = (v, log) => log ? pow(v) : fmt(v);
     const tx = v => o.xlog ? Math.log10(v) : v, ty = v => o.ylog ? Math.log10(v) : v;
     const x0 = tx(o.xmin), x1 = tx(o.xmax), y0 = ty(o.ymin), y1 = ty(o.ymax);
+    const logTicks = (a, b) => { const out = []; for (let e = Math.ceil(a - 1e-9); e <= b + 1e-9; e++) out.push(Math.pow(10, e)); return out; };
+    // y ticks first: the left margin depends on how wide their numbers are
+    const top = 12, bottom = h - (TICK + 8 + TITLE + 10);
+    const yt = o.ylog ? logTicks(y0, y1) : ticks(o.ymin, o.ymax, Math.max(3, Math.floor((bottom - top) / 50)));
+    ctx.save();
+    ctx.font = TICK + 'px ' + c.mono;
+    const yw = Math.max(...yt.map(v => ctx.measureText(label(v, o.ylog)).width));
+    const titleStrip = o.ylabel ? TITLE + 12 : 6;
+    const box = { l: Math.ceil(titleStrip + yw + 8), r: w - 16, t: top, b: bottom };
     const X = v => box.l + (tx(v) - x0) / (x1 - x0) * (box.r - box.l);
     const Y = v => box.b - (ty(v) - y0) / (y1 - y0) * (box.b - box.t);
-    const logTicks = (a, b) => { const out = []; for (let e = Math.ceil(a - 1e-9); e <= b + 1e-9; e++) out.push(Math.pow(10, e)); return out; };
-    const xt = o.xlog ? logTicks(x0, x1) : ticks(o.xmin, o.xmax, Math.max(3, Math.floor((box.r - box.l) / 70)));
-    const yt = o.ylog ? logTicks(y0, y1) : ticks(o.ymin, o.ymax, Math.max(3, Math.floor((box.b - box.t) / 45)));
+    const xt = o.xlog ? logTicks(x0, x1) : ticks(o.xmin, o.xmax, Math.max(3, Math.floor((box.r - box.l) / 80)));
 
-    ctx.save();
     ctx.lineWidth = 1; ctx.strokeStyle = c.grid;
     xt.forEach(v => { const x = Math.round(X(v)) + .5; ctx.beginPath(); ctx.moveTo(x, box.t); ctx.lineTo(x, box.b); ctx.stroke(); });
     yt.forEach(v => { const y = Math.round(Y(v)) + .5; ctx.beginPath(); ctx.moveTo(box.l, y); ctx.lineTo(box.r, y); ctx.stroke(); });
     ctx.strokeStyle = c.muted; ctx.strokeRect(box.l + .5, box.t + .5, box.r - box.l, box.b - box.t);
-    ctx.fillStyle = c.muted; ctx.font = FS - 1 + 'px ' + c.mono;
+    ctx.fillStyle = c.muted;
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
-    const pow = v => { const e = Math.round(Math.log10(v)); return e >= -2 && e <= 3 ? fmt(v) : '10' + String(e).split('').map(ch => SUP[ch]).join(''); };
-    xt.forEach(v => ctx.fillText(o.xlog ? pow(v) : fmt(v), X(v), box.b + 5));
+    xt.forEach(v => ctx.fillText(label(v, o.xlog), X(v), box.b + 6));
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-    yt.forEach(v => ctx.fillText(o.ylog ? pow(v) : fmt(v), box.l - 6, Y(v)));
+    yt.forEach(v => ctx.fillText(label(v, o.ylog), box.l - 7, Y(v)));
     ctx.fillStyle = c.ink;
-    if (o.xlabel) rich(ctx, o.xlabel, (box.l + box.r) / 2, h - 6, { align: 'center', size: FS + 1 });
-    if (o.ylabel) { ctx.translate(15, (box.t + box.b) / 2); ctx.rotate(-Math.PI / 2); rich(ctx, o.ylabel, 0, 0, { align: 'center', size: FS + 1 }); }
+    if (o.xlabel) rich(ctx, o.xlabel, (box.l + box.r) / 2, h - 8, { align: 'center', size: TITLE });
+    if (o.ylabel) {
+      ctx.translate(titleStrip / 2 + 1, (box.t + box.b) / 2); ctx.rotate(-Math.PI / 2);
+      rich(ctx, o.ylabel, 0, 0, { align: 'center', size: TITLE, baseline: 'middle' });
+    }
     ctx.restore();
     return { X, Y, box };
   }

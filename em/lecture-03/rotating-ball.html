@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>כדור מלא טעון מסתובב: מומנט הדיפול המגנטי</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .readout td.h { color: var(--muted); font-size: 13px; padding-top: 4px; }
+  #play { width: 100%; margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#em">אלקטרומגנטיות אנליטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 3: מגנטוסטטיקה</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>כדור מלא טעון מסתובב: מומנט הדיפול המגנטי</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side">
+    <section class="card">
+      <h2>טבעת אחת</h2>
+      <label class="ctl"><div class="row"><span>גובה הפרוסה <i>z</i></span><span class="val" id="zVal"></span></div>
+        <input id="z" type="range" min="-1" max="1" step="0.01" value="0.45"></label>
+      <label class="ctl"><div class="row"><span>רדיוס הטבעת <i>ρ</i></span><span class="val" id="rhoVal"></span></div>
+        <input id="rho" type="range" min="0" max="1" step="0.01" value="0.6"></label>
+    </section>
+    <section class="card">
+      <h2>בניית הכדור מפרוסות</h2>
+      <label class="ctl"><div class="row"><span>בנוי עד הגובה</span><span class="val" id="zfVal"></span></div>
+        <input id="zf" type="range" min="-1" max="1" step="0.01" value="0.3"></label>
+      <button class="btn" id="play">▶ בנו את הכדור</button>
+    </section>
+    <section class="card">
+      <h2>תצוגה</h2>
+      <div class="seg" role="radiogroup" aria-label="הגרף">
+        <label><input type="radio" name="gmode" value="z" checked>הגרף לפי <i>z</i></label>
+        <label><input type="radio" name="gmode" value="rho">הגרף לפי <i>ρ</i></label>
+      </div>
+      <label class="ctl"><div class="row"><span>גודל התצוגה</span><span class="val" id="viewVal"></span></div>
+        <input id="view" type="range" min="1.3" max="6" step="0.1" value="1.6"></label>
+      <label class="check"><input type="checkbox" id="showB"> קווי השדה <b>B</b> (תוספת)</label>
+      <label class="ctl" id="nCtl" hidden><div class="row"><span>מספר קווי השדה</span><span class="val" id="nVal"></span></div>
+        <input id="nLines" type="range" min="2" max="20" step="1" value="8"></label>
+    </section>
+    <section class="card">
+      <h2>מדידות</h2>
+      <table class="readout">
+        <tr><td>טבעת: <bdi dir="ltr">dm/(dρ dz)</bdi></td><td id="rRing"></td></tr>
+        <tr><td>פרוסה: <bdi dir="ltr">dm/dz</bdi></td><td id="rSlice"></td></tr>
+        <tr><td><i>m</i> של החלק הבנוי</td><td id="rBuilt"></td></tr>
+        <tr><td>כל הכדור: <bdi dir="ltr">ωQR²/5</bdi></td><td id="rTot"></td></tr>
+        <tr><td>כל הכדור, סכימה על תאי נפח</td><td id="rNum"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px"><i>m</i> ביחידות של <bdi dir="ltr">ωQR²</bdi>, אורכים ביחידות של <i>R</i>.</div>
+    </section>
+  </aside>
+
+  <main class="stage">
+    <div class="panel">
+      <div class="canvas-wrap">
+        <canvas id="map" class="plot"></canvas>
+        <button class="btn overlay" id="mode3d" aria-pressed="false">תצוגה תלת־ממדית</button>
+      </div>
+      <div class="cap" id="capXZ">חתך במישור <i>xz</i>. הפס הירוק הוא הפרוסה בגובה <i>z</i>, והטבעת ברדיוס <i>ρ</i> חותכת את הדף ב־⊗ (המטען נכנס לדף) וב־⊙ (יוצא). החלק הצבוע הוא מה שנבנה עד כה. גררו את הטבעת בציור.</div>
+      <div class="cap" id="cap3D" hidden>הכדור מסתובב סביב <i>z</i>. הדיסקה הירוקה היא הפרוסה, והטבעת המודגשת עליה נושאת זרם <bdi dir="ltr">dI</bdi>. גררו כדי לסובב, וגלגלת העכבר משנה את גודל התצוגה.</div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap" id="capZ">התרומה של כל פרוסה ל־<i>m</i>. השטח הצבוע הוא <i>m</i> של החלק הבנוי, והשטח כולו הוא <bdi dir="ltr">ωQR²/5</bdi>.</div>
+      <div class="cap" id="capRho" hidden>בתוך הפרוסה: התרומה של כל טבעת גדלה כמו <bdi dir="ltr">ρ³</bdi>, והשטח מתחת לעקומה הוא <bdi dir="ltr">dm/dz</bdi> של הפרוסה.</div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>הבעיה</h2>
+  <p>כדור מלא ברדיוס $R$, טעון באופן אחיד במטען $Q$, מסתובב סביב ציר $z$ במהירות זוויתית $\omega$. חשבו את מומנט הדיפול המגנטי שלו.</p>
+
+  <h2>הפתרון בהרצאה</h2>
+  <p>צפיפות המטען היא $\rho_Q=Q/(\tfrac{4\pi}{3}R^3)$. נחלק את הכדור לטבעות דקות סביב ציר $z$.
+  טבעת ברדיוס $\rho$ (המרחק מציר $z$) מקיפה שטח $\pi\rho^2$, והמטען שלה, $\rho_Q\,\mathrm{d}V$, מסתובב פעם אחת בכל זמן מחזור $2\pi/\omega$,
+  ולכן הזרם בה הוא $\mathrm{d}I=\rho_Q\,\mathrm{d}V/(2\pi/\omega)$. מומנט הדיפול המגנטי של כל טבעת ידוע, $\mathrm{d}\mathbf{m}=\pi\rho^2\,\mathrm{d}I\,\hat{\mathbf{z}}$, ולכן
+  $$\mathbf{m}=\hat{\mathbf{z}}\int\pi\rho^2\,\frac{\rho_Q\,\mathrm{d}V}{2\pi/\omega},\qquad \mathrm{d}V=\rho\,\mathrm{d}\rho\,\mathrm{d}z\,\mathrm{d}\varphi .$$
+  רדיוס הטבעות בגובה $z$ הוא לכל היותר $\sqrt{R^2-z^2}$, ולכן
+  $$\mathbf{m}=\hat{\mathbf{z}}\int_0^{2\pi}\!\mathrm{d}\varphi\int_{-R}^{R}\!\mathrm{d}z\int_0^{\sqrt{R^2-z^2}}\!\mathrm{d}\rho\;\pi\rho^2\,\frac{\rho_Q\omega}{2\pi}\,\rho
+   =\frac{\pi\omega\rho_Q}{4}\,\hat{\mathbf{z}}\int_{-R}^{R}(R^2-z^2)^2\,\mathrm{d}z=\frac{\pi\omega\rho_Q}{4}\cdot\frac{16}{15}R^5\,\hat{\mathbf{z}} ,$$
+  ועם $\rho_Q=3Q/4\pi R^3$:
+  $$\boxed{\mathbf{m}=\tfrac{1}{5}\,\omega QR^2\,\hat{\mathbf{z}}}$$</p>
+  <p>דרך אחרת (יותר מסובכת) היא לחשב את הפוטנציאל הווקטורי של הכדור המסתובב כסכום של קליפות מסתובבות (לפי התרגיל על קליפה כדורית מסתובבת). מחוץ לכדור מקבלים
+  $$\mathbf{A}=\frac{\mu_0\omega QR^2}{20\pi}\,\frac{\sin\theta}{r^2}\,\hat{\boldsymbol{\varphi}}=\frac{\mu_0}{4\pi}\,\frac{\mathbf{m}\times\hat{\mathbf{r}}}{r^2}
+   \quad\Rightarrow\quad\mathbf{m}=\tfrac{1}{5}\,\omega QR^2\,\hat{\mathbf{z}},$$
+  כלומר, מחוץ לכדור הפוטנציאל הווקטורי הוא בדיוק הפוטנציאל של דיפול מגנטי.</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p>שני האינטגרלים של הפתרון מופיעים בגרף. לפי $\rho$: בתוך פרוסה אחת התרומה של טבעת היא
+  $\dfrac{\mathrm{d}m}{\mathrm{d}\rho\,\mathrm{d}z}=\pi\rho_Q\omega\,\rho^3$, כי גם הזרם גדל עם $\rho$ (יותר מטען, באותו זמן מחזור) וגם השטח $\pi\rho^2$.
+  לכן הטבעות החיצוניות שולטות. לפי $z$: הפרוסה בגובה $z$ תורמת $\dfrac{\mathrm{d}m}{\mathrm{d}z}=\dfrac{\pi\omega\rho_Q}{4}(R^2-z^2)^2=\dfrac{3\omega Q}{16R^3}(R^2-z^2)^2$,
+  והפרוסות ליד הקטבים כמעט לא תורמות. כשבונים את הכדור מלמטה למעלה, $m$ של החלק הבנוי הוא
+  $$m(z_f)=\frac{3\omega QR^2}{16}\left[\zeta-\tfrac{2}{3}\zeta^3+\tfrac{1}{5}\zeta^5+\tfrac{8}{15}\right],\qquad \zeta=z_f/R,$$
+  וב־$z_f=R$ הוא מגיע ל־$\tfrac15\omega QR^2$.</p>
+  <p>הבדיקה: $m$ מחושב גם בלי טבעות בכלל, כסכום על תאי נפח קטנים של $\tfrac12\,\mathbf{r}\times(\rho_Q\mathbf{v})$ עם $\mathbf{v}=\boldsymbol{\omega}\times\mathbf{r}$, כלומר
+  $m_z=\tfrac12\rho_Q\omega\int(x^2+y^2)\,\mathrm{d}V$.</p>
+
+  <h2>השדה של הכדור (תוספת)</h2>
+  <p>סכום הקליפות נותן גם את הפוטנציאל בפנים: קליפה ברדיוס $r'$ עם $\sigma=\rho_Q\,\mathrm{d}r'$ תורמת $\tfrac13\mu_0\sigma\omega r'\,r\sin\theta$ אם $r\lt r'$ ו־$\tfrac13\mu_0\sigma\omega r'^4\sin\theta/r^2$ אם $r\gt r'$. לכן
+  $$A_\varphi=\frac{\mu_0\omega Q}{4\pi R}\,\sin\theta\times\begin{cases}\dfrac{r}{2R}-\dfrac{3r^3}{10R^3}, & r\lt R\\[2ex] \dfrac{R^2}{5r^2}, & r\gt R .\end{cases}$$
+  קווי השדה הם קווי הגובה של $sA_\varphi$ (עם $s=r\sin\theta$), והם מצוירים בהפרשי שטף שווים.
+  בפנים השדה אינו אחיד: במרכז $B=\mu_0\omega Q/4\pi R$, ובמישור המשווה $B_z$ מתאפס על המעגל $s=\sqrt{5/6}\,R\approx0.913R$.
+  סביב המעגל הזה יש קווי שדה סגורים שלא יוצאים מהכדור. בחוץ השדה הוא בדיוק שדה הדיפול.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>בגרף לפי $\rho$: איזה חלק מ־$\mathrm{d}m/\mathrm{d}z$ של הפרוסה בא מהחצי החיצוני של הטבעות, $\rho\gt\rho_{\max}/2$? (רמז: $1-2^{-4}$.)</li>
+    <li>בנו את הכדור עד קו המשווה. האם $m$ הוא חצי מ־$\tfrac15\omega QR^2$? ועד $z_f=-R/2$?</li>
+    <li>אילו כל המטען $Q$ היה על הקליפה ($\sigma=Q/4\pi R^2$), מומנט הדיפול היה $\tfrac13\omega QR^2$. למה בכדור המלא הוא קטן יותר?</li>
+    <li>הפעילו את קווי השדה. היכן בתוך הכדור $\mathbf{B}$ מתאפס, ולמה שם הקווים סגורים?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const PI = Math.PI;
+  // Units: R = 1, Q = 1, ω = 1, μ0/4π = 1. m in ωQR², A in μ0ωQ/(4πR), B in μ0ωQ/(4πR²), lengths in R.
+  // ρ_Q = 3/(4π), so π ρ_Q ω = 3/4.
+  const $ = id => document.getElementById(id);
+  const S = { z: 0.45, rho: 0.6, zf: 0.3, view: 1.6, n: 8, gmode: 'z', three: false, az: -0.6, el: 0.35, phase: 0 };
+
+  /* ---------- physics ---------- */
+  const rhoMax = z => Math.sqrt(Math.max(0, 1 - z * z));
+  const ringDens = rho => 0.75 * rho ** 3;                                   // dm/(dρ dz) = π ρ_Q ω ρ³
+  const sliceDens = z => (3 / 16) * (1 - z * z) ** 2;                        // dm/dz = (π ω ρ_Q/4)(R² − z²)²
+  const mBuilt = zf => (3 / 16) * (zf - 2 * zf ** 3 / 3 + zf ** 5 / 5 + 8 / 15);
+  // independent check: m_z = ½ ρ_Q ω ∫ (x² + y²) dV over small cubes (no rings), N cubes along a diameter
+  function mVoxels(N) {
+    const d = 2 / N; let sum = 0;
+    for (let i = 0; i < N; i++) { const x = -1 + (i + 0.5) * d;
+      for (let j = 0; j < N; j++) { const y = -1 + (j + 0.5) * d, s2 = x * x + y * y; if (s2 > 1) continue;
+        for (let k = 0; k < N; k++) { const z = -1 + (k + 0.5) * d; if (s2 + z * z < 1) sum += s2; } } }
+    return 0.5 * (3 / (4 * PI)) * sum * d * d * d;
+  }
+  // flux function Ψ = s A_φ: s²(1/2 − 3r²/10) inside, s²/(5 r³) outside
+  const Psi = (s, z) => { const r2 = s * s + z * z; return r2 < 1 ? s * s * (0.5 - 0.3 * r2) : s * s / (5 * r2 * Math.sqrt(r2)); };
+  // B in the meridian plane: [B_s, B_z]
+  function Bsz(s, z) {
+    const r2 = s * s + z * z;
+    if (r2 < 1) return [0.6 * s * z, 1 - 1.2 * s * s - 0.6 * z * z];
+    const r5 = r2 * r2 * Math.sqrt(r2);
+    return [0.6 * s * z / r5, 0.2 * (3 * z * z - r2) / r5];
+  }
+  const PSI_MAX = 5 / 24;                                                    // at s = √(5/6), z = 0, where B = 0
+  const levels = n => Array.from({ length: n }, (_, k) => PSI_MAX * (k + 0.5) / n);
+
+  // contours of Ψ on s ∈ [0, Smax], z ∈ [−Zmax, Zmax] (marching squares); per level a flat list of segments [s1, z1, s2, z2, ...]
+  const contourCache = {};
+  function contours(Smax, Zmax, n, N) {
+    const key = [Smax.toFixed(3), Zmax.toFixed(3), n, N].join();
+    if (contourCache[key]) return contourCache[key];
+    const M = Math.max(8, Math.round(N * Zmax / Smax) * 2), ds = Smax / N, dz = 2 * Zmax / M;
+    const G = new Float64Array((N + 1) * (M + 1));
+    for (let i = 0; i <= N; i++) for (let j = 0; j <= M; j++) G[i * (M + 1) + j] = Psi(i * ds, -Zmax + j * dz);
+    // levels are evenly spaced, so each cell visits only the levels between its smallest and largest corner
+    const Ls = levels(n), dL = PSI_MAX / n, out = Ls.map(() => []);
+    for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) {
+      const A0 = G[i * (M + 1) + j], B0 = G[(i + 1) * (M + 1) + j], C0 = G[(i + 1) * (M + 1) + j + 1], D0 = G[i * (M + 1) + j + 1];
+      const lo = Math.min(A0, B0, C0, D0), hi = Math.max(A0, B0, C0, D0);
+      const k0 = Math.max(0, Math.ceil(lo / dL - 0.5)), k1 = Math.min(n - 1, Math.floor(hi / dL - 0.5));
+      for (let k = k0; k <= k1; k++) {
+        const L = Ls[k], a = A0 - L, b = B0 - L, c = C0 - L, d = D0 - L, seg = out[k];
+        const pts = [], s0 = i * ds, z0 = -Zmax + j * dz;
+        if ((a > 0) !== (b > 0)) pts.push(s0 + ds * a / (a - b), z0);
+        if ((b > 0) !== (c > 0)) pts.push(s0 + ds, z0 + dz * b / (b - c));
+        if ((c > 0) !== (d > 0)) pts.push(s0 + ds * d / (d - c), z0 + dz);
+        if ((d > 0) !== (a > 0)) pts.push(s0, z0 + dz * a / (a - d));
+        for (let q = 0; q + 3 < pts.length; q += 4) seg.push(pts[q], pts[q + 1], pts[q + 2], pts[q + 3]);
+      }
+    }
+    return (contourCache[key] = out);
+  }
+  // where a line crosses the equator: roots of Ψ(s, 0) = L, with the sign of B_z there
+  function equatorCrossings(L, Smax) {
+    const out = [], N = 2000; let prev = Psi(1e-6, 0) - L;
+    for (let i = 1; i <= N; i++) {
+      const s = Smax * i / N, v = Psi(s, 0) - L;
+      if ((v > 0) !== (prev > 0)) { const s0 = s - Smax / N * v / (v - prev); out.push([s0, Bsz(s0, 0)[1] > 0 ? 1 : -1]); }
+      prev = v;
+    }
+    return out;
+  }
+
+  const map = $('map'), graph = $('graph');
+
+  function dotOrCross(ctx, x, y, r, out, col) {
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = Math.max(1.4, r * 0.18);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * PI); ctx.stroke();
+    if (out) { ctx.beginPath(); ctx.arc(x, y, Math.max(1.6, r * 0.28), 0, 2 * PI); ctx.fill(); }
+    else { const d = r * 0.62; ctx.beginPath(); ctx.moveTo(x - d, y - d); ctx.lineTo(x + d, y + d); ctx.moveTo(x + d, y - d); ctx.lineTo(x - d, y + d); ctx.stroke(); }
+  }
+  // a double-headed dimension arrow with a label
+  function dimension(ctx, x1, y1, x2, y2, col) {
+    ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 1.4;
+    Sim.arrow(ctx, (x1 + x2) / 2, (y1 + y2) / 2, x2, y2, 8); Sim.arrow(ctx, (x1 + x2) / 2, (y1 + y2) / 2, x1, y1, 8);
+  }
+
+  function drawMap() { if (S.three) draw3D(); else drawXZ(); }
+
+  /* ---------- the xz cross-section ---------- */
+  function drawXZ() {
+    const g = Sim.fit(map); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors();
+    const sc = Math.min(w, h) / (2 * S.view), cx = w / 2, cy = h / 2;
+    const X = x => cx + x * sc, Y = z => cy - z * sc;
+
+    const step = Sim.ticks(0, S.view, 4)[1] || 1;
+    ctx.lineWidth = 1; ctx.strokeStyle = c.grid;
+    for (let v = -Math.floor(w / 2 / sc / step) * step; X(v) <= w; v += step) { ctx.beginPath(); ctx.moveTo(Math.round(X(v)) + .5, 0); ctx.lineTo(Math.round(X(v)) + .5, h); ctx.stroke(); }
+    for (let v = -Math.floor(h / 2 / sc / step) * step; Y(v) >= 0; v += step) { ctx.beginPath(); ctx.moveTo(0, Math.round(Y(v)) + .5); ctx.lineTo(w, Math.round(Y(v)) + .5); ctx.stroke(); }
+    ctx.fillStyle = c.muted; ctx.font = '16px ' + c.mono; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    for (let v = step; X(v) < w - 20; v += step) { ctx.fillText(Sim.fmt(v), X(v), h - 4); ctx.fillText(Sim.fmt(-v), X(-v), h - 4); }
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    for (let v = step; Y(v) > 18; v += step) { ctx.fillText(Sim.fmt(v), 5, Y(v)); ctx.fillText(Sim.fmt(-v), 5, Y(-v)); }
+    ctx.strokeStyle = c.muted; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(X(0) + .5, 0); ctx.lineTo(X(0) + .5, h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, Y(0) + .5); ctx.lineTo(w, Y(0) + .5); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = c.ink;
+    Sim.rich(ctx, 'z/R', X(0) + 8, 20, { size: 19 });
+    Sim.rich(ctx, 'x/R', w - 40, Y(0) - 9, { size: 19 });
+
+    // the ball, and the part built so far (below z_f)
+    ctx.fillStyle = c.accent; ctx.globalAlpha = 0.05; ctx.beginPath(); ctx.arc(X(0), Y(0), sc, 0, 2 * PI); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(X(0), Y(0), sc, 0, 2 * PI); ctx.clip();
+    ctx.globalAlpha = 0.14; ctx.fillRect(0, Y(S.zf), w, h); ctx.restore(); ctx.globalAlpha = 1;
+    if (S.zf < 0.999) { const hf = rhoMax(S.zf); ctx.strokeStyle = c.accent; ctx.lineWidth = 1.5; Sim.poly(ctx, [[X(-hf), Y(S.zf)], [X(hf), Y(S.zf)]]); }
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(X(0), Y(0), sc, 0, 2 * PI); ctx.stroke();
+
+    // field lines of the whole ball (extra)
+    if ($('showB').checked) drawLinesXZ(ctx, c, X, Y, w, h, sc);
+
+    // R: from the centre to the lower right, as in the lecture's figure
+    const ra = -0.7; ctx.strokeStyle = c.ink; ctx.lineWidth = 1.4;
+    Sim.poly(ctx, [[X(0), Y(0)], [X(Math.cos(ra)), Y(Math.sin(ra))]]);
+    ctx.fillStyle = c.ink; Sim.rich(ctx, 'R', X(0.5 * Math.cos(ra)) - 4, Y(0.5 * Math.sin(ra)) + 22, { size: 19 });
+
+    // the slice at height z (a thin band) and the ring of radius ρ in it
+    const hm = rhoMax(S.z), band = Math.max(5, 0.045 * sc);
+    ctx.fillStyle = c.curve3; ctx.globalAlpha = 0.25; ctx.fillRect(X(-hm), Y(S.z) - band / 2, 2 * hm * sc, band); ctx.globalAlpha = 1;
+    ctx.strokeStyle = c.curve3; ctx.lineWidth = 1.5; Sim.poly(ctx, [[X(-hm), Y(S.z)], [X(hm), Y(S.z)]]);
+    // ρ from the axis to the ring, z from the equator to the slice (as in the figure)
+    if (S.rho > 0.08) { dimension(ctx, X(0), Y(S.z) - band - 6, X(S.rho), Y(S.z) - band - 6, c.ink); ctx.fillStyle = c.ink; Sim.rich(ctx, 'ρ', X(S.rho / 2), Y(S.z) - band - 14, { size: 19, align: 'center' }); }
+    if (Math.abs(S.z) > 0.08) {
+      const xd = X(-hm) - 16; dimension(ctx, xd, Y(0), xd, Y(S.z), c.ink);
+      ctx.fillStyle = c.ink; Sim.rich(ctx, 'z', xd - 8, Y(S.z / 2), { size: 19, align: 'right', baseline: 'middle' });
+    }
+    const rr = Math.max(7, Math.min(12, 0.05 * sc));
+    dotOrCross(ctx, X(S.rho), Y(S.z), rr, false, c.curve3);
+    dotOrCross(ctx, X(-S.rho), Y(S.z), rr, true, c.curve3);
+
+    // rotation sense: a small arrow around the z axis above the ball
+    ctx.strokeStyle = c.accent; ctx.fillStyle = c.accent; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(X(0), Y(1.2), 0.2 * sc, 0.06 * sc, 0, 0.2 * PI, 1.75 * PI); ctx.stroke();
+    ctx.font = 'bold 19px ' + c.math; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('ω', X(0.27), Y(1.24));
+  }
+
+  function drawLinesXZ(ctx, c, X, Y, w, h, sc) {
+    const Smax = w / 2 / sc + 0.05, Zmax = h / 2 / sc + 0.05;
+    const N = Math.min(500, Math.round(w / 2 / 1.5));
+    const segs = contours(Smax, Zmax, S.n, N);
+    ctx.strokeStyle = c.curve; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    segs.forEach(seg => { for (let k = 0; k < seg.length; k += 4) for (const sg of [1, -1]) { ctx.moveTo(X(sg * seg[k]), Y(seg[k + 1])); ctx.lineTo(X(sg * seg[k + 2]), Y(seg[k + 3])); } });
+    ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.fillStyle = c.curve;
+    levels(S.n).forEach(L => equatorCrossings(L, Smax).forEach(([s, dir]) => {
+      for (const sg of [1, -1]) Sim.arrow(ctx, X(sg * s), Y(0) + 7 * dir, X(sg * s), Y(0) - 7 * dir, 9);
+    }));
+  }
+
+  /* ---------- 3D ---------- */
+  function draw3D() {
+    const g = Sim.fit(map); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), V = S.view;
+    const sc = Math.min(w, h) / (2.25 * V), cx = w / 2, cy = h / 2 + 0.03 * h;
+    const ca = Math.cos(S.az), sa = Math.sin(S.az), ce = Math.cos(S.el), se = Math.sin(S.el);
+    const P = (x, y, z) => { const x1 = x * ca - y * sa, y1 = x * sa + y * ca; return [cx + sc * x1, cy - sc * (z * ce + y1 * se)]; };
+    const out = [-sa * ce, -ca * ce, se];
+    const depth = q => q[0] * out[0] + q[1] * out[1] + q[2] * out[2];
+    const inBox = q => Math.abs(q[0]) <= V * 1.02 && Math.abs(q[1]) <= V * 1.02 && Math.abs(q[2]) <= V * 1.02;
+    const curve = (pts, col, lw, front, back) => {
+      ctx.strokeStyle = col; ctx.lineWidth = lw;
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i]; if (!inBox(a) || !inBox(b)) continue;
+        ctx.globalAlpha = depth([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]) >= 0 ? front : back;
+        ctx.beginPath(); ctx.moveTo(...P(...a)); ctx.lineTo(...P(...b)); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    };
+    const circle = (rad, z, n) => { const pts = []; for (let i = 0; i <= n; i++) { const b = 2 * PI * i / n; pts.push([rad * Math.cos(b), rad * Math.sin(b), z]); } return pts; };
+
+    const step = Sim.ticks(0, V, 4)[1] || 1, nn = Math.floor(V / step);
+    ctx.lineWidth = 1; ctx.strokeStyle = c.grid;
+    for (let i = -nn; i <= nn; i++) { Sim.poly(ctx, [P(i * step, -V, -1), P(i * step, V, -1)]); Sim.poly(ctx, [P(-V, i * step, -1), P(V, i * step, -1)]); }
+
+    // field lines in 6 planes through the axis (extra)
+    if ($('showB').checked) {
+      const segs = contours(V, V, Math.max(2, Math.round(S.n / 2)), 160);
+      ctx.strokeStyle = c.curve; ctx.lineWidth = 1.3;
+      for (const front of [false, true]) {
+        ctx.globalAlpha = front ? 0.8 : 0.25; ctx.beginPath();
+        for (let k6 = 0; k6 < 6; k6++) {
+          const ph = k6 * PI / 6, cp = Math.cos(ph), sp = Math.sin(ph);
+          segs.forEach(seg => { for (let k = 0; k < seg.length; k += 4) for (const sg of [1, -1]) {
+            const a = [sg * seg[k] * cp, sg * seg[k] * sp, seg[k + 1]], b = [sg * seg[k + 2] * cp, sg * seg[k + 2] * sp, seg[k + 3]];
+            if ((depth(a) >= 0) !== front) continue;
+            ctx.moveTo(...P(...a)); ctx.lineTo(...P(...b));
+          } });
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // axes
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; ctx.fillStyle = c.muted;
+    [[1, 0, 0, 'x'], [0, 1, 0, 'y'], [0, 0, 1, 'z']].forEach(([ax, ay, az, name]) => {
+      const a = P(-V * ax, -V * ay, -V * az), e = P(V * ax, V * ay, V * az);
+      ctx.setLineDash([4, 4]); Sim.poly(ctx, [a, e]); ctx.setLineDash([]);
+      Sim.arrow(ctx, ...P(V * 0.9 * ax, V * 0.9 * ay, V * 0.9 * az), ...e, 10);
+      ctx.fillStyle = c.ink; Sim.rich(ctx, name, e[0] + 6, e[1] - 6, { size: 19 }); ctx.fillStyle = c.muted;
+    });
+
+    // the ball: outline, the built part as stacked slices, meridians turning with it
+    const u1 = [ca, -sa, 0], u2 = [out[1] * u1[2] - out[2] * u1[1], out[2] * u1[0] - out[0] * u1[2], out[0] * u1[1] - out[1] * u1[0]];
+    const rim = []; for (let i = 0; i <= 120; i++) { const t = 2 * PI * i / 120; rim.push(P(...[0, 1, 2].map(k => Math.cos(t) * u1[k] + Math.sin(t) * u2[k]))); }
+    ctx.fillStyle = c.accent; ctx.globalAlpha = 0.05; ctx.beginPath(); rim.forEach((q, i) => i ? ctx.lineTo(...q) : ctx.moveTo(...q)); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 1.5; Sim.poly(ctx, rim);
+    for (let zz = -0.95; zz < S.zf - 1e-9; zz += 0.1) {
+      const pts = circle(rhoMax(zz), zz, 90);
+      ctx.fillStyle = c.accent; ctx.globalAlpha = 0.05; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...P(...p)) : ctx.moveTo(...P(...p))); ctx.fill(); ctx.globalAlpha = 1;
+      curve(pts, c.accent, 1, 0.7, 0.25);
+    }
+    for (let k = 0; k < 6; k++) {
+      const b = S.phase + k * PI / 6, pts = []; for (let i = 0; i <= 60; i++) { const a = PI * i / 60; pts.push([Math.sin(a) * Math.cos(b), Math.sin(a) * Math.sin(b), Math.cos(a)]); }
+      curve(pts, c.accent, 1, 0.6, 0.15);
+    }
+
+    // the slice (a disk) and the ring on it, with charges moving round
+    const hm = rhoMax(S.z), disk = circle(hm, S.z, 120);
+    ctx.fillStyle = c.curve3; ctx.globalAlpha = 0.18; ctx.beginPath(); disk.forEach((p, i) => i ? ctx.lineTo(...P(...p)) : ctx.moveTo(...P(...p))); ctx.fill(); ctx.globalAlpha = 1;
+    curve(disk, c.curve3, 1.5, 1, 0.5);
+    curve(circle(S.rho, S.z, 120), c.curve3, 3, 1, 0.45);
+    ctx.fillStyle = ctx.strokeStyle = c.curve3; ctx.lineWidth = 2.5;
+    for (let k = 0; k < 6; k++) {
+      const b = S.phase + k * PI / 3, p0 = [S.rho * Math.cos(b), S.rho * Math.sin(b), S.z], t = [-Math.sin(b), Math.cos(b), 0], L = 0.22;
+      if (S.rho < 0.05) break;
+      ctx.globalAlpha = depth(p0) >= 0 ? 1 : 0.4;
+      Sim.arrow(ctx, ...P(...p0), ...P(p0[0] + L * t[0], p0[1] + L * t[1], S.z), 9);
+    }
+    ctx.globalAlpha = 1;
+    // ρ on the disk
+    if (S.rho > 0.08) { ctx.strokeStyle = c.ink; ctx.lineWidth = 1.4; Sim.poly(ctx, [P(0, 0, S.z), P(S.rho * Math.cos(S.phase), S.rho * Math.sin(S.phase), S.z)]); }
+
+    // ω and the dipole moment m (length grows with the built part)
+    ctx.lineWidth = 3; ctx.strokeStyle = ctx.fillStyle = c.accent; Sim.arrow(ctx, ...P(0, 0, 1), ...P(0, 0, 1.45), 13);
+    const wl = P(0, 0, 1.45); ctx.font = 'bold 19px ' + c.math; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('ω', wl[0] + 8, wl[1] + 4);
+    const mb = mBuilt(S.zf) / 0.2;
+    if (mb > 0.01) {
+      ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 3.5; Sim.arrow(ctx, ...P(0, 0, 0), ...P(0, 0, 0.75 * mb), 13);
+      const ml = P(0, 0, 0.75 * mb); ctx.font = 'bold 19px ' + c.math; ctx.textAlign = 'right'; ctx.fillText('m', ml[0] - 8, ml[1] + 6);
+    }
+  }
+
+  /* ---------- the graph ---------- */
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors();
+    const byZ = S.gmode === 'z';
+    const A = byZ ? Sim.axes(ctx, w, h, { xmin: -1, xmax: 1, ymin: 0, ymax: 0.2, xlabel: 'z/R' })
+                  : Sim.axes(ctx, w, h, { xmin: 0, xmax: 1, ymin: 0, ymax: 0.8, xlabel: 'ρ/R' });
+    const bx = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    const f = byZ ? sliceDens : ringDens, x0 = byZ ? -1 : 0, x1 = byZ ? 1 : rhoMax(S.z), fillTo = byZ ? S.zf : x1;
+    const xs = []; for (let i = 0; i <= 400; i++) xs.push(x0 + (x1 - x0) * i / 400);
+    // the shaded area: built part (by z) or the whole slice (by ρ)
+    const sh = xs.filter(x => x <= fillTo);
+    if (sh.length > 1) {
+      ctx.fillStyle = byZ ? c.accent : c.curve3; ctx.globalAlpha = 0.2; ctx.beginPath(); ctx.moveTo(A.X(sh[0]), A.Y(0));
+      sh.forEach(x => ctx.lineTo(A.X(x), A.Y(f(x)))); ctx.lineTo(A.X(sh[sh.length - 1]), A.Y(0)); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+    }
+    const pts = xs.map(x => [A.X(x), A.Y(f(x))]);
+    ctx.strokeStyle = c.curve; ctx.lineWidth = 2.4; Sim.poly(ctx, pts);
+    if (!byZ && x1 < 1) { ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); Sim.poly(ctx, [[A.X(x1), bx.t], [A.X(x1), bx.b]]); ctx.setLineDash([]); }
+    // the current slice / ring
+    const xm = byZ ? S.z : S.rho;
+    ctx.strokeStyle = c.curve3; ctx.lineWidth = 1.2; Sim.poly(ctx, [[A.X(xm), A.Y(0)], [A.X(xm), A.Y(f(xm))]]);
+    ctx.fillStyle = c.curve3; ctx.beginPath(); ctx.arc(A.X(xm), A.Y(f(xm)), 6, 0, 2 * PI); ctx.fill();
+    ctx.restore();
+    const items = byZ
+      ? [{ color: c.curve, math: 'dm/dz' }, { color: c.curve3, kind: 'dot', text: 'הפרוסה' }, { color: c.accent, kind: 'area', text: 'החלק הבנוי' }]
+      : [{ color: c.curve, math: 'dm/dρdz ∝ ρ^{3}' }, { color: c.curve3, kind: 'dot', text: 'הטבעת' }, { color: c.curve3, kind: 'area', text: 'כל הפרוסה' }];
+    Sim.legend(ctx, bx, items, { avoid: pts.concat([[A.X(xm), A.Y(f(xm))]]) });
+  }
+
+  let mNumCached = null;
+  function readouts() {
+    const fm = v => Sim.fmt(v, 4);
+    S.rho = Math.min(S.rho, rhoMax(S.z));
+    $('zVal').textContent = S.z.toFixed(2) + 'R'; $('rhoVal').textContent = S.rho.toFixed(2) + 'R';
+    $('zfVal').textContent = S.zf.toFixed(2) + 'R'; $('viewVal').textContent = '±' + (Math.round(S.view * 10) / 10) + 'R'; $('nVal').textContent = S.n;
+    $('rRing').textContent = fm(ringDens(S.rho)); $('rSlice').textContent = fm(sliceDens(S.z));
+    $('rBuilt').textContent = fm(mBuilt(S.zf)); $('rTot').textContent = (0.2).toFixed(5);
+    if (mNumCached == null) mNumCached = mVoxels(160);
+    $('rNum').textContent = mNumCached.toFixed(5);
+    const bd = $('badge'), pct = Math.round(100 * mBuilt(S.zf) / 0.2);
+    if (S.zf > 0.995) { bd.className = 'badge ok'; bd.textContent = 'כל הכדור: m = ωQR²/5'; }
+    else { bd.className = 'badge'; bd.textContent = 'נבנו ' + pct + '% מ־m'; }
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawMap(); drawGraph(); }, [map, graph]);
+  const syncRho = () => { $('rho').value = S.rho; };
+  $('z').addEventListener('input', e => { S.z = +e.target.value; S.rho = Math.min(S.rho, rhoMax(S.z)); syncRho(); redraw(); });
+  $('rho').addEventListener('input', e => { S.rho = Math.min(+e.target.value, rhoMax(S.z)); syncRho(); redraw(); });
+  $('zf').addEventListener('input', e => { S.zf = +e.target.value; stopPlay(); redraw(); });
+  $('view').addEventListener('input', e => { S.view = +e.target.value; redraw(); });
+  $('nLines').addEventListener('input', e => { S.n = +e.target.value; redraw(); });
+  $('showB').addEventListener('change', () => { $('nCtl').hidden = !$('showB').checked; redraw(); });
+  document.querySelectorAll('input[name=gmode]').forEach(r => r.addEventListener('change', () => {
+    S.gmode = r.value; $('capZ').hidden = S.gmode !== 'z'; $('capRho').hidden = S.gmode === 'z'; redraw();
+  }));
+
+  // building the ball slice by slice
+  let playing = false;
+  function stopPlay() { playing = false; $('play').textContent = '▶ בנו את הכדור'; }
+  $('play').addEventListener('click', () => {
+    if (playing) { stopPlay(); return; }
+    playing = true; $('play').textContent = '■ עצרו';
+    if (S.zf > 0.99) S.zf = -1;
+    let last = null;
+    requestAnimationFrame(function step(t) {
+      if (!playing) return;
+      if (last != null) S.zf = Math.min(1, S.zf + (t - last) / 2500);
+      last = t; $('zf').value = S.zf; redraw();
+      if (S.zf >= 1) { stopPlay(); return; }
+      requestAnimationFrame(step);
+    });
+  });
+
+  // the 3D view turns with the ball
+  let lastT = null, running = false;
+  function tick() {
+    if (running) return;
+    running = true;
+    requestAnimationFrame(function step(t) {
+      if (!S.three) { running = false; lastT = null; return; }
+      if (lastT != null) S.phase += (t - lastT) * 0.0012;
+      lastT = t; drawMap(); requestAnimationFrame(step);
+    });
+  }
+
+  map.addEventListener('wheel', e => {
+    e.preventDefault();
+    const v = S.view * Math.exp(e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015));
+    S.view = Math.max(1.3, Math.min(6, v)); $('view').value = S.view; redraw();
+  }, { passive: false });
+
+  $('mode3d').addEventListener('click', () => {
+    S.three = !S.three;
+    $('mode3d').textContent = S.three ? 'חתך xz' : 'תצוגה תלת־ממדית';
+    $('mode3d').setAttribute('aria-pressed', String(S.three));
+    $('capXZ').hidden = S.three; $('cap3D').hidden = !S.three;
+    map.style.cursor = S.three ? 'grab' : '';
+    redraw(); tick();
+  });
+
+  // dragging: in the cross-section it moves the ring (ρ = |x|, z); in 3D it turns the view
+  let dragging = false, last = null;
+  const setFromPointer = e => {
+    const r = map.getBoundingClientRect(), sc = Math.min(r.width, r.height) / (2 * S.view);
+    const x = (e.clientX - r.left - r.width / 2) / sc, z = (r.height / 2 - (e.clientY - r.top)) / sc;
+    S.z = Math.round(Math.max(-1, Math.min(1, z)) * 100) / 100;
+    S.rho = Math.round(Math.min(Math.abs(x), rhoMax(S.z)) * 100) / 100;
+    $('z').value = S.z; syncRho(); redraw();
+  };
+  const turn = e => {
+    S.az += (e.clientX - last[0]) * 0.01;
+    S.el = Math.max(-1.45, Math.min(1.45, S.el + (e.clientY - last[1]) * 0.01));
+    last = [e.clientX, e.clientY]; redraw();
+  };
+  map.addEventListener('pointerdown', e => { dragging = true; last = [e.clientX, e.clientY]; map.setPointerCapture(e.pointerId); if (!S.three) setFromPointer(e); });
+  map.addEventListener('pointermove', e => { if (dragging) (S.three ? turn : setFromPointer)(e); });
+  map.addEventListener('pointerup', () => { dragging = false; });
+  map.addEventListener('pointercancel', () => { dragging = false; });
+
+  window.rotBall = { ringDens, sliceDens, mBuilt, mVoxels, Psi, Bsz, contours, equatorCrossings };
+})();
+</script>
+</body>
+</html>

@@ -47,7 +47,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - Zero-padded numbering: `lecture-01`, `unit-01`, …
 - One simulation = one HTML file that works standalone by URL; uses only `shared/` + CDN.
 - Adding a simulation = the file + one entry in `shared/catalog.js` (title, short description).
-- Files: `shared/site.css` (tokens, layout), `shared/sim.js` (theme, KaTeX, canvas helpers: fit, axes, rich, arrow, poly, legend,
+- Files: `shared/site.css` (tokens, layout, `.seg` radio buttons), `shared/sim.js` (theme, KaTeX, canvas helpers: fit, axes, rich, arrow, poly, legend,
   redrawOn), `shared/pages.js` (home page from the catalog). Each group in the catalog has an `id` (e.g. `lecture-03`).
 
 ## Guidelines for new simulations (learned from `em/lecture-03/square-loop.html`; copy it as the template)
@@ -112,6 +112,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
   after editing shared JS, reload with the cache bypassed. A hidden pane throttles animation frames (timings lie).
 
 ## Next steps
-1. Remaining magnetostatics examples, in lecture order (ask Guy which first): Ampère thick wire,
-   rotating solid ball (m = ωQR²/5).
-   Done: the cube (Biot–Savart), the rotating shell with a tilted axis (A on the z axis), the shell spinning about z (A everywhere, B), boundary conditions (an extra, asked by Guy; a flat sheet in a field was not clear enough, so it is a magnifying glass on the spinning shell, with a Gauss box and an Ampère loop that hug the surface and shrink), the square loop (multipole).
+1. Remaining magnetostatics example: Ampère thick wire.
+   Done: the cube (Biot–Savart), the rotating shell with a tilted axis (A on the z axis), the shell spinning about z (A everywhere, B), boundary conditions (an extra, asked by Guy; a flat sheet in a field was not clear enough, so it is a magnifying glass on the spinning shell, with a Gauss box and an Ampère loop that hug the surface and shrink), the rotating solid ball (rings and slices, building the ball up to m = ωQR²/5; extra: its field lines,
+   closed around the null ring s = √(5/6)R), the square loop (multipole).
+   Open question for Guy: the in-graph legend (`Sim.legend`) is used so far only on the spinning shell and the ball.

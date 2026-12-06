@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>דוגמה 2: הקווריאנס cov(E,M) = −∂⟨M⟩/∂β</title>
+<title>דוגמה 2: השונות המשותפת cov(E,M) = −∂⟨M⟩/∂β</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -24,7 +24,7 @@
     <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
     <div class="title-row">
       <h1 data-lecture-title>הרצאה 3: הצבר הקנוני</h1>
-      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>דוגמה 2: הקווריאנס cov(E,M) = −∂⟨M⟩/∂β</option></select>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>דוגמה 2: השונות המשותפת cov(E,M) = −∂⟨M⟩/∂β</option></select>
     </div>
   </div>
   <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
@@ -64,7 +64,7 @@
     </div>
     <div class="panel">
       <canvas id="graph" class="plot"></canvas>
-      <div class="cap">$\langle M\rangle/N$ מול $\beta$ (חישוב מדויק). השיפוע של המשיק בנקודה הוא $\partial\langle M\rangle/\partial\beta$, ולפי הדוגמה הוא שווה למינוס הקווריאנס שבציור. גררו את הנקודה; אחר כך החצים במקלדת.</div>
+      <div class="cap">$\langle M\rangle/N$ מול $\beta$ (חישוב מדויק). השיפוע של המשיק בנקודה הוא $\partial\langle M\rangle/\partial\beta$, ולפי הדוגמה הוא שווה למינוס השונות המשותפת שבציור. גררו את הנקודה; אחר כך החצים במקלדת.</div>
     </div>
   </main>
 </div>
@@ -82,16 +82,16 @@
   עם $J=0$ זה הפרה־מגנט מההרצאה (ביחידות שבהן $\mu_B=1$), ואז $E=-hM$: הענן נופל על ישר, ו־$\mathrm{cov}(E,M)=-h\,\mathrm{Var}(M)$.
   עם $J\ne0$ האנרגיה והמגנטיזציה לא פרופורציוניות, והענן מתפרש.</p>
   <p><b>הציור</b> מראה מצבים שנדגמו בדיוק מהתפלגות בולצמן (דגימה קדימה עם מטריצות מעבר, בלי שרשרת מרקוב), כל מצב נקודה $(E/N,\,M/N)$.
-  הנקודות נופלות על סריג, כי $E$ ו־$M$ מקבלים ערכים בדידים. האליפסה מראה את הפיזור של הענן; הנטייה שלה היא הסימן של הקווריאנס.</p>
-  <p><b>הגרף</b> מראה את $\langle M\rangle$ כפונקציה של $\beta$, מחושב בדיוק בעזרת מטריצות מעבר. השיפוע שלו בנקודה הנוכחית, מינוס, צריך להיות שווה לקווריאנס שנמדד מהענן,
+  הנקודות נופלות על סריג, כי $E$ ו־$M$ מקבלים ערכים בדידים. האליפסה מראה את הפיזור של הענן; הנטייה שלה היא הסימן של השונות המשותפת.</p>
+  <p><b>הגרף</b> מראה את $\langle M\rangle$ כפונקציה של $\beta$, מחושב בדיוק בעזרת מטריצות מעבר. השיפוע שלו בנקודה הנוכחית, מינוס, צריך להיות שווה לשונות המשותפת שנמדדה מהענן,
   עד שגיאה סטטיסטית שקטנה כמו $1/\sqrt{n}$ עם מספר הדגימות $n$.</p>
   <p>הבדיקות: עבור שרשרת עם 10 ספינים, ספירה של כל $2^{10}$ המצבים נותנת $\langle EM\rangle-\langle E\rangle\langle M\rangle$ ששווה ל־$-\partial\langle M\rangle/\partial\beta$ מהחישוב המדויק עד $10^{-8}$ (גזירה נומרית);
-  $\langle M\rangle$ מהמטריצות שווה לספירה הישירה עד $10^{-14}$; והקווריאנס מהדגימות מתכנס לערך המדויק.</p>
+  $\langle M\rangle$ מהמטריצות שווה לספירה הישירה עד $10^{-14}$; והשונות המשותפת מהדגימות מתכנסת לערך המדויק.</p>
 
   <h2>נסו בעצמכם</h2>
   <ol>
-    <li>שימו $J=0$. מה צורת הענן? מה הסימן של הקווריאנס כש־$h\gt0$, ולמה?</li>
-    <li>שימו $h=0$. מה $\langle M\rangle$ לכל $\beta$, ומה הקווריאנס? האם הענן סימטרי?</li>
+    <li>שימו $J=0$. מה צורת הענן? מה הסימן של השונות המשותפת כש־$h\gt0$, ולמה?</li>
+    <li>שימו $h=0$. מה $\langle M\rangle$ לכל $\beta$, ומה השונות המשותפת? האם הענן סימטרי?</li>
     <li>עם $J\gt0$ ו־$h\gt0$: באיזה $\beta$ השיפוע של $\langle M\rangle$ הכי גדול? איך הענן נראה שם?</li>
     <li>הגדילו את $N$. איך משתנה הרוחב של הענן ב־$E/N$ וב־$M/N$? (רמז: תנודות של גדלים אקסטנסיביים.)</li>
   </ol>

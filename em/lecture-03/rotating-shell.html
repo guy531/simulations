@@ -62,7 +62,7 @@
         <canvas id="map" class="plot"></canvas>
         <button class="btn overlay" id="mode3d" aria-pressed="false">תצוגה תלת־ממדית</button>
       </div>
-      <div class="cap" id="capXZ">חתך במישור <i>xz</i>, שבו נמצא ציר הסיבוב <b dir="ltr">ω</b>. הקליפה נעה דרך הדף: נכנסת (⊗) מצד אחד של הציר ויוצאת (⊙) מהצד השני, ו־<i>A</i> על ציר <i>z</i> מאונך לדף (גודל הסימן יחסי ל־|<i>A</i>|). גררו בציור כדי להזיז את <i>P</i>.</div>
+      <div class="cap" id="capXZ">חתך במישור <i>xz</i>, שבו נמצא ציר הסיבוב <b dir="ltr">ω</b>. הקליפה נעה דרך הדף: נכנסת (⊗) מצד אחד של הציר ויוצאת (⊙) מהצד השני, ו־<i>A</i> על ציר <i>z</i> מאונך לדף (גודל הסימן יחסי ל־|<i>A</i>|). הטבעת (כשמסומנת) נראית מהצד כקו ירוק. גררו בציור כדי להזיז את <i>P</i>.</div>
       <div class="cap" id="cap3D" hidden>הקליפה מסתובבת סביב <b dir="ltr">ω</b>, והחצים על ציר <i>z</i> הם <i>A</i> (כולם בכיוון <bdi dir="ltr">∓ŷ</bdi>). גררו את הציור כדי לסובב אותו, או את <i>P</i> כדי להזיז אותה; גלגלת העכבר משנה את גודל התצוגה.</div>
     </div>
     <div class="panel">
@@ -87,13 +87,13 @@
   עם $\boldsymbol{\omega}=\omega(\sin\psi,0,\cos\psi)$,
   $$\mathbf{v}=\boldsymbol{\omega}\times\mathbf{r}'=R\omega\Big(-\cos\psi\sin\theta\sin\varphi,\ \cos\psi\sin\theta\cos\varphi-\sin\psi\cos\theta,\ \sin\psi\sin\theta\sin\varphi\Big).$$
   באינטגרציה על $\varphi$ נשאר רק האיבר שלא תלוי ב־$\varphi$, כלומר $-R\omega\sin\psi\cos\theta\,\hat{\mathbf{y}}$
-  (סמנו "טבעת אחת" בתצוגה התלת־ממדית: החץ במרכז הטבעת הוא המהירות הממוצעת שלה). עם $u=\cos\theta$,
+  (סמנו "טבעת אחת": בחתך רואים את הטבעת מהצד, ובמרכזה את המהירות הממוצעת שלה $\bar{v}$; בתצוגה התלת־ממדית החץ במרכז הטבעת הוא המהירות הממוצעת). עם $u=\cos\theta$,
   $$\mathbf{A}=-\frac{\mu_0R^3\sigma\omega\sin\psi}{2}\int_{-1}^{1}\frac{u\,du}{\sqrt{r^2+R^2-2rRu}}\;\hat{\mathbf{y}}
-   =\begin{cases}-\dfrac{\mu_0R\sigma}{3}\,\omega r\sin\psi\;\hat{\mathbf{y}}, & r<R\\[2ex]
-     -\dfrac{\mu_0R^4\sigma}{3r^3}\,\omega r\sin\psi\;\hat{\mathbf{y}}, & r>R\end{cases}$$
+   =\begin{cases}-\dfrac{\mu_0R\sigma}{3}\,\omega r\sin\psi\;\hat{\mathbf{y}}, & r\lt R\\[2ex]
+     -\dfrac{\mu_0R^4\sigma}{3r^3}\,\omega r\sin\psi\;\hat{\mathbf{y}}, & r\gt R\end{cases}$$
   ובצורה שלא תלויה במערכת הצירים:
-  $$\mathbf{A}(\mathbf{r})=\begin{cases}\dfrac{\mu_0R\sigma}{3}\,\boldsymbol{\omega}\times\mathbf{r}, & r<R\\[2ex]
-     \dfrac{\mu_0R^4\sigma}{3r^3}\,\boldsymbol{\omega}\times\mathbf{r}, & r>R.\end{cases}$$</p>
+  $$\mathbf{A}(\mathbf{r})=\begin{cases}\dfrac{\mu_0R\sigma}{3}\,\boldsymbol{\omega}\times\mathbf{r}, & r\lt R\\[2ex]
+     \dfrac{\mu_0R^4\sigma}{3r^3}\,\boldsymbol{\omega}\times\mathbf{r}, & r\gt R.\end{cases}$$</p>
 
   <h2>בדיקה נומרית (תוספת)</h2>
   <p>הנקודות האדומות בגרף מחושבות באינטגרציה ישירה של $\mathbf{v}/|\mathbf{r}-\mathbf{r}'|$ על פני כל הקליפה, בלי להשתמש בביטול על $\varphi$.
@@ -208,6 +208,19 @@
         dotOrCross(ctx, X(0), Y(z), 2 + 26 * Math.abs(A), A < 0, c.curve);
       }
     }
+    // one ring θ = const about z, seen edge-on: v_y at its two ends in this plane, and its average −sinψ cosθ at the centre
+    if ($('showRing').checked) {
+      const st = Math.sin(S.th), ct = Math.cos(S.th);
+      ctx.strokeStyle = c.curve3; ctx.lineWidth = 3; ctx.globalAlpha = 0.8;
+      Sim.poly(ctx, [[X(-st), Y(ct)], [X(st), Y(ct)]]); ctx.globalAlpha = 1;
+      for (const x of [-st, st]) { const vy = om[2] * x - om[0] * ct; if (Math.abs(vy) > 0.03) dotOrCross(ctx, X(x), Y(ct), 3 + 8 * Math.abs(vy), vy < 0, c.curve3); }
+      const va = -om[0] * ct, xr = X(0) + 0;
+      ctx.fillStyle = c.plot; ctx.beginPath(); ctx.arc(xr, Y(ct), 4 + 8 * Math.abs(va), 0, 2 * PI); ctx.fill();
+      if (Math.abs(va) > 0.02) dotOrCross(ctx, xr, Y(ct), 3 + 8 * Math.abs(va), va < 0, c.curve3);
+      ctx.fillStyle = c.curve3; ctx.font = 'italic 17px ' + c.math; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText('v̄', xr + 8 + 8 * Math.abs(va), Y(ct) - 12);
+    }
+
     // P
     const py = Y(S.z), px = X(0);
     if (py > 4 && py < h - 4) {

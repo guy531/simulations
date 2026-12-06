@@ -50,24 +50,56 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - Files: `shared/site.css` (tokens, layout), `shared/sim.js` (theme, KaTeX, canvas helpers: fit, axes, rich, arrow, poly,
   redrawOn), `shared/pages.js` (home page from the catalog). Each group in the catalog has an `id` (e.g. `lecture-03`).
 
-## Simulation page pattern (set by `em/lecture-03/square-loop.html`)
+## Guidelines for new simulations (learned from `em/lecture-03/square-loop.html`; copy it as the template)
+
+### Choosing what to build
+- One simulation per worked example (grey box) of the lecture, in the lecture's order. Show Guy the list of examples
+  and let him choose; do not pick on your own and jump ahead. Build one, take his comments, then the next.
+- Use the lecture's exact problem, notation and formulas (cite where it is in the typed notes when asked).
+  Extras beyond the lecture (field lines, error plots, 3D) are welcome but say which parts are additions.
+
+### Page layout
 - Header (compact): breadcrumb (site › course), then lecture title and the drop-down of the lecture's simulations
   in one row (filled by `shared/pages.js`), and the light/dark switch (a pill switch, not a text button).
-- One screen (Guy, 2026-12-06): on a computer the header + simulation fill exactly the window (`.screen`), with no
-  scrolling to reach the best view; theory and "נסו בעצמכם" come below it. Narrow/short screens just flow.
-- Theory text starts at the right edge (under the sidebar), not centred. KaTeX runs LTR inside RTL text;
-  use \mathrm{} (not \text{}) for word subscripts.
-- Sidebar cards: parameters, display options, readouts + badge. Keep them compact (Guy): tight spacing, no hint
-  lines (hints go in the picture's caption), no readout that repeats a slider value, short badge texts.
-- Curves: exact and approximation are both solid lines, told apart by colour only (Guy, 2026-12-06: no dashed curves).
-  Main: picture (left/top) and graph, each with a caption. Below: theory with KaTeX in the lecture's notation, then "נסו בעצמכם".
-- Physics in dimensionless units stated on the page (e.g. a = 1, B in μ₀I/a). Check numbers against the lecture's formulas.
-- Canvases draw LTR (`ctx.direction`), sliders are LTR; text around them is RTL.
-- Check every page through a local server (`python -m http.server 8765`), not file://: the browser pane shows local
-  files as a static snapshot. Check desktop, phone (375 px) and dark mode, and the console.
-- Waiting for Guy's comments on the first simulation; apply them to the pattern before the next ones.
+- One screen on a computer: header + simulation fill exactly the window (`.screen`); no scrolling to reach the best view.
+  Theory (KaTeX, lecture's notation) and "נסו בעצמכם" come below. Narrow/short screens just flow; check 375 px.
+- Columns (RTL): sidebar on the right, the picture in the middle, the graph on the left; each with a short caption.
+- Sidebar compact: tight spacing, no hint lines (hints go in the picture's caption), no readout that repeats a
+  slider value, short badge texts. Cards: parameters, display, readouts + one badge.
+- Theory text starts at the right edge, not centred.
+
+### Pictures and graphs
+- Axis numbers 16 px, axis titles 19 px; the y title centred along the axis (all in `Sim.axes`).
+- Curves: exact and approximation both solid lines, told apart by colour (ink = exact, red = approximation). No dashes.
+- Numbers: `Sim.fmt` (small values as 4.705×10⁻⁴). Units stated once (e.g. "השדות ביחידות של μ₀I/a").
+- Canvases draw LTR (`ctx.direction`), sliders are LTR (values grow to the right); text around them is RTL.
+
+### Interaction (what Guy asked for)
+- Drag the key point (e.g. P) directly in the picture; the slider follows. Mouse wheel over the picture zooms.
+- Keep a manual view-size slider (Guy rejected an automatic view size).
+- A slider for the number of field lines when lines are drawn.
+- A button on the picture ("תצוגה תלת־ממדית" / "חתך xz") switches a cross-section to a 3D view of the system:
+  orthographic, drag turns it the way the mouse moves (grab the near side), dragging near the point moves the
+  point instead, wheel zooms. In 3D show real space curves, not only the symmetry planes; fainter lines at the back.
+
+### Field lines
+- Seed them equally spaced in flux, so their density follows the field.
+- Trace far beyond the view (adaptive step growing with distance, RK4), so lines in view are whole; cache per setting.
+- Pair each exact line with its approximation's line (e.g. dipole r = C sin²θ through the same far crossing).
+- Draw only the part of a curve near the view: huge canvas coordinates lose dashes and precision.
+
+### Physics checks (always, and report the numbers to Guy)
+- Compare the code with the lecture's closed forms (e.g. on-axis field to 1e-15), limits (centre value, far field),
+  symmetry (lines in a mirror plane stay in it), closure of field lines, and timing of heavy computations.
+
+### Pitfalls met
+- `Sim.rich` must set its own textAlign (it inherited 'right' and shifted titles).
+- KaTeX inside RTL: `.katex { direction: ltr }`; use \mathrm{} not 	ext{} for word subscripts.
+- The browser pane shows file:// pages as static snapshots: check through `python -m http.server 8765`;
+  after editing shared JS, reload with the cache bypassed. A hidden pane throttles animation frames (timings lie).
 
 ## Next steps
-1. Get Guy's comments on the square-loop simulation and fold them into the pattern.
-2. One simulation per remaining magnetostatics example: Biot–Savart cube, Ampère thick wire,
-   rotating charged shell (tilted axis; axis z), rotating solid ball (m = ωQR²/5).
+1. Push (ask Guy first); nothing has been published yet.
+2. Remaining magnetostatics examples, in lecture order (ask Guy which first): Biot–Savart cube, Ampère thick wire,
+   rotating charged shell (tilted axis), rotating shell about z (A and uniform B inside), rotating solid ball (m = ωQR²/5).
+   The square loop (multipole example) is done.

@@ -429,7 +429,7 @@
     S.z = Math.round(z * 20) / 20; $('z').value = S.z; redraw();
   };
   const turn = e => {
-    S.az -= (e.clientX - last[0]) * 0.01;
+    S.az += (e.clientX - last[0]) * 0.01; // dragging right turns the near side of the picture to the right
     S.el = Math.max(-1.45, Math.min(1.45, S.el + (e.clientY - last[1]) * 0.01));
     last = [e.clientX, e.clientY]; redraw();
   };

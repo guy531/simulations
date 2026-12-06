@@ -198,6 +198,7 @@
   function contours(w, h, sc, V0, n) {
     const key = [w, h, sc.toFixed(3), V0.toFixed(5), n, S.rp, S.tp, S.N].join();
     if (contourCache[key]) return contourCache[key];
+    if (Object.keys(contourCache).length > 60) for (const k in contourCache) delete contourCache[k];   // drags make many keys
     const cell = 2.5, I = Math.ceil(w / cell), J = Math.ceil(h / cell);
     const X0 = -w / 2 / sc, Z0 = h / 2 / sc, d = cell / sc;
     const G = new Float64Array((I + 1) * (J + 1));
@@ -387,8 +388,9 @@
   // drag P or the source r′ anywhere; the arrow keys then move the one dragged last right/left/up/down
   let dragging = null, target = 'P';
   const placeSrc = (x, z) => {
-    S.rp = Math.round(Math.max(0.2, Math.min(1.5, Math.hypot(x, z))) * 100) / 100;
-    if (Math.hypot(x, z) > 1e-6) S.tp = Math.round(Math.atan2(x, z) * 180 / PI) * PI / 180;
+    // no rounding to the sliders' steps here: rounding the angle to whole degrees made the arrow keys move r′ sideways
+    const r = Math.hypot(x, z); if (r < 1e-9) return;
+    S.rp = Math.max(0.2, Math.min(1.5, r)); S.tp = Math.atan2(x, z);
   };
   const placeP = (x, z) => {
     const r = Math.hypot(x, z), k = r > 4 ? 4 / r : r < 0.05 ? 0.05 / Math.max(r, 1e-9) : 1;
@@ -406,7 +408,12 @@
   map.addEventListener('pointercancel', () => { dragging = false; });
   Sim.arrowKeys(map, (dx, dz, n) => {
     const st = 0.02 * n;
-    if (target === 'src') place(S.rp * Math.sin(S.tp) + dx * st, S.rp * Math.cos(S.tp) + dz * st);
+    if (target === 'src') {
+      // step on through the small disc r′ < 0.2 around the origin instead of sticking at its edge
+      let x = S.rp * Math.sin(S.tp), z = S.rp * Math.cos(S.tp), k = 0;
+      do { x += dx * st; z += dz * st; } while (Math.hypot(x, z) < 0.2 - 1e-9 && ++k < 100);
+      place(x, z);
+    }
     else place(S.px + dx * st, S.pz + dz * st);
   });
 

@@ -62,7 +62,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 ### Page layout
 - Header (compact): breadcrumb (site › course), then lecture title and the drop-down of the lecture's simulations
   in one row (filled by `shared/pages.js`), and the light/dark switch (a pill switch, not a text button).
-  `pages.js` also puts a "↺ איפוס" button after the drop-down on every simulation page (Guy, 2026-12-06): it loads the page
+  `pages.js` also puts an "איפוס" button (red frame and text, circular-arrow icon on its left) after the drop-down on every simulation page (Guy, 2026-12-06): it loads the page
   afresh, so every page's starting values must come from its own code/HTML defaults (nothing kept in storage).
 - One screen on a computer: header + simulation fill exactly the window (`.screen`); no scrolling to reach the best view.
   Theory (KaTeX, lecture's notation) and "נסו בעצמכם" come below. Narrow/short screens just flow; check 375 px.

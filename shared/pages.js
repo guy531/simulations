@@ -43,7 +43,10 @@
     // reset every parameter of the simulation: load the page afresh. A navigation, not reload(): on reload some
     // browsers (Firefox) put back the sliders' last positions.
     const reset = document.createElement('button');
-    reset.type = 'button'; reset.className = 'btn reset-btn'; reset.textContent = '↺ איפוס';
+    reset.type = 'button'; reset.className = 'btn reset-btn';
+    // the word, then (to its left, in RTL) a circular arrow with its head at the top
+    reset.innerHTML = '<span>איפוס</span><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" ' +
+      'stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v4h4"/></svg>';
     reset.title = 'כל הפרמטרים חוזרים לערכי ההתחלה'; reset.setAttribute('aria-label', 'איפוס כל הפרמטרים');
     reset.addEventListener('click', () => { location.replace(location.pathname + location.search); });
     pick.after(reset);

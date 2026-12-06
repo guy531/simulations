@@ -40,7 +40,9 @@ h1, h2, h3 { font-family: var(--head); color: var(--title); line-height: 1.25; }
 .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .title-row h1 { font-size: 23px; margin: 0; }
 .title-row .picker { margin-top: 0; }
-.title-row .reset-btn { padding: 6px 12px; font-size: 15px; }
+.title-row .reset-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; font-size: 15px; font-weight: 500;
+                        color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
+.title-row .reset-btn:hover { background: var(--accent-soft); }
 /* drop-down list of the lecture's simulations, under the lecture title */
 .picker { margin-top: 8px; max-width: 100%; font: 500 17px var(--font); color: var(--ink); background: var(--card);
           border: 1px solid var(--accent); border-radius: var(--r); padding: 6px 10px; cursor: pointer; }

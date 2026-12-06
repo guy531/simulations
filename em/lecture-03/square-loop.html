@@ -11,20 +11,18 @@
 <script src="../../shared/sim.js"></script>
 <script src="../../shared/catalog.js"></script>
 <script src="../../shared/pages.js"></script>
-<style>
-  #map { aspect-ratio: 1 / 1; max-height: calc(100vh - 150px); }
-  #graph { height: 330px; }
-  @media (max-width: 1150px) { #map { aspect-ratio: auto; height: min(92vw, 560px); max-height: none; } }
-</style>
 </head>
 <body>
+<div class="screen">
 <header class="top">
   <div>
     <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#em">אלקטרומגנטיות אנליטית</a></div>
-    <h1 data-lecture-title>הרצאה 3: מגנטוסטטיקה</h1>
-    <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>לולאת זרם ריבועית: שדה מדויק מול קירוב הדיפול</option></select>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 3: מגנטוסטטיקה</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>לולאת זרם ריבועית: שדה מדויק מול קירוב הדיפול</option></select>
+    </div>
   </div>
-  <button class="btn" data-theme-toggle>☾ כהה</button>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
 </header>
 
 <div class="sim">
@@ -68,6 +66,7 @@
     </div>
   </main>
 </div>
+</div>
 
 <article class="text" data-math>
   <h2>הבעיה</h2>
@@ -82,11 +81,11 @@
 
   <h2>קירוב הדיפול</h2>
   <p>מומנט הדיפול המגנטי של הלולאה הוא $\mathbf{m}=I\cdot(2a)^2\,\hat{\mathbf{z}}=4Ia^2\,\hat{\mathbf{z}}$, ושדה הדיפול הוא
-  $$\mathbf{B}_{\text{dip}}(\mathbf{r})=\frac{\mu_0}{4\pi}\,\frac{3(\mathbf{m}\cdot\hat{\mathbf{r}})\hat{\mathbf{r}}-\mathbf{m}}{r^3}.$$
-  על הציר, $\hat{\mathbf{r}}=\hat{\mathbf{z}}$, ולכן $\mathbf{B}_{\text{dip}}=\dfrac{2\mu_0 I a^2}{\pi z^3}\,\hat{\mathbf{z}}$.
+  $$\mathbf{B}_{\mathrm{dip}}(\mathbf{r})=\frac{\mu_0}{4\pi}\,\frac{3(\mathbf{m}\cdot\hat{\mathbf{r}})\hat{\mathbf{r}}-\mathbf{m}}{r^3}.$$
+  על הציר, $\hat{\mathbf{r}}=\hat{\mathbf{z}}$, ולכן $\mathbf{B}_{\mathrm{dip}}=\dfrac{2\mu_0 I a^2}{\pi z^3}\,\hat{\mathbf{z}}$.
   זה בדיוק הגבול של השדה המדויק כאשר $z\gg a$.</p>
   <p>היחס בין השניים הוא
-  $$\frac{B_{\text{dip}}}{B}=\left(1+\frac{a^2}{z^2}\right)\sqrt{1+\frac{2a^2}{z^2}}\approx 1+\frac{2a^2}{z^2},$$
+  $$\frac{B_{\mathrm{dip}}}{B}=\left(1+\frac{a^2}{z^2}\right)\sqrt{1+\frac{2a^2}{z^2}}\approx 1+\frac{2a^2}{z^2},$$
   כלומר השגיאה היחסית של הקירוב קטנה כמו $2(a/z)^2$. למשל, ב־$z=10a$ היא כ־2%.</p>
 
   <h2>נסו בעצמכם</h2>

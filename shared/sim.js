@@ -14,7 +14,7 @@
   function initPage() {
     // Theme button: any element with data-theme-toggle.
     document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
-      const label = () => { btn.textContent = document.documentElement.dataset.theme === 'dark' ? '☀ בהיר' : '☾ כהה'; };
+      const label = () => { btn.setAttribute('aria-checked', document.documentElement.dataset.theme === 'dark' ? 'true' : 'false'); };
       label();
       btn.addEventListener('click', () => {
         const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';

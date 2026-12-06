@@ -34,24 +34,45 @@ h1, h2, h3 { font-family: var(--head); color: var(--title); line-height: 1.25; }
 .top .crumb a { color: var(--muted); text-decoration: none; }
 .top .crumb a:hover { color: var(--accent); text-decoration: underline; }
 .top h1 { margin: 2px 0 0; font-size: 26px; }
+.top > div { min-width: 0; flex: 1; }
+.title-row .picker { min-width: 0; text-overflow: ellipsis; }
+.title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.title-row h1 { font-size: 23px; margin: 0; }
+.title-row .picker { margin-top: 0; }
 /* drop-down list of the lecture's simulations, under the lecture title */
 .picker { margin-top: 8px; max-width: 100%; font: 500 17px var(--font); color: var(--ink); background: var(--card);
           border: 1px solid var(--accent); border-radius: var(--r); padding: 6px 10px; cursor: pointer; }
 .picker:focus { outline: 2px solid var(--accent-soft); }
+/* light/dark switch: a pill with a sliding knob; moon on the track in light mode, sun in dark mode */
+.theme-switch { position: relative; width: 54px; height: 30px; flex: none; padding: 0; cursor: pointer;
+                border: 1px solid var(--line); border-radius: 99px; background: var(--grid); }
+.theme-switch::before { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+                        background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .18s; }
+.theme-switch::after { content: '☾'; position: absolute; top: 50%; right: 8px; transform: translateY(-52%);
+                       font-size: 15px; color: var(--muted); }
+.theme-switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+.theme-switch[aria-checked="true"]::before { left: 27px; background: var(--card); }
+.theme-switch[aria-checked="true"]::after { content: '☀'; right: auto; left: 8px; color: var(--onaccent); }
+.theme-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .btn { font: 500 14px var(--font); color: var(--ink); background: var(--card); border: 1px solid var(--line);
        border-radius: var(--r); padding: 5px 12px; cursor: pointer; white-space: nowrap; }
 .btn:hover { border-color: var(--accent); }
 .btn.primary { background: var(--accent); color: var(--onaccent); border-color: var(--accent); }
 
-/* ---------- simulation layout ---------- */
-.sim { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 16px; padding: 16px 20px; align-items: start; }
-.side { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 12px;
-        max-height: calc(100vh - 24px); overflow-y: auto; }
-.stage { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; min-width: 0; }
-.stage > * { min-width: 0; }
+/* ---------- simulation layout ----------
+   On a computer the header and the whole simulation fill exactly one screen; the theory comes below it.
+   On narrow or short screens everything just flows. */
+.screen { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+.screen > .top { flex: none; padding-top: 8px; padding-bottom: 8px; }
+.screen > .sim { flex: 1; min-height: 0; }
+.sim { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 16px; padding: 12px 20px 14px; }
+.side { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; }
+.stage { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; min-width: 0; min-height: 0; }
+.stage > * { min-width: 0; min-height: 0; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
 .card h2 { font: 600 14px var(--font); color: var(--muted); margin: 0 0 10px; letter-spacing: .02em; }
 .panel { display: flex; flex-direction: column; gap: 6px; }
+.panel > canvas.plot { flex: 1; min-height: 0; }
 .panel .cap { font-size: 14px; color: var(--muted); }
 canvas.plot { display: block; width: 100%; background: var(--plot); border: 1px solid var(--line); border-radius: var(--r); touch-action: none; }
 canvas.grid-bg { background-color: var(--plot); }
@@ -73,11 +94,12 @@ canvas.grid-bg { background-color: var(--plot); }
 .badge.ok { background: color-mix(in srgb, var(--curve3) 18%, transparent); color: var(--curve3); }
 
 /* ---------- theory and "things to try" ---------- */
-.text { max-width: 860px; padding: 4px 20px 40px; margin: 0 auto 0 0; }
+.text { max-width: 900px; padding: 8px 20px 40px; margin: 0; text-align: start; } /* starts at the right edge, under the sidebar */
 .text h2 { font-size: 22px; margin: 26px 0 8px; }
 .text ol, .text ul { padding-inline-start: 22px; }
 .text li { margin-bottom: 6px; }
-.katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; direction: ltr; }
+.katex { direction: ltr; unicode-bidi: isolate; } /* formulas read left to right inside Hebrew text */
 
 /* ---------- catalog pages ---------- */
 .wrap { max-width: 900px; margin: 0 auto; padding: 0 20px 40px; }
@@ -102,10 +124,15 @@ canvas.grid-bg { background-color: var(--plot); }
 .simlist .d { font-size: 15px; color: var(--muted); }
 
 /* ---------- narrow screens ---------- */
-@media (max-width: 1150px) { .stage { grid-template-columns: 1fr; } }
+@media (max-width: 1150px), (max-height: 560px) {
+  .screen { height: auto; }
+  .stage { grid-template-columns: 1fr; }
+  .panel > canvas.plot { flex: none; height: 300px; }
+  .stage > .panel:first-child > canvas.plot { height: min(92vw, 560px); }
+}
 @media (max-width: 760px) {
   .sim { grid-template-columns: 1fr; padding: 12px; }
-  .side { position: static; max-height: none; overflow: visible; }
+  .side { overflow: visible; }
   .top { padding: 12px; }
   .top h1 { font-size: 22px; }
   .text { padding: 4px 12px 32px; }

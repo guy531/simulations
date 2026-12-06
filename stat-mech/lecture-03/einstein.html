@@ -148,21 +148,21 @@
      JANAF: NIST-JANAF tables, Al (crystal, to the melting point 933 K) and S (alpha = orthorhombic, to 368 K). */
   const scale = (rows, k) => rows.map(([T, v]) => [T, v * k]);
   const MATS = [
-    { key: 'd', name: 'יהלום', light: '#2f63a8', dark: '#8fb6ea', series: [
+    { key: 'd', name: 'יהלום', t298: 6.1, light: '#2f63a8', dark: '#8fb6ea', series: [
       { src: 'NBS', pts: scale([[80, .00934], [90, .0140], [100, .0204], [120, .0390], [140, .0658], [160, .102], [180, .145],
         [200, .195], [220, .252], [240, .314], [260, .380], [280, .447], [300, .518]], 12.011) },
       { src: 'Weber', pts: scale([[306.4, 1.582], [331.3, 1.838], [358.5, 2.118], [413.0, 2.661], [479.2, 3.280], [520.0, 3.631],
         [879.7, 5.290], [1079.7, 5.387], [1258.0, 5.507]], 4.184) }] },
-    { key: 'a', name: 'אלומיניום', light: '#7d4cb0', dark: '#c3a2ea', series: [
+    { key: 'a', name: 'אלומיניום', t298: 24.4, light: '#7d4cb0', dark: '#c3a2ea', series: [
       { src: 'NBS', pts: scale([[25, .0175], [30, .0315], [35, .0515], [40, .0775], [50, .142], [60, .214], [70, .287], [80, .357],
         [90, .422], [100, .481], [120, .580], [140, .654], [160, .713], [180, .760], [200, .797], [220, .826], [240, .849],
         [260, .869], [280, .886], [300, .902]], 26.982).concat([[400, 25.784], [500, 26.842], [600, 27.886], [700, 29.100],
         [800, 30.562], [900, 32.308], [933.45, 32.959]]) }] },
-    { key: 's', name: 'בדיל', light: '#a8640f', dark: '#e8b26a', series: [
+    { key: 's', name: 'בדיל', t298: 26.4, light: '#a8640f', dark: '#e8b26a', series: [
       { src: 'NBS', pts: scale([[20, .040], [25, .058], [30, .076], [40, .106], [50, .130], [60, .148], [70, .162], [80, .173],
         [90, .182], [100, .189], [120, .198], [140, .204], [160, .208], [180, .212], [200, .214], [220, .216], [240, .218],
         [260, .220], [280, .221], [300, .222]], 118.71) }] },
-    { key: 'g', name: 'גופרית', light: '#3d7a5c', dark: '#7cc29c', series: [
+    { key: 'g', name: 'גופרית', t298: 22.4, light: '#3d7a5c', dark: '#7cc29c', series: [
       { src: 'JANAF', pts: [[100, 12.770], [200, 19.368], [298.15, 22.698], [368.3, 24.246]] }] }
   ];
   const allPts = m => m.series.flatMap(s => s.pts);
@@ -239,6 +239,11 @@
           Sim.poly(ctx, se.pts.map(([T, v]) => [A.X(T), A.Y(v)]));
           se.pts.forEach(([T, v]) => { ctx.beginPath(); ctx.arc(A.X(T), A.Y(v), on && S.mat !== 'all' ? 4.2 : 3.2, 0, 2 * Math.PI); ctx.fill(); hits.push([A.X(T), A.Y(v), m.key]); });
         });
+        // the lecture's table at 298 K: a big point with an ink ring, so it stands out on the line
+        const tx = A.X(298), ty = A.Y(m.t298);
+        ctx.beginPath(); ctx.arc(tx, ty, 6.5, 0, 2 * Math.PI); ctx.fillStyle = col; ctx.fill();
+        ctx.strokeStyle = on ? c.ink : col; ctx.lineWidth = 2; ctx.stroke(); hits.push([tx, ty, m.key]);
+        ctx.fillStyle = col;
         // the name, next to its last point, on a halo
         const [T1, v1] = m.series[m.series.length - 1].pts.slice(-1)[0], LBL = { d: [8, 14], a: [8, -10], s: [-8, -12], g: [8, 14] }[m.key];
         const lx = A.X(T1) + LBL[0], ly = A.Y(v1) + LBL[1];
@@ -250,7 +255,7 @@
       });
       ctx.restore();
       f = T => R3 * cOver3R(T / S.Th); X = T => T; Xcur = S.T;
-      items = [{ color: c.curve, text: 'המודל של איינשטיין' }, { color: c.accent, text: 'הגבול בטמפרטורה נמוכה' }, { color: c.muted, kind: 'dot', text: 'מדידות' }];
+      items = [{ color: c.curve, text: 'המודל של איינשטיין' }, { color: c.accent, text: 'הגבול בטמפרטורה נמוכה' }, { color: c.muted, kind: 'dot', text: 'מדידות' }, { color: c.ink, kind: 'ring', text: 'הטבלה בהרצאה, ⁦298 K⁩' }];
       geoG = { A, toT: v => v, max: TM, hits };
     } else {
       const YM = 3.5;

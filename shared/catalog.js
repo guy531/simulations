@@ -1,8 +1,12 @@
-/* The one list of courses and simulations. The home page and every course page are built from it.
-   Adding a simulation = its HTML file + one entry in "sims" below.
+/* The one list of courses and simulations. The home page and the header of every simulation are built from it.
+   Order here = order on the home page.
+   A group is a lecture or a study unit; its page is its simulations, picked from a drop-down list.
+   Adding a simulation = its HTML file + one entry in "sims" below (the first one opens when the lecture is opened).
    file: path from the course folder. A script (not JSON) so pages also work from disk (file://). */
 window.CATALOG = {
   courses: [
+    { slug: 'yesodot', title: 'יסודות הפיסיקה', number: '20125', dir: 'rtl', groups: [] },
+    { slug: 'stat-mech', title: 'מכניקה סטטיסטית', number: '', dir: 'rtl', groups: [] },
     {
       slug: 'em', title: 'אלקטרומגנטיות אנליטית', number: '20589', dir: 'rtl',
       groups: [
@@ -18,8 +22,6 @@ window.CATALOG = {
         },
       ],
     },
-    { slug: 'qm2', title: 'Quantum Mechanics II', number: '', dir: 'ltr', groups: [] },
-    { slug: 'stat-mech', title: 'מכניקה סטטיסטית', number: '', dir: 'rtl', groups: [] },
-    { slug: 'yesodot', title: 'יסודות הפיסיקה', number: '20125', dir: 'rtl', groups: [] },
+    { slug: 'qm2', title: 'מכניקת קוונטים 2', number: '', dir: 'rtl', groups: [] },
   ],
 };

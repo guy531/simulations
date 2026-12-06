@@ -9,6 +9,8 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <link rel="stylesheet" href="../../shared/site.css">
 <script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
 <style>
   #map { aspect-ratio: 1 / 1; max-height: calc(100vh - 150px); }
   #graph { height: 330px; }
@@ -18,8 +20,9 @@
 <body>
 <header class="top">
   <div>
-    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a href="../../index.html#em">אלקטרומגנטיות אנליטית</a> › <a href="../../index.html#em-lecture-03">הרצאה 3</a></div>
-    <h1>לולאת זרם ריבועית: שדה מדויק מול קירוב הדיפול</h1>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#em">אלקטרומגנטיות אנליטית</a></div>
+    <h1 data-lecture-title>הרצאה 3: מגנטוסטטיקה</h1>
+    <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>לולאת זרם ריבועית: שדה מדויק מול קירוב הדיפול</option></select>
   </div>
   <button class="btn" data-theme-toggle>☾ כהה</button>
 </header>
@@ -49,7 +52,7 @@
         <tr><td>שגיאת הקירוב</td><td id="rErr"></td></tr>
       </table>
       <div class="badge" id="badge"></div>
-      <div style="font-size:13px;color:var(--muted);margin-top:8px">השדות ביחידות של <span class="ltr">μ₀I/a</span>.</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:8px">השדות ביחידות של <bdi dir="ltr">μ₀I/a</bdi>.</div>
     </section>
   </aside>
 
@@ -273,7 +276,7 @@
     const { ctx, w, h } = g, c = Sim.colors(), log = $('logScale').checked;
     const o = log ? { xmin: 0.1, xmax: 100, ymin: 1e-6, ymax: 3, xlog: true, ylog: true }
                   : { xmin: 0, xmax: 20, ymin: 0, ymax: 0.5 };
-    o.xlabel = 'z/a'; o.ylabel = 'B  [μ_{0}I/a]';
+    o.xlabel = 'z/a'; o.ylabel = 'B  (μ₀I/a)';
     const A = Sim.axes(ctx, w, h, o), b = A.box;
     ctx.save(); ctx.beginPath(); ctx.rect(b.l, b.t, b.r - b.l, b.b - b.t); ctx.clip();
     const zs = []; for (let i = 0; i <= 600; i++) zs.push(log ? Math.pow(10, -1 + 3 * i / 600) : 20 * i / 600);

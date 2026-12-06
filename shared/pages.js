@@ -1,24 +1,45 @@
-/* Builds the home page from window.CATALOG. */
+/* Pages built from window.CATALOG: the home list, and the lecture header of every simulation page. */
 (function () {
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-
-  const simItems = (c, g) => '<ul class="simlist">' + g.sims.map(s =>
-    '<li><a href="' + c.slug + '/' + esc(s.file) + '"><div class="t">' + esc(s.title) + '</div><div class="d">' + esc(s.desc) + '</div></a></li>').join('') + '</ul>';
   const nSims = n => n + (n === 1 ? ' סימולציה' : ' סימולציות');
+  const lectures = c => c.groups.filter(g => g.sims.length);
 
-  // Home: every course with its lectures/units; a lecture opens in place and shows its simulations.
+  // Home: every course with its lectures/units; each lecture links straight to its page (its first simulation).
+  // index.html#em-lecture-03 also opens that lecture, so a lecture can be linked from outside.
   window.renderHome = function (el) {
+    const hash = location.hash.slice(1);
+    for (const c of window.CATALOG.courses) for (const g of lectures(c)) {
+      if (hash === c.slug + '-' + g.id) { location.replace(c.slug + '/' + g.sims[0].file); return; }
+    }
     el.innerHTML = window.CATALOG.courses.map(c => {
-      const groups = c.groups.filter(g => g.sims.length);
       const head = '<h2 class="course-h" dir="' + c.dir + '">' + esc(c.title) +
         (c.number ? ' <span class="meta">' + c.number + '</span>' : '') + '</h2>';
-      if (!groups.length) return '<section class="course-row soon" id="' + c.slug + '">' + head + '<div class="meta">בקרוב</div></section>';
-      return '<section class="course-row" id="' + c.slug + '">' + head + groups.map(g =>
-        '<details class="lecture"' + (g.id ? ' id="' + c.slug + '-' + g.id + '"' : '') + '><summary><span>' + esc(g.title) +
-        '</span><span class="meta">' + nSims(g.sims.length) + '</span></summary>' + simItems(c, g) + '</details>').join('') + '</section>';
+      const gs = lectures(c);
+      if (!gs.length) return '<section class="course-row soon" id="' + c.slug + '">' + head + '<div class="meta">בקרוב</div></section>';
+      return '<section class="course-row" id="' + c.slug + '">' + head + '<ul class="lectures">' + gs.map(g =>
+        '<li><a href="' + c.slug + '/' + esc(g.sims[0].file) + '"><span>' + esc(g.title) + '</span><span class="meta">' +
+        nSims(g.sims.length) + '</span></a></li>').join('') + '</ul></section>';
     }).join('');
-    // a link like index.html#em-lecture-03 opens that lecture
-    const open = () => { const d = location.hash && document.getElementById(location.hash.slice(1)); if (d && d.tagName === 'DETAILS') { d.open = true; d.scrollIntoView(); } };
-    open(); window.addEventListener('hashchange', open);
   };
+
+  // Simulation page: the header shows the lecture as the title and a drop-down list of its simulations.
+  // Markup: <h1 data-lecture-title>, <select data-sim-picker>, <a data-course-link>.
+  function initSimHeader() {
+    const pick = document.querySelector('[data-sim-picker]');
+    if (!pick || !window.CATALOG) return;
+    const path = decodeURIComponent(location.pathname).replace(/\\/g, '/');
+    let found = null;
+    for (const c of window.CATALOG.courses) for (const g of c.groups) for (const s of g.sims) {
+      if (path.endsWith('/' + c.slug + '/' + s.file)) found = { c, g, s };
+    }
+    if (!found) return;
+    const { c, g, s } = found, depth = s.file.split('/').length; // how far this file is below the course folder
+    const toCourse = '../'.repeat(depth - 1), toRoot = '../'.repeat(depth);
+    document.querySelectorAll('[data-lecture-title]').forEach(h => { h.textContent = g.title; });
+    document.querySelectorAll('[data-course-link]').forEach(a => { a.textContent = c.title; a.href = toRoot + 'index.html#' + c.slug; });
+    document.title = s.title + ' · ' + g.title;
+    pick.innerHTML = g.sims.map(x => '<option value="' + esc(toCourse + x.file) + '"' + (x === s ? ' selected' : '') + '>' + esc(x.title) + '</option>').join('');
+    pick.addEventListener('change', () => { location.href = pick.value; });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initSimHeader); else initSimHeader();
 })();

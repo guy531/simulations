@@ -24,9 +24,11 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - No build step: plain HTML/CSS/JS, libraries from CDN (e.g. KaTeX). Responsive; many students use phones.
 - Keep the site simple; confirm page structure with the user before adding index pages or thumbnails.
 - A catalog written as a `.js` script (not JSON) lets pages also work when opened from disk (file://).
-- Page structure (Guy, 2026-12-06): one home page, a plain list (no cards grid) of courses; under each course
-  its lectures/units, each opening in place to show its simulations. Few clicks: no separate course pages
-  (`<course>/index.html` only redirects to `index.html#<course>`). Deep links: `index.html#em-lecture-03`.
+- Page structure (Guy, 2026-12-06): one home page, a plain list (no cards grid) of courses in this order:
+  יסודות הפיסיקה, מכניקה סטטיסטית, אלקטרומגנטיות, מכניקת קוונטים. Under each course its lectures/units as links.
+  A lecture IS its page: the header shows the lecture title and a drop-down list of the lecture's simulations;
+  opening a lecture opens its first simulation. Few clicks: no course pages
+  (`<course>/index.html` only redirects to `index.html#<course>`). Lecture link from outside: `index.html#em-lecture-03`.
 - Look (chosen 2026-12-06): "lab notebook". Cream paper background with a fine grid on plots,
   dark-blue ink (#1f2a44), red-orange accent (#b0412e), small corner radius. Fonts: Heebo (headings and text; Guy dislikes
   Frank Ruhl Libre and decorative Hebrew fonts), IBM Plex Mono (numbers). Not the old site's look. Dark mode: night-blue paper, cream ink.
@@ -49,7 +51,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
   redrawOn), `shared/pages.js` (home page from the catalog). Each group in the catalog has an `id` (e.g. `lecture-03`).
 
 ## Simulation page pattern (set by `em/lecture-03/square-loop.html`)
-- Header: breadcrumb, title, theme button. Sidebar cards: parameters, display options, readouts + badge.
+- Header: breadcrumb (site › course), lecture title, drop-down of the lecture's simulations (filled by `shared/pages.js`), theme button. Sidebar cards: parameters, display options, readouts + badge.
   Main: picture (left/top) and graph, each with a caption. Below: theory with KaTeX in the lecture's notation, then "נסו בעצמכם".
 - Physics in dimensionless units stated on the page (e.g. a = 1, B in μ₀I/a). Check numbers against the lecture's formulas.
 - Canvases draw LTR (`ctx.direction`), sliders are LTR; text around them is RTL.

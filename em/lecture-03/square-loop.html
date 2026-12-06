@@ -216,9 +216,16 @@
       ctx.strokeStyle = c.curve2; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]);
       lines.forEach(L => {
         if (!L.C) return;
-        for (const s of [1, -1]) {
+        // only the part within reach of the view (r ≤ R): the whole loop if it is small, else its two ends near the axis
+        const R = 1.5 * S.view * Math.max(w, h) / Math.min(w, h);
+        const thm = L.C <= R ? PI / 2 : Math.asin(Math.sqrt(R / L.C));
+        const pieces = L.C <= R ? [[0, PI]] : [[0, thm], [PI - thm, PI]];
+        for (const s of [1, -1]) for (const [t0, t1] of pieces) {
           const pts = [];
-          for (let i = 1; i < 2000; i++) { const th = PI * i / 400, r = L.C * Math.sin(th) ** 2; pts.push([X(s * r * Math.sin(th)), Y(r * Math.cos(th))]); }
+          for (let i = 0; i <= 600; i++) {
+            const th = t0 + (t1 - t0) * i / 600, r = L.C * Math.sin(th) ** 2;
+            pts.push([X(s * r * Math.sin(th)), Y(r * Math.cos(th))]);
+          }
           Sim.poly(ctx, pts);
         }
       });

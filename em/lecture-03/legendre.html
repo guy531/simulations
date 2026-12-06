@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הפיתוח של 1/|r−r′| בפולינומי לז'נדר</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  /* the ε table sits in the graph's panel instead of the canvas */
+  .eps-wrap { flex: 1; min-height: 0; overflow: auto; background: var(--plot); border: 1px solid var(--line); border-radius: var(--r); padding: 8px; direction: ltr; display: flex; }
+  .eps { border-collapse: collapse; margin: auto; font-size: 16px; }
+  .eps th, .eps td { border: 1px solid var(--grid); padding: 10px 5px; text-align: center; white-space: nowrap; }
+  .eps th { color: var(--muted); font-weight: 500; }
+  .eps td.row { text-align: left; color: var(--ink); }
+  .eps tr.sum td { border-top: 2px solid var(--ink); font-weight: 600; }
+  .eps td.on { background: var(--accent-soft); }
+  .eps .muted { color: var(--muted); }
+  .eps tr.val td { font-family: var(--mono); font-size: 14px; color: var(--accent); }
+  @media (max-width: 900px) { .eps-wrap { flex: none; height: auto; } }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#em">אלקטרומגנטיות אנליטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 3: מגנטוסטטיקה</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>הפיתוח של 1/|r−r′| בפולינומי לז'נדר</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side">
+    <section class="card">
+      <h2>הנקודות</h2>
+      <label class="ctl"><div class="row"><span>המקור: <bdi dir="ltr">r′</bdi></span><span class="val" id="rpVal"></span></div>
+        <input id="rp" type="range" min="0.2" max="1.5" step="0.01" value="1"></label>
+      <label class="ctl"><div class="row"><span>הנקודה <i>P</i>: <i>r</i></span><span class="val" id="rVal"></span></div>
+        <input id="r" type="range" min="0.05" max="4" step="0.01" value="1.8"></label>
+      <label class="ctl"><div class="row"><span>הזווית <i>α</i></span><span class="val" id="aVal"></span></div>
+        <input id="a" type="range" min="0" max="180" step="1" value="40"></label>
+    </section>
+    <section class="card">
+      <h2>הטור</h2>
+      <label class="ctl"><div class="row"><span>האיברים עד <bdi dir="ltr"><i>n</i> = <i>N</i></bdi></span><span class="val" id="NVal"></span></div>
+        <input id="N" type="range" min="0" max="20" step="1" value="2"></label>
+    </section>
+    <section class="card">
+      <h2>תצוגה</h2>
+      <div class="seg" role="radiogroup" aria-label="הגרף">
+        <label><input type="radio" name="gmode" value="sum" checked>סכומים חלקיים</label>
+        <label><input type="radio" name="gmode" value="eps">מ־<i>ε</i> ללז'נדר</label>
+      </div>
+      <label class="ctl"><div class="row"><span>גודל התצוגה</span><span class="val" id="viewVal"></span></div>
+        <input id="view" type="range" min="1.5" max="6" step="0.1" value="2.6"></label>
+      <label class="ctl"><div class="row"><span>מספר קווי שוויון הפוטנציאל</span><span class="val" id="nVal"></span></div>
+        <input id="nLines" type="range" min="2" max="16" step="1" value="8"></label>
+    </section>
+    <section class="card">
+      <h2>ב־<i>P</i></h2>
+      <table class="readout">
+        <tr><td><bdi dir="ltr">r′/r</bdi></td><td id="rT"></td></tr>
+        <tr><td><bdi dir="ltr">1/|r − r′|</bdi> מדויק</td><td id="rEx"></td></tr>
+        <tr><td>סכום האיברים עד <i>N</i></td><td id="rS"></td></tr>
+        <tr><td>שגיאה יחסית</td><td id="rErr"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage">
+    <div class="panel">
+      <canvas id="map" class="plot"></canvas>
+      <div class="cap">הפוטנציאל <bdi dir="ltr">1/|r − r′|</bdi> של מטען שהוזז מהראשית ל־<bdi dir="ltr">r′</bdi>. קווי שוויון הפוטנציאל: מדויקים (כהים) ושל סכום האיברים עד <i>N</i> (אדומים). בתוך המעגל <bdi dir="ltr">r = r′</bdi> הטור מתבדר. גררו את <i>P</i>, ואחר כך אפשר להמשיך בחצים במקלדת.</div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="eps-wrap" id="epsWrap" hidden><table class="eps" id="eps"></table></div>
+      <div class="cap" id="capSum">האיברים של הטור ב־<i>P</i>, <bdi dir="ltr">(r′/r)ⁿ Pₙ(cos α)/r</bdi>, והסכומים החלקיים שלהם. האיברים עד <i>N</i> מודגשים.</div>
+      <div class="cap" id="capEps" hidden>כל שורה היא איבר בטור טיילור של <bdi dir="ltr">(1+ε)<sup>−1/2</sup></bdi>, מפורק לחזקות של <bdi dir="ltr">r′/r</bdi>. כל עמודה אוספת חזקה אחת, והסכום שלה הוא <bdi dir="ltr">Pₙ(x)</bdi>, עם <bdi dir="ltr">x = cos α</bdi>. העמודות עד <i>N</i> צבועות, והשורה האחרונה היא הערך של כל עמודה ב־<i>P</i>, <bdi dir="ltr">(r′/r)ⁿPₙ(cos α)</bdi>. השורות עד <bdi dir="ltr">k = 4</bdi> משלימות את העמודות עד <bdi dir="ltr">n = 4</bdi>.</div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה מפתחים</h2>
+  <p>בפיתוח המולטיפולי של הפוטנציאל הווקטורי, $\mathbf{A}=\dfrac{\mu_0 I}{4\pi}\oint\dfrac{\mathrm{d}\mathbf{l}'}{|\mathbf{r}-\mathbf{r}'|}$, צריך לפתח את המרחק מכל אלמנט אורך.
+  לפי חוק הקוסינוסים
+  $$\frac{1}{|\mathbf{r}-\mathbf{r}'|}=\frac{1}{\sqrt{r^2+r'^2-2rr'\cos\alpha}}=\frac{1}{r}\,\frac{1}{\sqrt{1+\epsilon}},\qquad
+    \epsilon\equiv\frac{r'}{r}\left(\frac{r'}{r}-2\cos\alpha\right),$$
+  כאשר $\alpha$ היא הזווית בין $\mathbf{r}$ ל־$\mathbf{r}'$. כש־$r\gg r'$ גם $\epsilon\ll1$, ובטור טיילור
+  $$\frac{1}{|\mathbf{r}-\mathbf{r}'|}=\frac1r\left(1-\tfrac12\epsilon+\tfrac38\epsilon^2-\tfrac{5}{16}\epsilon^3+\dots\right)
+   =\frac1r\left(1+\frac{r'}{r}\cos\alpha+\Big(\frac{r'}{r}\Big)^2\frac{3\cos^2\alpha-1}{2}+\Big(\frac{r'}{r}\Big)^3\frac{5\cos^3\alpha-3\cos\alpha}{2}+\dots\right).$$
+  הפקטורים של החזקות $(r'/r)^n$ הם בדיוק פולינומי לז'נדר, ולכן
+  $$\frac{1}{|\mathbf{r}-\mathbf{r}'|}=\frac1r\sum_{n=0}^{\infty}\left(\frac{r'}{r}\right)^n P_n(\cos\alpha).\qquad(2.151)$$</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p><b>מטען שהוזז מהראשית.</b> $1/|\mathbf{r}-\mathbf{r}'|$ הוא הפוטנציאל (עד קבוע) של מטען נקודתי שנמצא ב־$\mathbf{r}'$.
+  בציור $\mathbf{r}'$ על ציר $z$, ולכן $\alpha$ היא הזווית הקוטבית של $P$. כל איבר בטור הוא פוטנציאל של מטען או של מולטיפול שיושב בראשית:
+  $n=0$ מטען נקודתי בראשית ($1/r$), $n=1$ דיפול ($\cos\alpha/r^2$), $n=2$ קוודרופול, וכן הלאה.
+  עם $N=0$ הקווים האדומים הם מעגלים סביב הראשית; כל איבר נוסף מזיז אותם לעבר המעגלים המדויקים סביב המטען.</p>
+  <p><b>היכן הטור מתכנס.</b> האיברים קטנים כמו $(r'/r)^n$ (כי $|P_n|\le1$), ולכן הטור מתכנס כש־$r\gt r'$, ומהר יותר ככל ש־$r'/r$ קטן.
+  בתוך המעגל $r=r'$ האיברים גדלים, והקווים האדומים משתגעים ככל שמוסיפים איברים. בתוך המעגל צריך את הפיתוח ההפוך, $\frac{1}{r'}\sum_n (r/r')^n P_n(\cos\alpha)$.</p>
+  <p><b>מ־$\epsilon$ ללז'נדר.</b> כל איבר $\epsilon^k=(r'/r)^k\left(r'/r-2\cos\alpha\right)^k$ תורם לכמה חזקות של $r'/r$, מ־$k$ עד $2k$.
+  לכן הפקטור של $(r'/r)^n$ נאסף מכמה איברים של טור טיילור. הטבלה מראה את האיסוף: שורה לכל $k$ ועמודה לכל $n$,
+  והתא שלהן הוא $c_k\binom{k}{n-k}(-2x)^{2k-n}$, כאשר $c_k=\binom{-1/2}{k}$ ו־$x=\cos\alpha$. הסכום של כל עמודה הוא $P_n(x)$.</p>
+  <p>הבדיקה: הסכום של 60 איברים ב־$P$ (כש־$r'/r\lt0.6$) שווה ל־$1/|\mathbf{r}-\mathbf{r}'|$ עד דיוק המחשב, והעמודות של הטבלה שוות לפולינומים מנוסחת הנסיגה $(n+1)P_{n+1}=(2n+1)xP_n-nP_{n-1}$.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>שימו את $P$ על ציר $z$ ($\alpha=0$). אז כל $P_n=1$ והטור הוא טור הנדסי. מה הסכום שלו?</li>
+    <li>ב־$\alpha=90^\circ$ כל האיברים האי־זוגיים מתאפסים. למה? (רמז: מה הסימטריה של $P$ שבמישור המשווה?)</li>
+    <li>קבעו $r'/r=0.5$. כמה איברים צריך כדי שהשגיאה היחסית תהיה קטנה מ־$10^{-3}$? ומה עם $r'/r=0.9$?</li>
+    <li>הזיזו את $P$ לתוך המעגל והגדילו את $N$. מה קורה לסכומים החלקיים בגרף?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const PI = Math.PI;
+  const $ = id => document.getElementById(id);
+  // P is at distance r from the origin, at angle α from r′ (which is on the z axis); side = which side of the axis P is drawn on
+  const S = { rp: 1, r: 1.8, a: 40 * PI / 180, side: 1, N: 2, view: 2.6, n: 8, gmode: 'sum' };
+  const NMAX = 20;
+
+  /* ---------- math ---------- */
+  // P_0..P_n at x by the recurrence (n+1) P_{n+1} = (2n+1) x P_n − n P_{n−1}
+  function legendre(n, x) {
+    const P = [1, x];
+    for (let k = 1; k < n; k++) P.push(((2 * k + 1) * x * P[k] - k * P[k - 1]) / (k + 1));
+    return P.slice(0, n + 1);
+  }
+  const exact = (r, x, rp) => 1 / Math.sqrt(r * r + rp * rp - 2 * r * rp * x);
+  // the terms (r′/r)^n P_n(x) / r, n = 0..n
+  const terms = (r, x, rp, n) => { const t = rp / r; return legendre(n, x).map((p, k) => t ** k * p / r); };
+  // partial sum to n = N at a point (x, z) of the plane (r′ on the z axis): used for the contour map
+  function partial(xx, zz, rp, N) {
+    const r = Math.hypot(xx, zz); if (r < 1e-9) return NaN;
+    const x = zz / r, t = rp / r;
+    let p0 = 1, p1 = x, sum = 1, tn = 1;
+    if (N >= 1) { tn = t; sum += tn * p1; }
+    for (let k = 1; k < N; k++) { const p2 = ((2 * k + 1) * x * p1 - k * p0) / (k + 1); p0 = p1; p1 = p2; tn *= t; sum += tn * p2; }
+    return sum / r;
+  }
+
+  // exact fractions for the ε table
+  const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+  const frac = (p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; return [p / g, q / g]; };
+  const fmul = (a, b) => frac(a[0] * b[0], a[1] * b[1]);
+  const binom = (n, k) => { let v = 1; for (let i = 1; i <= k; i++) v = v * (n - k + i) / i; return Math.round(v); };
+  // c_k = binom(−1/2, k) = (−1)^k (2k)! / (4^k (k!)²)
+  const ck = k => frac((k % 2 ? -1 : 1) * binom(2 * k, k), 4 ** k);
+  // cell (k, n): c_k binom(k, n−k) (−2)^{2k−n} x^{2k−n}
+  const cell = (k, n) => (n < k || n > 2 * k) ? null : { c: fmul(ck(k), frac(binom(k, n - k) * (-2) ** (2 * k - n), 1)), p: 2 * k - n };
+  const texMono = ({ c, p }, first) => {
+    const [a, b] = c, s = a < 0 ? '-' : (first ? '' : '+'), A = Math.abs(a);
+    const num = b === 1 ? (A === 1 && p > 0 ? '' : String(A)) : '\\tfrac{' + A + '}{' + b + '}';
+    return s + num + (p === 0 ? '' : p === 1 ? 'x' : 'x^{' + p + '}');
+  };
+  const KMAX = 4, NCOL = 4;
+
+  /* ---------- drawing helpers ---------- */
+  const map = $('map'), graph = $('graph');
+  let geo = null;
+
+  // contours of the partial sum, levels V_k = k V0 (k = 1..n), marching squares on a grid over the view
+  const contourCache = {};
+  function contours(w, h, sc, V0, n) {
+    const key = [w, h, sc.toFixed(3), V0.toFixed(5), n, S.rp, S.N].join();
+    if (contourCache[key]) return contourCache[key];
+    const cell = 2.5, I = Math.ceil(w / cell), J = Math.ceil(h / cell);
+    const X0 = -w / 2 / sc, Z0 = h / 2 / sc, d = cell / sc;
+    const G = new Float64Array((I + 1) * (J + 1));
+    for (let i = 0; i <= I; i++) for (let j = 0; j <= J; j++) G[i * (J + 1) + j] = partial(X0 + i * d, Z0 - j * d, S.rp, S.N);
+    const out = [];
+    for (let i = 0; i < I; i++) for (let j = 0; j < J; j++) {
+      const A0 = G[i * (J + 1) + j], B0 = G[(i + 1) * (J + 1) + j], C0 = G[(i + 1) * (J + 1) + j + 1], D0 = G[i * (J + 1) + j + 1];
+      if (!(isFinite(A0) && isFinite(B0) && isFinite(C0) && isFinite(D0))) continue;
+      const lo = Math.min(A0, B0, C0, D0), hi = Math.max(A0, B0, C0, D0);
+      const k0 = Math.max(1, Math.ceil(lo / V0)), k1 = Math.min(n, Math.floor(hi / V0));
+      for (let k = k0; k <= k1; k++) {
+        const L = k * V0, a = A0 - L, b = B0 - L, c = C0 - L, e = D0 - L, pts = [], x0 = i * cell, y0 = j * cell;
+        if ((a > 0) !== (b > 0)) pts.push(x0 + cell * a / (a - b), y0);
+        if ((b > 0) !== (c > 0)) pts.push(x0 + cell, y0 + cell * b / (b - c));
+        if ((c > 0) !== (e > 0)) pts.push(x0 + cell * e / (e - c), y0 + cell);
+        if ((e > 0) !== (a > 0)) pts.push(x0, y0 + cell * a / (a - e));
+        for (let q = 0; q + 3 < pts.length; q += 4) out.push(pts[q], pts[q + 1], pts[q + 2], pts[q + 3]);
+      }
+    }
+    return (contourCache[key] = out);
+  }
+
+  function drawMap() {
+    const g = Sim.fit(map); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors();
+    const sc = Math.min(w, h) / (2 * S.view), cx = w / 2, cy = h / 2;
+    const X = x => cx + x * sc, Y = z => cy - z * sc;
+    geo = { cx, cy, sc };
+
+    const step = Sim.ticks(0, S.view, 4)[1] || 1;
+    ctx.lineWidth = 1; ctx.strokeStyle = c.grid;
+    for (let v = -Math.floor(w / 2 / sc / step) * step; X(v) <= w; v += step) { ctx.beginPath(); ctx.moveTo(Math.round(X(v)) + .5, 0); ctx.lineTo(Math.round(X(v)) + .5, h); ctx.stroke(); }
+    for (let v = -Math.floor(h / 2 / sc / step) * step; Y(v) >= 0; v += step) { ctx.beginPath(); ctx.moveTo(0, Math.round(Y(v)) + .5); ctx.lineTo(w, Math.round(Y(v)) + .5); ctx.stroke(); }
+    ctx.fillStyle = c.muted; ctx.font = '16px ' + c.mono; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    for (let v = step; X(v) < w - 20; v += step) { ctx.fillText(Sim.fmt(v), X(v), h - 4); ctx.fillText(Sim.fmt(-v), X(-v), h - 4); }
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    for (let v = step; Y(v) > 18; v += step) { ctx.fillText(Sim.fmt(v), 5, Y(v)); ctx.fillText(Sim.fmt(-v), 5, Y(-v)); }
+    ctx.strokeStyle = c.muted; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(X(0) + .5, 0); ctx.lineTo(X(0) + .5, h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, Y(0) + .5); ctx.lineTo(w, Y(0) + .5); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = c.ink; Sim.rich(ctx, 'z', X(0) + 8, 20, { size: 19 });
+
+    // where the series diverges: r < r′
+    ctx.fillStyle = c.accent; ctx.globalAlpha = 0.07; ctx.beginPath(); ctx.arc(X(0), Y(0), S.rp * sc, 0, 2 * PI); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(X(0), Y(0), S.rp * sc, 0, 2 * PI); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = c.accent; ctx.font = '15px ' + c.font; ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText('הטור מתבדר', X(0), Y(-S.rp * 0.55)); ctx.direction = 'ltr';
+
+    // equipotentials: V_k = k V0, the outermost one just beyond the view's corner
+    const V0 = 1 / (1.45 * S.view * Math.max(w, h) / Math.min(w, h));
+    ctx.strokeStyle = c.curve; ctx.lineWidth = 1.5;
+    for (let k = 1; k <= S.n; k++) { const R = 1 / (k * V0); ctx.beginPath(); ctx.arc(X(0), Y(S.rp), R * sc, 0, 2 * PI); ctx.stroke(); }
+    const seg = contours(w, h, sc, V0, S.n);
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 1.8; ctx.beginPath();
+    for (let q = 0; q < seg.length; q += 4) { ctx.moveTo(seg[q], seg[q + 1]); ctx.lineTo(seg[q + 2], seg[q + 3]); }
+    ctx.stroke();
+
+    // the vectors: r′ (green), r (ink), r − r′ (muted), and the angle α
+    const px = X(S.side * S.r * Math.sin(S.a)), pz = Y(S.r * Math.cos(S.a)), sx = X(0), sz = Y(S.rp);
+    ctx.lineWidth = 2.2; ctx.strokeStyle = ctx.fillStyle = c.curve3; Sim.arrow(ctx, X(0), Y(0), sx, sz, 11);
+    ctx.strokeStyle = ctx.fillStyle = c.ink; Sim.arrow(ctx, X(0), Y(0), px, pz, 11);
+    ctx.lineWidth = 1.5; ctx.strokeStyle = ctx.fillStyle = c.muted; if (Math.hypot(px - sx, pz - sz) > 16) Sim.arrow(ctx, sx, sz, px, pz, 9);
+    const ra = Math.min(0.32 * S.r, 0.45 * S.rp, 0.5) * sc;
+    if (S.a > 0.02 && ra > 8) {
+      ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 1.3; ctx.beginPath();
+      if (S.side > 0) ctx.arc(X(0), Y(0), ra, -PI / 2, -PI / 2 + S.a); else ctx.arc(X(0), Y(0), ra, -PI / 2 - S.a, -PI / 2);
+      ctx.stroke();
+      const m = S.a / 2; Sim.rich(ctx, 'α', X(0) + S.side * (ra + 10) * Math.sin(m), Y(0) - (ra + 10) * Math.cos(m), { size: 18, align: 'center', baseline: 'middle' });
+    }
+    ctx.fillStyle = c.curve3; Sim.rich(ctx, 'r′', sx - S.side * 10, sz - 4, { size: 18, align: S.side > 0 ? 'right' : 'left' });
+    // the charge at r′ and P
+    ctx.fillStyle = c.curve3; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sz, 6, 0, 2 * PI); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c.accent; ctx.beginPath(); ctx.arc(px, pz, 6, 0, 2 * PI); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c.ink; ctx.font = 'italic 18px ' + c.math; ctx.textAlign = S.side > 0 ? 'left' : 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText('P', px + S.side * 10, pz - 12);
+    ctx.fillStyle = c.ink; ctx.beginPath(); ctx.arc(X(0), Y(0), 3, 0, 2 * PI); ctx.fill();
+
+    // the legend of the map
+    // keep the legend off P, the source and the curves (pick the emptiest corner)
+    const avoid = [[px, pz], [px, pz - 14], [sx, sz]];
+    for (let q = 0; q < seg.length; q += 16) avoid.push([seg[q], seg[q + 1]]);
+    for (let k = 1; k <= S.n; k++) { const R = sc / (k * V0); for (let i = 0; i < 48; i++) avoid.push([X(0) + R * Math.cos(i * PI / 24), Y(S.rp) + R * Math.sin(i * PI / 24)]); }
+    Sim.legend(ctx, { l: 0, r: w, t: 0, b: h }, [{ color: c.curve, math: '1/|r - r′|' }, { color: c.accent, text: 'סכום האיברים עד N' }], { avoid });
+  }
+
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors();
+    const x = Math.cos(S.a), E = exact(S.r, x, S.rp), T = terms(S.r, x, S.rp, NMAX);
+    const sums = []; T.reduce((s, v, i) => (sums[i] = s + v), 0);
+    // y range: the exact value and the terms; partial sums that run away are cut at the edge
+    const vals = T.concat(sums).filter(v => Math.abs(v) < 4 * E);
+    const ymax = Math.max(1.3 * E, ...vals) * 1.08, ymin = Math.min(0, ...vals) * 1.1 - 0.05 * E;
+    const A = Sim.axes(ctx, w, h, { xmin: -0.6, xmax: NMAX + 0.6, ymin, ymax, xlabel: 'n' }), bx = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1; Sim.poly(ctx, [[bx.l, A.Y(0) + .5], [bx.r, A.Y(0) + .5]]);
+    // the terms as bars
+    const bw = Math.max(3, 0.55 * (A.X(1) - A.X(0)));
+    T.forEach((v, n) => { ctx.fillStyle = c.curve3; ctx.globalAlpha = n <= S.N ? 0.55 : 0.15; const y0 = A.Y(0), y1 = A.Y(v); ctx.fillRect(A.X(n) - bw / 2, Math.min(y0, y1), bw, Math.abs(y1 - y0)); });
+    ctx.globalAlpha = 1;
+    // exact value and partial sums
+    ctx.strokeStyle = c.curve; ctx.lineWidth = 2.4; Sim.poly(ctx, [[bx.l, A.Y(E)], [bx.r, A.Y(E)]]);
+    const pts = sums.map((s, n) => [A.X(n), A.Y(s)]);
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 1; ctx.globalAlpha = 0.35; Sim.poly(ctx, pts);
+    ctx.globalAlpha = 1; ctx.lineWidth = 2.4; Sim.poly(ctx, pts.slice(0, S.N + 1));
+    pts.forEach(([px, py], n) => { ctx.fillStyle = c.accent; ctx.globalAlpha = n <= S.N ? 1 : 0.35; ctx.beginPath(); ctx.arc(px, py, n === S.N ? 6 : 3.5, 0, 2 * PI); ctx.fill(); });
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    Sim.legend(ctx, bx, [{ color: c.curve, math: '1/|r - r′|' }, { color: c.accent, text: 'סכום חלקי' }, { color: c.curve3, kind: 'area', text: 'איבר' }],
+      { avoid: pts.concat(T.map((v, n) => [A.X(n), A.Y(v)]), [[bx.l + 20, A.Y(E)], [bx.l + 120, A.Y(E)], [bx.r - 120, A.Y(E)], [bx.r - 20, A.Y(E)]]) });
+  }
+
+  // the ε table: rows k (Taylor terms c_k ε^k), columns n (powers of r′/r); a column's sum is P_n(x)
+  let tableBuilt = false;
+  function buildTable() {
+    if (!window.katex) { setTimeout(buildTable, 80); return; }
+    const K = s => window.katex.renderToString(s, { throwOnError: false });
+    let html = '<tr><th></th>' + Array.from({ length: NCOL + 1 }, (_, n) => '<th data-n="' + n + '">' + K('(r\'/r)^{' + n + '}') + '</th>').join('') + '</tr>';
+    for (let k = 0; k <= KMAX; k++) {
+      const [a, b] = ck(k), A = Math.abs(a), coef = (a < 0 ? '-' : '') + (b === 1 ? String(A) : '\\tfrac{' + A + '}{' + b + '}');
+      html += '<tr><td class="row">' + K((k === 0 ? '1' : coef + '\\,\\epsilon' + (k > 1 ? '^{' + k + '}' : ''))) + '</td>';
+      for (let n = 0; n <= NCOL; n++) { const cl = cell(k, n); html += '<td data-n="' + n + '" data-k="' + k + '">' + (cl ? K(texMono(cl, true)) : '') + '</td>'; }
+      html += '</tr>';
+    }
+    html += '<tr class="sum"><td class="row">' + K('P_n(x)') + '</td>';
+    for (let n = 0; n <= NCOL; n++) {
+      const cells = []; for (let k = 0; k <= KMAX; k++) { const cl = cell(k, n); if (cl) cells.push(cl); }
+      cells.sort((p, q) => q.p - p.p);
+      html += '<td data-n="' + n + '">' + K(cells.map((cl, i) => texMono(cl, i === 0)).join('')) + '</td>';
+    }
+    html += '</tr><tr class="val"><td class="row" dir="rtl">ב־<i>P</i></td>' + Array.from({ length: NCOL + 1 }, (_, n) => '<td data-v="' + n + '"></td>').join('') + '</tr>';
+    $('eps').innerHTML = html; tableBuilt = true; markTable();
+  }
+  function markTable() {
+    if (!tableBuilt) return;
+    const x = Math.cos(S.a), t = S.rp / S.r, P = legendre(NCOL, x);
+    $('eps').querySelectorAll('td[data-k]').forEach(td => td.classList.toggle('on', +td.dataset.n <= S.N && !!cell(+td.dataset.k, +td.dataset.n)));
+    $('eps').querySelectorAll('tr.sum td[data-n]').forEach(td => td.classList.toggle('on', +td.dataset.n <= S.N));
+    // the value of each column at P: (r′/r)^n P_n(cos α), the term of the series before the factor 1/r
+    $('eps').querySelectorAll('td[data-v]').forEach(td => { const n = +td.dataset.v; td.textContent = Sim.fmt(t ** n * P[n], 3); });
+  }
+
+  function readouts() {
+    const x = Math.cos(S.a), E = exact(S.r, x, S.rp), T = terms(S.r, x, S.rp, S.N), sum = T.reduce((s, v) => s + v, 0), t = S.rp / S.r;
+    $('rpVal').textContent = S.rp.toFixed(2); $('rVal').textContent = S.r.toFixed(2); $('aVal').textContent = Math.round(S.a * 180 / PI) + '°';
+    $('NVal').textContent = S.N; $('viewVal').textContent = '±' + (Math.round(S.view * 10) / 10); $('nVal').textContent = S.n;
+    $('rT').textContent = Sim.fmt(t, 4); $('rEx').textContent = Sim.fmt(E, 5); $('rS').textContent = Sim.fmt(sum, 5);
+    const err = Math.abs(sum - E) / E; $('rErr').textContent = err < 1e-15 ? '< 10⁻¹⁵' : Sim.fmt(err, 3);
+    const bd = $('badge');
+    if (t < 1) { bd.className = 'badge ok'; bd.textContent = 'r > r′: הטור מתכנס'; }
+    else { bd.className = 'badge'; bd.textContent = 'r < r′: הטור מתבדר'; }
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawMap(); if (S.gmode === 'sum') drawGraph(); else markTable(); }, [map, graph]);
+  $('rp').addEventListener('input', e => { S.rp = +e.target.value; redraw(); });
+  $('r').addEventListener('input', e => { S.r = +e.target.value; redraw(); });
+  $('a').addEventListener('input', e => { S.a = +e.target.value * PI / 180; redraw(); });
+  $('N').addEventListener('input', e => { S.N = +e.target.value; redraw(); });
+  $('view').addEventListener('input', e => { S.view = +e.target.value; redraw(); });
+  $('nLines').addEventListener('input', e => { S.n = +e.target.value; redraw(); });
+  document.querySelectorAll('input[name=gmode]').forEach(r => r.addEventListener('change', () => {
+    S.gmode = r.value; const eps = S.gmode === 'eps';
+    graph.hidden = eps; $('epsWrap').hidden = !eps; $('capSum').hidden = eps; $('capEps').hidden = !eps;
+    if (eps && !tableBuilt) buildTable();
+    redraw();
+  }));
+
+  map.addEventListener('wheel', e => {
+    e.preventDefault();
+    const v = S.view * Math.exp(e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015));
+    S.view = Math.max(1.5, Math.min(6, v)); $('view').value = S.view; redraw();
+  }, { passive: false });
+
+  // drag P anywhere: r and α follow (α is measured from r′, on either side of the axis)
+  let dragging = false;
+  const setFromPointer = e => {
+    if (!geo) return;
+    const b = map.getBoundingClientRect(), x = (e.clientX - b.left - geo.cx) / geo.sc, z = (geo.cy - (e.clientY - b.top)) / geo.sc;
+    S.r = Math.round(Math.max(0.05, Math.min(4, Math.hypot(x, z))) * 100) / 100;
+    S.a = Math.round(Math.atan2(Math.abs(x), z) * 180 / PI) * PI / 180; if (Math.abs(x) > 1e-6) S.side = x < 0 ? -1 : 1;
+    $('r').value = S.r; $('a').value = Math.round(S.a * 180 / PI); redraw();
+  };
+  map.addEventListener('pointerdown', e => { dragging = true; map.setPointerCapture(e.pointerId); setFromPointer(e); });
+  map.addEventListener('pointermove', e => { if (dragging) setFromPointer(e); });
+  map.addEventListener('pointerup', () => { dragging = false; });
+  map.addEventListener('pointercancel', () => { dragging = false; });
+  // arrow keys after a drag: ←/→ turn P about the origin (α), ↑/↓ move it out and in (r)
+  Sim.arrowKeys(map, { x: [$('a'), () => S.side], y: [$('r'), 1] });
+
+  window.legendreSim = { legendre, exact, terms, partial, ck, cell };
+})();
+</script>
+</body>
+</html>

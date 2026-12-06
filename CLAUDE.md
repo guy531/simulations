@@ -107,6 +107,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
   in KaTeX_Main (KaTeX_Math has italic letters only, so dropping "italic" is not enough). Pages redraw when fonts load.
 - Unit vectors on a canvas: the combining ^ in n̂ lands in the wrong place and a hand-drawn caret looks odd; draw the
   letter, then KaTeX_Main's circumflex ˆ (U+02C6) centred over the letter's ink (`hatLetter` in boundary.html).
+- A JS string inside a Python edit: '\t' in Python writes a tab into the file (so `\text` in a KaTeX string became a tab + "ext"); prefer the Edit tool.
 - Hebrew text on a canvas: set `ctx.direction = 'rtl'` for it (back to 'ltr' after) and wrap numbers in it in U+2066…U+2069.
 - KaTeX inside RTL: `.katex { direction: ltr }`; use \mathrm{} not \text{} for word subscripts.
 - The browser pane shows file:// pages as static snapshots: check through `python -m http.server 8765`;
@@ -115,5 +116,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 ## Next steps
 1. Remaining magnetostatics example: Ampère thick wire.
    Done: the cube (Biot–Savart), the rotating shell with a tilted axis (A on the z axis), the shell spinning about z (A everywhere, B), boundary conditions (an extra, asked by Guy; a flat sheet in a field was not clear enough, so it is a magnifying glass on the spinning shell, with a Gauss box and an Ampère loop that hug the surface and shrink), the rotating solid ball (rings and slices, building the ball up to m = ωQR²/5; extra: its field lines,
-   closed around the null ring s = √(5/6)R), the square loop (multipole).
+   closed around the null ring s = √(5/6)R), the Legendre expansion of 1/|r−r′| (eq. 2.151; asked by Guy, "be creative": a displaced point charge,
+   exact vs N-term equipotentials, divergence inside r = r′, partial sums, and a table of how the ε Taylor terms regroup into P_n),
+   the square loop (multipole).
    Open question for Guy: the in-graph legend (`Sim.legend`) is used so far only on the spinning shell and the ball.

@@ -224,7 +224,7 @@
 
   // Arrow keys move the point of a picture after it was dragged (or after Tab reaches the picture):
   // each key steps a slider and fires its 'input' event, so the page's own slider code does the rest.
-  // map: { x: [slider, sign], y: [slider, sign] } for ←/→ and ↑/↓ (sign −1 when "up" lowers the slider). Shift: 10 steps.
+  // map: { x: [slider, sign], y: [slider, sign] } for ←/→ and ↑/↓ (sign −1 when "up" lowers the slider; or a function giving it). Shift: 10 steps.
   function arrowKeys(canvas, map) {
     canvas.tabIndex = 0;
     canvas.addEventListener('pointerdown', () => canvas.focus({ preventScroll: true }));
@@ -232,7 +232,7 @@
       const k = { ArrowRight: ['x', 1], ArrowLeft: ['x', -1], ArrowUp: ['y', 1], ArrowDown: ['y', -1] }[e.key];
       if (!k || !map[k[0]]) return;
       e.preventDefault();
-      const [el, sign] = map[k[0]], n = e.shiftKey ? 10 : 1;
+      const [el, sg] = map[k[0]], sign = typeof sg === 'function' ? sg() : sg, n = e.shiftKey ? 10 : 1;
       if (k[1] * sign > 0) el.stepUp(n); else el.stepDown(n);
       el.dispatchEvent(new Event('input'));
     });

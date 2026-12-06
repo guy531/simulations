@@ -14,6 +14,8 @@
 <style>
   .readout td:last-child { white-space: nowrap; }
   .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .seg.mats { flex-wrap: wrap; }
+  .seg.mats label { flex: 1 0 28%; }
   .btns .btn { flex: 1; min-width: 0; white-space: normal; padding-inline: 6px; line-height: 1.3; }
 </style>
 </head>
@@ -45,6 +47,16 @@
       <div class="seg" role="radiogroup" aria-label="הגרף">
         <label><input type="radio" name="gmode" value="c" checked>קיבול החום</label>
         <label><input type="radio" name="gmode" value="n">רמת העירור</label>
+      </div>
+      <div id="matCtl">
+        <div class="seg mats" role="radiogroup" aria-label="המדידות">
+          <label><input type="radio" name="mat" value="all" checked>כל החומרים</label>
+          <label><input type="radio" name="mat" value="d">יהלום</label>
+          <label><input type="radio" name="mat" value="a">אלומיניום</label>
+          <label><input type="radio" name="mat" value="s">בדיל</label>
+          <label><input type="radio" name="mat" value="g">גופרית</label>
+        </div>
+        <div class="btns"><button class="btn" id="fit" disabled>$\Theta_E$ הכי מתאים לחומר</button></div>
       </div>
     </section>
     <section class="card">
@@ -88,8 +100,15 @@
   <h2>מה רואים בסימולציה</h2>
   <p><b>האוסצילטורים</b> (תוספת): 144 אוסצילטורים שמחליפים אנרגיה עם אמבט. בכל רגע כל אוסצילטור "נוגע" באמבט בהסתברות קטנה, ואז מקבל מספר קוונטים חדש מהתפלגות בולצמן שלו.
   כשמשנים את $T$ רואים את ההתפלגות זזה לערך החדש. ההיסטוגרמה מתקרבת להתפלגות הגיאומטרית $p(n)$, והממוצע שלה ל־$\langle n\rangle$.</p>
-  <p><b>הגרף</b> מראה את $c(T)$ עם הגבול הקלסי $3R$ והגבול בטמפרטורה נמוכה, ואת המדידות מהטבלה בהרצאה ב־$298\ \mathrm{K}$:
-  אלומיניום 24.4, בדיל 26.4, גופרית 22.4 ויהלום 6.1, ביחידות של $\mathrm{J\,mol^{-1}K^{-1}}$. עם $\Theta_E=1320\ \mathrm{K}$ המודל נותן ליהלום $c(298\ \mathrm{K})\simeq6.0$.
+  <p><b>הגרף</b> מראה את $c(T)$ עם הגבול הקלסי $3R$ והגבול בטמפרטורה נמוכה, ואת קיבול החום הנמדד של ארבעת החומרים מהטבלה בהרצאה כפונקציה של הטמפרטורה (תוספת).
+  ב־$298\ \mathrm{K}$ הם עוברים בערכים של הטבלה: אלומיניום 24.4, בדיל 26.4, גופרית 22.4 ויהלום 6.1, ביחידות של $\mathrm{J\,mol^{-1}K^{-1}}$.
+  בחרו חומר (בכפתורים או בלחיצה עליו בגרף) ושנו את $\Theta_E$ עד שהמודל עובר דרך המדידות; הכפתור "$\Theta_E$ הכי מתאים" מוצא את ה־$\Theta_E$ שממזער את סכום ריבועי ההפרשים.
+  המודל טוב בטמפרטורות בינוניות, אבל בטמפרטורה נמוכה המדידות דועכות לאט יותר ($c\propto T^3$, מודל דביי) מהדעיכה המעריכית של איינשטיין;
+  ובטמפרטורה גבוהה המדידות של אלומיניום ובדיל עולות מעל $3R$, כי נמדד $c_p$ ולא $c_V$, ויש גם תרומה של האלקטרונים.</p>
+  <p>מקורות המדידות: R. J. Corruccini ו־J. J. Gniewek, NBS Monograph 21 (1960), טבלה 4 (כל החומרים עד $300\ \mathrm{K}$, חוץ מגופרית);
+  המדידות של H. F. Weber ליהלום מעל $300\ \mathrm{K}$, כמו שאיינשטיין הציג אותן במאמר שלו מ־1907 (Ann. Phys. 22, 180);
+  וטבלאות NIST-JANAF לאלומיניום מעל $300\ \mathrm{K}$ (עד ההיתוך ב־$933\ \mathrm{K}$) ולגופרית האורתורומבית (עד המעבר ב־$368\ \mathrm{K}$).
+  עם $\Theta_E=1320\ \mathrm{K}$ המודל נותן ליהלום $c(298\ \mathrm{K})\simeq6.0$.
   במצב השני הגרף מראה את $\langle n\rangle$ מול $k_BT/\hbar\omega$, עם שני הגבולות, כמו הציור בהרצאה. גררו את הנקודה על הגרף כדי לשנות את $T$.</p>
   <p>הבדיקות: $c$ מהנוסחה שווה ל־$T\,\partial S/\partial T$ מנגזרת נומרית של $S=-\partial F/\partial T$ עד $10^{-9}$ (יחסית);
   כש־$T\gg\Theta_E$, $c/3R\simeq1-\tfrac{1}{12}(\Theta_E/T)^2$; ו־$\langle n\rangle$ שווה ל־$\sum_n n\,p(n)$ עד דיוק המחשב.</p>
@@ -108,7 +127,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const R = 8.314462618, R3 = 3 * R;
-  const S = { T: 10 ** 2.474, Th: 300, gmode: 'c' };
+  const S = { T: 10 ** 2.474, Th: 300, gmode: 'c', mat: 'all' };
   const G = 12, NOSC = G * G;
 
   /* ---------- physics ---------- */
@@ -122,6 +141,40 @@
   const n = new Int32Array(NOSC), phase = Float64Array.from({ length: NOSC }, () => Math.random() * 2 * Math.PI);
   const drawN = y => { const lx = -1 / y; return Math.floor(Math.log(1 - Math.random()) / lx); }; // geometric: P(n) = (1−e^{−x}) e^{−xn}
   for (let i = 0; i < NOSC; i++) n[i] = drawN(S.T / S.Th);
+
+  /* ---------- measured heat capacities (c_p, J mol^-1 K^-1) ----------
+     NBS: R. J. Corruccini and J. J. Gniewek, NBS Monograph 21 (1960), table 4 (c_p in J g^-1 K^-1, times the molar mass).
+     Weber: H. F. Weber's diamond data as tabulated by Einstein, Ann. Phys. 22, 180 (1907), p. 190 (cal, times 4.184).
+     JANAF: NIST-JANAF tables, Al (crystal, to the melting point 933 K) and S (alpha = orthorhombic, to 368 K). */
+  const scale = (rows, k) => rows.map(([T, v]) => [T, v * k]);
+  const MATS = [
+    { key: 'd', name: 'יהלום', light: '#2f63a8', dark: '#8fb6ea', series: [
+      { src: 'NBS', pts: scale([[80, .00934], [90, .0140], [100, .0204], [120, .0390], [140, .0658], [160, .102], [180, .145],
+        [200, .195], [220, .252], [240, .314], [260, .380], [280, .447], [300, .518]], 12.011) },
+      { src: 'Weber', pts: scale([[306.4, 1.582], [331.3, 1.838], [358.5, 2.118], [413.0, 2.661], [479.2, 3.280], [520.0, 3.631],
+        [879.7, 5.290], [1079.7, 5.387], [1258.0, 5.507]], 4.184) }] },
+    { key: 'a', name: 'אלומיניום', light: '#7d4cb0', dark: '#c3a2ea', series: [
+      { src: 'NBS', pts: scale([[25, .0175], [30, .0315], [35, .0515], [40, .0775], [50, .142], [60, .214], [70, .287], [80, .357],
+        [90, .422], [100, .481], [120, .580], [140, .654], [160, .713], [180, .760], [200, .797], [220, .826], [240, .849],
+        [260, .869], [280, .886], [300, .902]], 26.982).concat([[400, 25.784], [500, 26.842], [600, 27.886], [700, 29.100],
+        [800, 30.562], [900, 32.308], [933.45, 32.959]]) }] },
+    { key: 's', name: 'בדיל', light: '#a8640f', dark: '#e8b26a', series: [
+      { src: 'NBS', pts: scale([[20, .040], [25, .058], [30, .076], [40, .106], [50, .130], [60, .148], [70, .162], [80, .173],
+        [90, .182], [100, .189], [120, .198], [140, .204], [160, .208], [180, .212], [200, .214], [220, .216], [240, .218],
+        [260, .220], [280, .221], [300, .222]], 118.71) }] },
+    { key: 'g', name: 'גופרית', light: '#3d7a5c', dark: '#7cc29c', series: [
+      { src: 'JANAF', pts: [[100, 12.770], [200, 19.368], [298.15, 22.698], [368.3, 24.246]] }] }
+  ];
+  const allPts = m => m.series.flatMap(s => s.pts);
+  // the Θ_E that fits a material best (least squares in c over its points, Θ_E on the slider's grid)
+  function bestTheta(m) {
+    let best = null, bv = Infinity;
+    for (let th = 50; th <= 2000; th += 10) {
+      let e = 0; for (const [T, v] of allPts(m)) e += (R3 * cOver3R(T / th) - v) ** 2;
+      if (e < bv) { bv = e; best = th; }
+    }
+    return best;
+  }
 
   /* ---------- drawing ---------- */
   const map = $('map'), graph = $('graph');
@@ -168,7 +221,7 @@
     const pts = k => { const out = []; for (let j = 1; j <= 500; j++) out.push(k(j / 500)); return out; };
     if (isC) {
       const TM = 2000;   // fixed (Guy): the top of the T and Θ_E sliders
-      A = Sim.axes(ctx, w, h, { xmin: 0, xmax: TM, ymin: 0, ymax: 28, xlabel: 'T (\\mathrm{K})', ylabel: 'c (\\mathrm{J mol}^{-1}\\mathrm{ K}^{-1})' });
+      A = Sim.axes(ctx, w, h, { xmin: 0, xmax: TM, ymin: 0, ymax: 34, xlabel: 'T (\\mathrm{K})', ylabel: 'c (\\mathrm{J mol}^{-1}\\mathrm{ K}^{-1})' });
       const bx = A.box; ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
       ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2;
       Sim.poly(ctx, [[bx.l, A.Y(R3)], [bx.r, A.Y(R3)]]); Sim.poly(ctx, [[A.X(298), bx.t], [A.X(298), bx.b]]);
@@ -176,20 +229,29 @@
       ctx.font = '14px ' + c.mono; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText('298 K', A.X(298) + 5, bx.b - 4);
       ctx.strokeStyle = c.accent; ctx.lineWidth = 2; Sim.poly(ctx, pts(s => { const T = s * 0.45 * S.Th, v = R3 * cLow(T / S.Th); return [A.X(T), A.Y(Math.min(40, v))]; }));
       ctx.strokeStyle = c.curve; ctx.lineWidth = 2.6; Sim.poly(ctx, [[A.X(0), A.Y(0)]].concat(pts(s => { const T = s * TM; return [A.X(T), A.Y(R3 * cOver3R(T / S.Th))]; })));
-      // the lecture's table, at 298 K
-      const meas = [['יהלום', 6.1], ['גופרית', 22.4], ['אלומיניום', 24.4], ['בדיל', 26.4]];
-      meas.forEach(([name, v], k) => {
-        ctx.fillStyle = c.curve3; ctx.beginPath(); ctx.arc(A.X(298), A.Y(v), 5, 0, 2 * Math.PI); ctx.fill();
-        // right of the line (left of it, 0 to 298 K is too narrow), on a halo so the curve does not hide it
-        ctx.font = '13px ' + c.font; ctx.direction = 'rtl'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-        const ty = A.Y(v) + (k === 2 ? 6 : k === 3 ? -6 : 0);
-        ctx.strokeStyle = c.plot; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeText(name, A.X(298) + 9, ty);
-        ctx.fillStyle = c.curve3; ctx.fillText(name, A.X(298) + 9, ty); ctx.direction = 'ltr';
+      // the measurements: the chosen material in its colour, the others grey and faint behind it
+      const dark = document.documentElement.dataset.theme === 'dark', hits = [];
+      const order = MATS.filter(m => m.key !== S.mat).concat(MATS.filter(m => m.key === S.mat));
+      order.forEach(m => {
+        const on = S.mat === 'all' || S.mat === m.key, col = on ? (dark ? m.dark : m.light) : c.muted;
+        ctx.globalAlpha = on ? 1 : 0.3; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = on && S.mat !== 'all' ? 1.8 : 1.2;
+        m.series.forEach(se => {
+          Sim.poly(ctx, se.pts.map(([T, v]) => [A.X(T), A.Y(v)]));
+          se.pts.forEach(([T, v]) => { ctx.beginPath(); ctx.arc(A.X(T), A.Y(v), on && S.mat !== 'all' ? 4.2 : 3.2, 0, 2 * Math.PI); ctx.fill(); hits.push([A.X(T), A.Y(v), m.key]); });
+        });
+        // the name, next to its last point, on a halo
+        const [T1, v1] = m.series[m.series.length - 1].pts.slice(-1)[0], LBL = { d: [8, 14], a: [8, -10], s: [-8, -12], g: [8, 14] }[m.key];
+        const lx = A.X(T1) + LBL[0], ly = A.Y(v1) + LBL[1];
+        ctx.font = (on && S.mat !== 'all' ? '600 ' : '') + '14px ' + c.font; ctx.direction = 'rtl'; ctx.textBaseline = 'middle';
+        ctx.textAlign = LBL[0] > 0 ? 'left' : 'right';
+        ctx.strokeStyle = c.plot; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeText(m.name, lx, ly); ctx.fillText(m.name, lx, ly);
+        const tw = ctx.measureText(m.name).width; hits.push([lx + (LBL[0] > 0 ? tw / 2 : -tw / 2), ly, m.key, tw / 2 + 4]);
+        ctx.direction = 'ltr'; ctx.globalAlpha = 1;
       });
       ctx.restore();
       f = T => R3 * cOver3R(T / S.Th); X = T => T; Xcur = S.T;
-      items = [{ color: c.curve, text: 'המודל של איינשטיין' }, { color: c.accent, text: 'הגבול בטמפרטורה נמוכה' }, { color: c.curve3, kind: 'dot', text: 'מדידות, ⁦298 K⁩' }];
-      geoG = { A, toT: v => v, max: TM };
+      items = [{ color: c.curve, text: 'המודל של איינשטיין' }, { color: c.accent, text: 'הגבול בטמפרטורה נמוכה' }, { color: c.muted, kind: 'dot', text: 'מדידות' }];
+      geoG = { A, toT: v => v, max: TM, hits };
     } else {
       const YM = 3.5;
       A = Sim.axes(ctx, w, h, { xmin: 0, xmax: YM, ymin: 0, ymax: 3, xlabel: 'k_{B}T/ħω', ylabel: '⟨n⟩' });
@@ -204,13 +266,13 @@
       ctx.restore();
       f = y => nMean(y); X = y => y; Xcur = S.T / S.Th;
       items = [{ color: c.curve, math: '⟨n⟩' }, { color: c.accent, math: 'e^{−ħω/kT}' }, { color: c.curve3, math: 'k_{B}T/ħω' }];
-      geoG = { A, toT: v => v * S.Th, max: YM };
+      geoG = { A, toT: v => v * S.Th, max: YM, hits: [] };
     }
     const bx = A.box, inView = Xcur <= geoG.max;
     if (inView) { ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(Xcur), A.Y(f(Xcur)), 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
     const avoid = []; for (let j = 0; j <= 60; j++) { const v = geoG.max * j / 60; avoid.push([A.X(v), A.Y(f(v))]); if (isC) avoid.push([A.X(v), A.Y(R3)]); else avoid.push([A.X(v), A.Y(v)]); }
-    if (isC) for (let v = 0; v <= 28; v += 2) avoid.push([A.X(298), A.Y(v)], [A.X(298) - 60, A.Y(v)]);
-    Sim.legend(ctx, bx, items, { avoid });
+    if (isC) MATS.forEach(m => allPts(m).forEach(([T, v]) => avoid.push([A.X(T), A.Y(v)])));
+    Sim.legend(ctx, bx, items, { corner: 'br' });   // fixed corner: the data and curves leave the lower right free
   }
 
   function readouts() {
@@ -218,12 +280,13 @@
     $('TVal').textContent = (S.T < 100 ? S.T.toFixed(1) : Math.round(S.T)) + ' K'; $('ThVal').textContent = S.Th + ' K';
     $('rx').textContent = Sim.fmt(y, 4); $('rn').textContent = Sim.fmt(nMean(y), 4); $('rns').textContent = Sim.fmt(ns, 3);
     $('rc3').textContent = Sim.fmt(c3, 4); $('rc').textContent = Sim.fmt(R3 * c3, 4);
+    $('fit').disabled = S.mat === 'all';
     const bd = $('badge');
     if (c3 > 0.95) { bd.className = 'badge ok'; Sim.math(bd, 'קרוב לערך הקלסי $3R$'); }
     else if (c3 < 0.1) { bd.className = 'badge'; bd.textContent = 'רוב האוסצילטורים קפואים ברמת היסוד'; }
     else { bd.className = 'badge'; bd.textContent = 'תחום הביניים: אפקט קוונטי'; }
     Sim.math($('capGraph'), S.gmode === 'c'
-      ? 'קיבול החום המולרי $c$ מול $T$:המודל של איינשטיין, הגבול $3R$ והגבול בטמפרטורה נמוכה, והמדידות מהטבלה בהרצאה. גררו את הנקודה; אחר כך החצים במקלדת.'
+      ? 'קיבול החום המולרי $c$ מול $T$: המודל של איינשטיין, הגבול $3R$, הגבול בטמפרטורה נמוכה, ומדידות של ארבעה חומרים (עד ההיתוך או מעבר הפאזה). לחצו על חומר כדי להדגיש אותו. גררו את הנקודה; אחר כך החצים במקלדת.'
       : 'רמת העירור $\\langle n\\rangle$ מול $k_BT/\\hbar\\omega$, עם שני הגבולות. העיגול הירוק: הממוצע של 144 האוסצילטורים. גררו את הנקודה; אחר כך החצים במקלדת.');
   }
 
@@ -233,7 +296,10 @@
   $('Th').addEventListener('input', e => { S.Th = +e.target.value; redraw(); });
   $('typical').addEventListener('click', () => { S.Th = 300; $('Th').value = 300; redraw(); });
   $('diamond').addEventListener('click', () => { S.Th = 1320; $('Th').value = 1320; redraw(); });
-  document.querySelectorAll('input[name=gmode]').forEach(r => r.addEventListener('change', () => { S.gmode = r.value; redraw(); }));
+  document.querySelectorAll('input[name=gmode]').forEach(r => r.addEventListener('change', () => { S.gmode = r.value; $('matCtl').hidden = S.gmode !== 'c'; redraw(); }));
+  const setMat = k => { S.mat = k; document.querySelector(`input[name=mat][value=${k}]`).checked = true; redraw(); };
+  document.querySelectorAll('input[name=mat]').forEach(r => r.addEventListener('change', () => setMat(r.value)));
+  $('fit').addEventListener('click', () => { const m = MATS.find(m => m.key === S.mat); if (!m) return; S.Th = bestTheta(m); $('Th').value = S.Th; redraw(); });
 
   // the oscillators keep meeting the bath
   let last = null;
@@ -255,13 +321,22 @@
     const r = graph.getBoundingClientRect(), bx = geoG.A.box, v = (e.clientX - r.left - bx.l) / (bx.r - bx.l) * geoG.max;
     setT(geoG.toT(Math.max(1e-3, v)));
   };
-  graph.addEventListener('pointerdown', e => { dragging = true; graph.setPointerCapture(e.pointerId); fromPointer(e); });
+  graph.addEventListener('pointerdown', e => {
+    // a click on a measured point or a material's name chooses that material (again: back to all of them)
+    if (geoG && geoG.hits.length) {
+      const r = graph.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      let best = null, bd = Infinity;
+      geoG.hits.forEach(([hx, hy, k, rad]) => { const d = Math.hypot(x - hx, y - hy) - (rad || 0); if (d < bd) { bd = d; best = k; } });
+      if (bd < 9) { setMat(S.mat === best ? 'all' : best); return; }
+    }
+    dragging = true; graph.setPointerCapture(e.pointerId); fromPointer(e);
+  });
   graph.addEventListener('pointermove', e => { if (dragging) fromPointer(e); });
   graph.addEventListener('pointerup', () => { dragging = false; });
   graph.addEventListener('pointercancel', () => { dragging = false; });
   Sim.arrowKeys(graph, { x: [$('T'), 1] });
 
-  window.einstein = { nMean, cOver3R, cLow, sOf, S, n };
+  window.einstein = { nMean, cOver3R, cLow, sOf, S, n, MATS, bestTheta };
 })();
 </script>
 </body>

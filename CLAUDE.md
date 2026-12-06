@@ -58,6 +58,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - Theory text starts at the right edge (under the sidebar), not centred. KaTeX runs LTR inside RTL text;
   use \mathrm{} (not \text{}) for word subscripts.
 - Sidebar cards: parameters, display options, readouts + badge.
+- Curves: exact and approximation are both solid lines, told apart by colour only (Guy, 2026-12-06: no dashed curves).
   Main: picture (left/top) and graph, each with a caption. Below: theory with KaTeX in the lecture's notation, then "נסו בעצמכם".
 - Physics in dimensionless units stated on the page (e.g. a = 1, B in μ₀I/a). Check numbers against the lecture's formulas.
 - Canvases draw LTR (`ctx.direction`), sliders are LTR; text around them is RTL.

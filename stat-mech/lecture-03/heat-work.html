@@ -66,7 +66,7 @@
   <main class="stage" data-math>
     <div class="panel">
       <canvas id="map" class="plot"></canvas>
-      <div class="cap">חלקיק בקופסה ברוחב $L$, במגע עם אמבט חום. הקווים הם הרמות $E_n=n^2/L^2$ והעמודות הן ההסתברויות $p_n$ (המסגרות הדקות: בהתחלה). גררו את הדופן הימנית; אחר כך החצים במקלדת מזיזים אותה (←/→) ומשנים את $T$ (↑/↓).</div>
+      <div class="cap">חלקיק בקופסה ברוחב $L$, במגע עם אמבט חום. הקווים הם הרמות $E_n=n^2/L^2$ והעמודות הן ההסתברויות $p_n$; המסגרות הן ההסתברויות בהתחלה, והקווים החיוורים בקופסה הם הרמות בהתחלה. גררו את הדופן הימנית; אחר כך החצים במקלדת מזיזים אותה (←/→) ומשנים את $T$ (↑/↓).</div>
     </div>
     <div class="panel">
       <canvas id="graph" class="plot"></canvas>
@@ -155,15 +155,15 @@
     const { ctx, w, h } = g, c = Sim.colors(), now = state(S.L, S.T);
     const top = 30, bot = h - 34, Y = E => bot - E / S.Em * (bot - top);
     // the box on the left part, the probabilities on the right part
-    const bx0 = 56, bxMax = Math.max(120, w * 0.52), sx = (bxMax - bx0) / 3, bx1 = bx0 + S.L * sx;
-    const px0 = bxMax + 26, pw = w - px0 - 16;
+    const bx0 = 56, bxMax = Math.max(120, w * 0.46), sx = (bxMax - bx0) / 3, bx1 = bx0 + S.L * sx;
+    const px0 = bxMax + 70, pw = Math.max(60, w - px0 - 70);
     geo = { bx0, sx, bx1 };
 
     // energy axis
     ctx.strokeStyle = c.grid; ctx.lineWidth = 1;
     const et = Sim.ticks(0, S.Em, Math.max(3, Math.floor((bot - top) / 55)));
     ctx.fillStyle = c.muted; ctx.font = '16px ' + c.mono; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-    et.forEach(v => { const y = Math.round(Y(v)) + .5; ctx.beginPath(); ctx.moveTo(bx0 - 4, y); ctx.lineTo(w - 8, y); ctx.stroke(); ctx.fillText(Sim.fmt(v), bx0 - 10, y); });
+    ctx.strokeStyle = c.muted; et.forEach(v => { const y = Math.round(Y(v)) + .5; ctx.beginPath(); ctx.moveTo(bx0 - 16, y); ctx.lineTo(bx0 - 10 + 4, y); ctx.stroke(); ctx.fillText(Sim.fmt(v), bx0 - 18, y); });
     ctx.fillStyle = c.ink; Sim.rich(ctx, 'E', 12, top - 10, { size: 19 });
 
     // the box: floor and walls
@@ -173,34 +173,46 @@
     ctx.beginPath(); ctx.moveTo(bx0, top - 6); ctx.lineTo(bx0, bot); ctx.lineTo(bx1, bot); ctx.lineTo(bx1, top - 6); ctx.stroke();
     // the wall's handle
     ctx.fillStyle = c.accent; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx1 - 4, (top + bot) / 2 - 22, 8, 44, 4) : ctx.rect(bx1 - 4, (top + bot) / 2 - 22, 8, 44); ctx.fill();
-    ctx.fillStyle = c.ink; ctx.font = '16px ' + c.mono; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillStyle = c.ink;
     Sim.rich(ctx, 'L = ' + S.L.toFixed(2), (bx0 + bx1) / 2, bot + 8, { size: 17, align: 'center', baseline: 'top' });
 
-    // levels in the box with the probability of each next to it
-    ctx.fillStyle = c.muted; ctx.font = '13px ' + c.mono; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    // the levels at the start, where they moved from (faint), when the wall moved
+    if (Math.abs(start.L - S.L) > 1e-9) {
+      ctx.strokeStyle = c.curve; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.25;
+      for (let i = 0; i < NMAX && start.E[i] <= S.Em; i++) { const y = Y(start.E[i]); ctx.beginPath(); ctx.moveTo(bx0, y); ctx.lineTo(bx0 + Math.min(start.L, S.L) * sx, y); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+    }
+    // each level: a line in the box that goes on to its probability bar
+    const bh = 12;
+    let lastLabel = Infinity;
     for (let i = 0; i < NMAX; i++) {
       const E = now.E[i]; if (E > S.Em) break;
-      const y = Y(E);
-      ctx.strokeStyle = c.curve; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(bx0, y); ctx.lineTo(bx1, y); ctx.stroke();
-      ctx.strokeStyle = c.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx1, y); ctx.lineTo(px0, y); ctx.stroke();
-      const len = now.p[i] * pw; ctx.fillStyle = c.accent; ctx.globalAlpha = 0.75; ctx.fillRect(px0, y - 4, len, 8); ctx.globalAlpha = 1;
-      if (y - Y(now.E[i + 1] || 1e9) > 15 || i === 0) { ctx.fillStyle = c.muted; Sim.rich(ctx, 'n=' + (i + 1), px0 - 24, y - 1, { size: 12, align: 'center', baseline: 'middle' }); }
+      const y = Y(E), roomy = lastLabel - y > 17;
+      ctx.strokeStyle = c.curve; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx0, y); ctx.lineTo(bx1, y); ctx.stroke();
+      ctx.lineWidth = 1; ctx.globalAlpha = 0.3; ctx.beginPath(); ctx.moveTo(bx1 + 10, y); ctx.lineTo(px0, y); ctx.stroke(); ctx.globalAlpha = 1;
+      // the probability now (filled) and at the start (frame), for the same n
+      ctx.fillStyle = c.accent; ctx.globalAlpha = 0.8; ctx.fillRect(px0, y - bh / 2, now.p[i] * pw, bh); ctx.globalAlpha = 1;
+      ctx.strokeStyle = c.ink; ctx.lineWidth = 1.2; ctx.strokeRect(px0 + .5, y - bh / 2 - 2.5, Math.max(1, start.p[i] * pw), bh + 5);
+      if (roomy) {
+        lastLabel = y;
+        ctx.fillStyle = c.ink; Sim.rich(ctx, 'n = ' + (i + 1), px0 - 10, y, { size: 16, align: 'right', baseline: 'middle' });
+        ctx.fillStyle = c.muted; ctx.font = '14px ' + c.mono; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        if (now.p[i] >= 0.001) ctx.fillText(now.p[i].toFixed(3), px0 + Math.max(now.p[i], start.p[i]) * pw + 6, y);
+      }
     }
-    // the start: thin frames at the old levels
-    ctx.strokeStyle = c.ink; ctx.lineWidth = 1; ctx.globalAlpha = 0.65;
-    for (let i = 0; i < NMAX; i++) { const E = start.E[i]; if (E > S.Em) break; ctx.strokeRect(px0 + .5, Y(E) - 4.5, Math.max(1, start.p[i] * pw), 9); }
-    ctx.globalAlpha = 1;
-    // U and k_B T
+    // U
     const yU = Y(now.U);
     if (now.U < S.Em) {
-      ctx.strokeStyle = c.accent; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(bx0, yU); ctx.lineTo(bx1, yU); ctx.stroke();
+      ctx.strokeStyle = c.accent; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(bx0, yU); ctx.lineTo(bx1, yU); ctx.stroke();
       ctx.fillStyle = c.accent; Sim.rich(ctx, 'U', bx1 + 14, yU, { size: 17, baseline: 'middle' });
     }
-    ctx.fillStyle = c.ink; ctx.font = '15px ' + c.font; ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    ctx.fillText('ההסתברויות', px0 + pw / 2, 6); ctx.direction = 'ltr';
-    Sim.rich(ctx, 'p_{n}', px0 + pw / 2 + 52, 4, { size: 16, align: 'left', baseline: 'top' });
-    ctx.fillStyle = c.muted; ctx.font = '14px ' + c.mono; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-    ctx.fillText('1', px0 + pw, bot + 8); ctx.textAlign = 'left'; ctx.fillText('0', px0, bot + 8);
+    // the bars' title and scale
+    ctx.fillStyle = c.ink; ctx.font = '16px ' + c.font; ctx.direction = 'rtl'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('ההסתברות', px0 + 30, 6); ctx.direction = 'ltr';
+    Sim.rich(ctx, 'p_{n}', px0, 6, { size: 18, baseline: 'top' });
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px0, bot); ctx.lineTo(px0 + pw, bot); ctx.stroke();
+    ctx.fillStyle = c.muted; ctx.font = '14px ' + c.mono; ctx.textBaseline = 'top';
+    ctx.textAlign = 'center'; [0, 0.5, 1].forEach(v => { ctx.fillText(Sim.fmt(v), px0 + v * pw, bot + 6); ctx.beginPath(); ctx.moveTo(px0 + v * pw, bot); ctx.lineTo(px0 + v * pw, bot + 4); ctx.stroke(); });
   }
 
   function drawGraph() {
@@ -223,7 +235,7 @@
     ctx.restore();
     const avoid = P0.concat(P1).map(q => [A.X(q[0]), A.Y(q[1])]);
     for (let k = 0; k <= 20; k++) { const E = S.Em * k / 20; avoid.push([A.X(E), A.Y(-E / S.T - now.lnZ)]); }
-    Sim.legend(ctx, bx, [{ color: c.accent, kind: 'dot', text: 'עכשיו' }, { color: c.muted, kind: 'dot', text: 'בהתחלה' },
+    Sim.legend(ctx, bx, [{ color: c.accent, kind: 'dot', text: 'עכשיו' }, { color: c.ink, kind: 'ring', text: 'בהתחלה' },
       { color: c.curve, math: '−E/k_{B}T − ln Z' }], { avoid });
   }
 

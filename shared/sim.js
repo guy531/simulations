@@ -102,18 +102,28 @@
       parts.push(plain != null ? { t: plain, k: '' } : { t: inner, k: kind });
     });
     const small = font.replace(/(\d+)px/, (m, n) => Math.round(n * 0.72) + 'px');
-    // a word as a sub/superscript (B_{out}, E_{dip}) is a label, not a product of variables: upright, like \mathrm
-    // (KaTeX_Math only has italic letters, so the upright face is KaTeX_Main)
-    const smallWord = small.replace(/\bitalic\s+/, '').replace('KaTeX_Math', 'KaTeX_Main');
-    parts.forEach(p => { if (p.k && /^[A-Za-z]{2,}$/.test(p.t)) p.word = true; });
-    const fontOf = p => !p.k ? font : p.word ? smallWord : small;
+    // Like KaTeX: only single letters are italic. A word as a sub/superscript (B_{out}, E_{dip}) is a label, function
+    // names (ln, cos, …), digits and operators are upright. KaTeX_Math only has italic letters, so upright is KaTeX_Main.
+    const up = f => f.replace(/\bitalic\s+/, '').replace('KaTeX_Math', 'KaTeX_Main');
+    const fonts = { '': [font, up(font)], s: [small, up(small)] };
+    const FN = /^(ln|log|exp|sinh|cosh|tanh|sin|cos|tan|max|min|cov|Var)$/;
+    const segs = [];
+    parts.forEach(p => {
+      const [it, upr] = fonts[p.k ? 's' : ''], word = p.k && /^[A-Za-z]{2,}$/.test(p.t);
+      if (word) { segs.push({ t: p.t, k: p.k, f: upr }); return; }
+      p.t.replace(/[A-Za-z]+|[Ͱ-Ͽ]|[^A-Za-zͰ-Ͽ]+/g, m => {
+        if (/^[A-Za-z]+$/.test(m) && !FN.test(m)) { for (const ch of m) segs.push({ t: ch, k: p.k, f: it }); }
+        else segs.push({ t: m, k: p.k, f: /^[Ͱ-Ͽ]$/.test(m) ? it : upr });
+      });
+    });
+    const fontOf = p => p.f;
     let width = 0;
-    parts.forEach(p => { ctx.font = fontOf(p); p.w = ctx.measureText(p.t).width; width += p.w; });
+    segs.forEach(p => { ctx.font = fontOf(p); p.w = ctx.measureText(p.t).width; width += p.w; });
     let cx = opt.align === 'center' ? x - width / 2 : opt.align === 'right' ? x - width : x;
     // parts are placed one after another from cx, so draw each from its left end (whatever align the caller left set)
     const base = ctx.textBaseline, al = ctx.textAlign; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
     const dy = opt.baseline === 'middle' ? size * 0.35 : opt.baseline === 'top' ? size * 0.8 : 0;
-    parts.forEach(p => {
+    segs.forEach(p => {
       ctx.font = fontOf(p);
       ctx.fillText(p.t, cx, y + dy + (p.k === '_' ? size * 0.28 : p.k === '^' ? -size * 0.38 : 0));
       cx += p.w;
@@ -187,7 +197,7 @@
   }
 
   // A legend inside the plot: a soft panel in a corner of box, one row per item.
-  // item: { color, kind: 'line' | 'dot' | 'area', math: 'A_{y}' (drawn by rich) or text: 'Hebrew words' }.
+  // item: { color, kind: 'line' | 'dot' | 'ring' | 'area', math: 'A_{y}' (drawn by rich) or text: 'Hebrew words' }.
   // opt.corner: 'tl' (default), 'tr', 'bl', 'br'; or opt.avoid: points [x, y] in pixels (the curves), and the corner
   // that hides the fewest of them is used. Smaller on narrow plots. Returns the panel's rectangle.
   function legend(ctx, box, items, opt) {
@@ -220,6 +230,7 @@
       const yc = y0 + pad + rowH * i + rowH / 2 - 2, xs = x0 + pad;
       ctx.strokeStyle = ctx.fillStyle = it.color;
       if (it.kind === 'dot') { ctx.beginPath(); ctx.arc(xs + sw / 2, yc, 4, 0, 2 * Math.PI); ctx.fill(); }
+      else if (it.kind === 'ring') { ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(xs + sw / 2, yc, 4.5, 0, 2 * Math.PI); ctx.stroke(); }
       else if (it.kind === 'area') { ctx.globalAlpha = 0.16; ctx.fillRect(xs, yc - 8, sw, 16); ctx.globalAlpha = 1; }
       else { ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(xs + 1, yc); ctx.lineTo(xs + sw - 1, yc); ctx.stroke(); }
       ctx.fillStyle = c.ink; const xt = xs + sw + gap;

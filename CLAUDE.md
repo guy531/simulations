@@ -119,6 +119,10 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - HTML-made formulas (italics, a prime glyph, Unicode subscripts) look odd, and RTL bidi moves primes, colons and
   flips inequalities: hence the all-KaTeX rule under "Page layout". `\lt`/`\gt` inside `$…$`.
 - Hebrew text on a canvas: set `ctx.direction = 'rtl'` for it (back to 'ltr' after) and wrap numbers in it in U+2066…U+2069.
+- Canvas math like KaTeX (Guy, 2026-12-06: "ln צריך להיות בלי italics"): `Sim.rich` sets only single letters italic;
+  function names (ln, exp, cos, cosh, …), digits and operators are upright KaTeX_Main. Add new function names to its FN list.
+- Readable level/bar pictures (Guy found the first heat-work picture "קשה מאוד לקרוא"): put each bar right next to the thing
+  it belongs to, join them with a line, label each row (n = 1) and print the value at the bar's end; no grid inside a drawing.
 - `Sim.fmt` wrote 1000 as "1.00e+3" (toPrecision); values ≥ 1000 are now rounded integers.
 - Curve colours: `--curve2` is the same red as `--accent`; a third curve uses `--curve3` (green).
 - KaTeX inside RTL: `.katex { direction: ltr }`; use \mathrm{} not \text{} for word subscripts.

@@ -41,7 +41,7 @@
   function colors() {
     const cs = getComputedStyle(document.documentElement);
     const o = {};
-    ['bg', 'card', 'plot', 'line', 'grid', 'ink', 'title', 'muted', 'accent', 'curve', 'curve2', 'curve3', 'mono', 'head', 'font']
+    ['bg', 'card', 'plot', 'line', 'grid', 'ink', 'title', 'muted', 'accent', 'curve', 'curve2', 'curve3', 'mono', 'head', 'font', 'math']
       .forEach(k => { o[k] = cs.getPropertyValue('--' + k).trim(); });
     return o;
   }
@@ -81,7 +81,7 @@
   // Text with sub/superscripts: "B_{z}", "a^{2}", "μ_{0}I/a". Italic for Latin letters is up to the caller's font.
   function rich(ctx, str, x, y, opt) {
     opt = opt || {};
-    const size = opt.size || 14, font = opt.font || ('italic ' + size + 'px ' + (colors().head || 'serif'));
+    const size = opt.size || 14, font = opt.font || ('italic ' + size + 'px ' + (colors().math || 'serif'));
     const parts = [];
     str.replace(/([_^])\{([^}]*)\}|([^_^]+)/g, (m, kind, inner, plain) => {
       parts.push(plain != null ? { t: plain, k: '' } : { t: inner, k: kind });

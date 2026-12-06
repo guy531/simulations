@@ -27,8 +27,8 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - Page structure (2026-12-06): home page with one card per course; one page per course listing its
   simulations grouped by unit/lecture (title + short description, no thumbnails). All built from the one catalog.
 - Look (chosen 2026-12-06): "lab notebook". Cream paper background with a fine grid on plots,
-  dark-blue ink (#1f2a44), red-orange accent (#b0412e), small corner radius. Fonts: Frank Ruhl Libre (headings),
-  Heebo (text), IBM Plex Mono (numbers). Not the old site's look. Dark mode: night-blue paper, cream ink.
+  dark-blue ink (#1f2a44), red-orange accent (#b0412e), small corner radius. Fonts: Heebo (headings and text; Guy dislikes
+  Frank Ruhl Libre and decorative Hebrew fonts), IBM Plex Mono (numbers). Not the old site's look. Dark mode: night-blue paper, cream ink.
 - Old-site simulations are ported later, in the new pattern.
 
 ## Courses (planned folders)

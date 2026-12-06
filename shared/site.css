@@ -1,9 +1,10 @@
 /* Shared look: "lab notebook". Colours are tokens; canvases read them through Sim.colors(). */
-@import url("https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap");
 
 :root {
   --font: Heebo, "Segoe UI", Arial, sans-serif;
-  --head: "Frank Ruhl Libre", Georgia, serif;
+  --head: Heebo, "Segoe UI", Arial, sans-serif;
+  --math: KaTeX_Math, "Times New Roman", serif; /* Latin variables on canvases, like the KaTeX formulas */
   --mono: "IBM Plex Mono", Consolas, monospace;
   --bg: #f6f1e6; --card: #fbf8f1; --plot: #fdfbf6; --line: #d9cfbb; --grid: #ebe3d2;
   --ink: #1f2a44; --title: #1f2a44; --muted: #6b6455;

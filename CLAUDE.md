@@ -74,6 +74,10 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - Numbers: `Sim.fmt` (small values as 4.705×10⁻⁴). Units stated once (e.g. "השדות ביחידות של μ₀I/a").
 - Canvases draw LTR (`ctx.direction`), sliders are LTR (values grow to the right); text around them is RTL.
 
+### Explaining a concept (not a worked example)
+- Guy wants it to explain, not only to show: tie it to a system the students already met, show the local picture
+  (e.g. a magnifying glass in the natural frame), and show the limits in the derivation happening (h → 0) with exact numbers.
+
 ### Interaction (what Guy asked for)
 - Drag the key point (e.g. P) directly in the picture; the slider follows. Mouse wheel over the picture zooms.
 - Keep a manual view-size slider (Guy rejected an automatic view size).
@@ -96,6 +100,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - `[hidden]` is forced to `display:none` in site.css (classes like `.ctl` set display and beat it otherwise).
 - `Sim.rich` must set its own textAlign (it inherited 'right' and shifted titles).
 - In HTML, write < and > in formulas as \lt and \gt (a raw `r<R` opens a tag and breaks the whole formula).
+- Hebrew text on a canvas: set `ctx.direction = 'rtl'` for it (back to 'ltr' after) and wrap numbers in it in U+2066…U+2069.
 - KaTeX inside RTL: `.katex { direction: ltr }`; use \mathrm{} not \text{} for word subscripts.
 - The browser pane shows file:// pages as static snapshots: check through `python -m http.server 8765`;
   after editing shared JS, reload with the cache bypassed. A hidden pane throttles animation frames (timings lie).
@@ -103,4 +108,4 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 ## Next steps
 1. Remaining magnetostatics examples, in lecture order (ask Guy which first): Ampère thick wire,
    rotating solid ball (m = ωQR²/5).
-   Done: the cube (Biot–Savart), the rotating shell with a tilted axis (A on the z axis), the shell spinning about z (A everywhere, B), boundary conditions (an extra, asked by Guy: current sheet in a uniform field), the square loop (multipole).
+   Done: the cube (Biot–Savart), the rotating shell with a tilted axis (A on the z axis), the shell spinning about z (A everywhere, B), boundary conditions (an extra, asked by Guy; a flat sheet in a field was not clear enough, so it is a magnifying glass on the spinning shell, with a Gauss box and an Ampère loop that hug the surface and shrink), the square loop (multipole).

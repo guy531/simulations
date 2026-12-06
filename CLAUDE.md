@@ -94,7 +94,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 
 ### Pitfalls met
 - `Sim.rich` must set its own textAlign (it inherited 'right' and shifted titles).
-- KaTeX inside RTL: `.katex { direction: ltr }`; use \mathrm{} not 	ext{} for word subscripts.
+- KaTeX inside RTL: `.katex { direction: ltr }`; use \mathrm{} not \text{} for word subscripts.
 - The browser pane shows file:// pages as static snapshots: check through `python -m http.server 8765`;
   after editing shared JS, reload with the cache bypassed. A hidden pane throttles animation frames (timings lie).
 

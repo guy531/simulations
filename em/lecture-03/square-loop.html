@@ -34,8 +34,6 @@
     </section>
     <section class="card">
       <h2>תצוגה</h2>
-      <label class="ctl"><div class="row"><span>גודל התצוגה</span><span class="val" id="viewVal"></span></div>
-        <input id="view" type="range" min="1.5" max="20" step="0.5" value="4"></label>
       <label class="ctl"><div class="row"><span>מספר קווי השדה</span><span class="val" id="nVal"></span></div>
         <input id="nLines" type="range" min="2" max="20" step="1" value="8"></label>
       <label class="check"><input type="checkbox" id="showExact" checked> קווי השדה של הלולאה <span class="legend-swatch" style="border-color:var(--curve)"></span></label>
@@ -189,6 +187,9 @@
   /* ---------- page state ---------- */
   const $ = id => document.getElementById(id);
   const S = { z: 2, view: 4, n: 8, three: false, az: -0.65, el: 0.38 };
+  // The picture's size follows P: the smallest of a few fixed sizes that shows P well inside it (P at most 3/4 of the way up).
+  const VIEWS = [2.5, 4, 6, 10, 16, 27];
+  const viewFor = z => VIEWS.find(v => z <= 0.75 * v) || VIEWS[VIEWS.length - 1];
   const map = $('map'), graph = $('graph');
 
   // The dipole line r = C sin²θ for x ≥ 0, as pieces of [x, z] points; only the part with r ≤ R (the rest is out of view).
@@ -277,9 +278,6 @@
       ctx.beginPath(); ctx.arc(px, py, 6, 0, 2 * PI); ctx.fill(); ctx.stroke();
       ctx.fillStyle = c.ink; ctx.font = 'italic 17px ' + c.math; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       ctx.fillText('P', px - 16, py + 2);
-    } else {
-      ctx.fillStyle = c.accent; ctx.font = '15px ' + c.font; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-      ctx.fillText('▲ הנקודה מעל התצוגה', px - 12, 8);
     }
   }
 
@@ -359,9 +357,6 @@
       ctx.beginPath(); ctx.arc(px, py, 6, 0, 2 * PI); ctx.fill(); ctx.stroke();
       ctx.fillStyle = c.ink; ctx.font = 'italic 17px ' + c.math; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       ctx.fillText('P', px - 16, py + 2);
-    } else {
-      ctx.fillStyle = c.accent; ctx.font = '15px ' + c.font; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-      ctx.fillText('▲ הנקודה מעל התצוגה', w - 12, 46);
     }
   }
 
@@ -391,7 +386,6 @@
   function readouts() {
     const ex = axisExact(S.z), dp = S.z > 0 ? axisDip(S.z) : Infinity, err = (dp - ex) / ex;
     $('zVal').textContent = S.z.toFixed(2) + 'a';
-    $('viewVal').textContent = '±' + S.view + 'a';
     $('nVal').textContent = S.n;
     $('rEx').textContent = Sim.fmt(ex, 4);
     $('rDip').textContent = isFinite(dp) ? Sim.fmt(dp, 4) : '∞';
@@ -402,9 +396,8 @@
     else { bd.className = 'badge'; bd.textContent = 'קרוב מדי ללולאה: הקירוב לא מתאים'; }
   }
 
-  const redraw = Sim.redrawOn(() => { readouts(); drawMap(); drawGraph(); }, [map, graph]);
+  const redraw = Sim.redrawOn(() => { S.view = viewFor(S.z); readouts(); drawMap(); drawGraph(); }, [map, graph]);
   $('z').addEventListener('input', e => { S.z = +e.target.value; redraw(); });
-  $('view').addEventListener('input', e => { S.view = +e.target.value; redraw(); });
   $('nLines').addEventListener('input', e => { S.n = +e.target.value; redraw(); });
   ['showExact', 'showDip', 'logScale'].forEach(id => $(id).addEventListener('change', redraw));
 

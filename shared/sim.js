@@ -74,7 +74,11 @@
     if (!isFinite(v)) return '—';
     if (v === 0) return '0';
     const a = Math.abs(v);
-    if (a >= 1e4 || a < 1e-3) return v.toExponential(digits == null ? 2 : digits).replace('e', '×10^').replace('+', '');
+    if (a >= 1e4 || a < 1e-3) { // 4.705×10⁻⁴: mantissa with (digits) significant figures, exponent as superscript
+      const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+      const [m, e] = v.toExponential(Math.max(0, (digits == null ? 3 : digits) - 1)).split('e');
+      return m + '×10' + String(+e).split('').map(ch => SUP[ch]).join('');
+    }
     return v.toPrecision(digits == null ? 3 : digits).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
   }
 

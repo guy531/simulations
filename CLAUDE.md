@@ -59,6 +59,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
   use \mathrm{} (not \text{}) for word subscripts.
 - Sidebar cards: parameters, display options, readouts + badge. Keep them compact (Guy): tight spacing, no hint
   lines (hints go in the picture's caption), no readout that repeats a slider value, short badge texts.
+- No zoom/view-size controls (Guy): the picture's size follows what is shown (e.g. the probe point), in a few fixed steps.
 - Curves: exact and approximation are both solid lines, told apart by colour only (Guy, 2026-12-06: no dashed curves).
   Main: picture (left/top) and graph, each with a caption. Below: theory with KaTeX in the lecture's notation, then "נסו בעצמכם".
 - Physics in dimensionless units stated on the page (e.g. a = 1, B in μ₀I/a). Check numbers against the lecture's formulas.

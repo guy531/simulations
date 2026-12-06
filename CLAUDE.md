@@ -56,7 +56,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - One screen (Guy, 2026-12-06): on a computer the header + simulation fill exactly the window (`.screen`), with no
   scrolling to reach the best view; theory and "נסו בעצמכם" come below it. Narrow/short screens just flow.
 - Theory text starts at the right edge (under the sidebar), not centred. KaTeX runs LTR inside RTL text;
-  use \mathrm{} (not 	ext{}) for word subscripts.
+  use \mathrm{} (not \text{}) for word subscripts.
 - Sidebar cards: parameters, display options, readouts + badge.
   Main: picture (left/top) and graph, each with a caption. Below: theory with KaTeX in the lecture's notation, then "נסו בעצמכם".
 - Physics in dimensionless units stated on the page (e.g. a = 1, B in μ₀I/a). Check numbers against the lecture's formulas.

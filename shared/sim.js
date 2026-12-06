@@ -36,6 +36,16 @@
     }));
   }
 
+  // Text set from JS (badges, captions that change) with formulas in $…$: set it and render the formulas.
+  function math(el, html) {
+    if (el.dataset.src === html) return;          // called on every redraw: only when the text changes
+    el.dataset.src = html; el.innerHTML = html;
+    const go = () => window.renderMathInElement ? window.renderMathInElement(el, {
+      delimiters: [{ left: '$', right: '$', display: false }], throwOnError: false,
+    }) : setTimeout(go, 60);
+    go();
+  }
+
   /* ---------------- canvas helpers ---------------- */
 
   function colors() {
@@ -251,6 +261,6 @@
     return run;
   }
 
-  window.Sim = { colors, fit, ticks, fmt, rich, arrow, axes, poly, legend, arrowKeys, redrawOn, store };
+  window.Sim = { colors, fit, ticks, fmt, rich, arrow, axes, poly, legend, arrowKeys, redrawOn, math, store };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPage); else initPage();
 })();

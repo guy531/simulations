@@ -78,16 +78,16 @@
     </section>
   </aside>
 
-  <main class="stage">
+  <main class="stage" data-math>
     <div class="panel">
       <canvas id="map" class="plot"></canvas>
-      <div class="cap">הפוטנציאל <bdi dir="ltr">1/|r − r′|</bdi> של מטען שהוזז מהראשית ל־<bdi dir="ltr">r′</bdi>. קווי שוויון הפוטנציאל: מדויקים (כהים) ושל סכום האיברים עד <i>N</i> (אדומים). בתוך המעגל <bdi dir="ltr">r = r′</bdi> הטור מתבדר. גררו את <i>P</i>, ואחר כך אפשר להמשיך בחצים במקלדת.</div>
+      <div class="cap">הפוטנציאל $1/|\mathbf{r}-\mathbf{r}'|$ של מטען שהוזז מהראשית ל־$r'$. קווי שוויון הפוטנציאל: מדויקים (כהים) ושל סכום האיברים עד $N$ (אדומים). בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$, ואחר כך אפשר להמשיך בחצים במקלדת.</div>
     </div>
     <div class="panel">
       <canvas id="graph" class="plot"></canvas>
       <div class="eps-wrap" id="epsWrap" hidden><table class="eps" id="eps"></table></div>
-      <div class="cap" id="capSum">האיברים של הטור ב־<i>P</i>, <bdi dir="ltr">(r′/r)ⁿ Pₙ(cos α)/r</bdi>, והסכומים החלקיים שלהם. האיברים עד <i>N</i> מודגשים.</div>
-      <div class="cap" id="capEps" hidden>כל שורה היא איבר בטור טיילור של <bdi dir="ltr">(1+ε)<sup>−1/2</sup></bdi>, מפורק לחזקות של <bdi dir="ltr">r′/r</bdi>. כל עמודה אוספת חזקה אחת, והסכום שלה הוא <bdi dir="ltr">Pₙ(x)</bdi>, עם <bdi dir="ltr">x = cos α</bdi>. העמודות עד <i>N</i> צבועות, והשורה האחרונה היא הערך של כל עמודה ב־<i>P</i>, <bdi dir="ltr">(r′/r)ⁿPₙ(cos α)</bdi>. השורות עד <bdi dir="ltr">k = 4</bdi> משלימות את העמודות עד <bdi dir="ltr">n = 4</bdi>.</div>
+      <div class="cap" id="capSum">האיברים של הטור ב־$P$, $(r'/r)^n\,P_n(\cos\alpha)/r$, והסכומים החלקיים שלהם. האיברים עד $N$ מודגשים.</div>
+      <div class="cap" id="capEps" hidden>כל שורה היא איבר בטור טיילור של $(1+\epsilon)^{-1/2}$, מפורק לחזקות של $r'/r$. כל עמודה אוספת חזקה אחת, והסכום שלה הוא $P_n(x)$, עם $x=\cos\alpha$. העמודות עד $N$ צבועות, והשורה האחרונה היא הערך של כל עמודה ב־$P$, $(r'/r)^nP_n(\cos\alpha)$. השורות עד $k=4$ משלימות את העמודות עד $n=4$.</div>
     </div>
   </main>
 </div>
@@ -330,9 +330,8 @@
     $('rT').textContent = Sim.fmt(t, 4); $('rEx').textContent = Sim.fmt(E, 5); $('rS').textContent = Sim.fmt(sum, 5);
     const err = Math.abs(sum - E) / E; $('rErr').textContent = err < 1e-15 ? '< 10⁻¹⁵' : Sim.fmt(err, 3);
     const bd = $('badge');
-    // the inequality kept left-to-right inside the Hebrew sentence (LRI … PDI)
-    if (t < 1) { bd.className = 'badge ok'; bd.textContent = 'הטור מתכנס: ⁦r > r′⁩'; }
-    else { bd.className = 'badge'; bd.textContent = 'הטור מתבדר: ⁦r < r′⁩'; }
+    if (t < 1) { bd.className = 'badge ok'; Sim.math(bd, "הטור מתכנס: $r\\gt r'$"); }
+    else { bd.className = 'badge'; Sim.math(bd, "הטור מתבדר: $r\\lt r'$"); }
   }
 
   const redraw = Sim.redrawOn(() => { readouts(); drawMap(); if (S.gmode === 'sum') drawGraph(); else markTable(); }, [map, graph]);

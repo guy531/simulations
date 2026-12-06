@@ -26,12 +26,12 @@
 </header>
 
 <div class="sim">
-  <aside class="side">
+  <aside class="side" data-math>
     <section class="card">
-      <h2>הנקודה <i>P</i></h2>
-      <label class="ctl"><div class="row"><span><i>x</i></span><span class="val" id="xVal"></span></div>
+      <h2>הנקודה $P$</h2>
+      <label class="ctl"><div class="row"><span>$x$</span><span class="val" id="xVal"></span></div>
         <input id="x" type="range" min="-4" max="4" step="0.05" value="0.6"></label>
-      <label class="ctl"><div class="row"><span><i>z</i></span><span class="val" id="zVal"></span></div>
+      <label class="ctl"><div class="row"><span>$z$</span><span class="val" id="zVal"></span></div>
         <input id="z" type="range" min="-4" max="4" step="0.05" value="0.4"></label>
     </section>
     <section class="card">
@@ -40,34 +40,34 @@
         <input id="view" type="range" min="1.5" max="8" step="0.1" value="2.5"></label>
       <label class="ctl"><div class="row"><span>מספר קווי השדה</span><span class="val" id="nVal"></span></div>
         <input id="nLines" type="range" min="2" max="20" step="1" value="8"></label>
-      <label class="check"><input type="checkbox" id="showB" checked> קווי השדה <b>B</b> <span class="legend-swatch" style="border-color:var(--curve)"></span></label>
-      <label class="check"><input type="checkbox" id="showA" checked> הפוטנציאל <b>A</b> <span class="legend-swatch" style="border-color:var(--curve3)"></span></label>
+      <label class="check"><input type="checkbox" id="showB" checked> קווי השדה $\mathbf{B}$ <span class="legend-swatch" style="border-color:var(--curve)"></span></label>
+      <label class="check"><input type="checkbox" id="showA" checked> הפוטנציאל $\mathbf{A}$ <span class="legend-swatch" style="border-color:var(--curve3)"></span></label>
       <label class="check"><input type="checkbox" id="spin" checked> סיבוב הקליפה (בתלת־ממד)</label>
     </section>
     <section class="card">
-      <h2>מדידות ב־<i>P</i></h2>
+      <h2>מדידות ב־$P$</h2>
       <table class="readout">
-        <tr><td><i>A<sub>φ</sub></i> לפי ההרצאה</td><td id="rA"></td></tr>
-        <tr><td><i>A<sub>φ</sub></i> באינטגרציה ישירה</td><td id="rAn"></td></tr>
-        <tr><td>|<b>B</b>|</td><td id="rB"></td></tr>
+        <tr><td>$A_\varphi$ לפי ההרצאה</td><td id="rA"></td></tr>
+        <tr><td>$A_\varphi$ באינטגרציה ישירה</td><td id="rAn"></td></tr>
+        <tr><td>$|\mathbf{B}|$</td><td id="rB"></td></tr>
       </table>
       <div class="badge" id="badge"></div>
-      <div style="font-size:13px;color:var(--muted);margin-top:4px"><i>A</i> ביחידות של <bdi dir="ltr">μ₀σωR²</bdi>, <i>B</i> ביחידות של <bdi dir="ltr">μ₀σωR</bdi>.</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px">$A$ ביחידות של $\mu_0\sigma\omega R^2$, $B$ ביחידות של $\mu_0\sigma\omega R$.</div>
     </section>
   </aside>
 
-  <main class="stage">
+  <main class="stage" data-math>
     <div class="panel">
       <div class="canvas-wrap">
         <canvas id="map" class="plot"></canvas>
         <button class="btn overlay" id="mode3d" aria-pressed="false">תצוגה תלת־ממדית</button>
       </div>
-      <div class="cap" id="capXZ">חתך במישור <i>xz</i>. <b>A</b> בכיוון <bdi dir="ltr">φ̂</bdi>, מאונך לדף: נכנס (⊗) מימין ויוצא (⊙) משמאל, וגודל הסימן יחסי ל־|<b>A</b>|. קווי השדה הם קווי גובה של <bdi dir="ltr">r sinθ A<sub>φ</sub></bdi>. גררו בציור כדי להזיז את <i>P</i>, ואחר כך אפשר להמשיך בחצים במקלדת.</div>
-      <div class="cap" id="cap3D" hidden>הקליפה מסתובבת סביב <i>z</i>. קווי <b>B</b> נמצאים במישורים דרך הציר, וחצי <b>A</b> (ירוקים) מקיפים את הציר. הקווים שמאחור חלשים יותר. גררו כדי לסובב, וגלגלת העכבר משנה את גודל התצוגה.</div>
+      <div class="cap" id="capXZ">חתך במישור $xz$. $\mathbf{A}$ בכיוון $\hat{\boldsymbol{\varphi}}$, מאונך לדף: נכנס (⊗) מימין ויוצא (⊙) משמאל, וגודל הסימן יחסי ל־$|\mathbf{A}|$. קווי השדה הם קווי גובה של $r\sin\theta\,A_\varphi$. גררו בציור כדי להזיז את $P$, ואחר כך אפשר להמשיך בחצים במקלדת.</div>
+      <div class="cap" id="cap3D" hidden>הקליפה מסתובבת סביב $z$. קווי $\mathbf{B}$ נמצאים במישורים דרך הציר, וחצי $\mathbf{A}$ (ירוקים) מקיפים את הציר. הקווים שמאחור חלשים יותר. גררו כדי לסובב, וגלגלת העכבר משנה את גודל התצוגה.</div>
     </div>
     <div class="panel">
       <canvas id="graph" class="plot"></canvas>
-      <div class="cap">לאורך הקו האופקי דרך <i>P</i>. הקו המקווקו מסמן את <i>P</i>.</div>
+      <div class="cap">לאורך הקו האופקי דרך $P$. הקו המקווקו מסמן את $P$.</div>
     </div>
   </main>
 </div>
@@ -364,8 +364,8 @@
     $('viewVal').textContent = '±' + (Math.round(S.view * 10) / 10) + 'R'; $('nVal').textContent = S.n;
     $('rA').textContent = f(sg * a); $('rAn').textContent = f(sg * an); $('rB').textContent = f(Math.hypot(...B));
     const bd = $('badge');
-    if (Math.hypot(S.x, S.z) < 1) { bd.className = 'badge ok'; bd.textContent = 'בפנים: B אחיד, ⅔ בכיוון z'; }
-    else { bd.className = 'badge'; bd.textContent = 'בחוץ: שדה של דיפול'; }
+    if (Math.hypot(S.x, S.z) < 1) { bd.className = 'badge ok'; Sim.math(bd, 'בפנים: $\\mathbf{B}$ אחיד, $\\tfrac23$ בכיוון $z$'); }
+    else { bd.className = 'badge'; Sim.math(bd, 'בחוץ: שדה של דיפול'); }
   }
 
   const redraw = Sim.redrawOn(() => { readouts(); drawMap(); drawGraph(); }, [map, graph]);

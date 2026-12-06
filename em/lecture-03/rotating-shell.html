@@ -26,48 +26,48 @@
 </header>
 
 <div class="sim">
-  <aside class="side">
+  <aside class="side" data-math>
     <section class="card">
       <h2>פרמטרים</h2>
-      <label class="ctl"><div class="row"><span>זווית ציר הסיבוב <i>ψ</i></span><span class="val" id="psiVal"></span></div>
+      <label class="ctl"><div class="row"><span>זווית ציר הסיבוב $\psi$</span><span class="val" id="psiVal"></span></div>
         <input id="psi" type="range" min="0" max="180" step="1" value="40"></label>
-      <label class="ctl"><div class="row"><span>הנקודה על ציר <i>z</i></span><span class="val" id="zVal"></span></div>
+      <label class="ctl"><div class="row"><span>הנקודה על ציר $z$</span><span class="val" id="zVal"></span></div>
         <input id="z" type="range" min="-5" max="5" step="0.05" value="0.6"></label>
     </section>
     <section class="card">
       <h2>תצוגה</h2>
       <label class="ctl"><div class="row"><span>גודל התצוגה</span><span class="val" id="viewVal"></span></div>
         <input id="view" type="range" min="1.5" max="6" step="0.1" value="2.2"></label>
-      <label class="check"><input type="checkbox" id="showAxisA" checked> <i>A</i> לאורך הציר</label>
+      <label class="check"><input type="checkbox" id="showAxisA" checked> $A$ לאורך הציר</label>
       <label class="check"><input type="checkbox" id="spin" checked> סיבוב הקליפה</label>
       <label class="check"><input type="checkbox" id="showRing"> טבעת אחת ומהירויותיה</label>
-      <label class="ctl" id="ringCtl" hidden><div class="row"><span>זווית הטבעת <i>θ</i></span><span class="val" id="thVal"></span></div>
+      <label class="ctl" id="ringCtl" hidden><div class="row"><span>זווית הטבעת $\theta$</span><span class="val" id="thVal"></span></div>
         <input id="th" type="range" min="5" max="175" step="1" value="50"></label>
     </section>
     <section class="card">
       <h2>מדידות</h2>
       <table class="readout">
-        <tr><td><i>A<sub>y</sub></i> לפי ההרצאה</td><td id="rF"></td></tr>
-        <tr><td><i>A<sub>y</sub></i> באינטגרציה ישירה</td><td id="rNy"></td></tr>
-        <tr><td><i>A<sub>x</sub></i>, <i>A<sub>z</sub></i> באינטגרציה</td><td id="rNxz"></td></tr>
+        <tr><td>$A_y$ לפי ההרצאה</td><td id="rF"></td></tr>
+        <tr><td>$A_y$ באינטגרציה ישירה</td><td id="rNy"></td></tr>
+        <tr><td>$A_x$, $A_z$ באינטגרציה</td><td id="rNxz"></td></tr>
       </table>
       <div class="badge" id="badge"></div>
-      <div style="font-size:13px;color:var(--muted);margin-top:4px"><i>A</i> ביחידות של <bdi dir="ltr">μ₀σωR²</bdi>, אורכים ביחידות של <i>R</i>.</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px">$A$ ביחידות של $\mu_0\sigma\omega R^2$, אורכים ביחידות של $R$.</div>
     </section>
   </aside>
 
-  <main class="stage">
+  <main class="stage" data-math>
     <div class="panel">
       <div class="canvas-wrap">
         <canvas id="map" class="plot"></canvas>
         <button class="btn overlay" id="mode3d" aria-pressed="false">תצוגה תלת־ממדית</button>
       </div>
-      <div class="cap" id="capXZ">חתך במישור <i>xz</i>, שבו נמצא ציר הסיבוב <b dir="ltr">ω</b>. הקליפה נעה דרך הדף: נכנסת (⊗) מצד אחד של הציר ויוצאת (⊙) מהצד השני, ו־<i>A</i> על ציר <i>z</i> מאונך לדף (גודל הסימן יחסי ל־|<i>A</i>|). הטבעת (כשמסומנת) נראית מהצד כקו ירוק. גררו בציור כדי להזיז את <i>P</i>, ואחר כך אפשר להמשיך בחצים במקלדת.</div>
-      <div class="cap" id="cap3D" hidden>הקליפה מסתובבת סביב <b dir="ltr">ω</b>, והחצים על ציר <i>z</i> הם <i>A</i> (כולם בכיוון <bdi dir="ltr">∓ŷ</bdi>). גררו את הציור כדי לסובב אותו, או את <i>P</i> כדי להזיז אותה; גלגלת העכבר משנה את גודל התצוגה.</div>
+      <div class="cap" id="capXZ">חתך במישור $xz$, שבו נמצא ציר הסיבוב $\boldsymbol{\omega}$. הקליפה נעה דרך הדף: נכנסת (⊗) מצד אחד של הציר ויוצאת (⊙) מהצד השני, ו־$A$ על ציר $z$ מאונך לדף (גודל הסימן יחסי ל־$|A|$). הטבעת (כשמסומנת) נראית מהצד כקו ירוק. גררו בציור כדי להזיז את $P$, ואחר כך אפשר להמשיך בחצים במקלדת.</div>
+      <div class="cap" id="cap3D" hidden>הקליפה מסתובבת סביב $\boldsymbol{\omega}$, והחצים על ציר $z$ הם $A$ (כולם בכיוון $\mp\hat{\mathbf{y}}$). גררו את הציור כדי לסובב אותו, או את $P$ כדי להזיז אותה; גלגלת העכבר משנה את גודל התצוגה.</div>
     </div>
     <div class="panel">
       <canvas id="graph" class="plot"></canvas>
-      <div class="cap"><span class="legend-swatch" style="border-color:var(--curve)"></span> <i>A<sub>y</sub></i> על ציר <i>z</i> לפי ההרצאה
+      <div class="cap"><span class="legend-swatch" style="border-color:var(--curve)"></span> $A_y$ על ציר $z$ לפי ההרצאה
         &nbsp; <span style="color:var(--curve2)">●</span> אינטגרציה נומרית ישירה. האזור הצבוע: בתוך הקליפה.</div>
     </div>
   </main>
@@ -369,9 +369,9 @@
     $('thVal').textContent = Math.round(S.th * 180 / PI) + '°';
     $('rF').textContent = r(f); $('rNy').textContent = r(nA[1]); $('rNxz').textContent = r(nA[0]) + ', ' + r(nA[2]);
     const bd = $('badge');
-    if (Math.abs(Math.sin(S.psi)) < 1e-3) { bd.className = 'badge'; bd.textContent = 'ω על ציר z: A = 0 על הציר'; }
-    else if (Math.abs(S.z) < 1) { bd.className = 'badge ok'; bd.textContent = 'בתוך הקליפה: A ∝ r'; }
-    else { bd.className = 'badge'; bd.textContent = 'מחוץ לקליפה: A ∝ 1/r²'; }
+    if (Math.abs(Math.sin(S.psi)) < 1e-3) { bd.className = 'badge'; Sim.math(bd, '$\\boldsymbol{\\omega}$ על ציר $z$: $\\mathbf{A}=0$ על הציר'); }
+    else if (Math.abs(S.z) < 1) { bd.className = 'badge ok'; Sim.math(bd, 'בתוך הקליפה: $A\\propto r$'); }
+    else { bd.className = 'badge'; Sim.math(bd, 'מחוץ לקליפה: $A\\propto 1/r^2$'); }
   }
 
   const redraw = Sim.redrawOn(() => { readouts(); drawMap(); drawGraph(); }, [map, graph]);

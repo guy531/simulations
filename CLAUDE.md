@@ -67,6 +67,12 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - Sidebar compact: tight spacing, no hint lines (hints go in the picture's caption), no readout that repeats a
   slider value, short badge texts. Cards: parameters, display, readouts + one badge.
 - Theory text starts at the right edge, not centred.
+- Every formula and symbol on the page is KaTeX (Guy, 2026-12-06, "remember I want it like this"): sidebar labels,
+  readouts, units line, badges, captions, buttons. Even a single letter: `$z$`, not `<i>z</i>`; vectors `$\mathbf{B}$`.
+  Static HTML: `$…$` with `data-math` on `<aside class="side">` and `<main class="stage">`. Text set from JS (badges,
+  captions that change): `Sim.math(el, '… $\\mu_0K$ …')`. No `<i>`, `<bdi>` formulas or Unicode-made math (r′, μ₀, B⊥).
+  Avoid "symbol: symbol" labels (RTL bidi reorders them); say "הזווית $\theta$ של הנקודה $Q$".
+  Exception: text drawn on a canvas, which uses `Sim.rich`.
 
 ### Pictures and graphs
 - Axis numbers 16 px, axis titles 19 px; the y title centred along the axis (all in `Sim.axes`).
@@ -109,9 +115,8 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
   letter, then KaTeX_Main's circumflex ˆ (U+02C6) centred over the letter's ink (`hatLetter` in boundary.html).
 - TeX inside a Python edit script: Python turns `\t`, `\a`, `\b`, `\f` into control characters (`\text` became a tab +
   "ext", `\alpha` a bell + "lpha"); edit TeX with the Edit tool, then grep the file for control characters.
-- Sidebar labels and readouts with symbols beyond one plain letter (r′, 1/|r − r′|, n = N): write them as KaTeX `$…$`
-  with `data-math` on the `<aside>`. HTML italics plus a prime glyph look odd, and RTL bidi moves the prime and colons.
-  In text set from JS (badges), wrap a formula in U+2066…U+2069 so an inequality is not flipped.
+- HTML-made formulas (italics, a prime glyph, Unicode subscripts) look odd, and RTL bidi moves primes, colons and
+  flips inequalities: hence the all-KaTeX rule under "Page layout". `\lt`/`\gt` inside `$…$`.
 - Hebrew text on a canvas: set `ctx.direction = 'rtl'` for it (back to 'ltr' after) and wrap numbers in it in U+2066…U+2069.
 - KaTeX inside RTL: `.katex { direction: ltr }`; use \mathrm{} not \text{} for word subscripts.
 - The browser pane shows file:// pages as static snapshots: check through `python -m http.server 8765`;

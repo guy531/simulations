@@ -26,10 +26,10 @@
 </header>
 
 <div class="sim">
-  <aside class="side">
+  <aside class="side" data-math>
     <section class="card">
       <h2>הנקודה על הציר</h2>
-      <label class="ctl"><div class="row"><span>גובה <i>z</i></span><span class="val" id="zVal"></span></div>
+      <label class="ctl"><div class="row"><span>גובה $z$</span><span class="val" id="zVal"></span></div>
         <input id="z" type="range" min="0" max="20" step="0.05" value="2"></label>
     </section>
     <section class="card">
@@ -50,18 +50,18 @@
         <tr><td>שגיאת הקירוב</td><td id="rErr"></td></tr>
       </table>
       <div class="badge" id="badge"></div>
-      <div style="font-size:13px;color:var(--muted);margin-top:4px">השדות ביחידות של <bdi dir="ltr">μ₀I/a</bdi>.</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px">השדות ביחידות של $\mu_0I/a$.</div>
     </section>
   </aside>
 
-  <main class="stage">
+  <main class="stage" data-math>
     <div class="panel">
       <div class="canvas-wrap">
         <canvas id="map" class="plot"></canvas>
         <button class="btn overlay" id="mode3d" aria-pressed="false">תצוגה תלת־ממדית</button>
       </div>
-      <div class="cap" id="capXZ">חתך במישור <i>xz</i>. הלולאה שוכבת במישור <i>xy</i> ונראית מהצד כקו. הזרם נכנס לדף ב־⊗ ויוצא ב־⊙. גררו בציור כדי להזיז את <i>P</i> (ואחר כך בחצים במקלדת), וגלגלת העכבר משנה את גודל התצוגה.</div>
-      <div class="cap" id="cap3D" hidden>הלולאה וקווי השדה במרחב. הקווים יוצאים מנקודות הפזורות על פני שטח הלולאה, והקווים שמאחור חלשים יותר. גררו את הציור כדי לסובב אותו, או את <i>P</i> כדי להזיז אותה, וגלגלת העכבר משנה את גודל התצוגה. המישור <i>xz</i> של החתך מסומן ברקע.</div>
+      <div class="cap" id="capXZ">חתך במישור $xz$. הלולאה שוכבת במישור $xy$ ונראית מהצד כקו. הזרם נכנס לדף ב־⊗ ויוצא ב־⊙. גררו בציור כדי להזיז את $P$ (ואחר כך בחצים במקלדת), וגלגלת העכבר משנה את גודל התצוגה.</div>
+      <div class="cap" id="cap3D" hidden>הלולאה וקווי השדה במרחב. הקווים יוצאים מנקודות הפזורות על פני שטח הלולאה, והקווים שמאחור חלשים יותר. גררו את הציור כדי לסובב אותו, או את $P$ כדי להזיז אותה, וגלגלת העכבר משנה את גודל התצוגה. המישור $xz$ של החתך מסומן ברקע.</div>
     </div>
     <div class="panel">
       <canvas id="graph" class="plot"></canvas>
@@ -446,8 +446,8 @@
     $('rDip').textContent = isFinite(dp) ? Sim.fmt(dp, 4) : '∞';
     $('rErr').textContent = isFinite(err) ? (err * 100 < 0.1 ? (err * 100).toFixed(3) : Sim.fmt(err * 100, 3)) + '%' : '∞';
     const bd = $('badge');
-    if (err < 0.01) { bd.className = 'badge ok'; bd.textContent = 'הקירוב טוב (שגיאה < 1%)'; }
-    else if (err < 0.1) { bd.className = 'badge'; bd.textContent = 'הקירוב סביר (שגיאה < 10%)'; }
+    if (err < 0.01) { bd.className = 'badge ok'; bd.textContent = 'הקירוב טוב (שגיאה מתחת ל־1%)'; }
+    else if (err < 0.1) { bd.className = 'badge'; bd.textContent = 'הקירוב סביר (שגיאה מתחת ל־10%)'; }
     else { bd.className = 'badge'; bd.textContent = 'קרוב מדי ללולאה: הקירוב לא מתאים'; }
   }
 

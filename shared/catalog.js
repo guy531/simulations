@@ -7,7 +7,7 @@ window.CATALOG = {
       slug: 'em', title: 'אלקטרומגנטיות אנליטית', number: '20589', dir: 'rtl',
       groups: [
         {
-          title: 'הרצאה 3: מגנטוסטטיקה',
+          id: 'lecture-03', title: 'הרצאה 3: מגנטוסטטיקה',
           sims: [
             {
               file: 'lecture-03/square-loop.html',

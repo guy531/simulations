@@ -24,8 +24,9 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - No build step: plain HTML/CSS/JS, libraries from CDN (e.g. KaTeX). Responsive; many students use phones.
 - Keep the site simple; confirm page structure with the user before adding index pages or thumbnails.
 - A catalog written as a `.js` script (not JSON) lets pages also work when opened from disk (file://).
-- Page structure (2026-12-06): home page with one card per course; one page per course listing its
-  simulations grouped by unit/lecture (title + short description, no thumbnails). All built from the one catalog.
+- Page structure (Guy, 2026-12-06): one home page, a plain list (no cards grid) of courses; under each course
+  its lectures/units, each opening in place to show its simulations. Few clicks: no separate course pages
+  (`<course>/index.html` only redirects to `index.html#<course>`). Deep links: `index.html#em-lecture-03`.
 - Look (chosen 2026-12-06): "lab notebook". Cream paper background with a fine grid on plots,
   dark-blue ink (#1f2a44), red-orange accent (#b0412e), small corner radius. Fonts: Heebo (headings and text; Guy dislikes
   Frank Ruhl Libre and decorative Hebrew fonts), IBM Plex Mono (numbers). Not the old site's look. Dark mode: night-blue paper, cream ink.
@@ -45,7 +46,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - One simulation = one HTML file that works standalone by URL; uses only `shared/` + CDN.
 - Adding a simulation = the file + one entry in `shared/catalog.js` (title, short description).
 - Files: `shared/site.css` (tokens, layout), `shared/sim.js` (theme, KaTeX, canvas helpers: fit, axes, rich, arrow, poly,
-  redrawOn), `shared/pages.js` (home and course pages from the catalog). Course folder has `index.html` calling renderCourse.
+  redrawOn), `shared/pages.js` (home page from the catalog). Each group in the catalog has an `id` (e.g. `lecture-03`).
 
 ## Simulation page pattern (set by `em/lecture-03/square-loop.html`)
 - Header: breadcrumb, title, theme button. Sidebar cards: parameters, display options, readouts + badge.

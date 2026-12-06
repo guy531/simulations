@@ -194,6 +194,16 @@
   let geo = null;
   const zoomHalf = () => 0.9 * Math.max(S.l, hOf(S.h), 0.12) + 0.05; // half size of the magnified window, in R
 
+  // a unit-vector letter (n̂, t̂): the letter, bold, with a hat drawn above it (fonts place the combining ^ badly)
+  function hatLetter(ctx, ch, x, y, col, align) {
+    ctx.save(); ctx.fillStyle = ctx.strokeStyle = col; ctx.font = 'bold 18px ' + Sim.colors().math; ctx.textBaseline = 'alphabetic';
+    const wd = ctx.measureText(ch).width, x0 = align === 'right' ? x - wd : align === 'center' ? x - wd / 2 : x;
+    ctx.textAlign = 'left'; ctx.fillText(ch, x0, y);
+    const top = y - (ch === 't' ? 15 : 12), mx = x0 + wd / 2 + 1;
+    ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(mx - 4, top - 1); ctx.lineTo(mx, top - 5); ctx.lineTo(mx + 4, top - 1); ctx.stroke();
+    ctx.restore();
+  }
+
   function dotOrCross(ctx, x, y, r, out, col) {
     ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * PI); ctx.stroke();
@@ -242,7 +252,7 @@
     ctx.strokeStyle = c.ink; ctx.lineWidth = 2; ctx.stroke();
     const qx = X(F.Q[0]), qy = Y(F.Q[2]), L = Wz * sc + 30;
     ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 2; Sim.arrow(ctx, qx, qy, qx + F.n[0] * L, qy - F.n[2] * L, 10);
-    ctx.font = 'bold italic 17px ' + c.math; ctx.textAlign = 'left'; ctx.fillText('n̂', qx + F.n[0] * (L + 8) + 2, qy - F.n[2] * (L + 8));
+    hatLetter(ctx, 'n', qx + F.n[0] * (L + 10) + 2, qy - F.n[2] * (L + 10) + 6, c.ink, 'left');
     ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.beginPath(); ctx.arc(qx, qy, 5.5, 0, 2 * PI); ctx.fill(); ctx.stroke();
     ctx.fillStyle = c.ink; ctx.font = 'italic 17px ' + c.math; ctx.textAlign = 'right'; ctx.fillText('Q', qx - 10, qy + 14);
   }
@@ -341,7 +351,7 @@
       }
     }
     ctx.fillStyle = c.ink; ctx.font = 'bold italic 17px ' + c.math; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText('n̂', qx + 8, 6); ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText('t̂', w - 8, qy - 4);
+    hatLetter(ctx, 'n', qx + 8, 26, c.ink, 'left'); hatLetter(ctx, 't', w - 8, qy - 6, c.ink, 'right');
     ctx.fillStyle = c.muted; ctx.font = '14px ' + c.font; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.direction = 'rtl';
     ctx.fillText('זכוכית מגדלת: ' + (2 * Wz).toFixed(2) + 'R', w - 10, 10); ctx.direction = 'ltr';
   }

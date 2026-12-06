@@ -91,14 +91,18 @@
       parts.push(plain != null ? { t: plain, k: '' } : { t: inner, k: kind });
     });
     const small = font.replace(/(\d+)px/, (m, n) => Math.round(n * 0.72) + 'px');
+    // a word as a sub/superscript (B_{out}, E_{dip}) is a label, not a product of variables: upright, like \mathrm
+    const smallWord = small.replace(/\bitalic\s+/, '');
+    parts.forEach(p => { if (p.k && /^[A-Za-z]{2,}$/.test(p.t)) p.word = true; });
+    const fontOf = p => !p.k ? font : p.word ? smallWord : small;
     let width = 0;
-    parts.forEach(p => { ctx.font = p.k ? small : font; p.w = ctx.measureText(p.t).width; width += p.w; });
+    parts.forEach(p => { ctx.font = fontOf(p); p.w = ctx.measureText(p.t).width; width += p.w; });
     let cx = opt.align === 'center' ? x - width / 2 : opt.align === 'right' ? x - width : x;
     // parts are placed one after another from cx, so draw each from its left end (whatever align the caller left set)
     const base = ctx.textBaseline, al = ctx.textAlign; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
     const dy = opt.baseline === 'middle' ? size * 0.35 : opt.baseline === 'top' ? size * 0.8 : 0;
     parts.forEach(p => {
-      ctx.font = p.k ? small : font;
+      ctx.font = fontOf(p);
       ctx.fillText(p.t, cx, y + dy + (p.k === '_' ? size * 0.28 : p.k === '^' ? -size * 0.38 : 0));
       cx += p.w;
     });

@@ -62,8 +62,11 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 ### Page layout
 - Header (compact): breadcrumb (site › course), then lecture title and the drop-down of the lecture's simulations
   in one row (filled by `shared/pages.js`), and the light/dark switch (a pill switch, not a text button).
-  `pages.js` also puts an "איפוס" button (red frame and text, circular-arrow icon on its left) after the drop-down on every simulation page (Guy, 2026-12-06): it loads the page
-  afresh, so every page's starting values must come from its own code/HTML defaults (nothing kept in storage).
+  `pages.js` also puts an "איפוס" button (red frame and text, circular-arrow icon on its left) after the drop-down on every simulation page (Guy, 2026-12-06). It resets in place, without a reload
+  (a reload blanked the page and made it jump, Guy didn't like it): it keeps every input/select's value at load, puts back
+  the changed ones (twice, since one control's code may clamp another), fires their input/change events, clicks
+  `aria-pressed` toggles back (3D view), then runs the page's `Sim.onReset(fn)` hooks for state no control holds
+  (3D angles, a running animation, a dragged start, the arrows' target). A new page with such state must register a hook.
 - One screen on a computer: header + simulation fill exactly the window (`.screen`); no scrolling to reach the best view.
   Theory (KaTeX, lecture's notation) and "נסו בעצמכם" come below. Narrow/short screens just flow; check 375 px.
 - Columns (RTL): sidebar on the right, the picture in the middle, the graph on the left; each with a short caption.

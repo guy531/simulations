@@ -452,6 +452,9 @@
   }
 
   const redraw = Sim.redrawOn(() => { readouts(); drawMap(); drawGraph(); }, [map, graph]);
+  // reset (header button): the controls come back by themselves; the 3D view's angles do not
+  const view0 = { az: S.az, el: S.el }; if ('phase' in S) view0.phase = S.phase;
+  Sim.onReset(() => { Object.assign(S, view0); redraw(); });
   $('z').addEventListener('input', e => { S.z = +e.target.value; redraw(); });
   $('view').addEventListener('input', e => { S.view = +e.target.value; redraw(); });
   $('nLines').addEventListener('input', e => { S.n = +e.target.value; redraw(); });

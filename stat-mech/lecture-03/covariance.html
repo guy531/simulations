@@ -248,6 +248,7 @@
   $('clear').addEventListener('click', () => { samples = []; last = null; redraw(); });
   function tick() { if (!S.playing) return; addSamples(Math.max(10, Math.round(4000 / S.N))); redraw(); requestAnimationFrame(tick); }
   $('play').addEventListener('click', () => { S.playing = !S.playing; if (S.playing) requestAnimationFrame(tick); redraw(); });
+  Sim.onReset(() => { S.playing = false; reset(); });   // header button: the controls are back; new samples
 
   // drag the point on the graph: β, and so T = 1/β
   let dragging = false;

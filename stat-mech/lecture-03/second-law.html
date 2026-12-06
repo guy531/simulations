@@ -256,6 +256,7 @@
     S.playing = !S.playing; if (S.playing) requestAnimationFrame(tick); redraw();
   });
   $('again').addEventListener('click', () => { S.playing = false; fresh(false); });
+  Sim.onReset(() => { S.playing = false; fresh(true); });   // header button: also the start a drag built
   document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => { S.mode = r.value; $('TCtl').hidden = S.mode === 'iso'; S.playing = false; fresh(S.init === 'one'); }));
   document.querySelectorAll('input[name=init]').forEach(r => r.addEventListener('change', () => { S.init = r.value; S.playing = false; fresh(true); }));
   $('T').addEventListener('input', e => { S.T = +e.target.value; S.playing = false; fresh(false); });

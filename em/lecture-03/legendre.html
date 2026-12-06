@@ -366,6 +366,8 @@
   $('r').addEventListener('input', e => { S.r = +e.target.value; toP(); redraw(); });
   $('a').addEventListener('input', e => { S.a = +e.target.value * PI / 180; toP(); redraw(); });
   const syncSliders = () => { $('r').value = S.r; $('a').value = Math.round(S.a * 180 / PI); $('rp').value = S.rp; $('tp').value = Math.round(S.tp * 180 / PI); };
+  // reset (header button): the side of P and the point the arrows move are not held by any control
+  const start0 = { rp: S.rp, tp: S.tp, r: S.r, a: S.a, side: S.side };
   $('N').addEventListener('input', e => { S.N = +e.target.value; redraw(); });
   $('view').addEventListener('input', e => { S.view = +e.target.value; redraw(); });
   $('nLines').addEventListener('input', e => { S.n = +e.target.value; redraw(); });
@@ -387,6 +389,7 @@
 
   // drag P or the source r′ anywhere; the arrow keys then move the one dragged last right/left/up/down
   let dragging = null, target = 'P';
+  Sim.onReset(() => { Object.assign(S, start0); target = 'P'; toP(); syncSliders(); redraw(); });
   const placeSrc = (x, z) => {
     // no rounding to the sliders' steps here: rounding the angle to whole degrees made the arrow keys move r′ sideways
     const r = Math.hypot(x, z); if (r < 1e-9) return;

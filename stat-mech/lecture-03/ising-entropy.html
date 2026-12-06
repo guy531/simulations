@@ -222,6 +222,7 @@
     redraw();
   });
   document.querySelectorAll('input[name=gmode]').forEach(r => r.addEventListener('change', () => { S.gmode = r.value; redraw(); }));
+  Sim.onReset(() => { S.playing = false; clearInterval(timer); sample(); redraw(); });   // header button
 
   // drag the point on the graph along T
   let dragging = false;

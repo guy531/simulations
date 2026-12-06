@@ -278,6 +278,12 @@
     return run;
   }
 
-  window.Sim = { colors, fit, ticks, fmt, rich, arrow, axes, poly, legend, arrowKeys, redrawOn, math, store };
+  // The header's reset button (pages.js) puts every control back to its starting value and fires its events;
+  // a page registers here what the controls do not hold (a 3D view's angles, a running animation, a dragged start).
+  const resetHooks = [];
+  function onReset(fn) { resetHooks.push(fn); }
+  function runResetHooks() { resetHooks.forEach(fn => { try { fn(); } catch (e) { console.error(e); } }); }
+
+  window.Sim = { colors, fit, ticks, fmt, rich, arrow, axes, poly, legend, arrowKeys, redrawOn, math, store, onReset, runResetHooks };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPage); else initPage();
 })();

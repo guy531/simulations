@@ -266,6 +266,7 @@
   $('Em').addEventListener('input', e => { S.Em = +e.target.value; redraw(); });
   document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => { S.mode = r.value; }));
   $('reset').addEventListener('click', () => { resetStart(); redraw(); });
+  Sim.onReset(() => { resetStart(); redraw(); });   // header button: the path starts again from the restored state
 
   // drag the right wall
   let dragging = false;

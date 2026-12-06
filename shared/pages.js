@@ -40,15 +40,40 @@
     document.title = s.title + ' · ' + g.title;
     pick.innerHTML = g.sims.map(x => '<option value="' + esc(toCourse + x.file) + '"' + (x === s ? ' selected' : '') + '>' + esc(x.title) + '</option>').join('');
     pick.addEventListener('change', () => { location.href = pick.value; });
-    // reset every parameter of the simulation: load the page afresh. A navigation, not reload(): on reload some
-    // browsers (Firefox) put back the sliders' last positions.
+    // reset every parameter of the simulation in place (no reload: a reload blanks the page and makes it jump).
+    // The controls' starting values are kept now, after the page's own script has run; the reset puts back each
+    // one that changed, fires its events so the page's code follows, then runs the page's Sim.onReset hooks.
     const reset = document.createElement('button');
     reset.type = 'button'; reset.className = 'btn reset-btn';
     // the word, then (to its left, in RTL) a circular arrow with its head at the top
     reset.innerHTML = '<span>איפוס</span><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" ' +
       'stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v4h4"/></svg>';
     reset.title = 'כל הפרמטרים חוזרים לערכי ההתחלה'; reset.setAttribute('aria-label', 'איפוס כל הפרמטרים');
-    reset.addEventListener('click', () => { location.replace(location.pathname + location.search); });
+    const ctls = [...document.querySelectorAll('input, select')].filter(el => el !== pick);
+    const lim = el => el.min + '/' + el.max + '/' + el.step;   // a slider's range, in case a page moves it
+    const start = ctls.map(el => ({ el, value: el.value, checked: el.checked, lim: lim(el) }));
+    const toggles = [...document.querySelectorAll('button[aria-pressed]')].map(b => ({ b, pressed: b.getAttribute('aria-pressed') }));
+    reset.addEventListener('click', () => {
+      const changed = start.filter(o => o.el.value !== o.value || o.el.checked !== o.checked || lim(o.el) !== o.lim);
+      // all values first, then the events; twice, since one control's code may clamp another's value
+      // (ρ inside the ball depends on z; a slider moved before the mode is back follows the old mode)
+      for (let pass = 0; pass < 2; pass++) {
+        const put = o => {
+          if (o.el.type === 'range') [o.el.min, o.el.max, o.el.step] = o.lim.split('/');
+          o.el.value = o.value; o.el.checked = o.checked;
+        };
+        changed.forEach(put);
+        changed.forEach(o => {
+          if (o.el.type === 'radio' && !o.checked) return;                         // a radio group speaks through its checked one
+          put(o);                                                                  // again: an earlier control's code may have moved it
+          o.el.dispatchEvent(new Event('input', { bubbles: true }));
+          o.el.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      }
+      toggles.forEach(t => { if (t.b.getAttribute('aria-pressed') !== t.pressed) t.b.click(); });   // e.g. back from the 3D view
+      if (window.Sim && Sim.runResetHooks) Sim.runResetHooks();
+      if (document.activeElement && document.activeElement !== reset) document.activeElement.blur();
+    });
     pick.after(reset);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initSimHeader); else initSimHeader();

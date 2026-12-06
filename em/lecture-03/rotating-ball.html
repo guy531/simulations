@@ -434,6 +434,9 @@
   }
 
   const redraw = Sim.redrawOn(() => { readouts(); drawMap(); drawGraph(); }, [map, graph]);
+  // reset (header button): the controls come back by themselves; the 3D view's angles do not
+  const view0 = { az: S.az, el: S.el }; if ('phase' in S) view0.phase = S.phase;
+  Sim.onReset(() => { Object.assign(S, view0); redraw(); });
   const syncRho = () => { $('rho').value = S.rho; };
   $('z').addEventListener('input', e => { S.z = +e.target.value; S.rho = Math.min(S.rho, rhoMax(S.z)); syncRho(); redraw(); });
   $('rho').addEventListener('input', e => { S.rho = Math.min(+e.target.value, rhoMax(S.z)); syncRho(); redraw(); });
@@ -448,6 +451,7 @@
   // building the ball slice by slice
   let playing = false;
   function stopPlay() { playing = false; $('play').textContent = '▶ בנו את הכדור'; }
+  Sim.onReset(stopPlay);
   $('play').addEventListener('click', () => {
     if (playing) { stopPlay(); return; }
     playing = true; $('play').textContent = '■ עצרו';

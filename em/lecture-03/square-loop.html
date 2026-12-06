@@ -61,7 +61,7 @@
         <button class="btn overlay" id="mode3d" aria-pressed="false">תצוגה תלת־ממדית</button>
       </div>
       <div class="cap" id="capXZ">חתך במישור <i>xz</i>. הלולאה שוכבת במישור <i>xy</i> ונראית מהצד כקו. הזרם נכנס לדף ב־⊗ ויוצא ב־⊙. גררו בציור כדי להזיז את <i>P</i>, וגלגלת העכבר משנה את גודל התצוגה.</div>
-      <div class="cap" id="cap3D" hidden>הלולאה במרחב. גררו את הציור כדי לסובב אותו, או את <i>P</i> כדי להזיז אותה, וגלגלת העכבר משנה את גודל התצוגה. קווי השדה מוצגים בשני מישורי הסימטריה, <i>xz</i> (המישור של החתך, מסומן ברקע) ו־<i>yz</i>.</div>
+      <div class="cap" id="cap3D" hidden>הלולאה וקווי השדה במרחב. הקווים יוצאים מנקודות הפזורות על פני שטח הלולאה, והקווים שמאחור חלשים יותר. גררו את הציור כדי לסובב אותו, או את <i>P</i> כדי להזיז אותה, וגלגלת העכבר משנה את גודל התצוגה. המישור <i>xz</i> של החתך מסומן ברקע.</div>
     </div>
     <div class="panel">
       <canvas id="graph" class="plot"></canvas>
@@ -186,6 +186,54 @@
     return { x0, pts, closed: f.closed, C };
   }));
 
+  /* ---------- field lines in space (for the 3D view) ----------
+     Off the planes of symmetry a field line is a real space curve. Each one starts inside the loop (z = 0, where B points
+     up), is followed with RK4 in 3D, and stops after one turn around the wire: when it comes back up through z = 0. */
+  const SEG = C.map((p, i) => [[p[0], p[1], 0], [C[(i + 1) % 4][0], C[(i + 1) % 4][1], 0]]);
+  function distToWire(x, y, z) {
+    let best = Infinity;
+    for (const [A, B] of SEG) {
+      const d = [B[0] - A[0], B[1] - A[1], 0], L2 = d[0] * d[0] + d[1] * d[1];
+      const t = Math.max(0, Math.min(1, ((x - A[0]) * d[0] + (y - A[1]) * d[1]) / L2));
+      best = Math.min(best, Math.hypot(x - A[0] - t * d[0], y - A[1] - t * d[1], z));
+    }
+    return best;
+  }
+  function dir3(x, y, z) { const b = loopB(x, y, z), n = Math.hypot(b[0], b[1], b[2]); return n > 0 ? [b[0] / n, b[1] / n, b[2] / n] : [0, 0, 0]; }
+  function trace3(x0, y0) {
+    let p = [x0, y0, 0], len = 0, out = null;
+    const pts = [p.slice()];
+    for (let k = 0; k < 20000; k++) {
+      const h = Math.max(1e-3, Math.min(0.01 * Math.max(1, Math.hypot(...p)), 0.08 * distToWire(...p)));
+      const at = (q, k, f) => [q[0] + f * k[0], q[1] + f * k[1], q[2] + f * k[2]];
+      const k1 = dir3(...p), k2 = dir3(...at(p, k1, h / 2)), k3 = dir3(...at(p, k2, h / 2)), k4 = dir3(...at(p, k3, h));
+      const q = [0, 1, 2].map(i => p[i] + h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+      len += h;
+      if (p[2] > 0 && q[2] <= 0 && !out) out = [q[0], q[1]];          // back down through the plane, outside the loop
+      if (p[2] < 0 && q[2] >= 0 && len > 0.2) { pts.push(q); return { pts, out, closed: true }; } // up through it again
+      p = q; pts.push(q);
+      if (Math.hypot(...p) > FAR) return { pts, out, closed: false };
+    }
+    return { pts, out, closed: false };
+  }
+  // seeds: 12 directions around the axis; along each, flux-spaced points inside the square (the xz spacing, stretched to the edge)
+  const lines3Cache = {};
+  const lines3For = n => lines3Cache[n] || (lines3Cache[n] = (() => {
+    const radial = seeds(Math.max(2, Math.round(n / 2))), out = [];
+    for (let k = 0; k < 12; k++) {
+      const ph = k * PI / 6, cph = Math.cos(ph), sph = Math.sin(ph), edge = 1 / Math.max(Math.abs(cph), Math.abs(sph));
+      for (const r0 of radial) {
+        const L = trace3(r0 * edge * cph, r0 * edge * sph);
+        // the dipole line it becomes far away: in the plane through the axis where it comes back down, r = C sin²θ
+        let C = null, phi = ph;
+        if (L.closed && L.out) { C = Math.hypot(...L.out); phi = Math.atan2(L.out[1], L.out[0]); }
+        else if (!L.closed) { const e = L.pts[L.pts.length - 1], r = Math.hypot(...e), st = Math.hypot(e[0], e[1]) / r; if (st > 1e-6) { C = r / (st * st); phi = Math.atan2(e[1], e[0]); } }
+        out.push({ pts: L.pts, C, phi, ph });
+      }
+    }
+    return out;
+  })());
+
   /* ---------- page state ---------- */
   const $ = id => document.getElementById(id);
   const S = { z: 2, view: 4, n: 8, three: false, az: -0.65, el: 0.38 };
@@ -287,15 +335,15 @@
   function draw3D() {
     const g = Sim.fit(map); if (!g) return;
     const { ctx, w, h } = g, c = Sim.colors(), V = S.view;
-    const lines = linesFor(S.n);
+    const lines = lines3For(S.n);
     const sc = Math.min(w, h) / (2.25 * V), cx = w / 2, cy = h / 2 + 0.05 * h;
     view3 = { cy, sc, ce: Math.cos(S.el), p: null }; // kept for picking P with the mouse
     const ca = Math.cos(S.az), sa = Math.sin(S.az), ce = Math.cos(S.el), se = Math.sin(S.el);
     const inBox = (x, y, z) => Math.abs(x) <= V * 1.02 && Math.abs(y) <= V * 1.02 && Math.abs(z) <= V * 1.02;
     const P = (x, y, z) => { const x1 = x * ca - y * sa, y1 = x * sa + y * ca; return [cx + sc * x1, cy - sc * (z * ce + y1 * se)]; };
     const P3 = (x, y, z) => inBox(x, y, z) ? P(x, y, z) : [NaN, NaN];
-    // a curve [u, z] drawn in the plane xz (axis 'x') or yz (axis 'y')
-    const inPlane = (pts, axis, s) => pts.map(([u, z]) => axis === 'x' ? P3(s * u, 0, z) : P3(0, s * u, z));
+    // lines on the far side are drawn fainter: depth of the direction (cos φ, sin φ, 0) towards the viewer
+    const alphaFor = ph => 0.6 - 0.35 * (Math.cos(ph) * sa + Math.sin(ph) * ca);
 
     // grid on the plane of the loop (z = 0), like the notebook background
     const step = Sim.ticks(0, V, 4)[1] || 1, n = Math.floor(V / step);
@@ -309,21 +357,20 @@
     ctx.beginPath(); [[-V, -V], [V, -V], [V, V], [-V, V]].forEach(([x, z], i) => { const q = P(x, 0, z); i ? ctx.lineTo(...q) : ctx.moveTo(...q); });
     ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
 
-    // field lines in the two planes of symmetry (the yz ones are the xz ones turned by 90°)
-    ctx.lineWidth = 1.5;
+    // field lines in space; each dipole line lies in the plane through the axis where its partner comes back down
+    ctx.lineWidth = 1.4;
     if ($('showDip').checked) {
       ctx.strokeStyle = c.curve2;
-      lines.forEach(L => { if (!L.C) return; for (const piece of dipoleCurve(L.C, 1.8 * V)) for (const s of [1, -1]) {
-        ctx.globalAlpha = 0.45; Sim.poly(ctx, inPlane(piece, 'y', s));
-        ctx.globalAlpha = 1; Sim.poly(ctx, inPlane(piece, 'x', s));
-      } });
+      lines.forEach(L => {
+        if (!L.C) return;
+        const cp = Math.cos(L.phi), sp = Math.sin(L.phi);
+        ctx.globalAlpha = alphaFor(L.phi);
+        for (const piece of dipoleCurve(L.C, 1.8 * V)) Sim.poly(ctx, piece.map(([u, z]) => P3(u * cp, u * sp, z)));
+      });
     }
     if ($('showExact').checked) {
       ctx.strokeStyle = c.curve;
-      lines.forEach(L => { for (const s of [1, -1]) {
-        ctx.globalAlpha = 0.45; Sim.poly(ctx, inPlane(L.pts, 'y', s));
-        ctx.globalAlpha = 1; Sim.poly(ctx, inPlane(L.pts, 'x', s));
-      } });
+      lines.forEach(L => { ctx.globalAlpha = alphaFor(L.ph); Sim.poly(ctx, L.pts.map(q => P3(...q))); });
     }
     ctx.globalAlpha = 1;
 
@@ -465,7 +512,7 @@
   map.addEventListener('pointercancel', () => { dragging = false; });
 
   // exposed for checks from the console
-  window.squareLoop = { loopB, axisExact, axisDip, linesFor, get view3() { return view3; } };
+  window.squareLoop = { loopB, axisExact, axisDip, linesFor, lines3For, get view3() { return view3; } };
 })();
 </script>
 </body>

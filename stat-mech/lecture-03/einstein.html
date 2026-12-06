@@ -149,7 +149,7 @@
     const cnt = new Array(nMax + 1).fill(0); let over = 0;
     for (let i = 0; i < NOSC; i++) { if (n[i] <= nMax) cnt[n[i]]++; else over++; }
     const pn = k => -Math.expm1(-1 / y) * Math.exp(-k / y);
-    const ytop = Math.max(...cnt.map(v => v / NOSC), pn(0)) * 1.15;
+    const ytop = Math.min(1.05, Math.max(0.12, pn(0) * 1.6));   // set by T alone, not by the noisy counts, so it does not jump
     ctx.save(); ctx.translate(0, latH + 6);
     const A = Sim.axes(ctx, w, histH, { xmin: -0.6, xmax: nMax + 0.6, ymin: 0, ymax: ytop, xlabel: 'n' }), bx = A.box;
     const bw = Math.max(2, 0.7 * (A.X(1) - A.X(0)));

@@ -133,13 +133,14 @@
   const betaF = p => meanE(p) / S.T - ent(p);   // βF = βU − S/k_B
 
   // the state of a run
-  let p0, p, hist, copies, rising;
+  let p0, p, hist, copies, rising, runTop = 1.1;
   function newInit() {
     if (S.init === 'one') { p0 = new Array(M).fill(0); p0[S.mode === 'iso' ? 0 : M - 1] = 1; }
     else { let u = EN.map(() => Math.random() ** 2); const z = u.reduce((a, b) => a + b, 0); p0 = u.map(v => v / z); }
   }
   function restart() {
     W = rates(); peq = eqDist(); p = p0.slice(); S.t = 0; rising = 0; TMAX = S.mode === 'iso' ? 6 : 20;
+    const top = Math.max(...p0, ...peq) * 1.12; runTop = [0.25, 0.5, 0.75, 1.12].find(v => v >= top) || 1.12;
     hist = [[0, KL(p), ent(p)]];
     // the ensemble: N copies drawn from p0
     copies = new Int16Array(S.N);
@@ -169,7 +170,7 @@
     const { ctx, w, h } = g, c = Sim.colors();
     const cnt = new Array(M).fill(0); for (const k of copies) cnt[k]++;
     // the scale: a few fixed heights, so it jumps rarely while the columns move
-    const top = Math.max(...p, ...peq, ...cnt.map(n => n / copies.length)) * 1.1, ymax = [0.25, 0.5, 0.75, 1.1].find(v => v >= top) || 1.1;
+    const ymax = runTop;   // fixed for the whole run, so the scale never jumps while it relaxes
     const A = Sim.axes(ctx, w, h, { xmin: 0, xmax: 1, ymin: 0, ymax, ylabel: 'p_{i}' }), bx = A.box;
     // columns: grouped by energy in the bath, evenly spaced when isolated
     const gaps = S.mode === 'iso' ? 0 : 5, unit = (bx.r - bx.l) / (M + gaps * 0.6 + 0.6);

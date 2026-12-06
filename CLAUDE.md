@@ -103,4 +103,4 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 ## Next steps
 1. Remaining magnetostatics examples, in lecture order (ask Guy which first): Ampère thick wire,
    rotating solid ball (m = ωQR²/5).
-   Done: the cube (Biot–Savart), the rotating shell with a tilted axis (A on the z axis), the shell spinning about z (A everywhere, B), the square loop (multipole).
+   Done: the cube (Biot–Savart), the rotating shell with a tilted axis (A on the z axis), the shell spinning about z (A everywhere, B), boundary conditions (an extra, asked by Guy: current sheet in a uniform field), the square loop (multipole).

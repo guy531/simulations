@@ -15,6 +15,7 @@
   .readout td:last-child { white-space: nowrap; }
   .btns { display: flex; gap: 6px; margin-top: 6px; }
   .seg.mats { flex-wrap: wrap; }
+  .seg label:has(input:disabled) { opacity: .4; cursor: default; }
   .seg.mats label { flex: 1 0 28%; }
   .btns .btn { flex: 1; min-width: 0; white-space: normal; padding-inline: 6px; line-height: 1.3; }
 </style>
@@ -49,12 +50,16 @@
         <label><input type="radio" name="gmode" value="n">רמת העירור</label>
       </div>
       <div id="matCtl">
+        <div class="seg" role="radiogroup" aria-label="המדידות">
+          <label><input type="radio" name="cmode" value="cv" checked>$c_V$ של הסריג</label>
+          <label><input type="radio" name="cmode" value="cp">$c_p$ שנמדד</label>
+        </div>
         <div class="seg mats" role="radiogroup" aria-label="המדידות">
           <label><input type="radio" name="mat" value="all" checked>כל החומרים</label>
           <label><input type="radio" name="mat" value="d">יהלום</label>
           <label><input type="radio" name="mat" value="a">אלומיניום</label>
           <label><input type="radio" name="mat" value="s">בדיל</label>
-          <label><input type="radio" name="mat" value="g">גופרית</label>
+          <label><input type="radio" name="mat" value="g" disabled>גופרית</label>
         </div>
         <div class="btns"><button class="btn" id="fit" disabled>$\Theta_E$ הכי מתאים לחומר</button></div>
       </div>
@@ -104,7 +109,15 @@
   ב־$298\ \mathrm{K}$ הם עוברים בערכים של הטבלה: אלומיניום 24.4, בדיל 26.4, גופרית 22.4 ויהלום 6.1, ביחידות של $\mathrm{J\,mol^{-1}K^{-1}}$.
   בחרו חומר (בכפתורים או בלחיצה עליו בגרף) ושנו את $\Theta_E$ עד שהמודל עובר דרך המדידות; הכפתור "$\Theta_E$ הכי מתאים" מוצא את ה־$\Theta_E$ שממזער את סכום ריבועי ההפרשים.
   המודל טוב בטמפרטורות בינוניות, אבל בטמפרטורה נמוכה המדידות דועכות לאט יותר ($c\propto T^3$, מודל דביי) מהדעיכה המעריכית של איינשטיין;
-  ובטמפרטורה גבוהה המדידות של אלומיניום ובדיל עולות מעל $3R$, כי נמדד $c_p$ ולא $c_V$, ויש גם תרומה של האלקטרונים.</p>
+  ובטמפרטורה גבוהה ה־$c_p$ שנמדד של אלומיניום ובדיל עולה מעל $3R$.</p>
+  <p><b>$c_p$ או $c_V$.</b> המודל של איינשטיין נותן את $c_V$ של הסריג, אבל במעבדה מודדים $c_p$. ההפרש הוא
+  $$c_p-c_V=9\alpha^2VKT ,$$
+  כאשר $\alpha$ מקדם ההתפשטות הקווי, $V$ הנפח המולרי ו־$K$ מודול הנפח. בנוסף לאלקטרונים במתכת יש קיבול חום $\gamma T$, שהוא חלק מ־$c_V$ אבל לא מהסריג.
+  במצב "$c_V$ של הסריג" (ברירת המחדל) הסימולציה מורידה את שניהם מהמדידות: את $c_p-c_V$ מחשבים מהערכים של $\alpha$, $K$ ו־$V$ בטמפרטורת החדר,
+  ומעבירים לטמפרטורות אחרות בקשר של נרנסט–לינדמן $c_p-c_V=A\,c_p^2T$. ב־$298\ \mathrm{K}$ ההפרש הוא כ־$1.1$ לאלומיניום ו־$1.2$ לבדיל, ופחות מ־$0.01$ ליהלום (שקשיח מאוד ומתפשט מעט),
+  והאלקטרונים מוסיפים כ־$0.4$ ו־$0.5$. אחרי התיקון אלומיניום ובדיל מתיישבים על $3R$ בטמפרטורה גבוהה, וה־$\Theta_E$ שמתאים לנקודה ב־$298\ \mathrm{K}$ מתאים גם לעלייה של העקומה.
+  לכן מ־$c_p$ בטמפרטורת החדר לבדו יוצא $\Theta_E$ נמוך מדי: ליד $3R$ העקומה שטוחה, והפרש קטן ב־$c$ משנה הרבה את $\Theta_E$.
+  זו הערכה, לא מדידה. גופרית (מוצק מולקולרי של טבעות $\mathrm{S_8}$) מוצגת רק במצב "$c_p$ שנמדד".</p>
   <p>מקורות המדידות: R. J. Corruccini ו־J. J. Gniewek, NBS Monograph 21 (1960), טבלה 4 (כל החומרים עד $300\ \mathrm{K}$, חוץ מגופרית);
   המדידות של H. F. Weber ליהלום מעל $300\ \mathrm{K}$, כמו שאיינשטיין הציג אותן במאמר שלו מ־1907 (Ann. Phys. 22, 180);
   וטבלאות NIST-JANAF לאלומיניום מעל $300\ \mathrm{K}$ (עד ההיתוך ב־$933\ \mathrm{K}$) ולגופרית האורתורומבית (עד המעבר ב־$368\ \mathrm{K}$).
@@ -127,7 +140,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const R = 8.314462618, R3 = 3 * R;
-  const S = { T: 10 ** 2.474, Th: 300, gmode: 'c', mat: 'all' };
+  const S = { T: 10 ** 2.474, Th: 300, gmode: 'c', mat: 'all', cmode: 'cv' };
   const G = 12, NOSC = G * G;
 
   /* ---------- physics ---------- */
@@ -148,24 +161,33 @@
      JANAF: NIST-JANAF tables, Al (crystal, to the melting point 933 K) and S (alpha = orthorhombic, to 368 K). */
   const scale = (rows, k) => rows.map(([T, v]) => [T, v * k]);
   const MATS = [
-    { key: 'd', name: 'יהלום', t298: 6.1, light: '#2f63a8', dark: '#8fb6ea', series: [
+    { key: 'd', name: 'יהלום', t298: 6.1, aL: 1.0e-6, K: 443e9, V: 3.417e-6, gam: 0, light: '#2f63a8', dark: '#8fb6ea', series: [
       { src: 'NBS', pts: scale([[80, .00934], [90, .0140], [100, .0204], [120, .0390], [140, .0658], [160, .102], [180, .145],
         [200, .195], [220, .252], [240, .314], [260, .380], [280, .447], [300, .518]], 12.011) },
       { src: 'Weber', pts: scale([[306.4, 1.582], [331.3, 1.838], [358.5, 2.118], [413.0, 2.661], [479.2, 3.280], [520.0, 3.631],
         [879.7, 5.290], [1079.7, 5.387], [1258.0, 5.507]], 4.184) }] },
-    { key: 'a', name: 'אלומיניום', t298: 24.4, light: '#7d4cb0', dark: '#c3a2ea', series: [
+    { key: 'a', name: 'אלומיניום', t298: 24.4, aL: 23.1e-6, K: 76e9, V: 9.99e-6, gam: 1.36e-3, light: '#7d4cb0', dark: '#c3a2ea', series: [
       { src: 'NBS', pts: scale([[25, .0175], [30, .0315], [35, .0515], [40, .0775], [50, .142], [60, .214], [70, .287], [80, .357],
         [90, .422], [100, .481], [120, .580], [140, .654], [160, .713], [180, .760], [200, .797], [220, .826], [240, .849],
         [260, .869], [280, .886], [300, .902]], 26.982).concat([[400, 25.784], [500, 26.842], [600, 27.886], [700, 29.100],
         [800, 30.562], [900, 32.308], [933.45, 32.959]]) }] },
-    { key: 's', name: 'בדיל', t298: 26.4, light: '#a8640f', dark: '#e8b26a', series: [
+    { key: 's', name: 'בדיל', t298: 26.4, aL: 22.0e-6, K: 58e9, V: 16.34e-6, gam: 1.75e-3, light: '#a8640f', dark: '#e8b26a', series: [
       { src: 'NBS', pts: scale([[20, .040], [25, .058], [30, .076], [40, .106], [50, .130], [60, .148], [70, .162], [80, .173],
         [90, .182], [100, .189], [120, .198], [140, .204], [160, .208], [180, .212], [200, .214], [220, .216], [240, .218],
         [260, .220], [280, .221], [300, .222]], 118.71) }] },
     { key: 'g', name: 'גופרית', t298: 22.4, light: '#3d7a5c', dark: '#7cc29c', series: [
       { src: 'JANAF', pts: [[100, 12.770], [200, 19.368], [298.15, 22.698], [368.3, 24.246]] }] }
   ];
-  const allPts = m => m.series.flatMap(s => s.pts);
+  /* c_V of the lattice from the measured c_p (an estimate, not a measurement):
+     c_p − c_V = 9 α² V K T at room temperature (α linear expansion, V molar volume, K bulk modulus), carried to other
+     temperatures by the Nernst–Lindemann relation c_p − c_V = A c_p² T; then the electrons' γT is taken off too.
+     Room-temperature α, K, V: handbook values; γ: NBS Monograph 21, table 3. Sulfur (a molecular solid) is left out. */
+  MATS.forEach(m => { if (m.aL != null) m.A = 9 * m.aL ** 2 * m.V * m.K / (m.t298 ** 2); });
+  const toCv = (m, T, v) => v - m.A * v * v * T - m.gam * T;
+  const shown = m => S.cmode === 'cp' || m.A != null;
+  const ptsOf = (m, se) => S.cmode === 'cp' ? se.pts : se.pts.map(([T, v]) => [T, toCv(m, T, v)]);
+  const at298 = m => S.cmode === 'cp' ? m.t298 : toCv(m, 298, m.t298);
+  const allPts = m => m.series.flatMap(se => ptsOf(m, se));
   // the Θ_E that fits a material best (least squares in c over its points, Θ_E on the slider's grid)
   function bestTheta(m) {
     let best = null, bv = Infinity;
@@ -231,21 +253,22 @@
       ctx.strokeStyle = c.curve; ctx.lineWidth = 2.6; Sim.poly(ctx, [[A.X(0), A.Y(0)]].concat(pts(s => { const T = s * TM; return [A.X(T), A.Y(R3 * cOver3R(T / S.Th))]; })));
       // the measurements: the chosen material in its colour, the others grey and faint behind it
       const dark = document.documentElement.dataset.theme === 'dark', hits = [];
-      const order = MATS.filter(m => m.key !== S.mat).concat(MATS.filter(m => m.key === S.mat));
+      const order = MATS.filter(m => shown(m) && m.key !== S.mat).concat(MATS.filter(m => shown(m) && m.key === S.mat));
       order.forEach(m => {
         const on = S.mat === 'all' || S.mat === m.key, col = on ? (dark ? m.dark : m.light) : c.muted;
         ctx.globalAlpha = on ? 1 : 0.3; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = on && S.mat !== 'all' ? 1.8 : 1.2;
         m.series.forEach(se => {
-          Sim.poly(ctx, se.pts.map(([T, v]) => [A.X(T), A.Y(v)]));
-          se.pts.forEach(([T, v]) => { ctx.beginPath(); ctx.arc(A.X(T), A.Y(v), on && S.mat !== 'all' ? 4.2 : 3.2, 0, 2 * Math.PI); ctx.fill(); hits.push([A.X(T), A.Y(v), m.key]); });
+          const P = ptsOf(m, se);
+          Sim.poly(ctx, P.map(([T, v]) => [A.X(T), A.Y(v)]));
+          P.forEach(([T, v]) => { ctx.beginPath(); ctx.arc(A.X(T), A.Y(v), on && S.mat !== 'all' ? 4.2 : 3.2, 0, 2 * Math.PI); ctx.fill(); hits.push([A.X(T), A.Y(v), m.key]); });
         });
         // the lecture's table at 298 K: a big point with an ink ring, so it stands out on the line
-        const tx = A.X(298), ty = A.Y(m.t298);
+        const tx = A.X(298), ty = A.Y(at298(m));
         ctx.beginPath(); ctx.arc(tx, ty, 6.5, 0, 2 * Math.PI); ctx.fillStyle = col; ctx.fill();
         ctx.strokeStyle = on ? c.ink : col; ctx.lineWidth = 2; ctx.stroke(); hits.push([tx, ty, m.key]);
         ctx.fillStyle = col;
         // the name, next to its last point, on a halo
-        const [T1, v1] = m.series[m.series.length - 1].pts.slice(-1)[0], LBL = { d: [8, 14], a: [8, -10], s: [-8, -12], g: [8, 14] }[m.key];
+        const [T1, v1] = ptsOf(m, m.series[m.series.length - 1]).slice(-1)[0], LBL = { d: [8, 14], a: [8, -10], s: [-8, -12], g: [8, 14] }[m.key];
         const lx = A.X(T1) + LBL[0], ly = A.Y(v1) + LBL[1];
         ctx.font = (on && S.mat !== 'all' ? '600 ' : '') + '14px ' + c.font; ctx.direction = 'rtl'; ctx.textBaseline = 'middle';
         ctx.textAlign = LBL[0] > 0 ? 'left' : 'right';
@@ -255,7 +278,7 @@
       });
       ctx.restore();
       f = T => R3 * cOver3R(T / S.Th); X = T => T; Xcur = S.T;
-      items = [{ color: c.curve, text: 'המודל של איינשטיין' }, { color: c.accent, text: 'הגבול בטמפרטורה נמוכה' }, { color: c.muted, kind: 'dot', text: 'מדידות' }, { color: c.ink, kind: 'ring', text: 'הטבלה בהרצאה, ⁦298 K⁩' }];
+      items = [{ color: c.curve, text: 'המודל של איינשטיין' }, { color: c.accent, text: 'הגבול בטמפרטורה נמוכה' }, { color: c.muted, kind: 'dot', text: S.cmode === 'cp' ? 'מדידות' : 'מדידות, אחרי התיקון' }, { color: c.ink, kind: 'ring', text: S.cmode === 'cp' ? 'הטבלה בהרצאה, ⁦298 K⁩' : 'הטבלה בהרצאה, אחרי התיקון' }];
       geoG = { A, toT: v => v, max: TM, hits };
     } else {
       const YM = 3.5;
@@ -276,7 +299,7 @@
     const bx = A.box, inView = Xcur <= geoG.max;
     if (inView) { ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(Xcur), A.Y(f(Xcur)), 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
     const avoid = []; for (let j = 0; j <= 60; j++) { const v = geoG.max * j / 60; avoid.push([A.X(v), A.Y(f(v))]); if (isC) avoid.push([A.X(v), A.Y(R3)]); else avoid.push([A.X(v), A.Y(v)]); }
-    if (isC) MATS.forEach(m => allPts(m).forEach(([T, v]) => avoid.push([A.X(T), A.Y(v)])));
+    if (isC) MATS.filter(shown).forEach(m => allPts(m).forEach(([T, v]) => avoid.push([A.X(T), A.Y(v)])));
     Sim.legend(ctx, bx, items, { corner: 'br' });   // fixed corner: the data and curves leave the lower right free
   }
 
@@ -291,7 +314,8 @@
     else if (c3 < 0.1) { bd.className = 'badge'; bd.textContent = 'רוב האוסצילטורים קפואים ברמת היסוד'; }
     else { bd.className = 'badge'; bd.textContent = 'תחום הביניים: אפקט קוונטי'; }
     Sim.math($('capGraph'), S.gmode === 'c'
-      ? 'קיבול החום המולרי $c$ מול $T$: המודל של איינשטיין, הגבול $3R$, הגבול בטמפרטורה נמוכה, ומדידות של ארבעה חומרים (עד ההיתוך או מעבר הפאזה). לחצו על חומר כדי להדגיש אותו. גררו את הנקודה; אחר כך החצים במקלדת.'
+      ? 'קיבול החום המולרי $c$ מול $T$: המודל של איינשטיין, הגבול $3R$, הגבול בטמפרטורה נמוכה, ומדידות של חומרים (עד ההיתוך או מעבר הפאזה): ' +
+        (S.cmode === 'cv' ? 'ה־$c_V$ של הסריג, שחושב מה־$c_p$ שנמדד (ראו בהמשך). ' : 'ה־$c_p$ כפי שנמדד. ') + 'לחצו על חומר כדי להדגיש אותו. גררו את הנקודה; אחר כך החצים במקלדת.'
       : 'רמת העירור $\\langle n\\rangle$ מול $k_BT/\\hbar\\omega$, עם שני הגבולות. העיגול הירוק: הממוצע של 144 האוסצילטורים. גררו את הנקודה; אחר כך החצים במקלדת.');
   }
 
@@ -302,6 +326,10 @@
   $('typical').addEventListener('click', () => { S.Th = 300; $('Th').value = 300; redraw(); });
   $('diamond').addEventListener('click', () => { S.Th = 1320; $('Th').value = 1320; redraw(); });
   document.querySelectorAll('input[name=gmode]').forEach(r => r.addEventListener('change', () => { S.gmode = r.value; $('matCtl').hidden = S.gmode !== 'c'; redraw(); }));
+  document.querySelectorAll('input[name=cmode]').forEach(r => r.addEventListener('change', () => {
+    S.cmode = r.value; document.querySelector('input[name=mat][value=g]').disabled = S.cmode === 'cv';
+    if (S.cmode === 'cv' && S.mat === 'g') setMat('all'); else redraw();
+  }));
   const setMat = k => { S.mat = k; document.querySelector(`input[name=mat][value=${k}]`).checked = true; redraw(); };
   document.querySelectorAll('input[name=mat]').forEach(r => r.addEventListener('change', () => setMat(r.value)));
   $('fit').addEventListener('click', () => { const m = MATS.find(m => m.key === S.mat); if (!m) return; S.Th = bestTheta(m); $('Th').value = S.Th; redraw(); });

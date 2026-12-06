@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לולאת זרם ריבועית: שדה מדויק מול קירוב הדיפול</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<style>
+  #map { aspect-ratio: 1 / 1; max-height: calc(100vh - 150px); }
+  #graph { height: 330px; }
+  @media (max-width: 1150px) { #map { aspect-ratio: auto; height: min(92vw, 560px); max-height: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a href="../index.html">אלקטרומגנטיות אנליטית</a> › הרצאה 3</div>
+    <h1>לולאת זרם ריבועית: שדה מדויק מול קירוב הדיפול</h1>
+  </div>
+  <button class="btn" data-theme-toggle>☾ כהה</button>
+</header>
+
+<div class="sim">
+  <aside class="side">
+    <section class="card">
+      <h2>הנקודה על הציר</h2>
+      <label class="ctl"><div class="row"><span>גובה <i>z</i></span><span class="val" id="zVal"></span></div>
+        <input id="z" type="range" min="0" max="20" step="0.05" value="2"></label>
+      <div class="cap" style="font-size:14px;color:var(--muted)">אפשר גם לגרור את הנקודה בציור.</div>
+    </section>
+    <section class="card">
+      <h2>תצוגה</h2>
+      <label class="ctl"><div class="row"><span>גודל התצוגה</span><span class="val" id="viewVal"></span></div>
+        <input id="view" type="range" min="1.5" max="20" step="0.5" value="4"></label>
+      <label class="check"><input type="checkbox" id="showExact" checked> קווי השדה של הלולאה <span class="legend-swatch" style="border-color:var(--curve)"></span></label>
+      <label class="check"><input type="checkbox" id="showDip"> קווי השדה של הדיפול <span class="legend-swatch dash" style="border-color:var(--curve2)"></span></label>
+      <label class="check"><input type="checkbox" id="logScale"> גרף בסקאלה לוגריתמית</label>
+    </section>
+    <section class="card">
+      <h2>מדידות</h2>
+      <table class="readout">
+        <tr><td>גובה</td><td id="rZ"></td></tr>
+        <tr><td>שדה מדויק</td><td id="rEx"></td></tr>
+        <tr><td>שדה הדיפול</td><td id="rDip"></td></tr>
+        <tr><td>שגיאת הקירוב</td><td id="rErr"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+      <div style="font-size:13px;color:var(--muted);margin-top:8px">השדות ביחידות של <span class="ltr">μ₀I/a</span>.</div>
+    </section>
+  </aside>
+
+  <main class="stage">
+    <div class="panel">
+      <canvas id="map" class="plot"></canvas>
+      <div class="cap">חתך במישור <i>xz</i>. הלולאה שוכבת במישור <i>xy</i> ונראית מהצד כקו. הזרם נכנס לדף ב־⊗ ויוצא ב־⊙.</div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap"><span class="legend-swatch" style="border-color:var(--curve)"></span> השדה המדויק על הציר
+        &nbsp; <span class="legend-swatch dash" style="border-color:var(--curve2)"></span> קירוב הדיפול</div>
+    </div>
+  </main>
+</div>
+
+<article class="text" data-math>
+  <h2>הבעיה</h2>
+  <p>לולאת זרם ריבועית בעלת אורך צלע $2a$ שוכבת במישור $xy$ ומרכזה בראשית, ובה זורם זרם $I$.
+     נחשב את השדה המגנטי בגובה $z$ מעל מרכז הלולאה, במדויק ובקירוב הדיפול, ונבדוק מתי הקירוב עובד.</p>
+
+  <h2>השדה המדויק</h2>
+  <p>מקטע תיל באורך $2a$, מקביל לציר $y$ ובמרחק $a$ מהראשית, תורם לפי חוק ביו־סבר רכיב $z$
+  $$B_z=\frac{\mu_0 I a}{4\pi}\int_{-a}^{a}\frac{dy}{\left(z^2+a^2+y^2\right)^{3/2}}=\frac{\mu_0 I}{2\pi}\,\frac{a^2}{\left(z^2+a^2\right)\sqrt{z^2+2a^2}}.$$
+  הרכיבים האופקיים של ארבעת המקטעים מבטלים זה את זה, ורכיבי $z$ מתחברים:
+  $$\mathbf{B}=\frac{2\mu_0 I}{\pi}\,\frac{a^2}{\left(z^2+a^2\right)\sqrt{z^2+2a^2}}\,\hat{\mathbf{z}}.$$</p>
+
+  <h2>קירוב הדיפול</h2>
+  <p>מומנט הדיפול המגנטי של הלולאה הוא $\mathbf{m}=I\cdot(2a)^2\,\hat{\mathbf{z}}=4Ia^2\,\hat{\mathbf{z}}$, ושדה הדיפול הוא
+  $$\mathbf{B}_{\text{dip}}(\mathbf{r})=\frac{\mu_0}{4\pi}\,\frac{3(\mathbf{m}\cdot\hat{\mathbf{r}})\hat{\mathbf{r}}-\mathbf{m}}{r^3}.$$
+  על הציר, $\hat{\mathbf{r}}=\hat{\mathbf{z}}$, ולכן $\mathbf{B}_{\text{dip}}=\dfrac{2\mu_0 I a^2}{\pi z^3}\,\hat{\mathbf{z}}$.
+  זה בדיוק הגבול של השדה המדויק כאשר $z\gg a$.</p>
+  <p>היחס בין השניים הוא
+  $$\frac{B_{\text{dip}}}{B}=\left(1+\frac{a^2}{z^2}\right)\sqrt{1+\frac{2a^2}{z^2}}\approx 1+\frac{2a^2}{z^2},$$
+  כלומר השגיאה היחסית של הקירוב קטנה כמו $2(a/z)^2$. למשל, ב־$z=10a$ היא כ־2%.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>הזיזו את הנקודה מ־$z=0$ כלפי מעלה. מאיזה גובה השגיאה יורדת מתחת ל־10%? מתחת ל־1%? השוו לנוסחה $2(a/z)^2$.</li>
+    <li>סמנו "סקאלה לוגריתמית". למה שני הגרפים נעשים ישרים מקבילים רחוק מהלולאה, ומה השיפוע שלהם?</li>
+    <li>ליד $z=0$ קירוב הדיפול מתבדר אבל השדה המדויק סופי. מה ערכו במרכז הלולאה?</li>
+    <li>הציגו את קווי השדה של הדיפול והגדילו את התצוגה ל־$15a$ ומעלה. איפה הקווים מתלכדים ואיפה הם נפרדים?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const PI = Math.PI;
+  // Units: a = 1, fields in μ0 I / a. Loop corners, counterclockwise seen from +z (so m points along +z).
+  const C = [[1, -1], [1, 1], [-1, 1], [-1, -1]];
+
+  // Exact field of one straight segment A→B at point P (Biot–Savart, closed form), in μ0 I / a.
+  function segB(P, A, B) {
+    const L = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], Ln = Math.hypot(L[0], L[1], L[2]);
+    const u = [L[0] / Ln, L[1] / Ln, L[2] / Ln];
+    const R1 = [P[0] - A[0], P[1] - A[1], P[2] - A[2]], R2 = [P[0] - B[0], P[1] - B[1], P[2] - B[2]];
+    const c = [u[1] * R1[2] - u[2] * R1[1], u[2] * R1[0] - u[0] * R1[2], u[0] * R1[1] - u[1] * R1[0]];
+    const s2 = c[0] * c[0] + c[1] * c[1] + c[2] * c[2];
+    if (s2 < 1e-14) return [0, 0, 0];
+    const f = ((u[0] * R1[0] + u[1] * R1[1] + u[2] * R1[2]) / Math.hypot(...R1) -
+               (u[0] * R2[0] + u[1] * R2[1] + u[2] * R2[2]) / Math.hypot(...R2)) / s2 / (4 * PI);
+    return [c[0] * f, c[1] * f, c[2] * f];
+  }
+  function loopB(x, y, z) {
+    const s = [0, 0, 0];
+    for (let i = 0; i < 4; i++) {
+      const b = segB([x, y, z], [C[i][0], C[i][1], 0], [C[(i + 1) % 4][0], C[(i + 1) % 4][1], 0]);
+      s[0] += b[0]; s[1] += b[1]; s[2] += b[2];
+    }
+    return s;
+  }
+  const axisExact = z => 2 / (PI * (z * z + 1) * Math.sqrt(z * z + 2));
+  const axisDip = z => 2 / (PI * Math.abs(z) ** 3);
+
+  /* ---------- field lines in the xz plane (y = 0) ---------- */
+  const WIRES = [[1, 0], [-1, 0]];
+  function dir(x, z) {
+    const b = loopB(x, 0, z), n = Math.hypot(b[0], b[2]);
+    return n > 0 ? [b[0] / n, b[2] / n] : [0, 0];
+  }
+  function trace(x0, z0, sign, box) {
+    const pts = [[x0, z0]];
+    let x = x0, z = z0, len = 0;
+    for (let k = 0; k < 8000; k++) {
+      const dw = Math.min(...WIRES.map(w => Math.hypot(x - w[0], z - w[1])));
+      const h = sign * Math.max(1e-3, Math.min(0.012 * box, 0.08 * dw));
+      const k1 = dir(x, z), k2 = dir(x + h / 2 * k1[0], z + h / 2 * k1[1]);
+      const k3 = dir(x + h / 2 * k2[0], z + h / 2 * k2[1]), k4 = dir(x + h * k3[0], z + h * k3[1]);
+      x += h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+      z += h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+      len += Math.abs(h); pts.push([x, z]);
+      if (len > 0.2 && Math.hypot(x - x0, z - z0) < 1.5 * Math.abs(h)) { pts.push([x0, z0]); return { pts, closed: true }; }
+      if (Math.abs(x) > box || Math.abs(z) > box) return { pts, closed: false };
+    }
+    return { pts, closed: false };
+  }
+  // Seeds on z = 0 between the centre and the wire, equally spaced in the flux of B_z through that line,
+  // so that the density of lines follows the field strength.
+  function seeds(n) {
+    const N = 600, eps = 0.03, xs = [], F = [0];
+    for (let i = 0; i <= N; i++) xs.push((1 - eps) * (1 - (1 - i / N) ** 2));
+    for (let i = 1; i <= N; i++) F.push(F[i - 1] + 0.5 * (loopB(xs[i - 1], 0, 0)[2] + loopB(xs[i], 0, 0)[2]) * (xs[i] - xs[i - 1]));
+    const out = [];
+    for (let k = 0; k < n; k++) {
+      const target = F[N] * (k + 0.5) / n;
+      let i = 1; while (F[i] < target) i++;
+      out.push(xs[i - 1] + (target - F[i - 1]) / (F[i] - F[i - 1]) * (xs[i] - xs[i - 1]));
+    }
+    return out;
+  }
+  const SEEDS = seeds(8);
+  let lines = null, linesBox = 0;
+  function computeLines(view) {
+    const box = Math.max(3, view * 1.25);
+    if (lines && linesBox === box) return;
+    lines = SEEDS.map(x0 => {
+      const f = trace(x0, 0, +1, box);
+      let pts = f.pts;
+      if (!f.closed) pts = trace(x0, 0, -1, box).pts.reverse().concat(f.pts.slice(1));
+      // where the line crosses the plane of the loop outside it: matches the dipole line r = x_out sin²θ
+      let xout = null;
+      for (let i = 1; i < pts.length; i++) {
+        const [xa, za] = pts[i - 1], [xb, zb] = pts[i];
+        if (za * zb <= 0 && za !== zb && xa > 1) { xout = xa + (xb - xa) * za / (za - zb); break; }
+      }
+      return { x0, pts, closed: f.closed, xout };
+    });
+    linesBox = box;
+  }
+
+  /* ---------- page state ---------- */
+  const $ = id => document.getElementById(id);
+  const S = { z: 2, view: 4 };
+  const map = $('map'), graph = $('graph');
+
+  function drawMap() {
+    const g = Sim.fit(map); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors();
+    computeLines(S.view);
+    const sc = Math.min(w, h) / (2 * S.view), cx = w / 2, cy = h / 2;
+    const X = x => cx + x * sc, Y = z => cy - z * sc;
+
+    // notebook grid every nice step, labelled along the edges
+    const step = Sim.ticks(0, S.view, 4)[1] || 1;
+    ctx.lineWidth = 1; ctx.strokeStyle = c.grid;
+    for (let v = -Math.floor(w / 2 / sc / step) * step; X(v) <= w; v += step) { ctx.beginPath(); ctx.moveTo(Math.round(X(v)) + .5, 0); ctx.lineTo(Math.round(X(v)) + .5, h); ctx.stroke(); }
+    for (let v = -Math.floor(h / 2 / sc / step) * step; Y(v) >= 0; v += step) { ctx.beginPath(); ctx.moveTo(0, Math.round(Y(v)) + .5); ctx.lineTo(w, Math.round(Y(v)) + .5); ctx.stroke(); }
+    ctx.fillStyle = c.muted; ctx.font = '12px ' + c.mono; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    for (let v = step; X(v) < w - 20; v += step) { ctx.fillText(Sim.fmt(v), X(v), h - 3); ctx.fillText(Sim.fmt(-v), X(-v), h - 3); }
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    for (let v = step; Y(v) > 14; v += step) { ctx.fillText(Sim.fmt(v), 4, Y(v)); ctx.fillText(Sim.fmt(-v), 4, Y(-v)); }
+
+    // axes
+    ctx.strokeStyle = c.muted; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(X(0) + .5, 0); ctx.lineTo(X(0) + .5, h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, Y(0) + .5); ctx.lineTo(w, Y(0) + .5); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = c.ink;
+    Sim.rich(ctx, 'z/a', X(0) + 8, 16, { size: 15 });
+    Sim.rich(ctx, 'x/a', w - 30, Y(0) - 8, { size: 15 });
+
+    // dipole lines (dashed): r = C sin²θ, C = where the loop's line crosses the plane outside the loop
+    if ($('showDip').checked) {
+      ctx.strokeStyle = c.curve2; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]);
+      lines.forEach(L => {
+        if (!L.xout) return;
+        for (const s of [1, -1]) {
+          const pts = [];
+          for (let i = 1; i < 400; i++) { const th = PI * i / 400, r = L.xout * Math.sin(th) ** 2; pts.push([X(s * r * Math.sin(th)), Y(r * Math.cos(th))]); }
+          Sim.poly(ctx, pts);
+        }
+      });
+      ctx.setLineDash([]);
+    }
+    // exact lines, mirrored to x < 0, with an arrow at the seed showing the direction of B
+    if ($('showExact').checked) {
+      ctx.strokeStyle = c.curve; ctx.fillStyle = c.curve; ctx.lineWidth = 1.6;
+      lines.forEach(L => {
+        for (const s of [1, -1]) {
+          Sim.poly(ctx, L.pts.map(p => [X(s * p[0]), Y(p[1])]));
+          const x = X(s * L.x0), y = Y(0);
+          Sim.arrow(ctx, x, y + 6, x, y - 6, 9);
+        }
+      });
+    }
+
+    // the loop seen edge-on, with the two wires it cuts
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 3; ctx.globalAlpha = 0.5;
+    ctx.beginPath(); ctx.moveTo(X(-1), Y(0)); ctx.lineTo(X(1), Y(0)); ctx.stroke();
+    ctx.globalAlpha = 1;
+    const wire = (x, into) => {
+      const px = X(x), py = Y(0), r = 8;
+      ctx.fillStyle = c.plot; ctx.strokeStyle = c.accent; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(px, py, r, 0, 2 * PI); ctx.fill(); ctx.stroke();
+      if (into) { const d = r * 0.6; ctx.beginPath(); ctx.moveTo(px - d, py - d); ctx.lineTo(px + d, py + d); ctx.moveTo(px + d, py - d); ctx.lineTo(px - d, py + d); ctx.stroke(); }
+      else { ctx.fillStyle = c.accent; ctx.beginPath(); ctx.arc(px, py, 2.6, 0, 2 * PI); ctx.fill(); }
+    };
+    wire(1, true); wire(-1, false);
+
+    // probe point with the two arrows (lengths in proportion to the two fields)
+    const py = Y(S.z), px = X(0);
+    if (py > 4 && py < h - 4) {
+      const ex = axisExact(S.z), dp = S.z > 0 ? axisDip(S.z) : Infinity;
+      const base = 46, Ld = Math.min(base * dp / ex, 150);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = ctx.fillStyle = c.curve2; Sim.arrow(ctx, px + 7, py, px + 7, py - Ld, 11);
+      ctx.strokeStyle = ctx.fillStyle = c.curve; Sim.arrow(ctx, px - 7, py, px - 7, py - base, 11);
+      ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(px, py, 6, 0, 2 * PI); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = c.ink; ctx.font = 'italic 16px ' + c.head; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText('P', px - 16, py + 2);
+    } else {
+      ctx.fillStyle = c.accent; ctx.font = '14px ' + c.font; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText('▲ הנקודה מעל התצוגה', px, 8);
+    }
+  }
+
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), log = $('logScale').checked;
+    const o = log ? { xmin: 0.1, xmax: 100, ymin: 1e-6, ymax: 3, xlog: true, ylog: true }
+                  : { xmin: 0, xmax: 20, ymin: 0, ymax: 0.5 };
+    o.xlabel = 'z/a'; o.ylabel = 'B  [μ_{0}I/a]';
+    const A = Sim.axes(ctx, w, h, o), b = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(b.l, b.t, b.r - b.l, b.b - b.t); ctx.clip();
+    const zs = []; for (let i = 0; i <= 600; i++) zs.push(log ? Math.pow(10, -1 + 3 * i / 600) : 20 * i / 600);
+    ctx.lineWidth = 2.4; ctx.strokeStyle = c.curve2; ctx.setLineDash([7, 5]);
+    Sim.poly(ctx, zs.filter(z => z > 0).map(z => [A.X(z), Math.max(A.Y(axisDip(z)), b.t - 10)]));
+    ctx.setLineDash([]); ctx.strokeStyle = c.curve;
+    Sim.poly(ctx, zs.map(z => [A.X(z), A.Y(axisExact(z))]));
+    // current height
+    const zc = log ? Math.max(S.z, 0.1) : S.z;
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(A.X(zc), b.t); ctx.lineTo(A.X(zc), b.b); ctx.stroke(); ctx.setLineDash([]);
+    const dot = (y, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(A.X(zc), y, 5, 0, 2 * PI); ctx.fill(); };
+    if (S.z > 0) dot(A.Y(axisDip(S.z)), c.curve2);
+    dot(A.Y(axisExact(S.z)), c.curve);
+    ctx.restore();
+  }
+
+  function readouts() {
+    const ex = axisExact(S.z), dp = S.z > 0 ? axisDip(S.z) : Infinity, err = (dp - ex) / ex;
+    $('zVal').textContent = S.z.toFixed(2) + 'a';
+    $('viewVal').textContent = '±' + S.view + 'a';
+    $('rZ').textContent = 'z = ' + S.z.toFixed(2) + 'a';
+    $('rEx').textContent = Sim.fmt(ex, 4);
+    $('rDip').textContent = isFinite(dp) ? Sim.fmt(dp, 4) : '∞';
+    $('rErr').textContent = isFinite(err) ? (err * 100 < 0.1 ? (err * 100).toFixed(3) : Sim.fmt(err * 100, 3)) + '%' : '∞';
+    const bd = $('badge');
+    if (err < 0.01) { bd.className = 'badge ok'; bd.textContent = 'קירוב הדיפול טוב (שגיאה מתחת ל־1%)'; }
+    else if (err < 0.1) { bd.className = 'badge'; bd.textContent = 'קירוב הדיפול סביר (שגיאה מתחת ל־10%)'; }
+    else { bd.className = 'badge'; bd.textContent = 'קרוב מדי ללולאה: קירוב הדיפול לא מתאים'; }
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawMap(); drawGraph(); }, [map, graph]);
+  $('z').addEventListener('input', e => { S.z = +e.target.value; redraw(); });
+  $('view').addEventListener('input', e => { S.view = +e.target.value; redraw(); });
+  ['showExact', 'showDip', 'logScale'].forEach(id => $(id).addEventListener('change', redraw));
+
+  // drag the probe point along the axis
+  let dragging = false;
+  const setFromPointer = e => {
+    const r = map.getBoundingClientRect(), sc = Math.min(r.width, r.height) / (2 * S.view);
+    const z = Math.max(0, Math.min(20, (r.height / 2 - (e.clientY - r.top)) / sc));
+    S.z = Math.round(z * 20) / 20; $('z').value = S.z; redraw();
+  };
+  map.addEventListener('pointerdown', e => { dragging = true; map.setPointerCapture(e.pointerId); setFromPointer(e); });
+  map.addEventListener('pointermove', e => { if (dragging) setFromPointer(e); });
+  map.addEventListener('pointerup', () => { dragging = false; });
+  map.addEventListener('pointercancel', () => { dragging = false; });
+
+  // exposed for checks from the console
+  window.squareLoop = { loopB, axisExact, axisDip };
+})();
+</script>
+</body>
+</html>

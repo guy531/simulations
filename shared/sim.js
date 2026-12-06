@@ -1,0 +1,169 @@
+/* Shared helpers for every page: theme switch, KaTeX, canvas drawing.
+   Loaded in <head> without defer, so the saved theme is applied before the page paints. */
+(function () {
+  const KEY = 'sims-theme';
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } },
+  };
+  const saved = store.get(KEY);
+  if (saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved;
+
+  const themeListeners = [];
+
+  function initPage() {
+    // Theme button: any element with data-theme-toggle.
+    document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+      const label = () => { btn.textContent = document.documentElement.dataset.theme === 'dark' ? '☀ בהיר' : '☾ כהה'; };
+      label();
+      btn.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        store.set(KEY, next);
+        label();
+        themeListeners.forEach(f => f());
+      });
+    });
+    renderMath();
+  }
+
+  // KaTeX: the page includes katex + auto-render from CDN with defer; render once they are there.
+  function renderMath() {
+    if (!window.renderMathInElement) { setTimeout(renderMath, 60); return; }
+    document.querySelectorAll('[data-math]').forEach(el => window.renderMathInElement(el, {
+      delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+      throwOnError: false,
+    }));
+  }
+
+  /* ---------------- canvas helpers ---------------- */
+
+  function colors() {
+    const cs = getComputedStyle(document.documentElement);
+    const o = {};
+    ['bg', 'card', 'plot', 'line', 'grid', 'ink', 'title', 'muted', 'accent', 'curve', 'curve2', 'curve3', 'mono', 'head', 'font']
+      .forEach(k => { o[k] = cs.getPropertyValue('--' + k).trim(); });
+    return o;
+  }
+
+  // Size the backing store to the CSS size times devicePixelRatio. Returns null if too small to draw.
+  function fit(cv) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (w < 60 || h < 60) return null;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    }
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.direction = 'ltr'; // the page is RTL; numbers and formulas on canvases are not
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function niceStep(span, n) {
+    const raw = span / Math.max(1, n), p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+    return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p;
+  }
+  function ticks(min, max, n) {
+    const s = niceStep(max - min, n), out = [];
+    for (let v = Math.ceil(min / s - 1e-9) * s; v <= max + s * 1e-9; v += s) out.push(Math.abs(v) < s * 1e-9 ? 0 : v);
+    return out;
+  }
+  function fmt(v, digits) {
+    if (!isFinite(v)) return '—';
+    if (v === 0) return '0';
+    const a = Math.abs(v);
+    if (a >= 1e4 || a < 1e-3) return v.toExponential(digits == null ? 2 : digits).replace('e', '×10^').replace('+', '');
+    return v.toPrecision(digits == null ? 3 : digits).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+  }
+
+  // Text with sub/superscripts: "B_{z}", "a^{2}", "μ_{0}I/a". Italic for Latin letters is up to the caller's font.
+  function rich(ctx, str, x, y, opt) {
+    opt = opt || {};
+    const size = opt.size || 14, font = opt.font || ('italic ' + size + 'px ' + (colors().head || 'serif'));
+    const parts = [];
+    str.replace(/([_^])\{([^}]*)\}|([^_^]+)/g, (m, kind, inner, plain) => {
+      parts.push(plain != null ? { t: plain, k: '' } : { t: inner, k: kind });
+    });
+    const small = font.replace(/(\d+)px/, (m, n) => Math.round(n * 0.72) + 'px');
+    let width = 0;
+    parts.forEach(p => { ctx.font = p.k ? small : font; p.w = ctx.measureText(p.t).width; width += p.w; });
+    let cx = opt.align === 'center' ? x - width / 2 : opt.align === 'right' ? x - width : x;
+    const base = ctx.textBaseline; ctx.textBaseline = 'alphabetic';
+    const dy = opt.baseline === 'middle' ? size * 0.35 : opt.baseline === 'top' ? size * 0.8 : 0;
+    parts.forEach(p => {
+      ctx.font = p.k ? small : font;
+      ctx.fillText(p.t, cx, y + dy + (p.k === '_' ? size * 0.28 : p.k === '^' ? -size * 0.38 : 0));
+      cx += p.w;
+    });
+    ctx.textBaseline = base;
+    return width;
+  }
+
+  function arrow(ctx, x1, y1, x2, y2, head) {
+    const L = Math.hypot(x2 - x1, y2 - y1); if (L < 1) return;
+    head = Math.min(head || 9, L * 0.6);
+    const ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - ux * head * 0.6, y2 - uy * head * 0.6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - ux * head - uy * head * 0.45, y2 - uy * head + ux * head * 0.45);
+    ctx.lineTo(x2 - ux * head + uy * head * 0.45, y2 - uy * head - ux * head * 0.45);
+    ctx.closePath(); ctx.fill();
+  }
+
+  /* Axes with grid. o = {xmin,xmax,ymin,ymax,xlog,ylog,xlabel,ylabel}. Returns {X, Y, box}. */
+  function axes(ctx, w, h, o) {
+    const c = colors(), FS = 14;
+    const box = { l: 58, r: w - 14, t: 14, b: h - 42 };
+    const tx = v => o.xlog ? Math.log10(v) : v, ty = v => o.ylog ? Math.log10(v) : v;
+    const x0 = tx(o.xmin), x1 = tx(o.xmax), y0 = ty(o.ymin), y1 = ty(o.ymax);
+    const X = v => box.l + (tx(v) - x0) / (x1 - x0) * (box.r - box.l);
+    const Y = v => box.b - (ty(v) - y0) / (y1 - y0) * (box.b - box.t);
+    const logTicks = (a, b) => { const out = []; for (let e = Math.ceil(a - 1e-9); e <= b + 1e-9; e++) out.push(Math.pow(10, e)); return out; };
+    const xt = o.xlog ? logTicks(x0, x1) : ticks(o.xmin, o.xmax, Math.max(3, Math.floor((box.r - box.l) / 70)));
+    const yt = o.ylog ? logTicks(y0, y1) : ticks(o.ymin, o.ymax, Math.max(3, Math.floor((box.b - box.t) / 45)));
+
+    ctx.save();
+    ctx.lineWidth = 1; ctx.strokeStyle = c.grid;
+    xt.forEach(v => { const x = Math.round(X(v)) + .5; ctx.beginPath(); ctx.moveTo(x, box.t); ctx.lineTo(x, box.b); ctx.stroke(); });
+    yt.forEach(v => { const y = Math.round(Y(v)) + .5; ctx.beginPath(); ctx.moveTo(box.l, y); ctx.lineTo(box.r, y); ctx.stroke(); });
+    ctx.strokeStyle = c.muted; ctx.strokeRect(box.l + .5, box.t + .5, box.r - box.l, box.b - box.t);
+    ctx.fillStyle = c.muted; ctx.font = FS - 1 + 'px ' + c.mono;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+    const pow = v => { const e = Math.round(Math.log10(v)); return e >= -2 && e <= 3 ? fmt(v) : '10' + String(e).split('').map(ch => SUP[ch]).join(''); };
+    xt.forEach(v => ctx.fillText(o.xlog ? pow(v) : fmt(v), X(v), box.b + 5));
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    yt.forEach(v => ctx.fillText(o.ylog ? pow(v) : fmt(v), box.l - 6, Y(v)));
+    ctx.fillStyle = c.ink;
+    if (o.xlabel) rich(ctx, o.xlabel, (box.l + box.r) / 2, h - 6, { align: 'center', size: FS + 1 });
+    if (o.ylabel) { ctx.translate(15, (box.t + box.b) / 2); ctx.rotate(-Math.PI / 2); rich(ctx, o.ylabel, 0, 0, { align: 'center', size: FS + 1 }); }
+    ctx.restore();
+    return { X, Y, box };
+  }
+
+  // Polyline through points [x,y] in pixels, breaking at non-finite values.
+  function poly(ctx, pts) {
+    ctx.beginPath(); let pen = false;
+    for (const p of pts) {
+      if (!isFinite(p[0]) || !isFinite(p[1])) { pen = false; continue; }
+      if (pen) ctx.lineTo(p[0], p[1]); else { ctx.moveTo(p[0], p[1]); pen = true; }
+    }
+    ctx.stroke();
+  }
+
+  // Calls fn on load, on resize of any watched element, and on theme change; at most once per frame.
+  function redrawOn(fn, els) {
+    let queued = false;
+    const run = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; try { fn(); } catch (e) { console.error(e); } }); };
+    if (window.ResizeObserver) { const ro = new ResizeObserver(run); els.forEach(e => ro.observe(e)); }
+    window.addEventListener('resize', run);
+    themeListeners.push(run);
+    run();
+    return run;
+  }
+
+  window.Sim = { colors, fit, ticks, fmt, rich, arrow, axes, poly, redrawOn, store };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPage); else initPage();
+})();

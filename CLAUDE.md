@@ -12,6 +12,9 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - At the end of work: commit locally, then ask the user before every `git push`.
   Pushing publishes the site (Pages rebuilds in about a minute).
 - If a pull reports a conflict, merge the versions; never overwrite.
+- Commit messages: no `Co-Authored-By: Claude` trailer or other AI attribution (owner's decision, 2026-12-06).
+- `drafts/` is git-ignored: mockups and experiments go there.
+- Local preview: `.claude/launch.json` runs `python -m http.server 8765` in the repo root.
 
 ## Decisions
 - Interface language: Hebrew (RTL). Quantum Mechanics II simulations are in English.
@@ -21,9 +24,17 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - No build step: plain HTML/CSS/JS, libraries from CDN (e.g. KaTeX). Responsive; many students use phones.
 - Keep the site simple; confirm page structure with the user before adding index pages or thumbnails.
 - A catalog written as a `.js` script (not JSON) lets pages also work when opened from disk (file://).
+- Page structure (2026-12-06): home page with one card per course; one page per course listing its
+  simulations grouped by unit/lecture (title + short description, no thumbnails). All built from the one catalog.
+- Look (chosen 2026-12-06): "lab notebook". Cream paper background with a fine grid on plots,
+  dark-blue ink (#1f2a44), red-orange accent (#b0412e), small corner radius. Fonts: Frank Ruhl Libre (headings),
+  Heebo (text), IBM Plex Mono (numbers). Not the old site's look. Dark mode: night-blue paper, cream ink.
+- Old-site simulations are ported later, in the new pattern.
 
 ## Courses (planned folders)
-- Analytical Electromagnetism → `em/`
+- Analytical Electromagnetism (אלקטרומגנטיות אנליטית, 20589) → `em/`, grouped by lecture.
+  One simulation per worked example (the grey boxes) of the typed lecture notes, then extras.
+  Site "lecture 3" = magnetostatics (it sits at the end of the typed lecture 2 document).
 - Quantum Mechanics II → `qm2/` (English)
 - Statistical Mechanics → `stat-mech/`
 - Physics Fundamentals (יסודות הפיסיקה, 20125) → `yesodot/` (by study units)
@@ -32,8 +43,20 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - English, lowercase, hyphenated folder/file names; Hebrew only in page content.
 - Zero-padded numbering: `lecture-01`, `unit-01`, …
 - One simulation = one HTML file that works standalone by URL; uses only `shared/` + CDN.
-- Adding a simulation = the file + one entry in the catalog (title, short description, optional textbook section).
+- Adding a simulation = the file + one entry in `shared/catalog.js` (title, short description).
+- Files: `shared/site.css` (tokens, layout), `shared/sim.js` (theme, KaTeX, canvas helpers: fit, axes, rich, arrow, poly,
+  redrawOn), `shared/pages.js` (home and course pages from the catalog). Course folder has `index.html` calling renderCourse.
+
+## Simulation page pattern (set by `em/lecture-03/square-loop.html`)
+- Header: breadcrumb, title, theme button. Sidebar cards: parameters, display options, readouts + badge.
+  Main: picture (left/top) and graph, each with a caption. Below: theory with KaTeX in the lecture's notation, then "נסו בעצמכם".
+- Physics in dimensionless units stated on the page (e.g. a = 1, B in μ₀I/a). Check numbers against the lecture's formulas.
+- Canvases draw LTR (`ctx.direction`), sliders are LTR; text around them is RTL.
+- Check every page through a local server (`python -m http.server 8765`), not file://: the browser pane shows local
+  files as a static snapshot. Check desktop, phone (375 px) and dark mode, and the console.
+- Waiting for Guy's comments on the first simulation; apply them to the pattern before the next ones.
 
 ## Next steps
-1. Agree on page structure and look, then create `shared/`, the catalog, the home page,
-   and one complete example simulation to set the pattern.
+1. Get Guy's comments on the square-loop simulation and fold them into the pattern.
+2. One simulation per remaining magnetostatics example: Biot–Savart cube, Ampère thick wire,
+   rotating charged shell (tilted axis; axis z), rotating solid ball (m = ωQR²/5).

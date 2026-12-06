@@ -61,7 +61,7 @@
         <button class="btn overlay" id="mode3d" aria-pressed="false">תצוגה תלת־ממדית</button>
       </div>
       <div class="cap" id="capXZ">חתך במישור <i>xz</i>. הלולאה שוכבת במישור <i>xy</i> ונראית מהצד כקו. הזרם נכנס לדף ב־⊗ ויוצא ב־⊙. גררו בציור כדי להזיז את <i>P</i>, וגלגלת העכבר משנה את גודל התצוגה.</div>
-      <div class="cap" id="cap3D" hidden>הלולאה במרחב. גררו את הציור כדי לסובב אותו, וגלגלת העכבר משנה את גודל התצוגה. קווי השדה מוצגים בשני מישורי הסימטריה, <i>xz</i> (המישור של החתך, מסומן ברקע) ו־<i>yz</i>.</div>
+      <div class="cap" id="cap3D" hidden>הלולאה במרחב. גררו את הציור כדי לסובב אותו, או את <i>P</i> כדי להזיז אותה, וגלגלת העכבר משנה את גודל התצוגה. קווי השדה מוצגים בשני מישורי הסימטריה, <i>xz</i> (המישור של החתך, מסומן ברקע) ו־<i>yz</i>.</div>
     </div>
     <div class="panel">
       <canvas id="graph" class="plot"></canvas>
@@ -289,6 +289,7 @@
     const { ctx, w, h } = g, c = Sim.colors(), V = S.view;
     const lines = linesFor(S.n);
     const sc = Math.min(w, h) / (2.25 * V), cx = w / 2, cy = h / 2 + 0.05 * h;
+    view3 = { cy, sc, ce: Math.cos(S.el), p: null }; // kept for picking P with the mouse
     const ca = Math.cos(S.az), sa = Math.sin(S.az), ce = Math.cos(S.el), se = Math.sin(S.el);
     const inBox = (x, y, z) => Math.abs(x) <= V * 1.02 && Math.abs(y) <= V * 1.02 && Math.abs(z) <= V * 1.02;
     const P = (x, y, z) => { const x1 = x * ca - y * sa, y1 = x * sa + y * ca; return [cx + sc * x1, cy - sc * (z * ce + y1 * se)]; };
@@ -350,6 +351,7 @@
     // probe point P on the axis, with the two field arrows along z
     if (S.z <= V * 1.02) {
       const [px, py] = P(0, 0, S.z), up = P(0, 0, S.z + 1)[1] - py; // screen length of one unit along z (negative = up)
+      view3.p = [px, py];
       const ex = axisExact(S.z), dp = S.z > 0 ? axisDip(S.z) : Infinity, base = 46, Ld = Math.min(base * dp / ex, 150);
       const k = up / sc; // = -cos(el): arrows shrink when seen from above
       ctx.lineWidth = 3;
@@ -426,7 +428,20 @@
   });
 
   // dragging: in the cross-section it moves P along the axis; in 3D it turns the picture
-  let dragging = false, last = null;
+  let dragging = false, last = null, movingP = false;
+  let view3 = null; // set by draw3D: where P is on the canvas, and the projection of the z axis
+  const nearP = e => {
+    if (!view3 || !view3.p) return false;
+    const r = map.getBoundingClientRect();
+    return Math.hypot(e.clientX - r.left - view3.p[0], e.clientY - r.top - view3.p[1]) < 16;
+  };
+  // in 3D, P moves along the z axis: its height comes from the pointer's height on the projected axis
+  const moveP3 = e => {
+    if (Math.abs(view3.ce) < 0.15) return; // looking straight down the axis: height cannot be read
+    const r = map.getBoundingClientRect();
+    const z = Math.max(0, Math.min(20, (view3.cy - (e.clientY - r.top)) / (view3.sc * view3.ce)));
+    S.z = Math.round(z * 20) / 20; $('z').value = S.z; redraw();
+  };
   const setFromPointer = e => {
     const r = map.getBoundingClientRect(), sc = Math.min(r.width, r.height) / (2 * S.view);
     const z = Math.max(0, Math.min(20, (r.height / 2 - (e.clientY - r.top)) / sc));
@@ -437,13 +452,20 @@
     S.el = Math.max(-1.45, Math.min(1.45, S.el + (e.clientY - last[1]) * 0.01));
     last = [e.clientX, e.clientY]; redraw();
   };
-  map.addEventListener('pointerdown', e => { dragging = true; last = [e.clientX, e.clientY]; map.setPointerCapture(e.pointerId); if (!S.three) setFromPointer(e); });
-  map.addEventListener('pointermove', e => { if (dragging) (S.three ? turn : setFromPointer)(e); });
-  map.addEventListener('pointerup', () => { dragging = false; });
+  map.addEventListener('pointerdown', e => {
+    dragging = true; last = [e.clientX, e.clientY]; map.setPointerCapture(e.pointerId);
+    movingP = S.three && nearP(e);
+    if (!S.three) setFromPointer(e);
+  });
+  map.addEventListener('pointermove', e => {
+    if (dragging) (!S.three ? setFromPointer : movingP ? moveP3 : turn)(e);
+    else if (S.three) map.style.cursor = nearP(e) ? 'ns-resize' : 'grab';
+  });
+  map.addEventListener('pointerup', () => { dragging = false; movingP = false; });
   map.addEventListener('pointercancel', () => { dragging = false; });
 
   // exposed for checks from the console
-  window.squareLoop = { loopB, axisExact, axisDip, linesFor };
+  window.squareLoop = { loopB, axisExact, axisDip, linesFor, get view3() { return view3; } };
 })();
 </script>
 </body>

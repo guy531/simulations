@@ -66,7 +66,7 @@
         <button class="btn overlay" id="mode3d" aria-pressed="false">תצוגה תלת־ממדית</button>
       </div>
       <div class="cap" id="capXZ">חתך במישור <i>xz</i>. היריעה במישור <i>z</i> = 0 נושאת זרם משטחי <b>K</b> בכיוון <i>y</i> (⊙ יוצא מהדף, ⊗ נכנס). קווי השדה נשברים ביריעה: הרכיב הניצב רציף והמקביל קופץ. גררו את הנקודה שעל היריעה כדי להזיז את הפירוק לרכיבים.</div>
-      <div class="cap" id="cap3D" hidden>היריעה, הזרם <b>K</b> (חצים) וקווי השדה בכמה מישורים <i>y</i> קבוע. גררו כדי לסובב את התמונה.</div>
+      <div class="cap" id="cap3D" hidden>היריעה, הזרם <b>K</b> (חצים) וקווי השדה בכמה מישורים <i>y</i> קבוע. קופסת גאוס היא תיבה שטוחה שחוצה את היריעה, ולולאת אמפר היא מלבן במישור <i>y</i> קבוע, ניצב לזרם. גררו כדי לסובב את התמונה.</div>
     </div>
     <div class="panel">
       <canvas id="graph" class="plot"></canvas>
@@ -153,6 +153,11 @@
     return out;
   }
 
+  // the Gaussian box and the Amperian loop: half height HB, width WB, placed beside P (same in 2D and 3D)
+  const HB = 0.35, WB = 0.6;
+  const boxX = () => S.px - 1.1;
+  const loopX = () => S.px + 1.1 > V - WB / 2 ? S.px - 1.1 - ($('showBox').checked ? 0.8 : 0) : S.px + 1.1;
+
   const map = $('map'), graph = $('graph');
   let geo = null; // screen mapping of the 2D picture, for dragging
 
@@ -206,16 +211,16 @@
     if (Math.abs(S.k) > 0.02) for (let x = -V + 0.25; x < V; x += 0.5) dotOrCross(ctx, X(x), Y(0), 4 + 3 * Math.min(1, Math.abs(S.k) / 2), S.k < 0, c.accent);
 
     // Gaussian pillbox and Amperian loop, centred on P's x
-    const hb = 0.35, wb = 0.6;
+    const hb = HB, wb = WB;
     if ($('showBox').checked) {
-      const x0 = S.px - 1.1;
+      const x0 = boxX();
       ctx.strokeStyle = c.curve3; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
       ctx.strokeRect(X(x0 - wb / 2), Y(hb), wb * sc, 2 * hb * sc); ctx.setLineDash([]);
       ctx.fillStyle = c.curve3; ctx.font = '14px ' + c.font; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
       ctx.fillText('קופסת גאוס', X(x0), Y(hb) - 4);
     }
     if ($('showLoop').checked) {
-      const x0 = S.px + 1.1 > V - wb / 2 ? S.px - 1.1 - (($('showBox').checked) ? 0.8 : 0) : S.px + 1.1;
+      const x0 = loopX();
       ctx.strokeStyle = c.accent; ctx.fillStyle = c.accent; ctx.lineWidth = 2;
       const l = X(x0 - wb / 2), r = X(x0 + wb / 2), t = Y(hb), bt = Y(-hb);
       ctx.strokeRect(l, t, r - l, bt - t);
@@ -278,6 +283,29 @@
       const lp = P(V * 0.9, V * 0.95, 0); ctx.font = 'bold italic 18px ' + c.math; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('K', lp[0] + 6, lp[1]);
     }
     drawLines(!(out[2] > 0));
+
+    // Gaussian box: a flat box through the sheet (square WB × WB around y = 0)
+    if ($('showBox').checked) {
+      // drawn larger than in the cross-section and moved to y = 0.8, so that it stays clear of the loop
+      const x0 = boxX(), a = 0.5, hz = 0.55, y0 = 0.8, cn = [];
+      for (const z of [-hz, hz]) for (const [x, y] of [[-a, -a], [a, -a], [a, a], [-a, a]]) cn.push([x0 + x, y0 + y, z]);
+      ctx.fillStyle = c.curve3; ctx.globalAlpha = 0.12;
+      for (const f of [[4, 5, 6, 7], [0, 1, 2, 3]]) { ctx.beginPath(); f.forEach((k, i) => { const q = P(...cn[k]); i ? ctx.lineTo(...q) : ctx.moveTo(...q); }); ctx.closePath(); ctx.fill(); }
+      ctx.globalAlpha = 1; ctx.strokeStyle = c.curve3; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+      for (let i = 0; i < 4; i++) { Sim.poly(ctx, [P(...cn[i]), P(...cn[(i + 1) % 4])]); Sim.poly(ctx, [P(...cn[i + 4]), P(...cn[(i + 1) % 4 + 4])]); Sim.poly(ctx, [P(...cn[i]), P(...cn[i + 4])]); }
+      ctx.setLineDash([]);
+      const lp = P(x0, y0 - a, -hz); ctx.fillStyle = c.curve3; ctx.font = '15px ' + c.font; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('קופסת גאוס', lp[0], lp[1] + 6);
+    }
+    // Amperian loop: a rectangle in the plane y = 0, across the sheet, perpendicular to K
+    if ($('showLoop').checked) {
+      // in the plane y = −1 (any plane y = const is perpendicular to K)
+      const x0 = loopX(), a = 0.5, hz = 0.55, y0 = -1, cn = [[x0 - a, y0, hz], [x0 + a, y0, hz], [x0 + a, y0, -hz], [x0 - a, y0, -hz]];
+      ctx.strokeStyle = ctx.fillStyle = c.accent; ctx.lineWidth = 2.2;
+      Sim.poly(ctx, [...cn, cn[0]].map(q => P(...q)));
+      Sim.arrow(ctx, ...P(x0 - 0.12, y0, hz), ...P(x0 + 0.12, y0, hz), 10);
+      Sim.arrow(ctx, ...P(x0 + 0.12, y0, -hz), ...P(x0 - 0.12, y0, -hz), 10);
+      const lp = P(x0, y0, hz); ctx.font = '15px ' + c.font; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText('לולאת אמפר', lp[0], lp[1] - 8);
+    }
     // axes
     ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; ctx.fillStyle = c.muted;
     [[1, 0, 0, 'x'], [0, 1, 0, 'y'], [0, 0, 1, 'z']].forEach(([ax, ay, az, name]) => {

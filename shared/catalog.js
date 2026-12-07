@@ -90,7 +90,7 @@ window.CATALOG = {
       slug: 'qm2', title: 'Quantum Mechanics II', number: '', dir: 'ltr',
       groups: [
         {
-          id: 'lecture-03', title: 'Lecture 3: The real hydrogen atom and WKB',
+          id: 'lecture-03', title: 'The fine structure, the variational principle and the WKB approximation',
           sims: [
             {
               file: 'lecture-03/fine-structure.html',

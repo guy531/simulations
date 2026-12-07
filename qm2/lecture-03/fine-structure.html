@@ -14,7 +14,9 @@
 <style>
   .readout td:last-child { white-space: nowrap; }
   /* the level picture needs the width; the graph can be narrower */
-  @media (min-width: 1151px) and (min-height: 561px) { .stage { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
+  /* four levels one above the other need height when the picture is alone in its row */
+  @media (max-width: 1150px), (max-height: 560px) { .stage > .panel:first-child > canvas.plot { height: min(170vw, 860px); } }
+  @media (min-width: 1151px) and (min-height: 561px) { .stage { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -34,8 +36,6 @@
   <aside class="side" data-math>
     <section class="card">
       <h2>The atom</h2>
-      <label class="ctl"><div class="row"><span>The level $n$</span><span class="val" id="nVal"></span></div>
-        <input id="n" type="range" min="1" max="3" step="1" value="2"></label>
       <label class="ctl"><div class="row"><span>Nuclear charge $Z$</span><span class="val" id="ZVal"></span></div>
         <input id="Z" type="range" min="1" max="100" step="1" value="1"></label>
     </section>
@@ -64,8 +64,8 @@
   <main class="stage" data-math>
     <div class="panel">
       <canvas id="map" class="plot"></canvas>
-      <div class="cap" id="mapCap">The level $n$ in three steps, one dot per state (spin included). Shifts are drawn to scale, in units of $\alpha^2|E_n|$.
-        Click a level to read it; the arrow keys ←/→ step through the levels and ↑/↓ change $Z$.</div>
+      <div class="cap" id="mapCap">The levels $n=1$ to $4$, each in three steps, one dot per state (spin included). Within each $n$ the shifts are to scale, in units of $\alpha^2|E_n|$;
+        the scale differs between the levels, and the distances between them are not to scale. Click a level to choose it; ←/→ step through its levels, ↑/↓ go to another $n$.</div>
     </div>
     <div class="panel">
       <canvas id="graph" class="plot"></canvas>
@@ -88,7 +88,7 @@
   The level $n$ splits into $n$ levels, $j=\frac12,\dots,n-\frac12$, each with $2j+1$ states; for example $2s_{1/2}$ and $2p_{1/2}$ stay together.</p>
 
   <h2>What the simulation shows</h2>
-  <p>The picture repeats the lecture's figure of the level $n=2$ in three steps, for $n=1,2,3$. The first column is the Bohr level with its $2n^2$ states; the second has the levels $n\ell$
+  <p>The picture repeats the lecture's figure of the level $n=2$ in three steps, for $n=1$ to $4$, as in the lecture's figure of the fine structure: each $n$ on its own scale. The first column is the Bohr level with its $2n^2$ states; the second has the levels $n\ell$
   after the relativistic correction, with $2(2\ell+1)$ states each; the third has the levels $n\ell_j$ after spin–orbit (and Darwin for $s$), with $2j+1$ states each.
   The shifts are measured from $E_n$ in units of $\alpha^2|E_n|$, so the picture is the same for every $Z$. The readouts give the chosen level's two corrections, which add up to the formula above.
   For example $3s_{1/2}$, $3p_{3/2}$ and $3d_{5/2}$ are shifted by $-\frac14$, $-\frac1{12}$ and $-\frac1{36}$.</p>
@@ -104,7 +104,7 @@
   <ol>
     <li>For $n=2$, which level does the relativistic correction lower most? Why is $2s$ lowered more than $2p$, in terms of where the electron is?</li>
     <li>Choose $2s_{1/2}$ and then $2p_{1/2}$. Their two corrections are different, but the sums are equal. Check it with the readouts.</li>
-    <li>How many levels does $n=3$ split into, and how many states does each have? Do they add up to $2n^2$?</li>
+    <li>How many levels does $n=4$ split into, and how many states does each have? Do they add up to $2n^2$?</li>
     <li>Raise $Z$. Where does the first-order formula stop being good to 1%? Which level fails first, and why the one with the lowest $j$?</li>
   </ol>
 </article>
@@ -115,7 +115,7 @@
   const $ = id => document.getElementById(id);
   const ALPHA = 1 / 137.035999, MC2 = 510998.95, H_EV = 4.135667696e-15;   // eV, eV·s
   const LETTER = 'spdfgh';
-  const S = { n: 2, Z: 1, sel: { col: 2, l: 0, j: 0.5 } };
+  const S = { Z: 1, sel: { n: 2, col: 2, l: 0, j: 0.5 } };
   const sel0 = { ...S.sel };
 
   /* ---------- physics: shifts from E_n in units of (Zα)²|E_n| ---------- */
@@ -139,90 +139,107 @@
   const half = j => (2 * j) + '/2';
 
   // the levels of the picture: column 0 Bohr, 1 the levels nℓ, 2 the levels nℓ_j
+  const NMAX = 4;
   function levels(n) {
-    const out = [{ col: 0, l: -1, j: -1, y: 0, count: 2 * n * n, lab: 'n = ' + n }];
-    for (let l = 0; l < n; l++) out.push({ col: 1, l, j: -1, y: rel(n, l), count: 2 * (2 * l + 1), lab: '\\mathrm{' + n + LETTER[l] + '}' });
+    const out = [{ n, col: 0, l: -1, j: -1, y: 0, count: 2 * n * n, lab: 'n = ' + n }];
+    for (let l = 0; l < n; l++) out.push({ n, col: 1, l, j: -1, y: rel(n, l), count: 2 * (2 * l + 1), lab: '\\mathrm{' + n + LETTER[l] + '}' });
     for (let l = 0; l < n; l++) for (const j of [l - 0.5, l + 0.5]) if (j > 0)
-      out.push({ col: 2, l, j, y: fs(n, j), count: 2 * j + 1, lab: '\\mathrm{' + n + LETTER[l] + '}_{' + half(j) + '}' });
+      out.push({ n, col: 2, l, j, y: fs(n, j), count: 2 * j + 1, lab: '\\mathrm{' + n + LETTER[l] + '}_{' + half(j) + '}' });
     return out;
   }
-  const same = (a, b) => a.col === b.col && a.l === b.l && a.j === b.j;
+  const same = (a, b) => a.n === b.n && a.col === b.col && a.l === b.l && a.j === b.j;
+  const pick = q => ({ n: q.n, col: q.col, l: q.l, j: q.j });
 
-  /* ---------- the level picture ---------- */
+  /* ---------- the level picture: n = 1…4 one above the other ---------- */
   const map = $('map'), graph = $('graph');
   let placed = [];
 
   function drawMap() {
     const g = Sim.fit(map); if (!g) return;
-    const { ctx, w, h } = g, c = Sim.colors(), n = S.n, lv = levels(n);
-    const ymin = rel(n, 0) * 1.1, ymax = -ymin * 0.04;
-    const top = 62, bot = h - 34, Y = v => top + (ymax - v) / (ymax - ymin) * (bot - top);
+    const { ctx, w, h } = g, c = Sim.colors(), sl = S.sel, narrow = w < 520;
+    const axisW = narrow ? 78 : 96, G = narrow ? 18 : 30, pad = 10, gap = narrow ? 6 : 10;
 
-    // widths: each level as wide as its dots; the dot spacing s is what fits
-    const axisW = 96, G = 34, pad = 10, gap = 12, segFix = 14, minW = 26;
-    const cols = [0, 1, 2].map(k => lv.filter(q => q.col === k));
-    const dots = lv.reduce((a, q) => a + q.count, 0);
-    const fixed = axisW + pad + 2 * G + lv.length * segFix + cols.reduce((a, cl) => a + gap * (cl.length - 1), 0);
-    let s = Math.min(9, (w - fixed) / dots); if (s < 2.5) s = 0;
-    const segW = q => Math.max(minW, q.count * s + segFix);
-    const colW = cols.map(cl => cl.reduce((a, q) => a + segW(q), 0) + gap * (cl.length - 1));
-    let x = axisW + Math.max(0, (w - axisW - pad - colW[0] - colW[1] - colW[2] - 2 * G) / 2);
+    // fixed columns, set by the widest level n = 4: the Bohr level, then 4 levels nℓ and 7 levels nℓ_j of equal width
+    const byCol = n => [0, 1, 2].map(k => levels(n).filter(q => q.col === k));
+    const avail = w - pad - axisW - 2 * G - 9 * gap;
+    const w0 = Math.max(30, avail * 0.17), sw = (avail - w0) / 11;
+    const colW = [w0, 4 * sw + 3 * gap, 7 * sw + 6 * gap];
+    const colX = [0, colW[0] + G, colW[0] + colW[1] + 2 * G];
+    const X = x => axisW + x;
+    // one dot per state, in rows when they do not fit in one
+    const sp = 6, r = 2.2, dotsOn = !narrow && sw >= 12;   // no dots on a phone: too small to read
+    const rows = (p) => Math.ceil(p.count / Math.max(1, Math.floor((p.x1 - p.x0 - 2) / sp)));
+
+    // the bands: n = 4 at the top; each n has its own scale (the Bohr levels are not to scale)
+    const head = narrow ? 44 : 50, bandH = (h - head - 6) / NMAX;
     placed = [];
-    cols.forEach((cl, k) => {
-      cl.forEach(q => { placed.push({ ...q, x0: x, x1: x + segW(q), yy: Y(q.y) }); x += segW(q) + gap; });
-      x += G - gap;
-    });
-    // a narrow screen: squeeze the whole diagram into the width (no dots there)
-    const over = (x - G) - (w - pad);
-    if (over > 0) { const k = (w - pad - axisW) / (x - G - axisW); placed.forEach(p => { p.x0 = axisW + (p.x0 - axisW) * k; p.x1 = axisW + (p.x1 - axisW) * k; }); }
-    const fs16 = w < 520 ? 13 : 16;
-    const P = q => placed.find(p => same(p, q));
+    const band = {};
+    for (let n = 1; n <= NMAX; n++) {
+      const bt = head + (NMAX - n) * bandH, top = bt + (dotsOn ? 46 : 26), bot = bt + bandH - 12;
+      const ymin = rel(n, 0) * 1.05, Y = v => top + (0 - v) / (0 - ymin) * (bot - top);
+      band[n] = { bt, top, bot, ymin, Y };
+      byCol(n).forEach((cl, k) => {
+        const ww = k === 0 ? w0 : sw;
+        let x = colX[k] + (colW[k] - (cl.length * ww + (cl.length - 1) * gap)) / 2;
+        cl.forEach(qq => { placed.push({ ...qq, x0: X(x), x1: X(x + ww), yy: Y(qq.y) }); x += ww + gap; });
+      });
+    }
+    const P = qq => placed.find(p => same(p, qq));
 
-    // the energy axis
-    ctx.strokeStyle = c.muted; ctx.fillStyle = c.muted; ctx.lineWidth = 1;
-    ctx.font = '16px ' + c.mono; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-    const ax = axisW - 18;
-    ctx.beginPath(); ctx.moveTo(ax + .5, Y(ymax)); ctx.lineTo(ax + .5, bot); ctx.stroke();
-    Sim.ticks(ymin, ymax, Math.max(3, Math.floor((bot - top) / 55))).forEach(v => {
-      const y = Math.round(Y(v)) + .5; ctx.beginPath(); ctx.moveTo(ax - 4, y); ctx.lineTo(ax, y); ctx.stroke(); ctx.fillText(Sim.fmt(v).replace('-', '−'), ax - 7, y);
-    });
-    ctx.save(); ctx.fillStyle = c.ink; ctx.translate(14, (top + bot) / 2); ctx.rotate(-Math.PI / 2);
-    Sim.rich(ctx, S.Z === 1 ? 'ΔE / α^{2}|E_{n}|' : 'ΔE / (Zα)^{2}|E_{n}|', 0, 0, { size: 19, align: 'center', baseline: 'middle' });
+    // column titles (short on a narrow screen)
+    ctx.fillStyle = c.ink; ctx.font = '500 ' + (narrow ? 13 : 15) + 'px ' + c.font; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const cx = k => X(colX[k] + colW[k] / 2);
+    (narrow ? ['Bohr', '+ relativ.', '+ spin–orbit'] : ['Bohr', '+ relativistic', '+ spin–orbit']).forEach((t, k) => ctx.fillText(t, cx(k), 8));
+    ctx.fillStyle = c.muted; ctx.font = (narrow ? 11 : 13) + 'px ' + c.font; ctx.fillText('(Darwin for s)', cx(2), narrow ? 25 : 27);
+    // the axis title, once for all bands
+    ctx.save(); ctx.fillStyle = c.ink; ctx.translate(13, head + (h - head) / 2); ctx.rotate(-Math.PI / 2);
+    Sim.rich(ctx, (S.Z === 1 ? 'ΔE / α^{2}|E_{n}|' : 'ΔE / (Zα)^{2}|E_{n}|'), 0, 0, { size: 19, align: 'center', baseline: 'middle' });
     ctx.restore();
 
-    // column titles
-    ctx.fillStyle = c.ink; ctx.font = '500 ' + (w < 520 ? 13 : 15) + 'px ' + c.font; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    ['Bohr', '+ relativistic', '+ spin–orbit'].forEach((t, k) => {
-      const cl = placed.filter(p => p.col === k); ctx.fillText(t, (cl[0].x0 + cl[cl.length - 1].x1) / 2, 8);
-    });
-    ctx.fillStyle = c.muted; ctx.font = (w < 520 ? 11 : 13) + 'px ' + c.font;
-    { const cl = placed.filter(p => p.col === 2); ctx.fillText('(Darwin for s)', (cl[0].x0 + cl[cl.length - 1].x1) / 2, 27); }
+    const fsz = narrow ? 13 : 16;
+    for (let n = 1; n <= NMAX; n++) {
+      const B = band[n];
+      // a line between the bands: the distances between them are not to scale
+      if (n < NMAX) { ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(axisW - 40, Math.round(B.bt) + .5); ctx.lineTo(w - pad, Math.round(B.bt) + .5); ctx.stroke(); }
+      // this band's scale
+      const ax = axisW - 16;
+      ctx.strokeStyle = c.muted; ctx.fillStyle = c.muted; ctx.lineWidth = 1;
+      ctx.font = (narrow ? 13 : 14) + 'px ' + c.mono; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.beginPath(); ctx.moveTo(ax + .5, B.top); ctx.lineTo(ax + .5, B.bot); ctx.stroke();
+      Sim.ticks(B.ymin, 0, Math.max(2, Math.floor((B.bot - B.top) / 40))).forEach(v => {
+        const y = Math.round(B.Y(v)) + .5; ctx.beginPath(); ctx.moveTo(ax - 4, y); ctx.lineTo(ax, y); ctx.stroke(); ctx.fillText(Sim.fmt(v).replace('-', '−'), ax - 6, y);
+      });
 
-    // which levels belong to the chosen one: its parents and children are drawn stronger
-    const sl = S.sel, related = p => same(p, sl) || p.col === 0 || sl.col === 0 ||
-      (p.col === 1 && sl.col === 2 && p.l === sl.l) || (p.col === 2 && sl.col === 1 && p.l === sl.l);
-    // connecting lines: Bohr → nℓ → nℓ_j
-    ctx.lineWidth = 1;
-    placed.filter(p => p.col > 0).forEach(p => {
-      const par = p.col === 1 ? placed[0] : P({ col: 1, l: p.l, j: -1 });
-      ctx.strokeStyle = c.muted; ctx.globalAlpha = related(p) && related(par) ? 0.75 : 0.3;
-      ctx.beginPath(); ctx.moveTo(par.x1 + 2, par.yy); ctx.lineTo(p.x0 - 2, p.yy); ctx.stroke();
-    });
+      const mine = placed.filter(p => p.n === n), bohr = mine[0];
+      const related = p => n !== sl.n || same(p, sl) || p.col === 0 || sl.col === 0 ||
+        (p.col === 1 && sl.col === 2 && p.l === sl.l) || (p.col === 2 && sl.col === 1 && p.l === sl.l);
+      // connecting lines: Bohr → nℓ → nℓ_j
+      const a0 = ctx.globalAlpha;
+      mine.filter(p => p.col > 0).forEach(p => {
+        const par = p.col === 1 ? bohr : P({ n, col: 1, l: p.l, j: -1 });
+        ctx.strokeStyle = c.muted; ctx.globalAlpha = a0 * (related(p) && related(par) ? 0.75 : 0.3);
+        ctx.beginPath(); ctx.moveTo(par.x1 + 2, par.yy); ctx.lineTo(p.x0 - 2, p.yy); ctx.stroke();
+      });
+      ctx.globalAlpha = a0;
+      // the levels, their dots and names; a name goes below when the level just before it is at the same height
+      mine.forEach((p, i) => {
+        const on = same(p, sl), col = on ? c.accent : c.curve;
+        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = on ? 3.2 : 2.2;
+        ctx.beginPath(); ctx.moveTo(p.x0, p.yy); ctx.lineTo(p.x1, p.yy); ctx.stroke();
+        const nr = dotsOn ? rows(p) : 0;
+        if (dotsOn) {
+          const per = Math.ceil(p.count / nr);
+          for (let k = 0; k < p.count; k++) {
+            const row = Math.floor(k / per), inRow = Math.min(per, p.count - row * per), x0 = (p.x0 + p.x1) / 2 - (inRow - 1) * sp / 2;
+            ctx.beginPath(); ctx.arc(x0 + (k - row * per) * sp, p.yy - r - 3 - row * sp, r, 0, 2 * Math.PI); ctx.fill();
+          }
+        }
+        const prev = mine[i - 1], below = prev && prev.col === p.col && Math.abs(prev.yy - p.yy) < 18;
+        ctx.fillStyle = on ? c.accent : c.ink;
+        Sim.rich(ctx, p.lab, (p.x0 + p.x1) / 2, below ? p.yy + 7 : p.yy - (dotsOn ? nr * sp + 9 : 6), { size: fsz, align: 'center', baseline: below ? 'top' : 'alphabetic' });
+      });
+    }
     ctx.globalAlpha = 1;
-
-    // the levels, their dots and names; a name goes below when the level just before it is at the same height
-    placed.forEach((p, i) => {
-      const on = same(p, sl), col = on ? c.accent : c.curve, r = Math.min(2.8, s * 0.36);
-      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = on ? 3.2 : 2.2;
-      ctx.beginPath(); ctx.moveTo(p.x0, p.yy); ctx.lineTo(p.x1, p.yy); ctx.stroke();
-      if (s > 0) {
-        const x0 = (p.x0 + p.x1) / 2 - (p.count - 1) * s / 2;
-        for (let k = 0; k < p.count; k++) { ctx.beginPath(); ctx.arc(x0 + k * s, p.yy - r - 2.5, r, 0, 2 * Math.PI); ctx.fill(); }
-      }
-      const prev = placed[i - 1], below = prev && prev.col === p.col && Math.abs(prev.yy - p.yy) < 18;
-      ctx.fillStyle = on ? c.accent : c.ink;
-      Sim.rich(ctx, p.lab, (p.x0 + p.x1) / 2, below ? p.yy + 8 : p.yy - (s > 0 ? 2 * r + 12 : 7), { size: fs16, align: 'center', baseline: below ? 'top' : 'alphabetic' });
-    });
   }
 
   /* ---------- the graph: first order against Dirac, as Z grows ---------- */
@@ -235,7 +252,7 @@
   }
   function drawGraph() {
     const g = Sim.fit(graph); if (!g) return;
-    const { ctx, w, h } = g, c = Sim.colors(), n = S.n;
+    const { ctx, w, h } = g, c = Sim.colors(), n = S.sel.n;
     const [ymin, ymax] = rangeFor(n);
     const A = Sim.axes(ctx, w, h, { xmin: 1, xmax: ZMAX, ymin, ymax, xlabel: 'Z', ylabel: 'ΔE / (Zα)^{2}|E_{n}|' }), bx = A.box;
     ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
@@ -259,8 +276,8 @@
 
   /* ---------- readouts ---------- */
   function readouts() {
-    const n = S.n, x = S.Z * ALPHA, En = 0.5 * x * x * MC2 / (n * n), unit = x * x * En, sl = S.sel;
-    $('nVal').textContent = n; $('ZVal').textContent = S.Z;
+    const n = S.sel.n, x = S.Z * ALPHA, En = 0.5 * x * x * MC2 / (n * n), unit = x * x * En, sl = S.sel;
+    $('ZVal').textContent = S.Z;
     $('rEn').textContent = '−' + Sim.fmt(En, 4) + ' eV'; $('rU').textContent = Sim.fmt(unit, 3) + ' eV';
     $('rSplit').textContent = n === 1 ? '—' : Sim.fmt((fs(n, n - 0.5) - fs(n, 0.5)) * unit / H_EV / 1e9, 4) + ' GHz';
     const lv = levels(n).find(q => same(q, sl));
@@ -282,13 +299,13 @@
 
   const redraw = Sim.redrawOn(() => { readouts(); drawMap(); drawGraph(); }, [map, graph]);
 
-  // keep the chosen level when n changes, if it still exists; otherwise the nearest one
-  function fixSel() {
-    const lv = levels(S.n); if (lv.some(q => same(q, S.sel))) return;
-    const l = Math.min(S.sel.l, S.n - 1);
-    S.sel = S.sel.col === 2 ? { col: 2, l, j: l + 0.5 } : { col: S.sel.col, l, j: -1 };
+  // another n: the same kind of level there if it exists, otherwise the nearest one
+  function toN(n) {
+    if (n < 1 || n > NMAX) return;
+    const l = Math.min(S.sel.l, n - 1);
+    S.sel = S.sel.col === 2 ? { n, col: 2, l, j: S.sel.j <= n - 0.5 && S.sel.j >= l - 0.5 && S.sel.j > 0 ? S.sel.j : l + 0.5 } : { n, col: S.sel.col, l: S.sel.col ? l : -1, j: -1 };
+    redraw();
   }
-  $('n').addEventListener('input', e => { S.n = +e.target.value; fixSel(); redraw(); });
   $('Z').addEventListener('input', e => { S.Z = +e.target.value; redraw(); });
   Sim.onReset(() => { S.sel = { ...sel0 }; redraw(); });
 
@@ -297,15 +314,15 @@
     const b = map.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
     let best = null, bd = 22;
     placed.forEach(p => { const dx = Math.max(0, p.x0 - x, x - p.x1), d = Math.hypot(dx, p.yy - y); if (d < bd) { bd = d; best = p; } });
-    if (best) { S.sel = { col: best.col, l: best.l, j: best.j }; redraw(); }
+    if (best) { S.sel = pick(best); redraw(); }
   });
-  // ←/→ step through the levels, ↑/↓ change Z
+  // ←/→ step through the levels of this n, ↑/↓ go to the next n
   Sim.arrowKeys(map, (dx, dy, k) => {
     if (dx) {
-      const lv = levels(S.n), i = lv.findIndex(q => same(q, S.sel)), m = (i + dx * k + lv.length * 10) % lv.length;
-      S.sel = { col: lv[m].col, l: lv[m].l, j: lv[m].j }; redraw();
+      const lv = levels(S.sel.n), i = lv.findIndex(q => same(q, S.sel)), m = (i + dx * k + lv.length * 10) % lv.length;
+      S.sel = pick(lv[m]); redraw();
     }
-    if (dy) { const el = $('Z'); if (dy > 0) el.stepUp(k); else el.stepDown(k); el.dispatchEvent(new Event('input')); }
+    if (dy) toN(Math.max(1, Math.min(NMAX, S.sel.n + dy)));
   });
 
   window.fine = { rel, so, fs, dirac, levels, S };

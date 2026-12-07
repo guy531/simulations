@@ -161,7 +161,9 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
    exact vs N-term equipotentials, divergence inside r = r′, partial sums, and a table of how the ε Taylor terms regroup into P_n),
    the square loop (multipole). Legendre also has a field-line view (contours of Stokes' stream function Ψ, leaving at equal angles far away).
 2. QM II lecture 3 (proposed list, one at a time, Guy: "do one, we will fix and then do the rest"):
-   done: fine-structure (the level n in three steps, n ≤ 3; extra: hydrogen-like Z and Dirac's exact energies). To do:
+   done: fine-structure (all four levels n = 1…4 in one picture, each in three steps and on its own scale, as Guy asked;
+   clicking a level chooses it for the readouts and the graph, the other levels are NOT greyed out (Guy tried it and removed it);
+   extra: hydrogen-like Z and Dirac's exact energies). To do:
    hyperfine + example 5 positronium (4×4 matrix of S_p·S_e, triplet/singlet; extra: Breit–Rabi in a field B),
    example 6 two fermions in an oscillator (|Ψ±(x1,x2)|², exchange hole, 3+1 splitting), example 7 WKB states and
    quantization conditions (WKB vs exact ψ and E, three wall cases), example 8 tunneling through the parabolic barrier

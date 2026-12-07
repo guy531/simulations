@@ -54,8 +54,12 @@
     </section>
     <section class="card">
       <h2>הטור</h2>
-      <label class="ctl"><div class="row"><span>האיברים עד $n=N$</span><span class="val" id="NVal"></span></div>
+      <label class="ctl"><div class="row"><span><span class="m-sum">האיברים עד $n=N$</span><span class="m-one" hidden>האיבר $n=N$</span></span><span class="val" id="NVal"></span></div>
         <input id="N" type="range" min="0" max="20" step="1" value="2"></label>
+      <div class="seg" role="radiogroup" aria-label="מה מראים מהטור">
+        <label><input type="radio" name="smode" value="sum" checked>הסכום עד $N$</label>
+        <label><input type="radio" name="smode" value="one">רק האיבר $n=N$</label>
+      </div>
     </section>
     <section class="card">
       <h2>תצוגה</h2>
@@ -66,7 +70,7 @@
       <label class="ctl"><div class="row"><span>גודל התצוגה</span><span class="val" id="viewVal"></span></div>
         <input id="view" type="range" min="1.5" max="6" step="0.1" value="2.6"></label>
       <label class="check"><input type="checkbox" id="showEx" checked> הפוטנציאל המדויק <span class="legend-swatch" style="border-color:var(--curve)"></span></label>
-      <label class="check"><input type="checkbox" id="showSum" checked> סכום האיברים עד $N$ <span class="legend-swatch" style="border-color:var(--accent)"></span></label>
+      <label class="check"><input type="checkbox" id="showSum" checked> <span class="m-sum">סכום האיברים עד $N$</span><span class="m-one" hidden>האיבר $n=N$ לבדו</span> <span class="legend-swatch" style="border-color:var(--accent)"></span></label>
       <label class="ctl" id="nCtl"><div class="row"><span>מספר קווי שוויון הפוטנציאל</span><span class="val" id="nVal"></span></div>
         <input id="nLines" type="range" min="2" max="16" step="1" value="8"></label>
     </section>
@@ -75,8 +79,10 @@
       <table class="readout">
         <tr><td>$r'/r$</td><td id="rT"></td></tr>
         <tr><td>$1/|\mathbf{r}-\mathbf{r}'|$ מדויק</td><td id="rEx"></td></tr>
-        <tr><td>סכום האיברים עד $N$</td><td id="rS"></td></tr>
-        <tr><td>שגיאה יחסית</td><td id="rErr"></td></tr>
+        <tr class="m-sum"><td>סכום האיברים עד $N$</td><td id="rS"></td></tr>
+        <tr class="m-sum"><td>שגיאה יחסית</td><td id="rErr"></td></tr>
+        <tr class="m-one" hidden><td>האיבר $n=N$</td><td id="rOne"></td></tr>
+        <tr class="m-one" hidden><td>החלק שלו מהמדויק</td><td id="rFrac"></td></tr>
       </table>
       <div class="badge" id="badge"></div>
     </section>
@@ -85,12 +91,12 @@
   <main class="stage" data-math>
     <div class="panel">
       <canvas id="map" class="plot"></canvas>
-      <div class="cap">הפוטנציאל $1/|\mathbf{r}-\mathbf{r}'|$ של מטען שהוזז מהראשית ל־$r'$. קווי שוויון הפוטנציאל: מדויקים (כהים) ושל סכום האיברים עד $N$ (אדומים). בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$ (הנקודה הירוקה); אחר כך החצים במקלדת מזיזים את הנקודה שגררתם ימינה, שמאלה, למעלה ולמטה.</div>
+      <div class="cap">הפוטנציאל $1/|\mathbf{r}-\mathbf{r}'|$ של מטען שהוזז מהראשית ל־$r'$. קווי שוויון הפוטנציאל: מדויקים (כהים) ושל סכום האיברים עד $N$ (אדומים), או של האיבר $n=N$ לבדו: הפוטנציאל של מולטיפול אחד בראשית, ברמות משלו (אדום מלא: ערכים חיוביים, אדום חיוור: שליליים). בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$ (הנקודה הירוקה); אחר כך החצים במקלדת מזיזים את הנקודה שגררתם ימינה, שמאלה, למעלה ולמטה.</div>
     </div>
     <div class="panel">
       <canvas id="graph" class="plot"></canvas>
       <div class="eps-wrap" id="epsWrap" hidden><table class="eps" id="eps"></table></div>
-      <div class="cap" id="capSum">האיברים של הטור ב־$P$, $(r'/r)^n\,P_n(\cos\alpha)/r$, והסכומים החלקיים שלהם. האיברים עד $N$ מודגשים.</div>
+      <div class="cap" id="capSum">האיברים של הטור ב־$P$, $(r'/r)^n\,P_n(\cos\alpha)/r$, והסכומים החלקיים שלהם. האיברים עד $N$ מודגשים, או רק האיבר $n=N$.</div>
       <div class="cap" id="capEps" hidden>כל שורה היא איבר בטור טיילור של $(1+\epsilon)^{-1/2}$, מפורק לחזקות של $r'/r$. כל עמודה אוספת חזקה אחת, והסכום שלה הוא $P_n(x)$, עם $x=\cos\alpha$. העמודות עד $N$ צבועות, והשורה האחרונה היא הערך של כל עמודה ב־$P$, $(r'/r)^nP_n(\cos\alpha)$. השורות עד $k=4$ משלימות את העמודות עד $n=4$.</div>
     </div>
   </main>
@@ -114,7 +120,9 @@
   בהתחלה $\mathbf{r}'$ על ציר $z$, ואז $\alpha$ היא הזווית הקוטבית של $P$. אפשר לגרור את $\mathbf{r}'$ לכל כיוון: הטור תלוי רק ב־$r$, ב־$r'$ ובזווית $\alpha$ ביניהם,
   ולכן כל התמונה של הקווים מסתובבת יחד עם $\mathbf{r}'$, והפיתוח הוא תמיד סביב הכיוון שלו. כל איבר בטור הוא פוטנציאל של מטען או של מולטיפול שיושב בראשית:
   $n=0$ מטען נקודתי בראשית ($1/r$), $n=1$ דיפול ($\cos\alpha/r^2$), $n=2$ קוודרופול, וכן הלאה.
-  עם $N=0$ הקווים האדומים הם מעגלים סביב הראשית; כל איבר נוסף מזיז אותם לעבר המעגלים המדויקים סביב המטען.</p>
+  עם $N=0$ הקווים האדומים הם מעגלים סביב הראשית; כל איבר נוסף מזיז אותם לעבר המעגלים המדויקים סביב המטען.
+  הכפתור "רק האיבר $n=N$" מראה איבר אחד לבדו, $\frac{r'^N}{r^{N+1}}P_N(\cos\alpha)$: לפוטנציאל של מולטיפול יש $N+1$ אונות לאורך חצי מעגל מ־$\mathbf{r}'$ ועד $-\mathbf{r}'$, בסימנים מתחלפים,
+  כי ל־$P_N$ יש $N$ אפסים בין $\alpha=0$ ל־$\alpha=\pi$.</p>
   <p><b>היכן הטור מתכנס.</b> האיברים קטנים כמו $(r'/r)^n$ (כי $|P_n|\le1$), ולכן הטור מתכנס כש־$r\gt r'$, ומהר יותר ככל ש־$r'/r$ קטן.
   בתוך המעגל $r=r'$ האיברים גדלים, והקווים האדומים משתגעים ככל שמוסיפים איברים. בתוך המעגל צריך את הפיתוח ההפוך, $\frac{1}{r'}\sum_n (r/r')^n P_n(\cos\alpha)$.</p>
   <p><b>מ־$\epsilon$ ללז'נדר.</b> כל איבר $\epsilon^k=(r'/r)^k\left(r'/r-2\cos\alpha\right)^k$ תורם לכמה חזקות של $r'/r$, מ־$k$ עד $2k$.
@@ -137,7 +145,7 @@
   const PI = Math.PI;
   const $ = id => document.getElementById(id);
   // P is at distance r from the origin, at angle α from r′ (which is on the z axis); side = which side of the axis P is drawn on
-  const S = { rp: 1, tp: 0, r: 1.8, a: 40 * PI / 180, side: 1, px: 0, pz: 0, N: 2, view: 2.6, n: 8, gmode: 'sum' };
+  const S = { rp: 1, tp: 0, r: 1.8, a: 40 * PI / 180, side: 1, px: 0, pz: 0, N: 2, view: 2.6, n: 8, gmode: 'sum', smode: 'sum' };   // smode 'one': only the term n = N
   // r′ points at angle tp from the z axis (toward +x); P is kept as a point (px, pz) of the plane, and r, α (from r′) and
   // the side of r′ it is on follow from it. Moving r′ leaves P where it is.
   const fromP = () => {
@@ -163,13 +171,15 @@
   const exact = (r, x, rp) => 1 / Math.sqrt(r * r + rp * rp - 2 * r * rp * x);
   // the terms (r′/r)^n P_n(x) / r, n = 0..n
   const terms = (r, x, rp, n) => { const t = rp / r; return legendre(n, x).map((p, k) => t ** k * p / r); };
-  // partial sum to n = N at a point (x, z) of the plane (r′ on the z axis): used for the contour map
-  function partial(xx, zz, rp, N, tp = 0) {
+  // partial sum to n = N at a point (x, z) of the plane (r′ at angle tp from the z axis): used for the contour map;
+  // with only, the term n = N alone, (r′^N / r^(N+1)) P_N(cos α)
+  function partial(xx, zz, rp, N, tp = 0, only = false) {
     const r = Math.hypot(xx, zz); if (r < 1e-9) return NaN;
     const x = (xx * Math.sin(tp) + zz * Math.cos(tp)) / r, t = rp / r;   // x = cos α, α measured from r′
     let p0 = 1, p1 = x, sum = 1, tn = 1;
     if (N >= 1) { tn = t; sum += tn * p1; }
     for (let k = 1; k < N; k++) { const p2 = ((2 * k + 1) * x * p1 - k * p0) / (k + 1); p0 = p1; p1 = p2; tn *= t; sum += tn * p2; }
+    if (only) return (N === 0 ? 1 : tn * p1) / r;
     return sum / r;
   }
 
@@ -193,32 +203,34 @@
   const map = $('map'), graph = $('graph');
   let geo = null;
 
-  // contours of the partial sum, levels V_k = k V0 (k = 1..n), marching squares on a grid over the view
+  // contours of the partial sum, levels V_k = k V0 (k = 1..n), marching squares on a grid over the view.
+  // A single term (smode 'one') also takes negative values: levels k V0 with k = −n..−1 too. Returns [positive, negative].
   const contourCache = {};
   function contours(w, h, sc, V0, n) {
-    const key = [w, h, sc.toFixed(3), V0.toFixed(5), n, S.rp, S.tp, S.N].join();
+    const key = [w, h, sc.toFixed(3), V0.toFixed(5), n, S.rp, S.tp, S.N, S.smode].join();
     if (contourCache[key]) return contourCache[key];
     if (Object.keys(contourCache).length > 60) for (const k in contourCache) delete contourCache[k];   // drags make many keys
     const cell = 2.5, I = Math.ceil(w / cell), J = Math.ceil(h / cell);
     const X0 = -w / 2 / sc, Z0 = h / 2 / sc, d = cell / sc;
     const G = new Float64Array((I + 1) * (J + 1));
-    for (let i = 0; i <= I; i++) for (let j = 0; j <= J; j++) G[i * (J + 1) + j] = partial(X0 + i * d, Z0 - j * d, S.rp, S.N, S.tp);
-    const out = [];
+    for (let i = 0; i <= I; i++) for (let j = 0; j <= J; j++) G[i * (J + 1) + j] = partial(X0 + i * d, Z0 - j * d, S.rp, S.N, S.tp, S.smode === 'one');
+    const out = [], neg = [], kmin = S.smode === 'one' ? -n : 1;
     for (let i = 0; i < I; i++) for (let j = 0; j < J; j++) {
       const A0 = G[i * (J + 1) + j], B0 = G[(i + 1) * (J + 1) + j], C0 = G[(i + 1) * (J + 1) + j + 1], D0 = G[i * (J + 1) + j + 1];
       if (!(isFinite(A0) && isFinite(B0) && isFinite(C0) && isFinite(D0))) continue;
       const lo = Math.min(A0, B0, C0, D0), hi = Math.max(A0, B0, C0, D0);
-      const k0 = Math.max(1, Math.ceil(lo / V0)), k1 = Math.min(n, Math.floor(hi / V0));
+      const k0 = Math.max(kmin, Math.ceil(lo / V0)), k1 = Math.min(n, Math.floor(hi / V0));
       for (let k = k0; k <= k1; k++) {
-        const L = k * V0, a = A0 - L, b = B0 - L, c = C0 - L, e = D0 - L, pts = [], x0 = i * cell, y0 = j * cell;
+        if (k === 0) continue;
+        const L = k * V0, o = k > 0 ? out : neg, a = A0 - L, b = B0 - L, c = C0 - L, e = D0 - L, pts = [], x0 = i * cell, y0 = j * cell;
         if ((a > 0) !== (b > 0)) pts.push(x0 + cell * a / (a - b), y0);
         if ((b > 0) !== (c > 0)) pts.push(x0 + cell, y0 + cell * b / (b - c));
         if ((c > 0) !== (e > 0)) pts.push(x0 + cell * e / (e - c), y0 + cell);
         if ((e > 0) !== (a > 0)) pts.push(x0, y0 + cell * a / (a - e));
-        for (let q = 0; q + 3 < pts.length; q += 4) out.push(pts[q], pts[q + 1], pts[q + 2], pts[q + 3]);
+        for (let q = 0; q + 3 < pts.length; q += 4) o.push(pts[q], pts[q + 1], pts[q + 2], pts[q + 3]);
       }
     }
-    return (contourCache[key] = out);
+    return (contourCache[key] = [out, neg]);
   }
 
   function drawMap() {
@@ -254,10 +266,15 @@
     const showEx = $('showEx').checked, showSum = $('showSum').checked;
     ctx.strokeStyle = c.curve; ctx.lineWidth = 1.5;
     if (showEx) for (let k = 1; k <= S.n; k++) { const R = 1 / (k * V0); ctx.beginPath(); ctx.arc(X(qx), Y(qz), R * sc, 0, 2 * PI); ctx.stroke(); }
-    const seg = showSum ? contours(w, h, sc, V0, S.n) : [];
-    ctx.strokeStyle = c.accent; ctx.lineWidth = 1.8; ctx.beginPath();
-    for (let q = 0; q < seg.length; q += 4) { ctx.moveTo(seg[q], seg[q + 1]); ctx.lineTo(seg[q + 2], seg[q + 3]); }
-    ctx.stroke();
+    // a single term falls off as r^-(N+1): its own levels, the outermost one at 0.95 of the view along r′ (where P_N = 1)
+    const V1 = S.smode === 'one' ? S.rp ** S.N / (0.95 * S.view) ** (S.N + 1) : V0;
+    const [seg, segNeg] = showSum ? contours(w, h, sc, V1, S.n) : [[], []];
+    [[seg, 1], [segNeg, 0.4]].forEach(([sg, al]) => {
+      ctx.strokeStyle = c.accent; ctx.globalAlpha = al; ctx.lineWidth = 1.8; ctx.beginPath();
+      for (let q = 0; q < sg.length; q += 4) { ctx.moveTo(sg[q], sg[q + 1]); ctx.lineTo(sg[q + 2], sg[q + 3]); }
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
 
     // the vectors: r′ (green), r (ink), r − r′ (muted), and the angle α
     const px = X(S.px), pz = Y(S.pz), sx = X(qx), sz = Y(qz);
@@ -284,11 +301,11 @@
     // the legend of the map
     // keep the legend off P, the source and the curves (pick the emptiest corner)
     const avoid = [[px, pz], [px, pz - 14], [sx, sz]];
-    for (let q = 0; q < seg.length; q += 16) avoid.push([seg[q], seg[q + 1]]);
+    for (const sg of [seg, segNeg]) for (let q = 0; q < sg.length; q += 16) avoid.push([sg[q], sg[q + 1]]);
     if (showEx) for (let k = 1; k <= S.n; k++) { const R = sc / (k * V0); for (let i = 0; i < 48; i++) avoid.push([X(qx) + R * Math.cos(i * PI / 24), Y(qz) + R * Math.sin(i * PI / 24)]); }
     const items = [];
     if (showEx) items.push({ color: c.curve, math: '1/|r - r′|' });
-    if (showSum) items.push({ color: c.accent, text: 'סכום האיברים עד N' });
+    if (showSum) items.push({ color: c.accent, text: S.smode === 'one' ? 'רק האיבר מסדר N' : 'סכום האיברים עד N' });
     if (items.length) Sim.legend(ctx, { l: 0, r: w, t: 0, b: h }, items, { avoid });
   }
 
@@ -304,15 +321,22 @@
     ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
     ctx.strokeStyle = c.muted; ctx.lineWidth = 1; Sim.poly(ctx, [[bx.l, A.Y(0) + .5], [bx.r, A.Y(0) + .5]]);
     // the terms as bars
-    const bw = Math.max(3, 0.55 * (A.X(1) - A.X(0)));
-    T.forEach((v, n) => { ctx.fillStyle = c.curve3; ctx.globalAlpha = n <= S.N ? 0.55 : 0.15; const y0 = A.Y(0), y1 = A.Y(v); ctx.fillRect(A.X(n) - bw / 2, Math.min(y0, y1), bw, Math.abs(y1 - y0)); });
+    const bw = Math.max(3, 0.55 * (A.X(1) - A.X(0))), one = S.smode === 'one';
+    T.forEach((v, n) => { ctx.fillStyle = c.curve3; ctx.globalAlpha = (one ? n === S.N : n <= S.N) ? 0.55 : 0.15; const y0 = A.Y(0), y1 = A.Y(v); ctx.fillRect(A.X(n) - bw / 2, Math.min(y0, y1), bw, Math.abs(y1 - y0)); });
     ctx.globalAlpha = 1;
     // exact value and partial sums
     ctx.strokeStyle = c.curve; ctx.lineWidth = 2.4; Sim.poly(ctx, [[bx.l, A.Y(E)], [bx.r, A.Y(E)]]);
     const pts = sums.map((s, n) => [A.X(n), A.Y(s)]);
     ctx.strokeStyle = c.accent; ctx.lineWidth = 1; ctx.globalAlpha = 0.35; Sim.poly(ctx, pts);
-    ctx.globalAlpha = 1; ctx.lineWidth = 2.4; Sim.poly(ctx, pts.slice(0, S.N + 1));
-    pts.forEach(([px, py], n) => { ctx.fillStyle = c.accent; ctx.globalAlpha = n <= S.N ? 1 : 0.35; ctx.beginPath(); ctx.arc(px, py, n === S.N ? 6 : 3.5, 0, 2 * PI); ctx.fill(); });
+    ctx.globalAlpha = 1; ctx.lineWidth = 2.4; if (!one) Sim.poly(ctx, pts.slice(0, S.N + 1));
+    pts.forEach(([px, py], n) => { ctx.fillStyle = c.accent; ctx.globalAlpha = !one && n <= S.N ? 1 : 0.35; ctx.beginPath(); ctx.arc(px, py, !one && n === S.N ? 6 : 3.5, 0, 2 * PI); ctx.fill(); });
+    // the term n = N alone: its bar framed, its value printed at the bar's end
+    if (one) {
+      const v = T[S.N], y0 = A.Y(0), y1 = A.Y(v), xN = A.X(S.N);
+      ctx.globalAlpha = 1; ctx.strokeStyle = c.curve3; ctx.lineWidth = 2; ctx.strokeRect(xN - bw / 2, Math.min(y0, y1), bw, Math.abs(y1 - y0));
+      ctx.fillStyle = c.curve3; ctx.font = '15px ' + c.mono; ctx.textAlign = xN > (bx.l + bx.r) / 2 ? 'right' : 'left'; ctx.textBaseline = v >= 0 ? 'bottom' : 'top';
+      ctx.fillText(Sim.fmt(v, 3), xN + (ctx.textAlign === 'left' ? -bw / 2 : bw / 2), y1 + (v >= 0 ? -4 : 4));
+    }
     ctx.globalAlpha = 1;
     ctx.restore();
     Sim.legend(ctx, bx, [{ color: c.curve, math: '1/|r - r′|' }, { color: c.accent, text: 'סכום חלקי' }, { color: c.curve3, kind: 'area', text: 'איבר' }],
@@ -340,11 +364,12 @@
     html += '</tr><tr class="val"><td class="row" dir="rtl">ב־<i>P</i></td>' + Array.from({ length: NCOL + 1 }, (_, n) => '<td data-v="' + n + '"></td>').join('') + '</tr>';
     $('eps').innerHTML = html; tableBuilt = true; markTable();
   }
+  const inN = n => S.smode === 'one' ? n === S.N : n <= S.N;   // the columns shown: up to N, or N alone
   function markTable() {
     if (!tableBuilt) return;
     const x = Math.cos(S.a), t = S.rp / S.r, P = legendre(NCOL, x);
-    $('eps').querySelectorAll('td[data-k]').forEach(td => td.classList.toggle('on', +td.dataset.n <= S.N && !!cell(+td.dataset.k, +td.dataset.n)));
-    $('eps').querySelectorAll('tr.sum td[data-n]').forEach(td => td.classList.toggle('on', +td.dataset.n <= S.N));
+    $('eps').querySelectorAll('td[data-k]').forEach(td => td.classList.toggle('on', inN(+td.dataset.n) && !!cell(+td.dataset.k, +td.dataset.n)));
+    $('eps').querySelectorAll('tr.sum td[data-n]').forEach(td => td.classList.toggle('on', inN(+td.dataset.n)));
     // the value of each column at P: (r′/r)^n P_n(cos α), the term of the series before the factor 1/r
     $('eps').querySelectorAll('td[data-v]').forEach(td => { const n = +td.dataset.v; td.textContent = Sim.fmt(t ** n * P[n], 3); });
   }
@@ -354,6 +379,7 @@
     $('rpVal').textContent = S.rp.toFixed(2); $('rVal').textContent = S.r.toFixed(2); $('aVal').textContent = Math.round(S.a * 180 / PI) + '°'; $('tpVal').textContent = Math.round(S.tp * 180 / PI) + '°';
     $('NVal').textContent = S.N; $('viewVal').textContent = '±' + (Math.round(S.view * 10) / 10); $('nVal').textContent = S.n;
     $('rT').textContent = Sim.fmt(t, 4); $('rEx').textContent = Sim.fmt(E, 5); $('rS').textContent = Sim.fmt(sum, 5);
+    $('rOne').textContent = Sim.fmt(T[S.N], 5); $('rFrac').textContent = Sim.fmt(T[S.N] / E, 4);
     const err = Math.abs(sum - E) / E; $('rErr').textContent = err < 1e-15 ? '< 10⁻¹⁵' : Sim.fmt(err, 3);
     const bd = $('badge');
     if (t < 1) { bd.className = 'badge ok'; Sim.math(bd, "הטור מתכנס: $r\\gt r'$"); }
@@ -373,6 +399,9 @@
   $('nLines').addEventListener('input', e => { S.n = +e.target.value; redraw(); });
   ['showEx', 'showSum'].forEach(id => $(id).addEventListener('change', () => {
     $('nCtl').hidden = !$('showEx').checked && !$('showSum').checked; redraw();
+  }));
+  document.querySelectorAll('input[name=smode]').forEach(r => r.addEventListener('change', () => {
+    S.smode = r.value; document.querySelectorAll('.m-sum, .m-one').forEach(el => { el.hidden = el.classList.contains('m-sum') === (S.smode === 'one'); }); redraw();
   }));
   document.querySelectorAll('input[name=gmode]').forEach(r => r.addEventListener('change', () => {
     S.gmode = r.value; const eps = S.gmode === 'eps';

@@ -166,11 +166,12 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
    extra: hydrogen-like Z and Dirac's exact energies; a "3D atom" button on the graph (Guy) shows the chosen state's
    surface holding 90% of |ψ|², shaded, turned only by dragging (no auto-rotation, Guy), a quarter cut away with the cut faces painted by density (inner shells,
    nodes); colour = share of spin up (red) / down (green) from the Clebsch–Gordan parts; an m_j / m_ℓ slider in the sidebar.
-   Guy did not like a point cloud ("not clear enough"); the surfaces are curves in (s, z) turned about z (|Y_ℓm|² has no φ)). To do:
-   hyperfine + example 5 positronium (4×4 matrix of S_p·S_e, triplet/singlet; extra: Breit–Rabi in a field B),
-   example 6 two fermions in an oscillator (|Ψ±(x1,x2)|², exchange hole, 3+1 splitting), example 7 WKB states and
-   quantization conditions (WKB vs exact ψ and E, three wall cases), example 8 tunneling through the parabolic barrier
-   (e^{−2γ} vs exact transmission). Waiting for Guy's comments on fine-structure.
+   Guy did not like a point cloud ("not clear enough"); the surfaces are curves in (s, z) turned about z (|Y_ℓm|² has no φ)).
+   Also built (2026-12-07, Guy: "add the rest"; waiting for his comments): hyperfine (example 5: levels + the 4×4 matrix
+   in the bases |m_p m_e⟩, |s m⟩, good states; hydrogen/positronium; extra: Breit–Rabi field), two-fermions (example 6:
+   |Ψ(x1,x2)|² or its sign with a draggable point and its swap; the 3+1 level diagram with A), wkb-states (example 7 +
+   the three conditions: oscillator, x⁴, |x|, bouncing ball, tilted box; exact by Numerov + node counting),
+   tunneling (example 8: e^{−2γ} vs exact RK4 transmission, the wave through the barrier; extra: Kemble 1/(1+e^{2γ})).
 3. Stat mech lecture 3 (Guy asked for all five at once, 2026-12-06; waiting for his comments):
    heat-work (particle in a box: δQ = Σ E dp, δW = −Σ p dE along the path; extra), second-law (D(p‖p_eq) under a
    Metropolis master equation + an ensemble of copies; extra), ising-entropy (example 1; exact chain sampling, the entropy

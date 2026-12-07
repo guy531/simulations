@@ -97,6 +97,26 @@ window.CATALOG = {
               title: 'Fine structure of hydrogen',
               desc: 'The level n in three steps: Bohr, the relativistic correction, spin–orbit and Darwin. The energy depends on j only; first order against Dirac’s exact energies for hydrogen-like ions.',
             },
+            {
+              file: 'lecture-03/hyperfine.html',
+              title: 'Hyperfine splitting and positronium',
+              desc: 'Example 5: the four spin states of the ground state split into a triplet and a singlet; the 4×4 matrix in the product basis and in the total-spin basis. Hydrogen (21 cm) and positronium; extra: a magnetic field (Breit–Rabi).',
+            },
+            {
+              file: 'lecture-03/two-fermions.html',
+              title: 'Two fermions in an oscillator',
+              desc: 'Example 6: the wave function Ψ(x₁, x₂) of two identical spin-½ fermions, symmetric or antisymmetric under exchange; the spin interaction A S₁·S₂ splits the first excited level 3 + 1.',
+            },
+            {
+              file: 'lecture-03/wkb-states.html',
+              title: 'WKB energies and wave functions',
+              desc: 'Example 7 and the three quantization conditions (no walls, one wall, two walls): WKB energies and wave functions against the exact ones, for the oscillator and other potentials.',
+            },
+            {
+              file: 'lecture-03/tunneling.html',
+              title: 'Tunneling through a parabolic barrier',
+              desc: 'Example 8: the WKB transmission e^(−2γ) against the exact transmission of the barrier V₀(1 − x²/a²), with the wave going through.',
+            },
           ],
         },
       ],

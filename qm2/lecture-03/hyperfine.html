@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyperfine splitting and positronium</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .readout td.wide { white-space: normal; text-align: start; font-family: inherit; padding: 1px 0; }
+  .readout td.wide .katex { white-space: nowrap; }
+  /* the levels and the matrix are one above the other: the picture needs height when it is alone in its row */
+  @media (max-width: 1150px), (max-height: 560px) { .stage > .panel:first-child > canvas.plot { height: min(150vw, 760px); } }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">Simulations</a> › <a data-course-link href="../../index.html#qm2">Quantum Mechanics II</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>Lecture 3: The real hydrogen atom and WKB</h1>
+      <select class="picker" data-sim-picker aria-label="Choose a simulation"><option>Hyperfine splitting and positronium</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="Dark mode"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>The atom</h2>
+      <div class="seg" role="radiogroup" aria-label="The atom">
+        <label><input type="radio" name="atom" value="H" checked>Hydrogen</label>
+        <label><input type="radio" name="atom" value="Ps">Positronium</label>
+      </div>
+      <label class="ctl"><div class="row"><span>Magnetic field $B$</span><span class="val" id="BVal"></span></div>
+        <input id="B" type="range" min="0" max="4" step="0.01" value="0"></label>
+      <table class="readout">
+        <tr><td>Splitting $\Delta E$</td><td id="rDE"></td></tr>
+        <tr><td>Photon $\nu$, $\lambda$</td><td id="rNu"></td></tr>
+        <tr><td>Bohr radius</td><td id="rA"></td></tr>
+      </table>
+    </section>
+    <section class="card">
+      <h2>The chosen state</h2>
+      <table class="readout">
+        <tr><td>State</td><td id="rName"></td></tr>
+        <tr><td colspan="2" class="wide" id="rQN"></td></tr>
+        <tr><td>$\langle\hat{\mathbf S}_p\cdot\hat{\mathbf S}_e\rangle/\hbar^2$</td><td id="rSS"></td></tr>
+        <tr><td>$(E-E_1)/\Delta E$</td><td id="rE"></td></tr>
+        <tr><td>$E-E_1$</td><td id="rEv"></td></tr>
+        <tr><td colspan="2" class="wide" id="rPsi"></td></tr>
+      </table>
+    </section>
+    <section class="card">
+      <h2>The matrix, in the basis</h2>
+      <div class="seg" role="radiogroup" aria-label="The basis of the matrix">
+        <label><input type="radio" name="basis" value="prod" checked>$|m_p\,m_e\rangle$</label>
+        <label><input type="radio" name="basis" value="spin">$|s\,m\rangle$</label>
+        <label><input type="radio" name="basis" value="good">good states</label>
+      </div>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap">Top: the four spin states of the ground state $\psi_{100}$, one dot per state, in units of the splitting $\Delta E$. Bottom: the $4\times4$ matrix of the spin energy in the chosen basis
+        (first arrow: the nucleus, second: the electron). Click a level to choose it; ↑/↓ step through the levels.</div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap">The four levels in a magnetic field (the Breit–Rabi diagram, an addition beyond the lecture). Exact: the $4\times4$ matrix is solved for every $B$.</div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>What is in the lecture</h2>
+  <p>The proton has spin $\frac12$ and a magnetic moment $\boldsymbol\mu_p=\frac{g_pe}{2m_p}\hat{\mathbf S}_p$, about a thousand times smaller than the electron's. In the ground state only the field at the proton counts
+  (a contact term), and the first-order energy is
+  $$E_{hf}=C\,\langle\hat{\mathbf S}_p\cdot\hat{\mathbf S}_e\rangle,\qquad C=\frac{\mu_0g_pe^2}{3\pi m_pm_ea^3}.$$
+  The four states $\psi_{100}|{\uparrow\uparrow}\rangle,\ \psi_{100}|{\uparrow\downarrow}\rangle,\ \psi_{100}|{\downarrow\uparrow}\rangle,\ \psi_{100}|{\downarrow\downarrow}\rangle$ have the same energy $E_1$, so this is degenerate perturbation theory:
+  we need the states in which the $4\times4$ matrix is diagonal. In the product basis
+  $$\hat{\mathbf S}_p\cdot\hat{\mathbf S}_e=\hat S_{pz}\hat S_{ez}+\tfrac12\left(\hat S_{p+}\hat S_{e-}+\hat S_{p-}\hat S_{e+}\right)=\frac{\hbar^2}{4}\begin{pmatrix}1&0&0&0\\0&-1&2&0\\0&2&-1&0\\0&0&0&1\end{pmatrix},$$
+  which is not diagonal: $|{\uparrow\downarrow}\rangle$ and $|{\downarrow\uparrow}\rangle$ are mixed. Without a calculation, $\hat{\mathbf S}_p\cdot\hat{\mathbf S}_e=\frac12\left[\hat S^2-\hat S_p^2-\hat S_e^2\right]$ is diagonal in the basis of the total spin
+  $\hat{\mathbf S}=\hat{\mathbf S}_p+\hat{\mathbf S}_e$, with $\langle\hat{\mathbf S}_p\cdot\hat{\mathbf S}_e\rangle=\frac{\hbar^2}{2}\left[s(s+1)-\frac32\right]$: $+\frac14\hbar^2$ for the triplet $s=1$ and $-\frac34\hbar^2$ for the singlet $s=0$.
+  The degeneracy is lifted partially, $4\to3+1$, and
+  $$\Delta E=E_{\text{triplet}}-E_{\text{singlet}}=C\hbar^2=\frac{4g_p\hbar^4}{3m_pm_e^2c^2a^4}=5.88\times10^{-6}\,\mathrm{eV},$$
+  the 21 cm line ($1420\,\mathrm{MHz}$).</p>
+  <p><b>Example 5, positronium.</b> The nucleus is a positron: the reduced mass is $\mu=m_e/2$, so the Bohr radius doubles and
+  $\psi_{100}=\frac{1}{\sqrt\pi}\left(\frac{1}{2a_0}\right)^{3/2}e^{-r/2a_0}$, with $|\psi_{100}(0)|^2=1/8\pi a_0^3$. The interaction $\hat H_{\text{int}}=-\frac{8\pi}{3}\boldsymbol\mu_e\cdot\boldsymbol\mu_p\,\delta(\mathbf r)$ with $g_e=-2$, $g_p=+2$ gives
+  $$\Delta E=\frac{\hbar^2e^2}{3m^2c^2a_0^3}=\frac13\alpha^4mc^2=4.83\times10^{-4}\,\mathrm{eV},$$
+  about 80 times the hydrogen splitting: the positron's moment is as large as the electron's.</p>
+
+  <h2>What the simulation shows</h2>
+  <p>The picture repeats the lecture's figures: four states at $E_1$, then the triplet at $+\frac14\Delta E$ and the singlet at $-\frac34\Delta E$. Under it, the matrix of the spin energy, in units of $\Delta E$, in the basis you choose:
+  in the product basis $|m_p\,m_e\rangle$ the middle $2\times2$ block is not diagonal (the lecture's direct calculation); in the basis $|s\,m\rangle$ it is diagonal from the start (the lecture's second way).
+  The chosen state's readouts give $\langle\hat{\mathbf S}_p\cdot\hat{\mathbf S}_e\rangle$ and the state written in the product basis.</p>
+  <p><b>Beyond the lecture: a magnetic field.</b> A field $B$ along $z$ adds $-\boldsymbol\mu_e\cdot\mathbf B-\boldsymbol\mu_p\cdot\mathbf B$, which is diagonal in the product basis but not in $|s\,m\rangle$.
+  Now neither basis is good: only $m=m_p+m_e$ is still a good quantum number, $s$ is not. The states $|1,\pm1\rangle$ stay as they are, and $|1,0\rangle$ and $|0,0\rangle$ mix:
+  $$E_{m=0}=-\frac{\Delta E}{4}\pm\sqrt{\left(\frac{\Delta E}{2}\right)^2+\left(\mu_B B+\frac{g_p}{2}\mu_N B\right)^2}\quad\text{(hydrogen)}.$$
+  In a strong field the good states become the product states again: the field wins over the coupling of the spins. In positronium the two moments are equal and opposite, so the states $|{\uparrow\uparrow}\rangle$ and $|{\downarrow\downarrow}\rangle$ do not feel the field at all.
+  (Measured, the positronium splitting is $8.4\times10^{-4}\,\mathrm{eV}$: the electron and the positron can also annihilate for a moment into a photon, which raises the triplet. This is not in the lecture's interaction.)</p>
+  <p><b>Checks.</b> The matrix in the basis $|s\,m\rangle$ is diag$(\frac14,\frac14,\frac14,-\frac34)$ at $B=0$ to $10^{-16}$; the eigenvalues of the $4\times4$ matrix agree with the closed form above for every $B$;
+  hydrogen's $\Delta E$ gives $\nu=1421\,\mathrm{MHz}$ and $\lambda=21.1\,\mathrm{cm}$; positronium's gives $\nu=117\,\mathrm{GHz}$.</p>
+
+  <h2>Try it yourself</h2>
+  <ol>
+    <li>Choose the product basis. Which matrix elements make $|{\uparrow\downarrow}\rangle$ and $|{\downarrow\uparrow}\rangle$ bad states? Now choose $|s\,m\rangle$: where did they go?</li>
+    <li>Why do the three triplet states keep the same energy? What would have to be in the Hamiltonian to split them?</li>
+    <li>Switch to positronium. By how much does the splitting grow, and which two factors in $\Delta E$ cause it?</li>
+    <li>Turn on the field. Which states stay good, and in which basis is the matrix nearly diagonal when $B$ is large? Why are two lines flat for positronium?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const ALPHA = 1 / 137.035999, MC2 = 510998.95, H_EV = 4.135667696e-15, HC = 1239.84198;   // eV, eV·s, eV·nm
+  const MU_B = 5.7883818060e-5, MU_N = 3.15245125844e-8, GP = 5.5857, ME_MP = 1 / 1836.15267;   // eV/T
+  // the splittings: hydrogen 4g_p/3 (m_e/m_p) α⁴mc², positronium α⁴mc²/3
+  const ATOM = {
+    H: { dE: 4 * GP / 3 * ME_MP * ALPHA ** 4 * MC2, nuc: 'p', mu: [MU_B, GP / 2 * MU_N] },
+    Ps: { dE: ALPHA ** 4 * MC2 / 3, nuc: 'p', mu: [MU_B, MU_B] },
+  };
+  // the field where the Zeeman energy equals the coupling: |a − b| = ΔE/2 (the slider is B in these units, 0…4)
+  for (const k in ATOM) ATOM[k].Bc = ATOM[k].dE / (2 * (ATOM[k].mu[0] + ATOM[k].mu[1]));
+  const S = { atom: 'H', t: 0, sel: 1, basis: 'prod' };
+
+  /* ---------- the spin Hamiltonian / ΔE in the product basis |m_p m_e⟩: ↑↑, ↑↓, ↓↑, ↓↓ (first: the nucleus) ---------- */
+  const SS = [[1, 0, 0, 0], [0, -1, 2, 0], [0, 2, -1, 0], [0, 0, 0, 1]].map(r => r.map(v => v / 4));   // Ŝp·Ŝe / ħ²
+  // Zeeman: electron a σ_e, nucleus b σ_p (in ΔE); −μ_e·B = +μ_B B σ_e, −μ_p·B = −(g_p/2) μ_N B σ_p (both atoms)
+  function ab(atom, t) { const A = ATOM[atom], B = t * A.Bc; return [A.mu[0] * B / A.dE, -A.mu[1] * B / A.dE]; }
+  function Hprod(atom, t) {
+    const [a, b] = ab(atom, t), sp = [1, 1, -1, -1], se = [1, -1, 1, -1];
+    return SS.map((r, i) => r.map((v, j) => v + (i === j ? a * se[i] + b * sp[i] : 0)));
+  }
+  // the four good states, in the order |1,1⟩, |1,0⟩, |1,−1⟩, |0,0⟩ (their names at B = 0): energies and vectors
+  function states(atom, t) {
+    const [a, b] = ab(atom, t), d = a - b, R = Math.sqrt(0.25 + d * d);
+    const nrm = v => { const L = Math.hypot(...v); return v.map(x => x / L); };
+    return [
+      { E: 0.25 + a + b, v: [1, 0, 0, 0], m: 1 },
+      { E: -0.25 + R, v: nrm([0, 0.5, d + R, 0]), m: 0 },
+      { E: 0.25 - a - b, v: [0, 0, 0, 1], m: -1 },
+      { E: -0.25 - R, v: nrm([0, 0.5, d - R, 0]), m: 0 },
+    ];
+  }
+  const r2 = Math.SQRT1_2;
+  const SPIN = [[1, 0, 0, 0], [0, r2, r2, 0], [0, 0, 0, 1], [0, r2, -r2, 0]];   // |1,1⟩, |1,0⟩, |1,−1⟩, |0,0⟩ in the product basis
+  const quad = (M, u, v) => { let s = 0; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) s += u[i] * M[i][j] * v[j]; return s; };
+  function matrix(atom, t, basis) {
+    const H = Hprod(atom, t);
+    if (basis === 'prod') return H;
+    const U = basis === 'spin' ? SPIN : states(atom, t).map(s => s.v);
+    return U.map(u => U.map(v => quad(H, u, v)));
+  }
+  const NAMES = ['|1,1⟩', '|1,0⟩', '|1,−1⟩', '|0,0⟩'], PROD = ['|↑↑⟩', '|↑↓⟩', '|↓↑⟩', '|↓↓⟩'];
+  const TEXN = ['|1,1\\rangle', '|1,0\\rangle', '|1,-1\\rangle', '|0,0\\rangle'];
+  const TEXP = ['|{\\uparrow\\uparrow}\\rangle', '|{\\uparrow\\downarrow}\\rangle', '|{\\downarrow\\uparrow}\\rangle', '|{\\downarrow\\downarrow}\\rangle'];
+  // a number as a fraction when it is a multiple of 1/4 (the lecture's values), else a decimal
+  const val = v => {
+    if (Math.abs(v) < 5e-13) return '0';
+    const q = v * 4, k = Math.round(q);
+    if (Math.abs(q - k) < 1e-9) { const g = k % 4 === 0 ? 4 : k % 2 === 0 ? 2 : 1; return (k < 0 ? '−' : '') + Math.abs(k / g) + (4 / g === 1 ? '' : '/' + 4 / g); }
+    return Sim.fmt(v, 3).replace('-', '−');
+  };
+  const YMIN = -2.45, YMAX = 2.4;   // fixed: the levels for every B on the slider fit
+
+  /* ---------- the picture: the levels, then the matrix ---------- */
+  const pic = $('pic'), graph = $('graph');
+  let hits = [];
+  function drawPic() {
+    const g = Sim.fit(pic); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), narrow = w < 520, sel = S.sel;
+    const split = Math.round(h * 0.56), st = states(S.atom, S.t);
+    const axisW = narrow ? 56 : 70, pad = 10, G = narrow ? 14 : 26;
+    const avail = w - axisW - pad - 2 * G, colW = [avail * 0.2, avail * 0.26, avail * 0.54];
+    const colX = [axisW, axisW + colW[0] + G, axisW + colW[0] + colW[1] + 2 * G];
+    const top = narrow ? 52 : 58, bot = split - 22, Y = v => top + (YMAX - v) / (YMAX - YMIN) * (bot - top);
+    const fsz = narrow ? 13 : 16;
+    // column titles
+    ctx.fillStyle = c.ink; ctx.font = '500 ' + (narrow ? 13 : 15) + 'px ' + c.font; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    (narrow ? ['no spin', '+ hyperfine', '+ field'] : ['no spin term', '+ hyperfine', S.t > 0 ? '+ field' : '+ field (B = 0)']).forEach((s, k) => ctx.fillText(s, colX[k] + colW[k] / 2, 8));
+    ctx.fillStyle = c.muted; ctx.font = (narrow ? 11 : 13) + 'px ' + c.font;
+    ctx.fillText(S.atom === 'H' ? 'hydrogen 1s' : 'positronium 1s', colX[0] + colW[0] / 2, narrow ? 25 : 27);
+    // the energy axis
+    const ax = axisW - 14;
+    ctx.strokeStyle = c.muted; ctx.fillStyle = c.muted; ctx.lineWidth = 1; ctx.font = (narrow ? 12 : 14) + 'px ' + c.mono; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.beginPath(); ctx.moveTo(ax + .5, Y(YMAX)); ctx.lineTo(ax + .5, Y(YMIN)); ctx.stroke();
+    Sim.ticks(YMIN, YMAX, 5).forEach(v => { const y = Math.round(Y(v)) + .5; ctx.beginPath(); ctx.moveTo(ax - 4, y); ctx.lineTo(ax, y); ctx.stroke(); ctx.fillText(Sim.fmt(v).replace('-', '−'), ax - 6, y); });
+    ctx.save(); ctx.fillStyle = c.ink; ctx.translate(12, (top + bot) / 2); ctx.rotate(-Math.PI / 2);
+    Sim.rich(ctx, '(E − E_{1}) / ΔE', 0, 0, { size: narrow ? 16 : 19, align: 'center', baseline: 'middle' }); ctx.restore();
+
+    const dots = (x0, x1, y, n, col) => { ctx.fillStyle = col; for (let k = 0; k < n; k++) { ctx.beginPath(); ctx.arc((x0 + x1) / 2 + (k - (n - 1) / 2) * 8, y - 6, 2.6, 0, 2 * Math.PI); ctx.fill(); } };
+    const level = (x0, x1, y, on) => { ctx.strokeStyle = on ? c.accent : c.curve; ctx.lineWidth = on ? 3.2 : 2.2; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); };
+    const link = (x0, y0, x1, y1) => { ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.globalAlpha = 1; };
+    hits = [];
+    // column 0: four states at E_1
+    const m0 = colW[0] * 0.12, c0 = [colX[0] + m0, colX[0] + colW[0] - m0];
+    level(c0[0], c0[1], Y(0), false); dots(c0[0], c0[1], Y(0), 4, c.curve);
+    // column 1: triplet and singlet
+    const m1 = colW[1] * 0.1, c1 = [colX[1] + m1, colX[1] + colW[1] - m1];
+    const yT = Y(0.25), yS = Y(-0.75), onT = sel < 3;
+    link(c0[1] + 2, Y(0), c1[0] - 2, yT); link(c0[1] + 2, Y(0), c1[0] - 2, yS);
+    level(c1[0], c1[1], yT, onT); dots(c1[0], c1[1], yT, 3, onT ? c.accent : c.curve);
+    level(c1[0], c1[1], yS, !onT); dots(c1[0], c1[1], yS, 1, !onT ? c.accent : c.curve);
+    // a word in the text font, then a formula: "triplet, s = 1", centred
+    const named = (word, m, x, y, col) => {
+      ctx.font = (fsz - 1) + 'px ' + c.font; const ww = ctx.measureText(word).width;
+      ctx.save(); ctx.fillStyle = 'transparent'; const mw = Sim.rich(ctx, m, -1e4, -1e4, { size: fsz }); ctx.restore();
+      const x0 = x - (ww + mw) / 2; ctx.fillStyle = col; ctx.font = (fsz - 1) + 'px ' + c.font; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(word, x0, y); Sim.rich(ctx, m, x0 + ww, y, { size: fsz });
+    };
+    named('triplet, ', 's = 1', (c1[0] + c1[1]) / 2, yT - 16, onT ? c.accent : c.ink);
+    named('singlet, ', 's = 0', (c1[0] + c1[1]) / 2, yS + 22, !onT ? c.accent : c.ink);
+    hits.push({ x0: c1[0], x1: c1[1], y: yT, i: onT ? sel : 1 }, { x0: c1[0], x1: c1[1], y: yS, i: 3 });
+    // column 2: the four states in the field, side by side
+    const gp = narrow ? 5 : 9, sw = (colW[2] - 3 * gp) / 4;
+    st.forEach((s, i) => {
+      const x0 = colX[2] + i * (sw + gp), x1 = x0 + sw, y = Y(s.E), on = i === sel;
+      link(c1[1] + 2, i < 3 ? yT : yS, x0 - 2, y);
+      level(x0, x1, y, on); dots(x0, x1, y, 1, on ? c.accent : c.curve);
+      ctx.fillStyle = on ? c.accent : c.ink;
+      Sim.rich(ctx, NAMES[i], (x0 + x1) / 2, i === 3 ? y + 8 : y - 16, { size: narrow ? 11 : fsz, align: 'center', baseline: i === 3 ? 'top' : 'alphabetic' });
+      hits.push({ x0, x1, y, i });
+    });
+
+    // the matrix
+    const M = matrix(S.atom, S.t, S.basis), lab = S.basis === 'prod' ? PROD : S.basis === 'spin' ? NAMES : NAMES.map(s => s.replace('⟩', '⟩′'));
+    ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pad, split + .5); ctx.lineTo(w - pad, split + .5); ctx.stroke();
+    ctx.fillStyle = c.ink; ctx.font = '500 ' + (narrow ? 13 : 15) + 'px ' + c.font; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    const t1 = 'The spin energy / ΔE, in the basis ', tw = ctx.measureText(t1).width;
+    const titleY = split + (narrow ? 22 : 26);
+    const bname = S.basis === 'prod' ? '|m_{p} m_{e}⟩' : S.basis === 'spin' ? '|s m⟩' : 'of the good states';
+    const tw2 = S.basis === 'good' ? (ctx.font = '500 ' + (narrow ? 13 : 15) + 'px ' + c.font, ctx.measureText(bname).width) : 60;
+    const tx0 = Math.max(pad, (w - tw - tw2) / 2);
+    ctx.fillText(t1, tx0, titleY);
+    if (S.basis === 'good') ctx.fillText(bname, tx0 + tw, titleY); else Sim.rich(ctx, bname, tx0 + tw, titleY, { size: narrow ? 15 : 17 });
+    const hdr = narrow ? 48 : 64, gtop = titleY + 12, avH = h - gtop - 10 - hdr * 0.5;
+    const cell = Math.max(24, Math.min((w - 2 * pad - hdr) / 4, avH / 4.4)), gx = (w - hdr - 4 * cell) / 2 + hdr, gy = gtop + cell * 0.45;
+    let mx = 0; M.forEach(r => r.forEach(v => { mx = Math.max(mx, Math.abs(v)); }));
+    ctx.font = (narrow ? 12 : 15) + 'px ' + c.math.replace('KaTeX_Math', 'KaTeX_Main'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = c.muted; ctx.font = (narrow ? 12 : 15) + 'px KaTeX_Main, serif';
+      ctx.fillText(lab[i], gx + (i + 0.5) * cell, gy - cell * 0.25);
+      ctx.textAlign = 'right'; ctx.fillText(lab[i], gx - 6, gy + (i + 0.5) * cell); ctx.textAlign = 'center';
+      for (let j = 0; j < 4; j++) {
+        const v = M[i][j], x = gx + j * cell, y = gy + i * cell, off = i !== j && Math.abs(v) > 1e-12;
+        ctx.globalAlpha = 0.08 + 0.4 * Math.abs(v) / (mx || 1); ctx.fillStyle = v >= 0 ? c.curve : c.accent; ctx.fillRect(x, y, cell, cell); ctx.globalAlpha = 1;
+        ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.strokeRect(x + .5, y + .5, cell - 1, cell - 1);
+        if (off) { ctx.strokeStyle = c.accent; ctx.lineWidth = 2.2; ctx.strokeRect(x + 2, y + 2, cell - 4, cell - 4); }
+        ctx.fillStyle = Math.abs(v) < 5e-13 ? c.muted : c.ink; ctx.font = (narrow ? 12 : 15) + 'px ' + c.mono; ctx.fillText(val(v), x + cell / 2, y + cell / 2);
+      }
+    }
+  }
+
+  /* ---------- the graph: the levels against B ---------- */
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), A = ATOM[S.atom], mT = S.atom === 'H', unit = mT ? 1000 : 1, Bmax = 4 * A.Bc * unit;
+    const ax = Sim.axes(ctx, w, h, { xmin: 0, xmax: Bmax, ymin: YMIN, ymax: YMAX, xlabel: mT ? 'B (\\mathrm{mT})' : 'B (\\mathrm{T})', ylabel: '(E − E_{1}) / ΔE' }), bx = ax.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; const xs = ax.X(S.t * A.Bc * unit); ctx.beginPath(); ctx.moveTo(xs, bx.t); ctx.lineTo(xs, bx.b); ctx.stroke();
+    const curves = [0, 1, 2, 3].map(() => []);
+    for (let k = 0; k <= 200; k++) { const t = 4 * k / 200; states(S.atom, t).forEach((s, i) => curves[i].push([ax.X(t * A.Bc * unit), ax.Y(s.E)])); }
+    const order = [0, 1, 2, 3].filter(i => i !== S.sel).concat([S.sel]);
+    order.forEach(i => { ctx.strokeStyle = i === S.sel ? c.accent : c.curve; ctx.lineWidth = i === S.sel ? 3.2 : 2; Sim.poly(ctx, curves[i]); });
+    const now = states(S.atom, S.t);
+    now.forEach((s, i) => { ctx.fillStyle = i === S.sel ? c.accent : c.curve; ctx.beginPath(); ctx.arc(xs, ax.Y(s.E), i === S.sel ? 5 : 4, 0, 2 * Math.PI); ctx.fill(); });
+    // names at the right end, kept apart
+    const ends = curves.map((cv, i) => ({ i, y: cv[cv.length - 1][1] })).sort((p, q) => p.y - q.y);
+    for (let k = 1; k < ends.length; k++) ends[k].y = Math.max(ends[k].y, ends[k - 1].y + 20);
+    for (let k = ends.length - 2; k >= 0; k--) ends[k].y = Math.min(ends[k].y, ends[k + 1].y - 20);
+    ends.forEach(e => { ctx.fillStyle = e.i === S.sel ? c.accent : c.ink; Sim.rich(ctx, NAMES[e.i], bx.r - 6, Math.max(bx.t + 18, Math.min(bx.b - 22 - 20 * (3 - ends.indexOf(e)), e.y - 6)), { size: 16, align: 'right' }); });
+    ctx.restore();
+  }
+
+  /* ---------- readouts ---------- */
+  function readouts() {
+    const A = ATOM[S.atom], st = states(S.atom, S.t), s = st[S.sel], B = S.t * A.Bc;
+    $('BVal').textContent = S.atom === 'H' ? Sim.fmt(B * 1000, 3) + ' mT' : Sim.fmt(B, 3) + ' T';
+    $('rDE').textContent = Sim.fmt(A.dE, 3) + ' eV';
+    const nu = A.dE / H_EV, lam = HC / A.dE * 1e-9;   // Hz, m
+    $('rNu').textContent = (nu > 1e11 ? Sim.fmt(nu / 1e9, 3) + ' GHz' : Sim.fmt(nu / 1e6, 4) + ' MHz') + ', ' + (lam > 0.01 ? Sim.fmt(lam * 100, 3) + ' cm' : Sim.fmt(lam * 1000, 3) + ' mm');
+    Sim.math($('rA'), S.atom === 'H' ? '$a_0$' : '$2a_0$');
+    Sim.math($('rName'), '$' + TEXN[S.sel] + '$' + (S.t > 0 ? ' at $B=0$' : ''));
+    Sim.math($('rQN'), S.t > 0 ? '$m=m_p+m_e=' + String(s.m).replace('-', '-') + '$; $s$ is not a good number in a field'
+      : '$s=' + (S.sel < 3 ? 1 : 0) + ',\\ m=' + s.m + '$, ' + (S.sel < 3 ? 'one of the 3 triplet states' : 'the singlet'));
+    $('rSS').textContent = val(quad(SS, s.v, s.v));
+    $('rE').textContent = val(s.E);
+    $('rEv').textContent = Sim.fmt(s.E * A.dE, 3).replace('-', '−') + ' eV';
+    // the state in the product basis
+    const coef = x => Math.abs(Math.abs(x) - r2) < 1e-9 ? '\\tfrac{1}{\\sqrt2}' : Math.abs(Math.abs(x) - 1) < 1e-12 ? '' : Sim.fmt(Math.abs(x), 3);
+    let tex = '';
+    s.v.forEach((x, i) => { if (Math.abs(x) < 1e-9) return; tex += (x < 0 ? '-' : tex ? '+' : '') + coef(x) + '\\,' + TEXP[i]; });
+    Sim.math($('rPsi'), '$=' + tex + '$');
+    // is the matrix diagonal in the chosen basis?
+    const M = matrix(S.atom, S.t, S.basis); let off = 0;
+    M.forEach((r, i) => r.forEach((v, j) => { if (i !== j) off = Math.max(off, Math.abs(v)); }));
+    const bd = $('badge'), diag = off < 1e-12;
+    bd.className = 'badge' + (diag ? ' ok' : '');
+    bd.textContent = diag ? 'Diagonal: these are good states' : 'Not diagonal: not good states';
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawPic(); drawGraph(); }, [pic, graph]);
+  document.querySelectorAll('input[name=atom]').forEach(r => r.addEventListener('change', () => { if (r.checked) { S.atom = r.value; redraw(); } }));
+  document.querySelectorAll('input[name=basis]').forEach(r => r.addEventListener('change', () => { if (r.checked) { S.basis = r.value; redraw(); } }));
+  $('B').addEventListener('input', e => { S.t = +e.target.value; redraw(); });
+  const choose = i => { S.sel = i; redraw(); };
+  pic.addEventListener('pointerdown', e => {
+    const b = pic.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+    let best = null, bd = 20;
+    hits.forEach(p => { const d = Math.hypot(Math.max(0, p.x0 - x, x - p.x1), p.y - y); if (d < bd) { bd = d; best = p; } });
+    if (best) choose(best.i);
+  });
+  // ↑/↓: the next level up or down in energy
+  Sim.arrowKeys(pic, (dx, dy) => {
+    const k = dy || dx; if (!k) return;
+    const st = states(S.atom, S.t), ord = [0, 1, 2, 3].sort((a, b) => st[a].E - st[b].E || a - b), p = ord.indexOf(S.sel);
+    choose(ord[Math.max(0, Math.min(3, p + k))]);
+  });
+  Sim.onReset(() => choose(1));
+  window.hyper = { states, matrix, Hprod, ATOM, S, SS, quad };
+})();
+</script>
+</body>
+</html>

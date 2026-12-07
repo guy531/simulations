@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WKB energies and wave functions</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .readout td.wide { white-space: normal; text-align: start; font-family: inherit; padding: 1px 0; }
+  .readout td.wide .katex { white-space: nowrap; }
+  .radios { display: flex; flex-direction: column; gap: 1px; margin-bottom: 4px; }
+  .radios .check { margin: 0; }
+  .radios input { width: 15px; height: 15px; }
+  .radios .meta { color: var(--muted); font-size: 13px; }
+  @media (min-width: 1151px) and (min-height: 561px) { .stage { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">Simulations</a> › <a data-course-link href="../../index.html#qm2">Quantum Mechanics II</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>Lecture 3: The real hydrogen atom and WKB</h1>
+      <select class="picker" data-sim-picker aria-label="Choose a simulation"><option>WKB energies and wave functions</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="Dark mode"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>The potential ($\hbar=m=1$)</h2>
+      <div class="radios" role="radiogroup" aria-label="The potential">
+        <label class="check"><input type="radio" name="pot" value="ho" checked><span>Oscillator $\tfrac12x^2$ <span class="meta">no walls</span></span></label>
+        <label class="check"><input type="radio" name="pot" value="quartic"><span>Quartic $x^4$ <span class="meta">no walls</span></span></label>
+        <label class="check"><input type="radio" name="pot" value="vee"><span>V-shaped $|x|$ <span class="meta">no walls</span></span></label>
+        <label class="check"><input type="radio" name="pot" value="bounce"><span>Bouncing ball $x$, $x\gt0$ <span class="meta">one wall</span></span></label>
+        <label class="check"><input type="radio" name="pot" value="slope"><span>Tilted box $3x$, $0\lt x\lt2$ <span class="meta">walls</span></span></label>
+      </div>
+      <label class="ctl"><div class="row"><span>The level $n$</span><span class="val" id="nVal"></span></div>
+        <input id="n" type="range" min="1" max="8" step="1" value="1"></label>
+    </section>
+    <section class="card">
+      <h2>The level $n$</h2>
+      <table class="readout">
+        <tr><td colspan="2" class="wide" id="rCase"></td></tr>
+        <tr><td colspan="2" class="wide" id="rCond"></td></tr>
+        <tr><td>Turning points</td><td id="rX"></td></tr>
+        <tr><td>Exact $E_n$</td><td id="rEx"></td></tr>
+        <tr><td>WKB $E_n$</td><td id="rW"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap">The potential and its levels $n=1$ to $8$, exact (ink) and WKB (red); on the chosen level its wave function, exact and WKB, with the forbidden regions shaded.
+        Click a level to choose it, or use ↑/↓.</div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap">How far the WKB energy is from the exact one, for each level (exact: the Schrödinger equation solved numerically, an addition).</div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>What is in the lecture</h2>
+  <p>With $p(x)=\sqrt{2m\left(E-V(x)\right)}$, the WKB wave function is $\psi\simeq\frac{C_+}{\sqrt{p}}e^{\frac i\hbar\int p\,dx}+\frac{C_-}{\sqrt{p}}e^{-\frac i\hbar\int p\,dx}$: it oscillates where $E\gt V$ (the allowed region)
+  and is exponential where $E\lt V$ (the forbidden region). It holds where the potential changes slowly over a wavelength $\lambda=h/p$, so not at the turning points, where $p=0$.
+  Joining the pieces across the turning points gives the quantization conditions:</p>
+  <ol>
+    <li>two infinite walls at $x_1$, $x_2$: $\displaystyle\int_{x_1}^{x_2}p\,dx=n\pi\hbar$;</li>
+    <li>one infinite wall at $x_1$ and a turning point $x_2$: $\displaystyle\int_{x_1}^{x_2}p\,dx=\left(n-\tfrac14\right)\pi\hbar$;</li>
+    <li>no infinite walls, turning points $x_1$, $x_2$: $\displaystyle\int_{x_1}^{x_2}p\,dx=\left(n-\tfrac12\right)\pi\hbar$,</li>
+  </ol>
+  <p>with $n=1,2,3,\dots$ <b>Example 7:</b> for the oscillator $V=\frac12m\omega^2x^2$ the turning points are $\pm\sqrt{2E/m\omega^2}$, the integral is $\pi E/\omega$, and
+  $$E=\hbar\omega\left(n-\tfrac12\right),\qquad n=1,2,3,\dots,$$
+  which are the exact energies.</p>
+
+  <h2>What the simulation shows</h2>
+  <p>The oscillator is the lecture's example. The other potentials are additions, one or two for each of the three cases: for them WKB is not exact, and the graph shows how far off it is.
+  On the chosen level the picture draws the WKB wave function: in the allowed region $\frac{C}{\sqrt p}\sin\left(\int_{x_1}^x p\,dx'+\frac\pi4\right)$ (without the $\frac\pi4$ after a wall),
+  in a forbidden region $\frac{C}{2\sqrt{|p|}}e^{-\int|p|\,dx'}$. It blows up at the turning points, where $p\to0$ and the approximation fails, and it is very close to the exact wave function everywhere else.
+  In units $\hbar=m=1$ (and $\omega=1$), the energies are numbers.</p>
+  <p>WKB gets better as $n$ grows: more wavelengths fit between the turning points, so the potential changes slowly over a wavelength. The ground state is the worst case.
+  For the oscillator the condition gives the exact energies for every $n$, so its points sit at the bottom of the graph.
+  The tilted box changes case with the energy: the lowest level does not reach the right wall (one wall and a turning point, $n-\frac14$), and the higher levels do (two walls, $n$).</p>
+  <p><b>Checks.</b> The exact energies come from integrating the Schrödinger equation (Numerov) and counting the nodes; for the oscillator they are $n-\frac12$ to $10^{-9}$, and for the bouncing ball they are the zeros of the Airy function
+  ($E_1=2.33811/2^{1/3}=1.85576$). The WKB energies solve the conditions above to $10^{-12}$; for the oscillator they equal $n-\frac12$ to $10^{-10}$.</p>
+
+  <h2>Try it yourself</h2>
+  <ol>
+    <li>For the oscillator, compare the two wave functions on $n=1$ and $n=8$. Where are they different, and why there?</li>
+    <li>Choose the quartic potential. By what factor does the error fall from $n=1$ to $n=8$?</li>
+    <li>For the bouncing ball, why is the condition $n-\frac14$ and not $n-\frac12$? Look at the wave function at the wall.</li>
+    <li>In the tilted box, which levels reach the right wall? Which condition does each use?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const NMAX = 8;
+  // a, b: the ends of the computation (walls when hardL / hardR); x0: where V is lowest; view: the x range drawn
+  const POT = {
+    ho: { V: x => x * x / 2, a: -9, b: 9, x0: 0, view: [-4.6, 4.6] },
+    quartic: { V: x => x ** 4, a: -4.5, b: 4.5, x0: 0, view: [-2.5, 2.5] },
+    vee: { V: x => Math.abs(x), a: -13, b: 13, x0: 0, view: [-6.6, 6.6] },
+    bounce: { V: x => x, a: 0, b: 16, x0: 0, hardL: true, view: [-0.8, 9] },
+    slope: { V: x => 3 * x, a: 0, b: 2, x0: 0, hardL: true, hardR: true, view: [-0.25, 2.25] },
+  };
+  const S = { pot: 'ho', n: 1 };
+
+  /* ---------- exact: Numerov, ψ = 0 at both ends, levels by counting nodes ---------- */
+  const NG = 6000;
+  function shoot(P, E, from) {   // from the left (from = 1) or the right (−1); returns ψ on the grid and the number of sign changes
+    const h = (P.b - P.a) / NG, h2 = h * h / 12, psi = new Float64Array(NG + 1);
+    const k = i => 2 * (E - P.V(P.a + i * h));
+    let nodes = 0;
+    if (from > 0) {
+      psi[0] = 0; psi[1] = 1e-6;
+      for (let i = 1; i < NG; i++) {
+        psi[i + 1] = (2 * psi[i] * (1 - 5 * h2 * k(i)) - psi[i - 1] * (1 + h2 * k(i - 1))) / (1 + h2 * k(i + 1));
+        if (psi[i + 1] * psi[i] < 0) nodes++;
+        if (Math.abs(psi[i + 1]) > 1e150) for (let j = 0; j <= i + 1; j++) psi[j] *= 1e-150;
+      }
+    } else {
+      psi[NG] = 0; psi[NG - 1] = 1e-6;
+      for (let i = NG - 1; i > 0; i--) {
+        psi[i - 1] = (2 * psi[i] * (1 - 5 * h2 * k(i)) - psi[i + 1] * (1 + h2 * k(i + 1))) / (1 + h2 * k(i - 1));
+        if (Math.abs(psi[i - 1]) > 1e150) for (let j = i - 1; j <= NG; j++) psi[j] *= 1e-150;
+      }
+    }
+    return { psi, nodes, h };
+  }
+  // only the number of nodes (no array): the bisection calls this many times
+  function nodes(P, E) {
+    const h = (P.b - P.a) / NG, h2 = h * h / 12;
+    let k0 = 2 * (E - P.V(P.a)), k1 = 2 * (E - P.V(P.a + h)), y0 = 0, y1 = 1e-6, cnt = 0;
+    for (let i = 1; i < NG; i++) {
+      const k2 = 2 * (E - P.V(P.a + (i + 1) * h)), y2 = (2 * y1 * (1 - 5 * h2 * k1) - y0 * (1 + h2 * k0)) / (1 + h2 * k2);
+      if (y2 * y1 < 0) cnt++;
+      y0 = y1; y1 = y2; k0 = k1; k1 = k2;
+      if (Math.abs(y1) > 1e150) { y0 *= 1e-150; y1 *= 1e-150; }
+    }
+    return cnt;
+  }
+  function exactE(P, n, from) {
+    let lo = from == null ? P.V(P.x0) : from, hi = lo + 1;
+    while (nodes(P, hi) < n) hi = lo + (hi - lo) * 2;
+    for (let it = 0; it < 56; it++) { const m = (lo + hi) / 2; if (nodes(P, m) >= n) hi = m; else lo = m; }
+    return (lo + hi) / 2;
+  }
+  // the exact wave function: from the left up to the right turning point, from the right beyond it, joined there
+  function exactPsi(P, E) {
+    const L = shoot(P, E, 1), h = L.h, tp = turning(P, E);
+    if (P.hardR && tp.hardR) return norm(L.psi, h);
+    const R = shoot(P, E, -1), im = Math.round((tp.x2 - P.a) / h), f = L.psi[im] / R.psi[im], psi = new Float64Array(NG + 1);
+    for (let i = 0; i <= NG; i++) psi[i] = i <= im ? L.psi[i] : R.psi[i] * f;
+    return norm(psi, h);
+  }
+  function norm(psi, h) { let s = 0; for (let i = 0; i <= NG; i++) s += psi[i] * psi[i] * h; const c = 1 / Math.sqrt(s); return psi.map(v => v * c); }
+
+  /* ---------- WKB ---------- */
+  // the turning points at energy E, or the walls
+  function turning(P, E) {
+    const root = (lo, hi) => { const s = P.V(lo) - E; for (let it = 0; it < 80; it++) { const m = (lo + hi) / 2; if ((P.V(m) - E) * s > 0) lo = m; else hi = m; } return (lo + hi) / 2; };
+    const hardL = !!P.hardL, hardR = !!P.hardR && P.V(P.b) <= E;
+    return { x1: hardL ? P.a : root(P.a, P.x0), x2: hardR ? P.b : root(P.b, P.x0), hardL, hardR };
+  }
+  // ∫ p dx between the turning points: x = x1 + (x2 − x1)(1 − cos θ)/2 takes away the square roots at the ends
+  const NQ = 2000;
+  function action(P, E, t) {
+    let s = 0; const half = (t.x2 - t.x1) / 2;
+    for (let i = 0; i < NQ; i++) { const th = (i + 0.5) * Math.PI / NQ, x = t.x1 + half * (1 - Math.cos(th)); s += Math.sqrt(Math.max(0, 2 * (E - P.V(x)))) * half * Math.sin(th); }
+    return s * Math.PI / NQ;
+  }
+  // the condition: ∫p dx = (n − 1 + ¼ per turning point + ½ per wall) π, i.e. n − ½, n − ¼ or n
+  const target = (n, t) => (n - 1 + (t.hardL ? 0.5 : 0.25) + (t.hardR ? 0.5 : 0.25)) * Math.PI;
+  function wkbE(P, n) {
+    let lo = P.V(P.x0) + 1e-12, hi = lo + 1;
+    const F = E => { const t = turning(P, E); return action(P, E, t) - target(n, t); };
+    // the energy must stay below the potential at a soft end of the computation (there the turning point would leave it)
+    const Emax = Math.min(P.hardL ? Infinity : P.V(P.a), P.hardR ? Infinity : P.V(P.b)) * 0.9999;
+    while (F(hi) < 0 && hi < Emax) hi = Math.min(Emax, lo + (hi - lo) * 2);
+    for (let it = 0; it < 64; it++) { const m = (lo + hi) / 2; if (F(m) > 0) hi = m; else lo = m; }
+    return (lo + hi) / 2;
+  }
+  // the WKB wave function at E, on the points xs
+  function wkbPsi(P, E, n, xs) {
+    const t = turning(P, E), half = (t.x2 - t.x1) / 2, d0 = t.hardL ? 0 : Math.PI / 4;
+    // the phase ∫_{x1}^x p and the norm, on the θ grid
+    const TX = [], PH = []; let ph = 0, nrm = 0, xp = t.x1, pp = 0;
+    for (let i = 0; i <= NQ; i++) {
+      const th = i * Math.PI / NQ, x = t.x1 + half * (1 - Math.cos(th)), p = Math.sqrt(Math.max(0, 2 * (E - P.V(x))));
+      if (i) { ph += (p + pp) / 2 * (x - xp); const pm = Math.sqrt(Math.max(0, 2 * (E - P.V((x + xp) / 2)))); if (pm > 0) nrm += Math.sin(ph - (p + pp) / 4 * (x - xp) + d0) ** 2 / pm * (x - xp); }
+      TX.push(x); PH.push(ph); xp = x; pp = p;
+    }
+    const C = 1 / Math.sqrt(nrm);
+    const phase = x => { let lo = 0, hi = NQ; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (TX[m] <= x) lo = m; else hi = m; } const f = (x - TX[lo]) / ((TX[hi] - TX[lo]) || 1); return PH[lo] + f * (PH[hi] - PH[lo]); };
+    // the decaying tails: ∫|p| from the turning point, by small steps
+    const tail = (x, xt) => { const M = 200; let s = 0; for (let i = 0; i < M; i++) { const u = xt + (x - xt) * (i + 0.5) / M; s += Math.sqrt(Math.max(0, 2 * (P.V(u) - E))); } return s * Math.abs(x - xt) / M; };
+    const sR = n % 2 ? 1 : -1;   // the sign on the right side: (−1)^{n+1}
+    return xs.map(x => {
+      if ((t.hardL && x < t.x1) || (t.hardR && x > t.x2)) return 0;
+      if (x < t.x1) return C / (2 * Math.sqrt(Math.sqrt(2 * (P.V(x) - E)))) * Math.exp(-tail(x, t.x1));
+      if (x > t.x2) return sR * C / (2 * Math.sqrt(Math.sqrt(2 * (P.V(x) - E)))) * Math.exp(-tail(x, t.x2));
+      const p = Math.sqrt(Math.max(1e-300, 2 * (E - P.V(x))));
+      return C / Math.sqrt(p) * Math.sin(phase(x) + d0);
+    });
+  }
+
+  // per potential: the exact and WKB energies of n = 1…8, computed once
+  const cache = {};
+  function data(key) {
+    if (cache[key]) return cache[key];
+    const P = POT[key], ex = [], wk = [];
+    for (let n = 1; n <= NMAX; n++) { ex.push(exactE(P, n, ex[n - 2])); wk.push(wkbE(P, n)); }
+    return (cache[key] = { ex, wk, psi: {} });
+  }
+
+  /* ---------- the picture ---------- */
+  const pic = $('pic'), graph = $('graph');
+  let levelY = [];
+  function drawPic() {
+    const g = Sim.fit(pic); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), P = POT[S.pot], D = data(S.pot), n = S.n;
+    const [xmin, xmax] = P.view, Etop = D.ex[NMAX - 1], gapTop = D.ex[NMAX - 1] - D.ex[NMAX - 2];
+    const ymin = P.V(P.x0) - 0.06 * Etop, ymax = Etop + 0.75 * gapTop;
+    const A = Sim.axes(ctx, w, h, { xmin, xmax, ymin, ymax, xlabel: 'x', ylabel: 'E' }), bx = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    const E = D.ex[n - 1], t = turning(P, E);
+    // the forbidden regions of the chosen level
+    ctx.fillStyle = c.muted; ctx.globalAlpha = 0.1;
+    if (!t.hardL) ctx.fillRect(bx.l, bx.t, A.X(t.x1) - bx.l, bx.b - bx.t);
+    if (!t.hardR) ctx.fillRect(A.X(t.x2), bx.t, bx.r - A.X(t.x2), bx.b - bx.t);
+    ctx.globalAlpha = 1;
+    // the potential, with its walls
+    const pts = []; for (let k = 0; k <= 600; k++) { const x = xmin + (xmax - xmin) * k / 600; if (x >= P.a && x <= P.b) pts.push([A.X(x), A.Y(P.V(x))]); else pts.push([NaN, NaN]); }
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 2.6; Sim.poly(ctx, pts);
+    ctx.lineWidth = 3;
+    if (P.hardL) { ctx.beginPath(); ctx.moveTo(A.X(P.a), A.Y(P.V(P.a))); ctx.lineTo(A.X(P.a), bx.t); ctx.stroke(); }
+    if (P.hardR) { ctx.beginPath(); ctx.moveTo(A.X(P.b), A.Y(P.V(P.b))); ctx.lineTo(A.X(P.b), bx.t); ctx.stroke(); }
+    // the levels, between their turning points: exact ink, WKB red
+    levelY = [];
+    for (let k = 1; k <= NMAX; k++) {
+      const on = k === n;
+      [[D.ex[k - 1], c.curve], [D.wk[k - 1], c.curve2]].forEach(([Ek, col]) => {
+        const tk = turning(P, Ek);
+        ctx.strokeStyle = col; ctx.lineWidth = on ? 2.2 : 1.4; ctx.globalAlpha = on ? 1 : 0.55;
+        ctx.beginPath(); ctx.moveTo(A.X(tk.x1), A.Y(Ek)); ctx.lineTo(A.X(tk.x2), A.Y(Ek)); ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+      levelY.push(A.Y(D.ex[k - 1]));
+    }
+    // the chosen level's wave functions, drawn on its line
+    const gap = Math.min(...[D.ex[n - 2], D.ex[n]].filter(v => v != null).map(v => Math.abs(v - E)));
+    const xs = [], Mx = 700; for (let k = 0; k <= Mx; k++) xs.push(Math.max(P.a, Math.min(P.b, xmin + (xmax - xmin) * k / Mx)));
+    const key = n, cp = D.psi[key] || (D.psi[key] = { ex: exactPsi(P, E), wk: wkbPsi(P, D.wk[n - 1], n, xs) });
+    const hgrid = (P.b - P.a) / NG, exAt = x => { const u = (x - P.a) / hgrid, i = Math.max(0, Math.min(NG - 1, Math.floor(u))), f = u - i; return cp.ex[i] * (1 - f) + cp.ex[i + 1] * f; };
+    let mx = 0, dot = 0; xs.forEach((x, k) => { const v = exAt(x); mx = Math.max(mx, Math.abs(v)); if (x > t.x1 + 0.1 * (t.x2 - t.x1) && x < t.x2 - 0.1 * (t.x2 - t.x1)) dot += v * cp.wk[k]; });
+    const sg = dot < 0 ? -1 : 1, amp = Math.max(0.42 * gap, 0.06 * (ymax - ymin)) / mx, yE = A.Y(E), Yp = v => yE - (A.Y(0) - A.Y(amp * v));
+    const clip = v => Math.max(-1.6 * mx, Math.min(1.6 * mx, v));
+    // exact underneath and wider, WKB on top: where they agree both show
+    ctx.lineWidth = 3.4; ctx.strokeStyle = c.curve; Sim.poly(ctx, xs.map(x => [A.X(x), Yp(sg * exAt(x))]));
+    ctx.lineWidth = 1.8; ctx.strokeStyle = c.curve2; Sim.poly(ctx, xs.map((x, k) => [A.X(x), Yp(clip(cp.wk[k]))]));
+    // the turning points
+    ctx.fillStyle = c.accent;
+    [[t.x1, t.hardL], [t.x2, t.hardR]].forEach(([x, hard]) => { if (!hard) { ctx.beginPath(); ctx.arc(A.X(x), yE, 4.5, 0, 2 * Math.PI); ctx.fill(); } });
+    ctx.restore();
+    // the legend in the corner the potential and its walls cross least
+    const avoid = pts.filter(q => isFinite(q[0]));
+    [[P.hardL, P.a], [P.hardR, P.b]].forEach(([hard, xw]) => { if (hard) for (let y = bx.t; y < bx.b; y += 6) avoid.push([A.X(xw), y]); });
+    Sim.legend(ctx, bx, [{ color: c.curve, text: 'exact' }, { color: c.curve2, text: 'WKB' }], { avoid });
+    drawPic.A = A;
+  }
+
+  /* ---------- the graph: the error of the WKB energy ---------- */
+  const FLOOR = 1e-9;
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), D = data(S.pot);
+    const A = Sim.axes(ctx, w, h, { xmin: 0.5, xmax: NMAX + 0.5, ymin: FLOOR, ymax: 1, ylog: true, xlabel: 'n', ylabel: '|E_{WKB} − E| / E' }), bx = A.box;
+    const err = D.ex.map((E, i) => Math.max(FLOOR, Math.abs(D.wk[i] - E) / E));
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    ctx.strokeStyle = c.curve2; ctx.lineWidth = 2; Sim.poly(ctx, err.map((e, i) => [A.X(i + 1), A.Y(e)]));
+    err.forEach((e, i) => { const on = i + 1 === S.n; ctx.fillStyle = on ? c.accent : c.curve2; ctx.beginPath(); ctx.arc(A.X(i + 1), A.Y(e), on ? 6 : 4, 0, 2 * Math.PI); ctx.fill(); if (on) { ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.stroke(); } });
+    ctx.restore();
+    ctx.fillStyle = c.ink; ctx.font = '15px ' + c.font; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    if (err.every(e => e <= FLOOR * 1.0001)) ctx.fillText(bx.r - bx.l < 420 ? 'WKB is exact here' : 'WKB is exact here (the error is below the numerics)', (bx.l + bx.r) / 2, bx.b - 22);
+  }
+
+  /* ---------- readouts ---------- */
+  const F = v => Sim.fmt(v, 6).replace('-', '−');
+  function readouts() {
+    const P = POT[S.pot], D = data(S.pot), n = S.n, E = D.ex[n - 1], Ew = D.wk[n - 1], t = turning(P, Ew);
+    $('nVal').textContent = n;
+    const walls = (t.hardL ? 1 : 0) + (t.hardR ? 1 : 0);
+    Sim.math($('rCase'), ['No walls: two turning points', 'One wall and a turning point', 'Two walls'][walls]);
+    Sim.math($('rCond'), '$\\int_{x_1}^{x_2}p\\,dx=' + ['(n-\\tfrac12)', '(n-\\tfrac14)', 'n'][walls] + '\\pi\\hbar$');
+    const X = v => Sim.fmt(v, 3).replace('-', '−');
+    $('rX').textContent = X(t.x1) + ', ' + X(t.x2);
+    $('rEx').textContent = F(E); $('rW').textContent = F(Ew);
+    const off = Math.abs(Ew - E) / E, bd = $('badge');
+    bd.className = 'badge' + (off < 0.01 ? ' ok' : '');
+    bd.textContent = off < 1e-8 ? 'WKB is exact here' : off < 0.01 ? 'WKB within ' + (off * 100).toPrecision(2) + '%' : 'WKB off by ' + (off * 100).toPrecision(2) + '%';
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawPic(); drawGraph(); }, [pic, graph]);
+  document.querySelectorAll('input[name=pot]').forEach(r => r.addEventListener('change', () => { if (r.checked) { S.pot = r.value; redraw(); } }));
+  $('n').addEventListener('input', e => { S.n = +e.target.value; redraw(); });
+  const setN = n => { const el = $('n'); el.value = Math.max(1, Math.min(NMAX, n)); el.dispatchEvent(new Event('input')); };
+  pic.addEventListener('pointerdown', e => {
+    const b = pic.getBoundingClientRect(), y = e.clientY - b.top;
+    let best = -1, bd = 14; levelY.forEach((ly, i) => { if (Math.abs(ly - y) < bd) { bd = Math.abs(ly - y); best = i; } });
+    if (best >= 0) setN(best + 1);
+  });
+  Sim.arrowKeys(pic, { y: [$('n'), 1], x: [$('n'), 1] });
+  window.wkb = { POT, data, exactE, wkbE, turning, action, exactPsi, wkbPsi, S };
+})();
+</script>
+</body>
+</html>

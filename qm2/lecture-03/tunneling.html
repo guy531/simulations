@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tunneling through a parabolic barrier</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">Simulations</a> › <a data-course-link href="../../index.html#qm2">Quantum Mechanics II</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>Lecture 3: The real hydrogen atom and WKB</h1>
+      <select class="picker" data-sim-picker aria-label="Choose a simulation"><option>Tunneling through a parabolic barrier</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="Dark mode"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>The barrier and the particle</h2>
+      <label class="ctl"><div class="row"><span>Energy $E/V_0$</span><span class="val" id="eVal"></span></div>
+        <input id="e" type="range" min="0.02" max="1.5" step="0.01" value="0.6"></label>
+      <label class="ctl"><div class="row"><span>Barrier $g=a\sqrt{2mV_0}/\hbar$</span><span class="val" id="gVal"></span></div>
+        <input id="g" type="range" min="1" max="8" step="0.1" value="3"></label>
+      <label class="check"><input type="checkbox" id="kemble"><span>Also the formula $1/(1+e^{2\gamma})$</span></label>
+    </section>
+    <section class="card">
+      <h2>Transmission</h2>
+      <table class="readout">
+        <tr><td>Turning points $\pm x_t/a$</td><td id="rX"></td></tr>
+        <tr><td>$\gamma=\frac{\pi}{2}g\left(1-E/V_0\right)$</td><td id="rG"></td></tr>
+        <tr><td>Exact $T$</td><td id="rT"></td></tr>
+        <tr><td>WKB $e^{-2\gamma}$</td><td id="rW"></td></tr>
+        <tr class="m-k" hidden><td>$1/(1+e^{2\gamma})$</td><td id="rK"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap">The barrier $V_0(1-x^2/a^2)$, the energy, and the exact wave $\mathrm{Re}\,\psi$ coming from the left (incoming amplitude 1). The shaded region is where $E\lt V$, between the turning points.
+        Drag the energy line; ↑/↓ move it after a drag.</div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap">The transmission against the energy, on a log scale: the lecture's WKB formula against the exact transmission (the Schrödinger equation solved numerically, an addition).</div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>What is in the lecture</h2>
+  <p>In a forbidden region $p(x)$ is imaginary and the WKB wave function decays as $e^{-\frac1\hbar\int|p|\,dx}$. The probability to tunnel through a barrier between the turning points $x_1$ and $x_2$ is
+  $$T=e^{-2\gamma},\qquad \gamma=\frac1\hbar\int_{x_1}^{x_2}|p(x)|\,dx .$$
+  <b>Example 8:</b> the barrier $V(x)=V_0\left(1-\frac{x^2}{a^2}\right)$ for $|x|\le a$ and $0$ elsewhere. For $0\lt E\lt V_0$ the turning points are $x=\pm a\sqrt{1-E/V_0}$, and
+  $$\gamma=\frac{\pi}{2}\sqrt{\frac{2m}{V_0}}\,\frac{a\left(V_0-E\right)}{\hbar},\qquad T=e^{-2\gamma}=\exp\left[-\pi\sqrt{\frac{2m}{V_0}}\,\frac{a(V_0-E)}{\hbar}\right].$$</p>
+
+  <h2>What the simulation shows</h2>
+  <p>Everything depends on two numbers: $E/V_0$ and the barrier's strength $g=a\sqrt{2mV_0}/\hbar$, with which $\gamma=\frac\pi2g\left(1-E/V_0\right)$. The exact transmission comes from solving the Schrödinger equation
+  through the barrier: a wave $e^{ikx}$ leaves on the right, and on the left it is $Ae^{ikx}+Be^{-ikx}$, so $T=1/|A|^2$.
+  The picture shows the exact wave: on the left the incoming and reflected waves together, inside the barrier a decay, on the right the transmitted wave with amplitude $\sqrt T$.</p>
+  <p>The lecture's formula is good when $\gamma$ is large, that is, when $T$ is small: a strong barrier, or an energy well below the top. Near the top it fails: at $E=V_0$ it gives $T=1$, while the exact value is below $\frac12$ ($0.40$ for $g=3$).
+  Above the top it still gives $1$, but a quantum particle is also reflected there. <b>Beyond the lecture</b>, the formula $T=1/\left(1+e^{2\gamma}\right)$ (Kemble's), with the same $\gamma$, also holds near and above the top
+  (where $\gamma\lt0$), and it gives $\frac12$ at the top; for a parabola that does not end it is exact. Here the barrier ends at $x=\pm a$, where its slope jumps.
+  That changes $T$ by a factor of order one, so neither formula is exact; at low energies, where the wave is long, the exact $T$ falls below both.</p>
+  <p><b>Checks.</b> The flux is conserved, $|A|^2=|B|^2+1$, to $10^{-11}$ for every $g$ and $E$ tried; for a strong barrier ($g=8$) at $E=0.5V_0$ the exact $T=3.12\times10^{-6}$ against $3.49\times10^{-6}$ from the lecture's formula, 11% apart.</p>
+
+  <h2>Try it yourself</h2>
+  <ol>
+    <li>At $E=0.5V_0$, how does $T$ change when $g$ goes from 2 to 4? Why does doubling $a$ square the transmission (in the WKB formula)?</li>
+    <li>Find the energy where the lecture's formula is off by a factor of 2. Is it larger or smaller for a stronger barrier?</li>
+    <li>What is the exact $T$ at $E=V_0$? And at $E=1.3V_0$, where classically the particle always passes?</li>
+    <li>Look at the wave on the left. Why is it a standing wave when $T$ is small?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const S = { e: 0.6, g: 3, kemble: false };
+  // units: x in a, energies in V₀; ψ'' = −g²(ε − v(x)) ψ with v = 1 − x² inside |x| < 1
+  const v = x => Math.abs(x) < 1 ? 1 - x * x : 0;
+  const gamma = (e, g) => Math.PI / 2 * g * (1 - e);
+  const tWKB = (e, g) => e >= 1 ? 1 : Math.exp(-2 * gamma(e, g));
+  const tKemble = (e, g) => 1 / (1 + Math.exp(2 * gamma(e, g)));
+
+  // exact: from x = 1 (ψ = e^{ikx}) back to x = −1 with RK4, complex ψ as (re, im)
+  const NS = 2000;
+  function solve(e, g, keep) {
+    const k = g * Math.sqrt(e), g2 = g * g, h = -2 / NS;
+    // y = [ψr, ψi, ψ'r, ψ'i]
+    let y = [Math.cos(k), Math.sin(k), -k * Math.sin(k), k * Math.cos(k)];
+    const f = (x, y) => { const q = -g2 * (e - v(x)); return [y[2], y[3], q * y[0], q * y[1]]; };
+    const path = keep ? [[1, y[0], y[1]]] : null;
+    let x = 1;
+    for (let i = 0; i < NS; i++) {
+      const k1 = f(x, y), y2 = y.map((u, j) => u + h / 2 * k1[j]), k2 = f(x + h / 2, y2), y3 = y.map((u, j) => u + h / 2 * k2[j]);
+      const k3 = f(x + h / 2, y3), y4 = y.map((u, j) => u + h * k3[j]), k4 = f(x + h, y4);
+      y = y.map((u, j) => u + h / 6 * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j])); x += h;
+      if (keep) path.push([x, y[0], y[1]]);
+    }
+    // at x = −1: ψ = A e^{−ik} + B e^{ik}, ψ' = ik(A e^{−ik} − B e^{ik})
+    const pr = y[0], pi = y[1], dr = y[2] / k, di = y[3] / k;   // ψ'/k
+    // A e^{−ik} = (ψ + ψ'/(ik))/2 = (ψ − i ψ'/k)/2;  B e^{ik} = (ψ + i ψ'/k)/2
+    const ar = (pr + di) / 2, ai = (pi - dr) / 2, br = (pr - di) / 2, bi = (pi + dr) / 2;
+    // A = (A e^{−ik}) e^{ik}, B = (B e^{ik}) e^{−ik}
+    const c = Math.cos(k), s = Math.sin(k), A = [ar * c - ai * s, ar * s + ai * c], B = [br * c + bi * s, bi * c - br * s];
+    const A2 = A[0] ** 2 + A[1] ** 2, B2 = B[0] ** 2 + B[1] ** 2;
+    return { T: 1 / A2, R: B2 / A2, A, B, k, path };
+  }
+  const curveCache = new Map();
+  function curve(g) {
+    if (curveCache.has(g)) return curveCache.get(g);
+    const out = []; for (let i = 0; i <= 300; i++) { const e = 0.005 + 1.495 * i / 300; out.push([e, solve(e, g).T]); }
+    curveCache.set(g, out); return out;
+  }
+
+  /* ---------- the picture ---------- */
+  const pic = $('pic'), graph = $('graph');
+  const XM = 2.6, YMIN = -0.55, YMAX = 1.75;
+  let geo = null;
+  function drawPic() {
+    const g = Sim.fit(pic); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), e = S.e;
+    const A = Sim.axes(ctx, w, h, { xmin: -XM, xmax: XM, ymin: YMIN, ymax: YMAX, xlabel: 'x / a', ylabel: 'E / V_{0}' }), bx = A.box;
+    geo = A;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    // the forbidden region: between the energy and the barrier
+    if (e < 1) {
+      const xt = Math.sqrt(1 - e), pts = [];
+      for (let i = 0; i <= 80; i++) { const x = -xt + 2 * xt * i / 80; pts.push([A.X(x), A.Y(v(x))]); }
+      ctx.fillStyle = c.accent; ctx.globalAlpha = 0.14; ctx.beginPath(); ctx.moveTo(A.X(-xt), A.Y(e));
+      pts.forEach(p => ctx.lineTo(p[0], p[1])); ctx.lineTo(A.X(xt), A.Y(e)); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+    }
+    // the barrier
+    const vb = []; for (let i = 0; i <= 400; i++) { const x = -XM + 2 * XM * i / 400; vb.push([A.X(x), A.Y(v(x))]); }
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 2.6; Sim.poly(ctx, vb);
+    // the energy line
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(bx.l, A.Y(e)); ctx.lineTo(bx.r, A.Y(e)); ctx.stroke();
+    // the exact wave on the energy line: Re ψ, with ψ = e^{ikx}/A on the right (incoming amplitude 1)
+    const sol = solve(e, S.g, true), [Ar, Ai] = sol.A, [Br, Bi] = sol.B, a2 = Ar * Ar + Ai * Ai, k = sol.k, sc = 0.17;
+    const re = (pr, pi) => (pr * Ar + pi * Ai) / a2;   // Re(ψ / A): the incoming wave has amplitude 1
+    const wave = [];
+    for (let i = 0; i <= 500; i++) {
+      const x = -XM + 2 * XM * i / 500, cx = Math.cos(k * x), sx = Math.sin(k * x);
+      let r;
+      if (x >= 1) r = re(cx, sx);                                                     // e^{ikx}
+      else if (x <= -1) r = re(Ar * cx - Ai * sx + Br * cx + Bi * sx, Ar * sx + Ai * cx + Bi * cx - Br * sx);   // A e^{ikx} + B e^{−ikx}
+      else { const p = sol.path[Math.max(0, Math.min(NS, Math.round((1 - x) / 2 * NS)))]; r = re(p[1], p[2]); }
+      wave.push([A.X(x), A.Y(e + sc * r)]);
+    }
+    ctx.strokeStyle = c.curve; ctx.lineWidth = 2.2; Sim.poly(ctx, wave);
+    // the turning points
+    if (e < 1) { const xt = Math.sqrt(1 - e); ctx.fillStyle = c.accent; [-xt, xt].forEach(x => { ctx.beginPath(); ctx.arc(A.X(x), A.Y(e), 4.5, 0, 2 * Math.PI); ctx.fill(); }); }
+    ctx.restore();
+    ctx.fillStyle = c.ink; ctx.font = (bx.r - bx.l < 420 ? 13 : 15) + 'px ' + c.font; ctx.textBaseline = 'top';
+    ctx.textAlign = 'left'; ctx.fillText('incoming + reflected', bx.l + 8, bx.t + 8); ctx.textAlign = 'right'; ctx.fillText('transmitted', bx.r - 8, bx.t + 8);
+  }
+
+  /* ---------- the graph ---------- */
+  function drawGraph() {
+    const gg = Sim.fit(graph); if (!gg) return;
+    const { ctx, w, h } = gg, c = Sim.colors(), g = S.g;
+    const A = Sim.axes(ctx, w, h, { xmin: 0, xmax: 1.5, ymin: 1e-12, ymax: 3, ylog: true, xlabel: 'E / V_{0}', ylabel: 'T' }), bx = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(A.X(S.e), bx.t); ctx.lineTo(A.X(S.e), bx.b); ctx.stroke();
+    ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(A.X(1), bx.t); ctx.lineTo(A.X(1), bx.b); ctx.stroke(); ctx.globalAlpha = 1;
+    const ex = curve(g), pts = [];
+    const line = (f, col) => { const p = []; for (let i = 0; i <= 300; i++) { const e = 0.005 + 1.495 * i / 300; p.push([A.X(e), A.Y(f(e))]); } ctx.strokeStyle = col; ctx.lineWidth = 2.2; Sim.poly(ctx, p); return p; };
+    if (S.kemble) pts.push(...line(e => tKemble(e, g), c.curve3));
+    pts.push(...line(e => tWKB(e, g), c.curve2));
+    const pe = ex.map(([e, T]) => [A.X(e), A.Y(T)]); ctx.strokeStyle = c.curve; ctx.lineWidth = 2.4; Sim.poly(ctx, pe); pts.push(...pe);
+    const T = solve(S.e, g).T;
+    [[tWKB(S.e, g), c.curve2], [T, c.curve]].concat(S.kemble ? [[tKemble(S.e, g), c.curve3]] : []).forEach(([v, col]) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(A.X(S.e), A.Y(v), 4.5, 0, 2 * Math.PI); ctx.fill(); });
+    ctx.restore();
+    ctx.fillStyle = c.muted; Sim.rich(ctx, 'V_{0}', A.X(1) + 4, bx.b - 8, { size: 15 });
+    const items = [{ color: c.curve, text: 'exact' }, { color: c.curve2, text: 'WKB, the lecture' }];
+    if (S.kemble) items.push({ color: c.curve3, math: '1/(1 + e^{2γ})' });
+    Sim.legend(ctx, bx, items, { corner: 'br' });
+  }
+
+  /* ---------- readouts ---------- */
+  function readouts() {
+    const e = S.e, g = S.g, sol = solve(e, g), F = v => Sim.fmt(v, 4);
+    $('eVal').textContent = e.toFixed(2); $('gVal').textContent = g.toFixed(1);
+    $('rX').textContent = e < 1 ? F(Math.sqrt(1 - e)) : 'none';
+    $('rG').textContent = e < 1 ? F(gamma(e, g)) : '—';
+    $('rT').textContent = F(sol.T); $('rW').textContent = F(tWKB(e, g)); $('rK').textContent = F(tKemble(e, g));
+    document.querySelectorAll('.m-k').forEach(el => { el.hidden = !S.kemble; });
+    const r = tWKB(e, g) / sol.T, bd = $('badge'), off = Math.abs(r - 1);
+    bd.className = 'badge' + (off < 0.1 ? ' ok' : '');
+    bd.textContent = off < 0.1 ? 'WKB within ' + (off * 100).toPrecision(2) + '%' : r > 1 ? 'WKB too high, ×' + Sim.fmt(r, 3) : 'WKB too low, ×' + Sim.fmt(1 / r, 3);
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawPic(); drawGraph(); }, [pic, graph]);
+  $('e').addEventListener('input', ev => { S.e = +ev.target.value; redraw(); });
+  $('g').addEventListener('input', ev => { S.g = +ev.target.value; redraw(); });
+  $('kemble').addEventListener('change', ev => { S.kemble = ev.target.checked; redraw(); });
+  // drag the energy line
+  let drag = false;
+  const toE = ev => {
+    if (!geo) return;
+    const b = pic.getBoundingClientRect(), y = ev.clientY - b.top, bx = geo.box;
+    const val = YMIN + (bx.b - y) / (bx.b - bx.t) * (YMAX - YMIN), el = $('e');
+    el.value = Math.max(0.02, Math.min(1.5, Math.round(val * 100) / 100)); el.dispatchEvent(new Event('input'));
+  };
+  pic.addEventListener('pointerdown', ev => { drag = true; pic.setPointerCapture(ev.pointerId); toE(ev); });
+  pic.addEventListener('pointermove', ev => { if (drag) toE(ev); });
+  pic.addEventListener('pointerup', () => { drag = false; }); pic.addEventListener('pointercancel', () => { drag = false; });
+  Sim.arrowKeys(pic, { y: [$('e'), 1] });
+  window.tunnel = { solve, tWKB, tKemble, gamma, S };
+})();
+</script>
+</body>
+</html>

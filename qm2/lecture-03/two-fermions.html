@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two fermions in an oscillator</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .readout td.wide { white-space: normal; text-align: start; font-family: inherit; padding: 1px 0; }
+  .readout td.wide .katex { white-space: nowrap; }
+  .radios { display: flex; flex-direction: column; gap: 1px; margin-bottom: 4px; }
+  .radios .check { margin: 0; }
+  .radios input { width: 15px; height: 15px; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">Simulations</a> › <a data-course-link href="../../index.html#qm2">Quantum Mechanics II</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>Lecture 3: The real hydrogen atom and WKB</h1>
+      <select class="picker" data-sim-picker aria-label="Choose a simulation"><option>Two fermions in an oscillator</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="Dark mode"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>The state</h2>
+      <div class="radios" role="radiogroup" aria-label="The state">
+        <label class="check"><input type="radio" name="st" value="0" checked><span>Ground state, singlet</span></label>
+        <label class="check"><input type="radio" name="st" value="1"><span>First excited, singlet $\Psi_+$</span></label>
+        <label class="check"><input type="radio" name="st" value="2"><span>First excited, triplet $\Psi_-$</span></label>
+        <label class="check"><input type="radio" name="st" value="3"><span>Not identical: $\psi_0(x_1)\psi_1(x_2)$</span></label>
+      </div>
+      <label class="check"><input type="checkbox" id="sign"><span>Show the sign of $\Psi$</span></label>
+      <table class="readout">
+        <tr><td colspan="2" class="wide" id="rPsi"></td></tr>
+        <tr><td>Space part</td><td id="rSp"></td></tr>
+        <tr><td>Spin part</td><td id="rSs"></td></tr>
+        <tr><td>Mean $(x_1-x_2)^2$</td><td id="rD2"></td></tr>
+      </table>
+    </section>
+    <section class="card">
+      <h2>The point $(x_1, x_2)$ and its swap</h2>
+      <label class="ctl"><div class="row"><span>$x_1$</span><span class="val" id="x1Val"></span></div>
+        <input id="x1" type="range" min="-3" max="3" step="0.05" value="1"></label>
+      <label class="ctl"><div class="row"><span>$x_2$</span><span class="val" id="x2Val"></span></div>
+        <input id="x2" type="range" min="-3" max="3" step="0.05" value="-0.5"></label>
+      <table class="readout">
+        <tr><td>$\Psi(x_1,x_2)$</td><td id="rA"></td></tr>
+        <tr><td>$\Psi(x_2,x_1)$</td><td id="rB"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+    <section class="card">
+      <h2>The spin interaction $A\,\hat{\mathbf S}_1\cdot\hat{\mathbf S}_2$</h2>
+      <label class="ctl"><div class="row"><span>$A\hbar^2/\hbar\omega$</span><span class="val" id="AVal"></span></div>
+        <input id="A" type="range" min="0" max="0.6" step="0.01" value="0.3"></label>
+      <table class="readout">
+        <tr><td>Energy $E$</td><td id="rE"></td></tr>
+      </table>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap">The probability density $|\Psi(x_1,x_2)|^2$ of finding one particle at $x_1$ and the other at $x_2$ (lengths in units of $\sqrt{\hbar/m\omega}$).
+        Drag the point; its swap $(x_2,x_1)$ is the ring, its mirror image in the line $x_1=x_2$. The arrow keys move the point after a drag.</div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap">The two lowest levels before and after the spin interaction, one dot per state (the lecture's figure). Click a level to choose it.</div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>What is in the lecture</h2>
+  <p><b>Example 6.</b> Two identical fermions with spin $\frac12$ on the $x$ axis, $\hat H=\frac{\hat p_1^2}{2m}+\frac12m\omega^2x_1^2+\frac{\hat p_2^2}{2m}+\frac12m\omega^2x_2^2$.
+  The whole wave function, space and spin, must be antisymmetric: a symmetric space part times the antisymmetric spin singlet, or an antisymmetric space part times a symmetric triplet state.</p>
+  <p>The ground state has both particles in $\psi_0$. The antisymmetric space part $\psi_0(x_1)\psi_0(x_2)-\psi_0(x_2)\psi_0(x_1)$ vanishes, so the spin must be the singlet:
+  $$\tilde\psi_0=\psi_0(x_1)\psi_0(x_2)\,\tfrac{1}{\sqrt2}\left(|{\uparrow\downarrow}\rangle-|{\downarrow\uparrow}\rangle\right),\qquad E=\hbar\omega .$$
+  At $E=2\hbar\omega$ one particle is in $\psi_0$ and the other in $\psi_1$, with $\Psi_\pm=\frac{1}{\sqrt2}\left(\psi_0(x_1)\psi_1(x_2)\pm\psi_0(x_2)\psi_1(x_1)\right)$:
+  $\Psi_+$ with the singlet and $\Psi_-$ with each of the three triplet states, four states in all.</p>
+  <p>The interaction $A\,\hat{\mathbf S}_1\cdot\hat{\mathbf S}_2=\frac A2\left(\hat S^2-\hat S_1^2-\hat S_2^2\right)$ is diagonal in the basis of the total spin, $-\frac34A\hbar^2$ for the singlet and $+\frac14A\hbar^2$ for the triplet:
+  the ground state moves to $\hbar\omega-\frac34A\hbar^2$, and the level $2\hbar\omega$ splits into a triplet (3 states) at $2\hbar\omega+\frac14A\hbar^2$ and a singlet at $2\hbar\omega-\frac34A\hbar^2$. The degeneracy is removed partially.</p>
+
+  <h2>What the simulation shows</h2>
+  <p>The graph is the lecture's level diagram, with the interaction's strength on a slider. The picture adds what the lecture's formulas say about where the particles are (an addition):
+  the density $|\Psi(x_1,x_2)|^2$ in the plane of the two positions. In units of $\sqrt{\hbar/m\omega}$,
+  $$\psi_0\psi_0=\tfrac{1}{\sqrt\pi}e^{-(x_1^2+x_2^2)/2},\qquad \Psi_\pm=\tfrac{1}{\sqrt\pi}\,(x_2\pm x_1)\,e^{-(x_1^2+x_2^2)/2}.$$
+  Swapping the particles reflects the picture in the line $x_1=x_2$. For identical particles the density is the same at a point and at its swap, because $\Psi(x_2,x_1)=\pm\Psi(x_1,x_2)$; the sign shows which.
+  $\Psi_-$ vanishes on the whole line $x_1=x_2$: two fermions with the same spin state are never at the same place (the exchange hole). $\Psi_+$ is largest there.
+  The mean of $(x_1-x_2)^2$ is $1$ for $\Psi_+$ and $3$ for $\Psi_-$, against $2$ for particles that are not identical: the exchange term $\pm2|\langle0|x|1\rangle|^2=\pm1$ pulls them together or pushes them apart,
+  although no force between them was put in. With a repulsion between the particles this is why the triplet would come out lower (Hund's rule in atoms).</p>
+  <p><b>Checks.</b> Every state shown is normalized on the grid to $10^{-6}$; $\Psi_\pm(x_2,x_1)=\pm\Psi_\pm(x_1,x_2)$ at every point; the means of $(x_1-x_2)^2$ are $1$, $1$, $3$ and $2$, as computed above.</p>
+
+  <h2>Try it yourself</h2>
+  <ol>
+    <li>Choose the triplet and move the point onto the line $x_1=x_2$. What is $\Psi$ there, and why must it be so for any antisymmetric space part?</li>
+    <li>Turn on the sign and compare a point with its swap for each state. Which state is neither symmetric nor antisymmetric, and why can it not describe identical particles?</li>
+    <li>Where does $\Psi_+$ vanish? Is that also forced by the symmetry?</li>
+    <li>Raise $A$. Which level stays degenerate, and why can a term $\hat{\mathbf S}_1\cdot\hat{\mathbf S}_2$ never split it?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const S = { st: 0, sign: false, x1: 1, x2: -0.5, A: 0.3 };
+  const L = 3.2;   // the picture's half-width, in units of √(ħ/mω)
+
+  /* ---------- the states (units mω/ħ = 1) ---------- */
+  const N0 = Math.pow(Math.PI, -0.25);
+  const p0 = x => N0 * Math.exp(-x * x / 2), p1 = x => N0 * Math.SQRT2 * x * Math.exp(-x * x / 2);
+  const PSI = [
+    (a, b) => p0(a) * p0(b),
+    (a, b) => (p0(a) * p1(b) + p0(b) * p1(a)) * Math.SQRT1_2,
+    (a, b) => (p0(a) * p1(b) - p0(b) * p1(a)) * Math.SQRT1_2,
+    (a, b) => p0(a) * p1(b),
+  ];
+  const TEX = [
+    '$\\Psi=\\psi_0(x_1)\\psi_0(x_2)\\,\\chi_{\\text{singlet}}$',
+    '$\\Psi=\\Psi_+(x_1,x_2)\\,\\chi_{\\text{singlet}}$',
+    '$\\Psi=\\Psi_-(x_1,x_2)\\,\\chi_{\\text{triplet}}$',
+    '$\\Psi=\\psi_0(x_1)\\psi_1(x_2)\\,\\chi$, any spin',
+  ];
+  // energies in ħω, with the interaction (Aħ² in units of ħω)
+  const LEVELS = A => [
+    { E0: 1, E: 1 - 0.75 * A, n: 1, st: 0, lab: 'singlet' },
+    { E0: 2, E: 2 + 0.25 * A, n: 3, st: 2, lab: 'triplet' },
+    { E0: 2, E: 2 - 0.75 * A, n: 1, st: 1, lab: 'singlet' },
+  ];
+  // the mean of (x1 − x2)² and the norm, on a grid
+  const moments = (() => {
+    const out = [], M = 240, R = 7, d = 2 * R / M;
+    PSI.forEach(f => {
+      let nrm = 0, s2 = 0;
+      for (let i = 0; i < M; i++) for (let j = 0; j < M; j++) {
+        const a = -R + (i + 0.5) * d, b = -R + (j + 0.5) * d, p = f(a, b) ** 2 * d * d;
+        nrm += p; s2 += p * (a - b) ** 2;
+      }
+      out.push({ nrm, d2: s2 / nrm });
+    });
+    return out;
+  })();
+
+  /* ---------- the picture: |Ψ(x1, x2)|² ---------- */
+  const pic = $('pic'), graph = $('graph');
+  let geo = null;
+  const img = {};   // one image per state and mode
+  function image(st, sign, dark) {
+    const key = st + ':' + sign + ':' + dark;
+    if (img[key]) return img[key];
+    const NP = 260, cv = document.createElement('canvas'); cv.width = cv.height = NP;
+    const cx = cv.getContext('2d'), id = cx.createImageData(NP, NP), f = PSI[st];
+    let mx = 0; const vals = new Float64Array(NP * NP);
+    for (let r = 0; r < NP; r++) for (let q = 0; q < NP; q++) {
+      const a = -L + (q + 0.5) * 2 * L / NP, b = L - (r + 0.5) * 2 * L / NP, v = f(a, b);   // column: x1, row: x2 (up)
+      vals[r * NP + q] = v; mx = Math.max(mx, Math.abs(v));
+    }
+    const bg = dark ? [27, 33, 48] : [253, 251, 246], ink = dark ? [236, 228, 210] : [31, 42, 68];
+    const pos = dark ? [232, 133, 104] : [176, 65, 46], neg = dark ? [110, 160, 225] : [52, 98, 170];
+    for (let k = 0; k < NP * NP; k++) {
+      const v = vals[k] / mx, t = sign ? Math.abs(v) : v * v, col = sign ? (v >= 0 ? pos : neg) : ink;
+      for (let ch = 0; ch < 3; ch++) id.data[4 * k + ch] = bg[ch] + (col[ch] - bg[ch]) * Math.pow(t, sign ? 0.85 : 0.7);
+      id.data[4 * k + 3] = 255;
+    }
+    cx.putImageData(id, 0, 0);
+    return (img[key] = cv);
+  }
+  function drawPic() {
+    const g = Sim.fit(pic); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), dark = document.documentElement.dataset.theme === 'dark';
+    // a square plot: the axes take about 75 px across and 65 px down
+    const side = Math.max(120, Math.min(w - 78, h - 66)), W = side + 78, H = side + 66, ox = (w - W) / 2, oy = (h - H) / 2;
+    ctx.save(); ctx.translate(ox, oy);
+    const A = Sim.axes(ctx, W, H, { xmin: -L, xmax: L, ymin: -L, ymax: L, xlabel: 'x_{1}', ylabel: 'x_{2}' }), bx = A.box;
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(image(S.st, S.sign, dark), bx.l, bx.t, bx.r - bx.l, bx.b - bx.t);
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.strokeRect(bx.l + .5, bx.t + .5, bx.r - bx.l, bx.b - bx.t);
+    // the line x1 = x2: the swap is the mirror image in it
+    ctx.strokeStyle = c.muted; ctx.globalAlpha = 0.8; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(A.X(-L), A.Y(-L)); ctx.lineTo(A.X(L), A.Y(L)); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.fillStyle = c.muted; Sim.rich(ctx, 'x_{1} = x_{2}', A.X(L * 0.93), A.Y(L * 0.93) + 22, { size: 16, align: 'right' });
+    // the point and its swap
+    const P = [A.X(S.x1), A.Y(S.x2)], Q = [A.X(S.x2), A.Y(S.x1)];
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.moveTo(P[0], P[1]); ctx.lineTo(Q[0], Q[1]); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(Q[0], Q[1], 6.5, 0, 2 * Math.PI); ctx.stroke();
+    ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(P[0], P[1], 6.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    // the sign's key
+    if (S.sign) Sim.legend(ctx, bx, [{ color: dark ? '#e88568' : '#b0412e', kind: 'area', text: 'Ψ > 0' }, { color: dark ? '#6ea0e1' : '#3462aa', kind: 'area', text: 'Ψ < 0' }], { corner: 'tl' });
+    ctx.restore();
+    geo = { A, ox, oy };
+  }
+
+  /* ---------- the graph: the levels before and after the interaction ---------- */
+  let hits = [];
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), narrow = w < 460, lv = LEVELS(S.A);
+    const ymin = 0.3, ymax = 2.55, axisW = narrow ? 66 : 82, top = 44, bot = h - 18, Y = v => top + (ymax - v) / (ymax - ymin) * (bot - top);
+    const pad = 12, G = narrow ? 30 : 60, cw = (w - axisW - pad - G) / 2, x0 = [axisW + cw * 0.08, axisW + cw + G], x1 = [axisW + cw * 0.92, axisW + 2 * cw + G - cw * 0.3];
+    ctx.fillStyle = c.ink; ctx.font = '500 ' + (narrow ? 13 : 15) + 'px ' + c.font; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText('without the interaction', (x0[0] + x1[0]) / 2, 10);
+    ctx.save(); ctx.fillStyle = 'transparent'; const tw = Sim.rich(ctx, '+ A S_{1}·S_{2}', -1e4, -1e4, { size: narrow ? 15 : 17 }); ctx.restore();
+    ctx.fillStyle = c.ink; Sim.rich(ctx, '+ A S_{1}·S_{2}', (x0[1] + x1[1]) / 2 - tw / 2, 26, { size: narrow ? 15 : 17 });
+    // axis
+    const ax = axisW - 14; ctx.strokeStyle = c.muted; ctx.fillStyle = c.muted; ctx.lineWidth = 1; ctx.font = (narrow ? 13 : 15) + 'px ' + c.mono; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.beginPath(); ctx.moveTo(ax + .5, Y(ymax)); ctx.lineTo(ax + .5, Y(ymin)); ctx.stroke();
+    Sim.ticks(0.5, 2.5, 5).forEach(v => { const y = Math.round(Y(v)) + .5; ctx.beginPath(); ctx.moveTo(ax - 4, y); ctx.lineTo(ax, y); ctx.stroke(); ctx.fillText(Sim.fmt(v), ax - 6, y); });
+    ctx.save(); ctx.fillStyle = c.ink; ctx.translate(13, (top + bot) / 2); ctx.rotate(-Math.PI / 2); Sim.rich(ctx, 'E / ħω', 0, 0, { size: 19, align: 'center', baseline: 'middle' }); ctx.restore();
+    const level = (a, b, y, on, n) => {
+      ctx.strokeStyle = ctx.fillStyle = on ? c.accent : c.curve; ctx.lineWidth = on ? 3.2 : 2.2;
+      ctx.beginPath(); ctx.moveTo(a, y); ctx.lineTo(b, y); ctx.stroke();
+      for (let k = 0; k < n; k++) { ctx.beginPath(); ctx.arc((a + b) / 2 + (k - (n - 1) / 2) * 9, y - 7, 3, 0, 2 * Math.PI); ctx.fill(); }
+    };
+    hits = [];
+    // before: ħω (1 state) and 2ħω (4 states); after: the three levels
+    const on0 = S.st === 0, on2 = S.st > 0;
+    level(x0[0], x1[0], Y(1), on0, 1); level(x0[0], x1[0], Y(2), on2, 4);
+    hits.push({ a: x0[0], b: x1[0], y: Y(1), st: 0 }, { a: x0[0], b: x1[0], y: Y(2), st: S.st > 0 ? S.st : 1 });
+    const fz = narrow ? 13 : 15;
+    ctx.fillStyle = c.muted; ctx.font = fz + 'px ' + c.font; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText('1 state', (x0[0] + x1[0]) / 2, Y(1) + 6); ctx.fillText('4 states', (x0[0] + x1[0]) / 2, Y(2) + 6);
+    lv.forEach(q => {
+      const on = S.st === q.st, y = Y(q.E);
+      ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.moveTo(x1[0] + 3, Y(q.E0)); ctx.lineTo(x0[1] - 3, y); ctx.stroke(); ctx.globalAlpha = 1;
+      level(x0[1], x1[1], y, on, q.n);
+      hits.push({ a: x0[1], b: x1[1], y, st: q.st });
+      // the name, and the shift, to the right
+      ctx.fillStyle = on ? c.accent : c.ink; ctx.font = fz + 'px ' + c.font; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(q.lab, x1[1] + 8, y - (narrow ? 0 : 9));
+      if (!narrow) { ctx.fillStyle = c.muted; Sim.rich(ctx, (q.st === 2 ? '+' : '−') + (q.st === 2 ? '¼' : '¾') + 'Aħ^{2}', x1[1] + 8, y + 12, { size: 15, baseline: 'middle' }); }
+    });
+  }
+
+  /* ---------- readouts ---------- */
+  const SPACE = ['symmetric', 'symmetric', 'antisymmetric', 'neither'], SPIN = ['singlet', 'singlet', 'triplet (3)', 'any (4)'];
+  function readouts() {
+    $('x1Val').textContent = S.x1.toFixed(2).replace('-', '−'); $('x2Val').textContent = S.x2.toFixed(2).replace('-', '−');
+    $('AVal').textContent = S.A.toFixed(2);
+    Sim.math($('rPsi'), TEX[S.st]);
+    $('rSp').textContent = SPACE[S.st]; $('rSs').textContent = SPIN[S.st];
+    $('rD2').textContent = Sim.fmt(moments[S.st].d2, 4);
+    const f = PSI[S.st], a = f(S.x1, S.x2), b = f(S.x2, S.x1), F = v => Sim.fmt(v, 3).replace('-', '−');
+    $('rA').textContent = F(a); $('rB').textContent = F(b);
+    const E = S.st === 0 ? 1 - 0.75 * S.A : S.st === 1 ? 2 - 0.75 * S.A : S.st === 2 ? 2 + 0.25 * S.A : 2;
+    $('rE').textContent = Sim.fmt(E, 4) + ' ħω' + (S.st === 3 ? ' (no spin term)' : '');
+    const bd = $('badge');
+    bd.className = 'badge' + (S.st < 3 ? ' ok' : '');
+    Sim.math(bd, S.st === 3 ? 'Neither: not two identical particles' : S.st === 2 ? '$\\Psi(x_2,x_1)=-\\Psi(x_1,x_2)$' : '$\\Psi(x_2,x_1)=+\\Psi(x_1,x_2)$');
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawPic(); drawGraph(); }, [pic, graph]);
+  document.querySelectorAll('input[name=st]').forEach(r => r.addEventListener('change', () => { if (r.checked) { S.st = +r.value; redraw(); } }));
+  const setSt = st => { S.st = st; document.querySelector('input[name=st][value="' + st + '"]').checked = true; redraw(); };
+  $('sign').addEventListener('change', e => { S.sign = e.target.checked; redraw(); });
+  $('x1').addEventListener('input', e => { S.x1 = +e.target.value; redraw(); });
+  $('x2').addEventListener('input', e => { S.x2 = +e.target.value; redraw(); });
+  $('A').addEventListener('input', e => { S.A = +e.target.value; redraw(); });
+
+  // drag the point; the sliders follow
+  let drag = false;
+  const toPoint = e => {
+    if (!geo) return;
+    const b = pic.getBoundingClientRect(), A = geo.A, bx = A.box, px = e.clientX - b.left - geo.ox, py = e.clientY - b.top - geo.oy;
+    const v1 = -L + (px - bx.l) / (bx.r - bx.l) * 2 * L, v2 = -L + (bx.b - py) / (bx.b - bx.t) * 2 * L;
+    const set = (id, v) => { const el = $(id); el.value = Math.max(-3, Math.min(3, Math.round(v / 0.05) * 0.05)).toFixed(2); el.dispatchEvent(new Event('input')); };
+    set('x1', v1); set('x2', v2);
+  };
+  pic.addEventListener('pointerdown', e => { drag = true; pic.setPointerCapture(e.pointerId); toPoint(e); });
+  pic.addEventListener('pointermove', e => { if (drag) toPoint(e); });
+  pic.addEventListener('pointerup', () => { drag = false; }); pic.addEventListener('pointercancel', () => { drag = false; });
+  Sim.arrowKeys(pic, { x: [$('x1'), 1], y: [$('x2'), 1] });
+  graph.addEventListener('pointerdown', e => {
+    const b = graph.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+    let best = null, bd = 22;
+    hits.forEach(p => { const d = Math.hypot(Math.max(0, p.a - x, x - p.b), p.y - y); if (d < bd) { bd = d; best = p; } });
+    if (best) setSt(best.st);
+  });
+  window.fermions = { PSI, moments, S, LEVELS };
+})();
+</script>
+</body>
+</html>

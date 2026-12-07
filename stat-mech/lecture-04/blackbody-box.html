@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דוגמה: גוף חם בתוך מיכל</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 4</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>דוגמה: גוף חם בתוך מיכל</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>הגוף והמיכל</h2>
+      <label class="ctl"><div class="row"><span>בהתחלה, $T_0$</span><span class="val" id="T0Val"></span></div>
+        <input id="T0" type="range" min="2" max="9" step="0.01" value="6.5"></label>
+      <label class="ctl"><div class="row"><span>קיבול החום, $C$</span><span class="val" id="CVal"></span></div>
+        <input id="C" type="range" min="-3" max="4" step="0.01" value="1"></label>
+      <label class="ctl"><div class="row"><span>הנפח, $V$</span><span class="val" id="VVal"></span></div>
+        <input id="V" type="range" min="-3" max="6" step="0.01" value="0"></label>
+    </section>
+    <section class="card">
+      <h2>בשיווי משקל</h2>
+      <table class="readout">
+        <tr><td>הטמפרטורה $T$</td><td id="rT"></td></tr>
+        <tr><td>$T/T_0$</td><td id="rTT"></td></tr>
+        <tr><td>החלק מהאנרגיה בקרינה</td><td id="rf"></td></tr>
+        <tr><td>הלחץ על הדפנות $P$</td><td id="rP"></td></tr>
+        <tr><td>$T_*=(Cc/4\sigma V)^{1/3}$</td><td id="rTs"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap">הגוף בתוך המיכל בשיווי משקל, בצבע של גוף שחור בטמפרטורה $T$ (מתחת ל־$1000\ \mathrm{K}$ הוא כמעט לא מאיר). כל נקודה היא $1/300$ מהאנרגיה הכוללת $CT_0$ שעברה לקרינה. למטה: חלוקת האנרגיה.</div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap" id="capGraph"></div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>גוף בטמפרטורה $T_0$ מוכנס לתוך מיכל שהדפנות שלו הן מראות אידאליות (הן לא מתחממות, ומחזירות קרינה בכל אורך גל בלי איבודי אנרגיה). נפח המיכל $V$, ונפח הגוף זניח לעומתו. קיבול החום של הגוף הוא $C$.<br>
+  א. מה תהיה הטמפרטורה $T$ של הגוף אחרי זמן רב? האנרגיה נשמרת, ובשיווי משקל לגוף ולקרינה אותה טמפרטורה:
+  $$CT_0=CT+V\,u(T)=CT+V\frac{4\sigma}{c}T^4 .$$
+  ב. הלחץ על הדפנות הוא הלחץ של גז הפוטונים, $P=\tfrac13u=\frac{4\sigma}{3c}T^4$.</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p><b>הגרף</b> פותר את המשוואה של סעיף א׳ בצורה גרפית: האנרגיה של הגוף $CT$ (קו ישר בשיפוע 1 בצירים לוגריתמיים), האנרגיה של הקרינה $\tfrac{4\sigma}{c}VT^4$ (שיפוע 4),
+  והסכום שלהן. הפתרון הוא הנקודה שבה הסכום שווה ל־$CT_0$ (הקו האופקי). גררו את הקו האופקי למעלה ולמטה כדי לשנות את $T_0$.</p>
+  <p>שני הקווים נחתכים ב־$T_*=\left(Cc/4\sigma V\right)^{1/3}$. כש־$T_0\ll T_*$ כמעט כל האנרגיה נשארת בגוף ו־$T\simeq T_0$.
+  כש־$T_0\gg T_*$ כמעט כל האנרגיה עוברת לקרינה, ו־$T\simeq\left(cCT_0/4\sigma V\right)^{1/4}\ll T_0$: הגוף מתקרר מאוד.
+  לגוף רגיל ($C=10\ \mathrm{J/K}$, כמה גרמים) במיכל של ליטר, $T_*\approx2\times10^6\ \mathrm{K}$: בכל טמפרטורה "ארצית" הקרינה לוקחת חלק זניח מהאנרגיה.
+  בכוכבים זה אחרת: בפנים של כוכבים מסיביים לחץ הקרינה תומך בכוכב.</p>
+  <p>הבדיקות: הפתרון מקיים את המשוואה עד $10^{-13}$ (יחסית), ושני הגבולות $T\to T_0$ ו־$T\to(cCT_0/4\sigma V)^{1/4}$ מתקבלים בקצוות.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>כמה האנרגיה בקרינה ב־$T=300\ \mathrm{K}$ במיכל של ליטר? השוו לאנרגיה של גרם מים שחומם במעלה אחת.</li>
+    <li>בחרו $T_0=10^8\ \mathrm{K}$. פי כמה צריך להגדיל את $V$ כדי ש־$T$ ירד פי 2?</li>
+    <li>מה הלחץ ב־$T=10^7\ \mathrm{K}$ (בערך המרכז של השמש)? השוו ללחץ האטמוספרי.</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const SIG = 5.670374419e-8, c0 = 299792458, a = 4 * SIG / c0;   // u = a T⁴, J m⁻³ K⁻⁴
+  const S = { T0: 10 ** 6.5, C: 10, V: 1e-3 };                      // V in m³ (slider: liters)
+
+  /* ---------- the equilibrium: a V T⁴ + C T = C T0 ---------- */
+  function solve(T0, C, V) {
+    let lo = 0, hi = T0;
+    for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (a * V * m ** 4 + C * m > C * T0) hi = m; else lo = m; }
+    return (lo + hi) / 2;
+  }
+  const Tstar = () => Math.cbrt(S.C / (a * S.V));
+
+  // an approximate colour of a black body (T in K), for the picture only
+  function bbColor(T) {
+    const t = T / 100; let r, g, b;
+    if (t <= 66) { r = 255; g = 99.47 * Math.log(t) - 161.12; b = t <= 19 ? 0 : 138.52 * Math.log(t - 10) - 305.04; }
+    else { r = 329.7 * Math.pow(t - 60, -0.1332); g = 288.12 * Math.pow(t - 60, -0.0755); b = 255; }
+    const cl = v => Math.max(0, Math.min(255, Math.round(v)));
+    const k = T < 700 ? 0 : T < 1500 ? (T - 700) / 800 : 1;          // dark below ~700 K
+    return 'rgb(' + cl(r * k) + ',' + cl(g * k) + ',' + cl(b * k) + ')';
+  }
+
+  /* ---------- drawing ---------- */
+  const pic = $('pic'), graph = $('graph');
+  let geoG = null;
+  const RND = Array.from({ length: 600 }, () => [Math.random(), Math.random()]);
+  function drawPic() {
+    const g = Sim.fit(pic); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), T = solve(S.T0, S.C, S.V), f = a * S.V * T ** 4 / (S.C * S.T0);
+    const barH = 70, side = Math.min(w - 40, h - barH - 30), x0 = (w - side) / 2, y0 = 14;
+    ctx.fillStyle = c.plot; ctx.fillRect(x0, y0, side, side);
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 6; ctx.strokeRect(x0 + 3, y0 + 3, side - 6, side - 6);   // the mirrors
+    // photons
+    const np = Math.round(300 * f);
+    ctx.fillStyle = c.accent;
+    for (let i = 0; i < np; i++) { const [u, v] = RND[i]; const px = x0 + 12 + u * (side - 24), py = y0 + 12 + v * (side - 24); ctx.beginPath(); ctx.arc(px, py, 2.6, 0, 2 * Math.PI); ctx.fill(); }
+    // the body
+    const bs = side * 0.22, bx = x0 + (side - bs) / 2, by = y0 + (side - bs) / 2;
+    ctx.fillStyle = bbColor(T); ctx.fillRect(bx, by, bs, bs); ctx.strokeStyle = c.ink; ctx.lineWidth = 2; ctx.strokeRect(bx, by, bs, bs);
+    ctx.fillStyle = c.ink; Sim.rich(ctx, 'C', bx + bs / 2, by + bs + 20, { size: 17, align: 'center' });
+    // the bar: body | radiation
+    const yb = y0 + side + 22, bw = side;
+    ctx.fillStyle = c.curve; ctx.globalAlpha = 0.75; ctx.fillRect(x0, yb, bw * (1 - f), 18);
+    ctx.fillStyle = c.accent; ctx.fillRect(x0 + bw * (1 - f), yb, bw * f, 18); ctx.globalAlpha = 1;
+    ctx.font = '14px ' + c.font; ctx.textBaseline = 'top'; ctx.direction = 'rtl';
+    ctx.fillStyle = c.ink; ctx.textAlign = 'left'; ctx.fillText('הגוף ' + '⁦' + Sim.fmt(100 * (1 - f), 3) + '%⁩', x0, yb + 24);
+    ctx.fillStyle = c.accent; ctx.textAlign = 'right'; ctx.fillText('הקרינה ' + '⁦' + Sim.fmt(100 * f, 3) + '%⁩', x0 + bw, yb + 24);
+    ctx.direction = 'ltr';
+  }
+
+  const X0 = 1, X1 = 10, Y0 = -12, Y1 = 22;
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors();
+    const A = Sim.axes(ctx, w, h, { xmin: 10 ** X0, xmax: 10 ** X1, xlog: true, ymin: 10 ** Y0, ymax: 10 ** Y1, ylog: true, xlabel: 'T (\\mathrm{K})', ylabel: 'E (\\mathrm{J})' }), bx = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    const pts = f => { const o = []; for (let i = 0; i <= 300; i++) { const T = 10 ** (X0 + (X1 - X0) * i / 300); o.push([A.X(T), A.Y(f(T))]); } return o; };
+    const T = solve(S.T0, S.C, S.V), E0 = S.C * S.T0;
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; Sim.poly(ctx, [[A.X(T), A.Y(E0)], [A.X(T), bx.b]]);
+    ctx.lineWidth = 2.2; ctx.strokeStyle = c.curve3; Sim.poly(ctx, pts(t => S.C * t));
+    ctx.strokeStyle = c.accent; Sim.poly(ctx, pts(t => a * S.V * t ** 4));
+    ctx.lineWidth = 2.8; ctx.strokeStyle = c.curve; Sim.poly(ctx, pts(t => S.C * t + a * S.V * t ** 4));
+    // C T0: the horizontal line, and T0 on it
+    ctx.lineWidth = 2; ctx.strokeStyle = c.ink; Sim.poly(ctx, [[bx.l, A.Y(E0)], [bx.r, A.Y(E0)]]);
+    ctx.fillStyle = c.ink; Sim.rich(ctx, 'CT_{0}', bx.l + 8, A.Y(E0) - 8, { size: 16 });
+    ctx.strokeStyle = c.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(A.X(S.T0), A.Y(E0), 5, 0, 2 * Math.PI); ctx.stroke();
+    ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(T), A.Y(E0), 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    Sim.legend(ctx, bx, [{ color: c.curve3, math: 'CT' }, { color: c.accent, math: '(4σ/c) VT^{4}' }, { color: c.curve, text: 'הסכום' }, { color: c.ink, kind: 'ring', math: 'T_{0}' }], { corner: 'tl' });
+    geoG = A;
+  }
+
+  const fK = (T, d) => (T < 1e4 ? Sim.fmt(T, 4) : Sim.fmt(T, d || 3)) + ' K';
+  function readouts() {
+    const T = solve(S.T0, S.C, S.V), f = a * S.V * T ** 4 / (S.C * S.T0), P = a * T ** 4 / 3;
+    $('T0Val').textContent = fK(S.T0, 2); $('CVal').textContent = Sim.fmt(S.C, 3) + ' J/K'; $('VVal').textContent = Sim.fmt(S.V * 1e3, 3) + ' L';
+    $('rT').textContent = fK(T); $('rTT').textContent = Sim.fmt(T / S.T0, 4); $('rf').textContent = Sim.fmt(f, 4);
+    $('rP').textContent = Sim.fmt(P, 3) + ' Pa'; $('rTs').textContent = fK(Tstar());
+    const bd = $('badge');
+    if (f < 0.01) { bd.className = 'badge ok'; Sim.math(bd, 'כמעט כל האנרגיה בגוף, $T\\simeq T_0$'); }
+    else if (f > 0.99) { bd.className = 'badge'; bd.textContent = 'כמעט כל האנרגיה בקרינה'; }
+    else { bd.className = 'badge'; bd.textContent = 'האנרגיה מתחלקת'; }
+    Sim.math($('capGraph'), 'הפתרון הגרפי: האנרגיה של הגוף $CT$, של הקרינה ושל שניהם, מול $T$. הנקודה היא $T$ בשיווי משקל, שבה הסכום שווה ל־$CT_0$. גררו את הקו האופקי; אחר כך החצים במקלדת.');
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawPic(); drawGraph(); }, [pic, graph]);
+  $('T0').addEventListener('input', e => { S.T0 = 10 ** +e.target.value; redraw(); });
+  $('C').addEventListener('input', e => { S.C = 10 ** +e.target.value; redraw(); });
+  $('V').addEventListener('input', e => { S.V = 10 ** +e.target.value * 1e-3; redraw(); });
+
+  // drag the line C T0 up and down: that sets T0
+  let dragging = false;
+  const fromPointer = e => {
+    if (!geoG) return; const r = graph.getBoundingClientRect(), bx = geoG.box, f = (bx.b - (e.clientY - r.top)) / (bx.b - bx.t);
+    const lE = Y0 + f * (Y1 - Y0), lT0 = Math.max(2, Math.min(9, lE - Math.log10(S.C)));
+    $('T0').value = lT0; S.T0 = 10 ** lT0; redraw();
+  };
+  graph.addEventListener('pointerdown', e => { dragging = true; graph.setPointerCapture(e.pointerId); fromPointer(e); });
+  graph.addEventListener('pointermove', e => { if (dragging) fromPointer(e); });
+  graph.addEventListener('pointerup', () => { dragging = false; });
+  graph.addEventListener('pointercancel', () => { dragging = false; });
+  Sim.arrowKeys(graph, { y: [$('T0'), 1] });
+
+  window.bbBox = { solve, a, S, Tstar };
+})();
+</script>
+</body>
+</html>

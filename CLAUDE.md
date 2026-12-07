@@ -147,6 +147,8 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
   function names (ln, exp, cos, cosh, …), digits and operators are upright KaTeX_Main. Add new function names to its FN list.
 - Readable level/bar pictures (Guy found the first heat-work picture "קשה מאוד לקרוא"): put each bar right next to the thing
   it belongs to, join them with a line, label each row (n = 1) and print the value at the bar's end; no grid inside a drawing.
+- `Sim.rich` knows no `\Delta`, `\tfrac`, `\mathcal` or `\,` (printed literally): write Δ, ℰ, ⟨⟩ as Unicode, plain fractions.
+- Log axes: `Sim.axes` skips decades (every 2nd, 5th, …) when ticks would crowd (16 px numbers on a narrow plot).
 - `Sim.fmt` wrote 1000 as "1.00e+3" (toPrecision); values ≥ 1000 are now rounded integers.
 - `Sim.rich`: small Greek letters italic, capital Greek (Δ, Ψ) upright, as in KaTeX.
 - Catalog strings are single-quoted JS: an apostrophe (Dirac's) breaks the whole catalog (no header, no Reset); write ’.
@@ -193,4 +195,10 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
    Metropolis master equation + an ensemble of copies; extra), ising-entropy (example 1; exact chain sampling, the entropy
    as the binary entropy of domain walls), covariance (example 2, Callen; open Ising chain in a field, exact sampling by
    transfer matrices), einstein (oscillators re-thermalizing, histogram vs p(n), c(T) with the lecture's 298 K table).
+4. Stat mech lecture 4 (classical stat mech, solids, black body; Guy, 2026-12-07: "תעשה כל מה שאתה חושב"; all ten built,
+   waiting for his comments): gibbs-paradox (extra), relativistic-gas (example; K_ν scaled), nonideal-box (example, AJP;
+   excluded length ℓ = a(1−e^{−βV0})), diatomic (extra; Θr as the lecture's 2ε_r/k), quantum-dot (example), reaction
+   (example 2O3⇄3O2; the notes write 3O3 and drop ζ_j in the boxed formula), phonons (extra; exact lattice DOS in 1/2/3D
+   vs Debye/Einstein), planck (extra; exact cube mode count vs Weyl, stars/CMB), blackbody-box (example; CT0 = CT + aVT⁴),
+   fibre (example; the notes drop the 2 polarizations, the page offers g_p = 1 or 2).
    Open question for Guy: the in-graph legend (`Sim.legend`) is used so far only on the spinning shell and the ball.

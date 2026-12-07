@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>צפיפות המצבים: איינשטיין, דבאי והסריג המדויק</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 4</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>צפיפות המצבים: איינשטיין, דבאי והסריג המדויק</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>הסריג</h2>
+      <div class="seg" role="radiogroup" aria-label="הממד">
+        <label><input type="radio" name="dim" value="1">שרשרת</label>
+        <label><input type="radio" name="dim" value="2">ריבועי</label>
+        <label><input type="radio" name="dim" value="3" checked>קובי</label>
+      </div>
+      <label class="ctl"><div class="row"><span>הטמפרטורה $T/\Theta_D$</span><span class="val" id="tVal"></span></div>
+        <input id="t" type="range" min="-2" max="0.5" step="0.005" value="-0.7"></label>
+      <label class="ctl"><div class="row"><span>$\Theta_E/\Theta_D$ של איינשטיין</span><span class="val" id="eVal"></span></div>
+        <input id="e" type="range" min="0.3" max="1.2" step="0.01" value="1"></label>
+    </section>
+    <section class="card">
+      <h2>הגרף</h2>
+      <div class="seg" role="radiogroup" aria-label="הצירים">
+        <label><input type="radio" name="ax" value="lin" checked>צירים רגילים</label>
+        <label><input type="radio" name="ax" value="log">לוגריתמיים</label>
+      </div>
+    </section>
+    <section class="card">
+      <h2>בטמפרטורה $T$, לכל אופן</h2>
+      <table class="readout">
+        <tr><td>$c/k_B$ הסריג</td><td id="rx"></td></tr>
+        <tr><td>$c/k_B$ דבאי</td><td id="rd"></td></tr>
+        <tr><td>$c/k_B$ איינשטיין</td><td id="re"></td></tr>
+        <tr><td>$\omega_D/\omega_{\max}$</td><td id="rw"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="dos" class="plot"></canvas>
+      <div class="cap" id="capDos"></div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap" id="capGraph"></div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>גביש של $N$ אטומים הוא אוסף של אוסצילטורים הרמוניים, האופנים התנודתיים שלו, כל אחד עם תדירות $\omega_\alpha$ משלו. האנרגיה החופשית היא סכום על האופנים,
+  ועם צפיפות המצבים $g(\omega)$ הסכום הופך לאינטגרל,
+  $$F=k_BT\sum_\alpha\ln\left(1-e^{-\beta\hbar\omega_\alpha}\right)=k_BT\int_0^{\omega_D}\ln\left(1-e^{-\beta\hbar\omega}\right)g(\omega)\,\mathrm{d}\omega .$$
+  כל מה שנשאר הוא למצוא את $g(\omega)$. בסריג של מסות $m$ במרחק $a$ שמחוברות בקפיצים $k$, יחס הנפיצה ידוע במדויק, למשל בשני ממדים
+  $$\omega(\mathbf q)=\sqrt{2\Omega\left[2-\cos(q_xa)-\cos(q_ya)\right]},\qquad\Omega=k/m ,$$
+  וצפיפות המצבים שלו היא אינטגרל אליפטי. היא מתבדרת (לוגריתמית) ב־$\omega=2\sqrt\Omega$, ונגמרת בקפיצה ב־$\omega_{\max}=2\sqrt{2\Omega}$.
+  דבאי מחליף את כל זה ביחס הנפיצה הליניארי $\omega=vq$ (נכון בתדירויות נמוכות), עד תדירות $\omega_D$ שבה מספר האופנים הכולל נכון.
+  בתלת־ממד $g(\omega)\propto\omega^2$, $\Theta_D=\hbar\omega_D/k_B$, ובטמפרטורה נמוכה $C_V\simeq Nk_B\tfrac{12\pi^4}{5}(T/\Theta_D)^3$.
+  איינשטיין מחליף את כל האופנים באופן אחד, $g(\omega)\propto\delta(\omega-\omega_E)$, וקיבול החום שלו דועך מעריכית, $\propto e^{-\Theta_E/T}$.</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p><b>התמונה</b> מראה את צפיפות המצבים של סריג של מסות וקפיצים (רק לשכנים הקרובים, וקיטוב אחד) בממד אחד, שניים ושלושה, מחושבת מהסכום על מיליון וקטורי גל,
+  מול הקירוב של דבאי (עם אותה מהירות קול ואותו מספר אופנים) והקו של איינשטיין. התדירויות ביחידות של $\omega_0=\sqrt{k/m}$.
+  האזור המוצלל הוא המשקל של כל תדירות בקיבול החום בטמפרטורה $T$, $c_E(\hbar\omega/k_BT)=\frac{x^2e^x}{(e^x-1)^2}$ עם $x=\hbar\omega/k_BT$: אופנים עם $\hbar\omega\gg k_BT$ קפואים.
+  בטמפרטורה נמוכה רק התדירויות הנמוכות "חיות", ושם הסריג ודבאי כמעט זהים. לכן קירוב דבאי מדויק בדיוק בגבול שבו הוא חשוב: הגבול $T^3$.</p>
+  <p><b>הגרף</b> מראה את קיבול החום לכל אופן, $c/k_B$, מול $T/\Theta_D$, לשלושת המודלים. בצירים לוגריתמיים רואים את החזקה $T^d$ של דבאי ושל הסריג (קו ישר),
+  מול הדעיכה המעריכית של איינשטיין. גבול הטמפרטורה הנמוכה של דבאי בממד $d$ הוא $c/k_B\simeq d\,\Gamma(d+2)\,\zeta(d+1)\,(T/\Theta_D)^d$, ובתלת־ממד $\tfrac{4\pi^4}{5}(T/\Theta_D)^3$
+  (לכל אופן; ל־$3N$ אופנים זה ה־$\tfrac{12\pi^4}{5}Nk_B$ של ההרצאה).</p>
+  <p>היחס $\omega_D/\omega_{\max}$ בשורה האחרונה בטבלה: $\pi/2=1.571$ בשרשרת ו־$\sqrt{2\pi}/2=1.253$ בסריג הריבועי, כמו בציורים של Terrell בהרצאה; $1.125$ בסריג הקובי.</p>
+  <p>הבדיקות: צפיפות המצבים של השרשרת מהסכום שווה לנוסחה $g=\frac{2}{\pi}\left(4\omega_0^2-\omega^2\right)^{-1/2}$ עד הרעש של ההיסטוגרמה;
+  ב־$T=0.01\,\Theta_D$ קיבול החום של הסריג שווה לזה של דבאי עד $1\%$ (קובי); כש־$T\gg\Theta_D$ שלושתם $c\simeq1-\tfrac1{12}\langle(\hbar\omega/k_BT)^2\rangle$.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>מצאו את $\Theta_E/\Theta_D$ שבו איינשטיין קרוב ביותר לסריג ב־$T\approx\Theta_D/2$. האם הוא טוב גם ב־$T=0.05\,\Theta_D$?</li>
+    <li>בשרשרת, $c\propto T$ בטמפרטורה נמוכה. איזו מערכת אחרת בהרצאה נותנת את אותה התלות, ולמה? (רמז: הסיב האופטי.)</li>
+    <li>איזה $\mathbf q$ נותן את ההתבדרות בצפיפות המצבים של הסריג הריבועי, ואיזה את הקפיצה בקצה? (רמז: נקודות שבהן $\nabla_{\mathbf q}\omega=0$.)</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const S = { d: 3, t: 10 ** -0.7, e: 1, ax: 'lin' };
+  const ZETA = { 2: Math.PI ** 2 / 6, 3: 1.2020569031595942, 4: Math.PI ** 4 / 90 }, GAM = { 3: 2, 4: 6, 5: 24 };
+
+  /* ---------- the lattices, ω in units of ω0 = √(k/m), a = 1 ---------- */
+  const QD = { 1: Math.PI, 2: 2 * Math.sqrt(Math.PI), 3: Math.cbrt(6 * Math.PI ** 2) };   // Debye's q_D (same number of modes)
+  const WMAX = { 1: 2, 2: 2 * Math.SQRT2, 3: 2 * Math.sqrt(3) };
+  const cE = x => { if (x > 600) return 0; if (x < 1e-6) return 1; const em = Math.expm1(x); return x * x * (em + 1) / (em * em); };
+  // samples of ω(q) over (0, π]^d; q = π u² puts more points at small q (weight 2u per dimension), for the low-T end
+  const CACHE = {};
+  function lattice(d) {
+    if (CACHE[d]) return CACHE[d];
+    const M = { 1: 200000, 2: 1000, 3: 110 }[d], NB = { 1: 160, 2: 140, 3: 100 }[d], wmax = WMAX[d];
+    const nLog = 700, L0 = Math.log(1e-4), L1 = Math.log(wmax);
+    const lin = new Float64Array(NB), lg = new Float64Array(nLog);
+    let tot = 0;
+    const s2 = new Float64Array(M), wt = new Float64Array(M);
+    for (let i = 0; i < M; i++) { const u = (i + 0.5) / M, q = Math.PI * u * u; s2[i] = Math.sin(q / 2) ** 2; wt[i] = 2 * u; }
+    const add = (w2, wgt) => {
+      const w = 2 * Math.sqrt(w2); tot += wgt;
+      lin[Math.min(NB - 1, Math.floor(w / wmax * NB))] += wgt;
+      const k = Math.floor((Math.log(Math.max(w, 1e-12)) - L0) / (L1 - L0) * nLog); if (k >= 0) lg[Math.min(nLog - 1, k)] += wgt;
+    };
+    if (d === 1) for (let i = 0; i < M; i++) add(s2[i], wt[i]);
+    else if (d === 2) for (let i = 0; i < M; i++) for (let j = 0; j < M; j++) add(s2[i] + s2[j], wt[i] * wt[j]);
+    else for (let i = 0; i < M; i++) for (let j = 0; j < M; j++) { const a = s2[i] + s2[j], b = wt[i] * wt[j]; for (let k = 0; k < M; k++) add(a + s2[k], b * wt[k]); }
+    const g = Array.from(lin, v => v / tot / (wmax / NB));                    // ∫ g dω = 1
+    const wl = Array.from({ length: nLog }, (_, k) => Math.exp(L0 + (k + 0.5) / nLog * (L1 - L0)));
+    const pl = Array.from(lg, v => v / tot);
+    return (CACHE[d] = { g, NB, wmax, wl, pl });
+  }
+  const wD = d => QD[d];                                                         // v = a ω0 = 1
+  const cLat = (d, t) => { const L = lattice(d), T = t * wD(d); let s = 0; for (let k = 0; k < L.wl.length; k++) if (L.pl[k]) s += L.pl[k] * cE(L.wl[k] / T); return s; };
+  function cDeb(d, t) {   // d t^d ∫_0^{1/t} x^{d+1} e^x/(e^x − 1)² dx
+    const X = 1 / t, n = 600, h = X / n; let s = 0;
+    for (let i = 0; i <= n; i++) { const x = i * h, f = x === 0 ? (d === 1 ? 1 : 0) : x ** (d - 1) * cE(x); s += f * (i === 0 || i === n ? 1 : i % 2 ? 4 : 2); }
+    return d * t ** d * s * h / 3;
+  }
+  const cEin = t => cE(S.e / t);
+  const cLow = (d, t) => d * GAM[d + 2] * ZETA[d + 1] * t ** d;
+
+  /* ---------- drawing ---------- */
+  const dos = $('dos'), graph = $('graph');
+  let geoG = null;
+  function drawDos() {
+    const g = Sim.fit(dos); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), d = S.d, L = lattice(d), wd = wD(d), xm = Math.max(wd, L.wmax) * 1.06, ym = { 1: 1.0, 2: 1.0, 3: 0.9 }[d];
+    const A = Sim.axes(ctx, w, h, { xmin: 0, xmax: xm, ymin: 0, ymax: ym, xlabel: 'ω/ω_{0}', ylabel: 'g(ω)' }), bx = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    // the weight of each frequency in c at this T, scaled to the plot's height
+    const T = S.t * wd, sh = [];
+    for (let i = 0; i <= 300; i++) { const om = xm * i / 300; sh.push([A.X(om), A.Y(ym * 0.98 * cE(om / T))]); }
+    ctx.beginPath(); ctx.moveTo(A.X(0), A.Y(0)); sh.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.lineTo(A.X(xm), A.Y(0)); ctx.closePath();
+    ctx.fillStyle = c.accent; ctx.globalAlpha = 0.08; ctx.fill(); ctx.globalAlpha = 1;
+    // the lattice: a step histogram, filled
+    const bw = L.wmax / L.NB, P = [[A.X(0), A.Y(0)]];
+    L.g.forEach((v, k) => { P.push([A.X(k * bw), A.Y(v)], [A.X((k + 1) * bw), A.Y(v)]); }); P.push([A.X(L.wmax), A.Y(0)]);
+    ctx.beginPath(); P.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.fillStyle = c.curve; ctx.globalAlpha = 0.13; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = c.curve; ctx.lineWidth = 2.2; Sim.poly(ctx, P);
+    if (d === 1) { ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; const an = []; for (let i = 0; i < 300; i++) { const om = 2 * i / 300; an.push([A.X(om), A.Y(2 / Math.PI / Math.sqrt(4 - om * om))]); } Sim.poly(ctx, an); }
+    // Debye: g = d ω^{d−1}/ω_D^d up to ω_D
+    const D = []; for (let i = 0; i <= 200; i++) { const om = wd * i / 200; D.push([A.X(om), A.Y(d * om ** (d - 1) / wd ** d)]); } D.push([A.X(wd), A.Y(0)]);
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 2.4; Sim.poly(ctx, D);
+    // Einstein: a δ at ω_E
+    const xe = A.X(S.e * wd); ctx.strokeStyle = c.curve3; ctx.fillStyle = c.curve3; ctx.lineWidth = 2.4; Sim.arrow(ctx, xe, A.Y(0), xe, A.Y(ym * 0.9), 11);
+    // ħω = k_B T
+    if (T < xm) { ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; Sim.poly(ctx, [[A.X(T), bx.t], [A.X(T), bx.b]]); ctx.fillStyle = c.muted; Sim.rich(ctx, 'ħω = k_{B}T', A.X(T) + 5, bx.t + 16, { size: 15 }); }
+    ctx.restore();
+    Sim.legend(ctx, bx, [{ color: c.curve, text: 'הסריג' }, { color: c.accent, text: 'דבאי' }, { color: c.curve3, text: 'איינשטיין' }, { color: c.accent, kind: 'area', text: 'המשקל בקיבול החום' }], { corner: 'tl' });
+  }
+
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), lg = S.ax === 'log', d = S.d;
+    const A = Sim.axes(ctx, w, h, lg
+      ? { xmin: 0.01, xmax: 3, xlog: true, ymin: 1e-6, ymax: 1.5, ylog: true, xlabel: 'T/Θ_{D}', ylabel: 'c/k_{B}' }
+      : { xmin: 0, xmax: 2, ymin: 0, ymax: 1.08, xlabel: 'T/Θ_{D}', ylabel: 'c/k_{B}' }), bx = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    const ts = []; for (let i = 0; i <= 220; i++) ts.push(lg ? 10 ** (-2 + (Math.log10(3) + 2) * i / 220) : Math.max(1e-3, 2 * i / 220));
+    const line = (f, col, lw) => { ctx.strokeStyle = col; ctx.lineWidth = lw; Sim.poly(ctx, ts.map(t => [A.X(t), A.Y(Math.max(1e-30, f(t)))])); };
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; Sim.poly(ctx, [[bx.l, A.Y(1)], [bx.r, A.Y(1)]]);
+    if (lg) line(t => cLow(d, t), c.muted, 1.4);
+    line(cEin, c.curve3, 2.2); line(t => cDeb(d, t), c.accent, 2.2); line(t => cLat(d, t), c.curve, 2.8);
+    const yv = cLat(d, S.t);
+    ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(S.t), A.Y(yv), 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    const items = [{ color: c.curve, text: 'הסריג' }, { color: c.accent, text: 'דבאי' }, { color: c.curve3, text: 'איינשטיין' }];
+    if (lg) items.push({ color: c.muted, math: 'd Γ(d+2) ζ(d+1) (T/Θ_{D})^{d}' });
+    Sim.legend(ctx, bx, items, { corner: lg ? 'br' : 'br' });
+    geoG = { A, lg };
+  }
+
+  function readouts() {
+    const d = S.d;
+    $('tVal').textContent = Sim.fmt(S.t, 3); $('eVal').textContent = S.e.toFixed(2);
+    const cl = cLat(d, S.t), cd = cDeb(d, S.t), ce = cEin(S.t);
+    $('rx').textContent = Sim.fmt(cl, 4); $('rd').textContent = Sim.fmt(cd, 4); $('re').textContent = Sim.fmt(ce, 4);
+    $('rw').textContent = Sim.fmt(wD(d) / WMAX[d], 4);
+    const bd = $('badge');
+    if (S.t < 0.08) { bd.className = 'badge ok'; Sim.math(bd, 'גבול $T^' + d + '$: דבאי כמעט מדויק'); }
+    else if (S.t > 1) { bd.className = 'badge ok'; bd.textContent = 'קרוב לערך הקלסי'; }
+    else { bd.className = 'badge'; bd.textContent = 'תחום הביניים: המבנה של g חשוב'; }
+    Sim.math($('capDos'), 'צפיפות המצבים $g(\\omega)$ (לכל אופן, $\\int g\\,\\mathrm{d}\\omega=1$) של ' + { 1: 'שרשרת', 2: 'סריג ריבועי', 3: 'סריג קובי' }[d] +
+      ' של מסות וקפיצים, מול דבאי ואיינשטיין.' + (d === 1 ? ' הקו הדק: הנוסחה המדויקת.' : '') + ' המוצלל: המשקל של כל תדירות בקיבול החום ב־$T$.');
+    Sim.math($('capGraph'), 'קיבול החום לכל אופן מול $T/\\Theta_D$.' + (S.ax === 'log' ? ' בצירים לוגריתמיים חזקה היא קו ישר; הקו הדק הוא הגבול של דבאי בטמפרטורה נמוכה.' : '') + ' גררו את הנקודה; אחר כך החצים במקלדת.');
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawDos(); drawGraph(); }, [dos, graph]);
+  const setT = lt => { lt = Math.max(-2, Math.min(0.5, lt)); $('t').value = lt; S.t = 10 ** lt; redraw(); };
+  $('t').addEventListener('input', e => { S.t = 10 ** +e.target.value; redraw(); });
+  $('e').addEventListener('input', e => { S.e = +e.target.value; redraw(); });
+  document.querySelectorAll('input[name=dim]').forEach(r => r.addEventListener('change', () => { S.d = +r.value; redraw(); }));
+  document.querySelectorAll('input[name=ax]').forEach(r => r.addEventListener('change', () => { S.ax = r.value; redraw(); }));
+
+  let dragging = false;
+  const fromPointer = e => {
+    if (!geoG) return; const r = graph.getBoundingClientRect(), bx = geoG.A.box, f = (e.clientX - r.left - bx.l) / (bx.r - bx.l);
+    setT(geoG.lg ? -2 + f * (Math.log10(3) + 2) : Math.log10(Math.max(0.01, 2 * f)));
+  };
+  graph.addEventListener('pointerdown', e => { dragging = true; graph.setPointerCapture(e.pointerId); fromPointer(e); });
+  graph.addEventListener('pointermove', e => { if (dragging) fromPointer(e); });
+  graph.addEventListener('pointerup', () => { dragging = false; });
+  graph.addEventListener('pointercancel', () => { dragging = false; });
+  Sim.arrowKeys(graph, { x: [$('t'), 1] });
+
+  window.phonons = { lattice, cLat, cDeb, cEin, cLow, wD, WMAX, S };
+})();
+</script>
+</body>
+</html>

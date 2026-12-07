@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דוגמה: ראקציה כימית, חמצן ואוזון</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; min-width: 0; white-space: normal; line-height: 1.3; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 4</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>דוגמה: ראקציה כימית, חמצן ואוזון</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>הכלי</h2>
+      <label class="ctl"><div class="row"><span>הטמפרטורה $T$</span><span class="val" id="TVal"></span></div>
+        <input id="T" type="range" min="2" max="5" step="0.005" value="3"></label>
+      <label class="ctl"><div class="row"><span>צפיפות האטומים $N/V$</span><span class="val" id="nVal"></span></div>
+        <input id="n" type="range" min="20" max="30" step="0.01" value="25.7"></label>
+      <label class="ctl"><div class="row"><span>$\epsilon=E_{\mathrm{O_3}}-E_{\mathrm{O_2}}$</span><span class="val" id="eVal"></span></div>
+        <input id="e" type="range" min="-1" max="2" step="0.005" value="0.1"></label>
+      <div class="btns"><button class="btn" id="real">$\epsilon$ של אוזון אמיתי</button><button class="btn" id="neg">$\mathrm{O_3}$ יציב, $\epsilon\lt0$</button></div>
+    </section>
+    <section class="card">
+      <h2>בשיווי משקל</h2>
+      <table class="readout">
+        <tr><td>$n_3/n_2$</td><td id="rr"></td></tr>
+        <tr><td>האטומים שב־$\mathrm{O_3}$</td><td id="rf"></td></tr>
+        <tr><td>$n_2^3/n_3^2$</td><td id="rK"></td></tr>
+        <tr><td>בדיקה: $3\mu_2-2\mu_3$</td><td id="rmu"></td></tr>
+        <tr><td>הלחץ</td><td id="rP"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap" id="capPic"></div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap" id="capGraph"></div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>בשיווי משקל של ראקציה בטמפרטורה ובנפח קבועים האנרגיה החופשית של הלמהולץ מינימלית, ומקבלים $\sum_j\nu_j\mu_j=0$.
+  לגז אידאלי עם דרגות חופש פנימיות $\mu_j=k_BT\left[\ln n_j-\tfrac32\ln\left(2\pi M_jk_BT/h^2\right)-\ln\zeta_j\right]$, ומכאן חוק פעולת המסות,
+  $$\prod_{j}n_j^{\nu_j}=\prod_{j}\left[\left(\frac{2\pi M_jk_BT}{h^2}\right)^{3/2}\zeta_j\right]^{\nu_j}.$$
+  בדוגמה: בכלי בנפח $V$ יש תערובת של $\mathrm{O_2}$ ו־$\mathrm{O_3}$, עם הראקציה $2\mathrm{O_3}\rightleftarrows3\mathrm{O_2}$, סך הכול $N$ אטומי חמצן במסה $m$,
+  והאנרגיה הפנימית של $\mathrm{O_2}$ קטנה ב־$\epsilon$ מזו של $\mathrm{O_3}$. כאן $\zeta_2=1$ ו־$\zeta_3=e^{-\beta\epsilon}$, בלי רוטציה וויברציה.</p>
+  <p>א. הפוטנציאלים הכימיים, עם $\lambda=h/\sqrt{2\pi mk_BT}$ (אורך הגל התרמי של אטום),
+  $$\mu_2=k_BT\ln\frac{n_2\lambda^3}{2^{3/2}},\qquad \mu_3=k_BT\ln\frac{n_3\lambda^3}{3^{3/2}}+\epsilon .$$
+  ב. מ־$3\mu_2=2\mu_3$,
+  $$\frac{n_2^3}{n_3^2}=\frac{2^{9/2}}{3^3}\,\frac{e^{2\epsilon/k_BT}}{\lambda^3},\qquad\text{ועם }2n_2+3n_3=\frac NV .$$
+  שתי המשוואות נותנות את $n_2$ ואת $n_3$. אם $r=n_3/n_2$, אז $\frac{2^{9/2}}{27}\frac{e^{2\epsilon/k_BT}}{\lambda^3}r^2(2+3r)=N/V$, משוואה עם פתרון יחיד.</p>
+  <p>שתי הערות על הקובץ: בדוגמה כתוב $2\mathrm{O_3}\rightleftarrows3\mathrm{O_3}$ (צריך $3\mathrm{O_2}$), ובנוסחה הממוסגרת של חוק פעולת המסות חסר $\zeta_j$, שמופיע בשורה שלפניה.</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p><b>הגרף</b> מראה את $n_3/n_2$ מול $T$, בשני צירים לוגריתמיים, לצפיפות שבמחוון (הקו העבה) ולצפיפויות גדולות וקטנות ממנה פי 100.
+  שני דברים מתחרים: האנרגיה מעדיפה את המולקולה עם האנרגיה הנמוכה, והאנטרופיה מעדיפה יותר מולקולות (שלוש של $\mathrm{O_2}$ במקום שתיים של $\mathrm{O_3}$), כלומר יותר מקום לנוע בו.
+  לכן צפיפות גדולה מעדיפה את $\mathrm{O_3}$ (הוא תופס "פחות חלקיקים"), וטמפרטורה גבוהה מעדיפה את $\mathrm{O_2}$ דרך $\lambda^{-3}\propto T^{3/2}$.
+  כש־$\epsilon\gt0$ היחס $n_3/n_2$ הכי גדול בטמפרטורה ביניים, $k_BT=\tfrac43\epsilon$, שבה $n_2^3/n_3^2\propto T^{3/2}e^{2\epsilon/k_BT}$ מינימלי.</p>
+  <p><b>$\epsilon$ של אוזון אמיתי</b>: מאנרגיות הקשר ($5.12\ \mathrm{eV}$ ל־$\mathrm{O_2}$ ו־$6.22\ \mathrm{eV}$ לפירוק $\mathrm{O_3}$ לשלושה אטומים) הראקציה $2\mathrm{O_3}\to3\mathrm{O_2}$ משחררת $2.92\ \mathrm{eV}$, ובמודל שלנו זה $2\epsilon$, כלומר $\epsilon\approx1.46\ \mathrm{eV}$.
+  אז בשיווי משקל כמעט אין אוזון בכלל; האוזון באטמוספרה נוצר מאור על־סגול ולא בשיווי משקל תרמי.</p>
+  <p>הבדיקות: בפתרון $(3\mu_2-2\mu_3)/k_BT$ הוא $0$ עד $10^{-13}$, ו־$2n_2+3n_3=N/V$ עד $10^{-15}$ (יחסית).</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>עם $\epsilon=0$: מה $n_3/n_2$ בצפיפות של אוויר? כמה צריך לדחוס כדי ש־$n_3=n_2$? האם זה אפשרי בגז?</li>
+    <li>מצאו את הטמפרטורה שבה $n_3/n_2$ מקסימלי ל־$\epsilon=0.1\ \mathrm{eV}$, והשוו ל־$k_BT=\tfrac43\epsilon$.</li>
+    <li>כפלו את הצפיפות פי 100. פי כמה גדל $n_3/n_2$ כש־$n_3\ll n_2$? (רמז: $r^2\propto N/V$.)</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const h = 6.62607015e-34, kB = 1.380649e-23, eV = 1.602176634e-19, m = 15.999 * 1.66053907e-27;
+  const S = { T: 1000, n: 10 ** 25.7, e: 0.1 };
+
+  /* ---------- physics ---------- */
+  const lam3 = T => (h / Math.sqrt(2 * Math.PI * m * kB * T)) ** 3;
+  // ln(n2³/n3²) = ln(2^{9/2}/27) + 2ε/kT − ln λ³
+  const lnK = (T, e) => 4.5 * Math.LN2 - 3 * Math.log(3) + 2 * e * eV / (kB * T) - Math.log(lam3(T));
+  // r = n3/n2 from ln K + 2 ln r + ln(2 + 3r) = ln n (bisection in ln r)
+  function solve(T, n, e) {
+    const lk = lnK(T, e), ln = Math.log(n);
+    let a = -800, b = 800;
+    for (let i = 0; i < 200; i++) { const c = (a + b) / 2, r = Math.exp(c), g = lk + 2 * c + Math.log(2 + 3 * r) - ln; if (g > 0) b = c; else a = c; }
+    const lr = (a + b) / 2, r = Math.exp(lr), n2 = n / (2 + 3 * r), n3 = r * n2;
+    return { lr, r, n2, n3, lk };
+  }
+  const mu2 = (T, n2) => Math.log(n2 * lam3(T) / 2 ** 1.5);                  // /kT
+  const mu3 = (T, n3, e) => Math.log(n3 * lam3(T) / 3 ** 1.5) + e * eV / (kB * T);
+
+  /* ---------- the picture: 90 atoms as molecules, moving about ---------- */
+  const NAT = 90, MOL = [];
+  for (let i = 0; i < 45; i++) MOL.push({ x: Math.random(), y: Math.random(), a: Math.random() * 6.28, vx: (Math.random() - 0.5) * 0.08, vy: (Math.random() - 0.5) * 0.08, w: (Math.random() - 0.5) * 2 });
+  const pic = $('pic'), graph = $('graph');
+  let geoG = null, nO3 = 0;
+  function drawPic() {
+    const g = Sim.fit(pic); if (!g) return;
+    const { ctx, w, h: H } = g, c = Sim.colors(), sol = solve(S.T, S.n, S.e);
+    const f3 = 3 * sol.n3 / S.n;   // fraction of atoms in O3
+    nO3 = Math.round(f3 * NAT / 3);
+    const n2 = Math.round((NAT - 3 * nO3) / 2), list = MOL.slice(0, n2 + nO3);
+    const barH = 56, side = Math.min(w - 30, H - barH - 30), x0 = (w - side) / 2, y0 = 12, rr = Math.max(4, side / 60);
+    ctx.strokeStyle = c.ink; ctx.lineWidth = 2.5; ctx.strokeRect(x0, y0, side, side);
+    list.forEach((M, i) => {
+      const k = i < nO3 ? 3 : 2, cx = x0 + rr * 3 + M.x * (side - rr * 6), cy = y0 + rr * 3 + M.y * (side - rr * 6);
+      const pts = k === 2 ? [[-0.9, 0], [0.9, 0]] : [[-1.2, 0.5], [0, -0.35], [1.2, 0.5]];
+      const ca = Math.cos(M.a), sa = Math.sin(M.a), P = pts.map(([u, v]) => [cx + rr * (u * ca - v * sa), cy + rr * (u * sa + v * ca)]);
+      ctx.strokeStyle = c.muted; ctx.lineWidth = 2; ctx.beginPath(); P.forEach(([px, py], j) => j ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.stroke();
+      ctx.fillStyle = k === 3 ? c.accent : c.curve; P.forEach(([px, py]) => { ctx.beginPath(); ctx.arc(px, py, rr * 0.85, 0, 2 * Math.PI); ctx.fill(); });
+    });
+    // a bar: the share of the atoms in O3, in a log scale from 10⁻¹² to 1
+    const by = y0 + side + 30, bl = x0, bw = side;
+    ctx.fillStyle = c.grid; ctx.fillRect(bl, by, bw, 14);
+    const fl = Math.max(0, Math.min(1, (Math.log10(Math.max(f3, 1e-300)) + 12) / 12));
+    ctx.fillStyle = c.accent; ctx.fillRect(bl, by, bw * fl, 14);
+    ctx.fillStyle = c.muted; ctx.font = '13px ' + c.mono; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    [-12, -9, -6, -3, 0].forEach(p => ctx.fillText(p ? '10' + String(p).replace('-', '⁻').replace('12', '¹²').replace('9', '⁹').replace('6', '⁶').replace('3', '³') : '1', bl + bw * (p + 12) / 12, by + 17));
+  }
+
+  const X0 = 2, X1 = 5, Y0 = -40, Y1 = 2;
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h: H } = g, c = Sim.colors();
+    const A = Sim.axes(ctx, w, H, { xmin: 10 ** X0, xmax: 10 ** X1, xlog: true, ymin: 10 ** Y0, ymax: 10 ** Y1, ylog: true, xlabel: 'T (\\mathrm{K})', ylabel: 'n_{3}/n_{2}' }), bx = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; Sim.poly(ctx, [[bx.l, A.Y(1)], [bx.r, A.Y(1)]]);
+    if (S.e > 0) { const Tm = 4 * S.e * eV / (3 * kB); if (Tm > 10 ** X0 && Tm < 10 ** X1) Sim.poly(ctx, [[A.X(Tm), bx.t], [A.X(Tm), bx.b]]); }
+    const pts = n => { const o = []; for (let i = 0; i <= 400; i++) { const T = 10 ** (X0 + (X1 - X0) * i / 400), lr = solve(T, n, S.e).lr / Math.LN10; o.push([A.X(T), A.Y(10 ** Math.max(Y0 - 5, lr))]); } return o; };
+    ctx.lineWidth = 1.6; ctx.globalAlpha = 0.6;
+    ctx.strokeStyle = c.accent; Sim.poly(ctx, pts(S.n * 100));
+    ctx.strokeStyle = c.curve3; Sim.poly(ctx, pts(S.n / 100));
+    ctx.globalAlpha = 1; ctx.lineWidth = 2.8; ctx.strokeStyle = c.curve; Sim.poly(ctx, pts(S.n));
+    const lr = solve(S.T, S.n, S.e).lr / Math.LN10;
+    if (lr > Y0) { ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(S.T), A.Y(10 ** lr), 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+    Sim.legend(ctx, bx, [{ color: c.accent, text: 'צפיפות פי 100' }, { color: c.curve, text: 'הצפיפות שבמחוון' }, { color: c.curve3, text: 'צפיפות חלקי 100' }], { corner: 'bl' });
+    geoG = A;
+  }
+
+  function readouts() {
+    const sol = solve(S.T, S.n, S.e);
+    $('TVal').textContent = Math.round(S.T) + ' K'; $('nVal').textContent = Sim.fmt(S.n, 2) + '/m³'; $('eVal').textContent = S.e.toFixed(3) + ' eV';
+    $('rr').textContent = Sim.fmt(sol.r, 4); $('rf').textContent = Sim.fmt(3 * sol.n3 / S.n, 4);
+    $('rK').textContent = Sim.fmt(Math.exp(sol.lk), 3) + '/m³';
+    const res = 3 * mu2(S.T, sol.n2) - 2 * mu3(S.T, sol.n3, S.e);
+    $('rmu').textContent = Sim.fmt(res, 2) + ' kT';
+    $('rP').textContent = Sim.fmt((sol.n2 + sol.n3) * kB * S.T / 101325, 3) + ' atm';
+    const bd = $('badge');
+    if (sol.r < 1e-3) { bd.className = 'badge'; Sim.math(bd, 'כמעט רק $\\mathrm{O_2}$'); }
+    else if (sol.r > 1e3) { bd.className = 'badge'; Sim.math(bd, 'כמעט רק $\\mathrm{O_3}$'); }
+    else { bd.className = 'badge ok'; bd.textContent = 'תערובת'; }
+    Sim.math($('capPic'), 'הכלי עם 90 אטומים: $\\mathrm{O_2}$ (כהה) ו־$\\mathrm{O_3}$ (אדום), לפי החלק שבשיווי משקל, מעוגל למולקולה שלמה. למטה: החלק מהאטומים שב־$\\mathrm{O_3}$, בסקלה לוגריתמית מ־$10^{-12}$ עד 1.');
+    Sim.math($('capGraph'), 'היחס $n_3/n_2$ בשיווי משקל מול $T$, לשלוש צפיפויות.' + (S.e > 0 ? ' הקו האנכי: $k_BT=\\tfrac43\\epsilon$.' : '') + ' גררו את הנקודה; אחר כך החצים במקלדת.');
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawPic(); drawGraph(); }, [pic, graph]);
+  const setT = lT => { lT = Math.max(X0, Math.min(X1, lT)); $('T').value = lT; S.T = 10 ** lT; redraw(); };
+  $('T').addEventListener('input', e => { S.T = 10 ** +e.target.value; redraw(); });
+  $('n').addEventListener('input', e => { S.n = 10 ** +e.target.value; redraw(); });
+  $('e').addEventListener('input', e => { S.e = +e.target.value; redraw(); });
+  $('real').addEventListener('click', () => { S.e = 1.46; $('e').value = 1.46; redraw(); });
+  $('neg').addEventListener('click', () => { S.e = -0.6; $('e').value = -0.6; redraw(); });
+
+  let dragging = false;
+  const fromPointer = e => { if (!geoG) return; const r = graph.getBoundingClientRect(), bx = geoG.box; setT(X0 + (e.clientX - r.left - bx.l) / (bx.r - bx.l) * (X1 - X0)); };
+  graph.addEventListener('pointerdown', e => { dragging = true; graph.setPointerCapture(e.pointerId); fromPointer(e); });
+  graph.addEventListener('pointermove', e => { if (dragging) fromPointer(e); });
+  graph.addEventListener('pointerup', () => { dragging = false; });
+  graph.addEventListener('pointercancel', () => { dragging = false; });
+  Sim.arrowKeys(graph, { x: [$('T'), 1] });
+
+  // the molecules drift and turn (an illustration: the numbers come from the equilibrium, not from this motion)
+  let last = null;
+  function tick(now) {
+    if (last != null) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      MOL.forEach(M => { M.x += M.vx * dt; M.y += M.vy * dt; M.a += M.w * dt; if (M.x < 0 || M.x > 1) { M.vx = -M.vx; M.x = Math.max(0, Math.min(1, M.x)); } if (M.y < 0 || M.y > 1) { M.vy = -M.vy; M.y = Math.max(0, Math.min(1, M.y)); } });
+      drawPic();
+    }
+    last = now; requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  window.reaction = { solve, mu2, mu3, lnK, lam3, S };
+})();
+</script>
+</body>
+</html>

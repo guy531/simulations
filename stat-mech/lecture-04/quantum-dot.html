@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דוגמה: גז של נקודות קוונטיות</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 4</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>דוגמה: גז של נקודות קוונטיות</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>הנקודה הקוונטית</h2>
+      <label class="ctl"><div class="row"><span>הצלע $L_Q$</span><span class="val" id="LVal"></span></div>
+        <input id="L" type="range" min="0" max="1.7" step="0.002" value="0.82"></label>
+      <label class="ctl"><div class="row"><span>הטמפרטורה $T$</span><span class="val" id="TVal"></span></div>
+        <input id="T" type="range" min="0" max="4" step="0.005" value="2.477"></label>
+    </section>
+    <section class="card">
+      <h2>הגרף</h2>
+      <div class="seg" role="radiogroup" aria-label="הגרף">
+        <label><input type="radio" name="gmode" value="z" checked>$\ln\zeta$</label>
+        <label><input type="radio" name="gmode" value="c">קיבול החום</label>
+      </div>
+    </section>
+    <section class="card">
+      <h2>בטמפרטורה $T$</h2>
+      <table class="readout">
+        <tr><td>$\Theta_E=3\theta$</td><td id="rTh"></td></tr>
+        <tr><td>$T/\Theta_E$</td><td id="rx"></td></tr>
+        <tr><td>$\ln\zeta$ מדויק</td><td id="rz"></td></tr>
+        <tr><td>$\ln\zeta$ בגבול $T\ll\Theta_E$</td><td id="rzl"></td></tr>
+        <tr><td>$\ln\zeta$ בגבול $T\gg\Theta_E$</td><td id="rzh"></td></tr>
+        <tr><td>ברמת היסוד</td><td id="rp0"></td></tr>
+        <tr><td>$C_V/Nk_B$</td><td id="rC"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap">הרמות של האלקטרון בנקודה, $\mathcal E-\mathcal E_{\mathrm{g.s.}}$ ביחידות של $\theta=h^2/8m_eL_Q^2k_B$, עם הניוון שלהן. ליד כל רמה: החלק מהנקודות שנמצאות בה, $g\,e^{-\beta(\mathcal E-\mathcal E_{\mathrm{g.s.}})}/\sum$.</div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap" id="capGraph"></div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>נקודה קוונטית היא "קופסה" קטנה מאוד שמכילה אלקטרון. בקופסה ריבועית עם צלע $L_Q$ רמות האנרגיה של האלקטרון הן
+  $$\mathcal E_{n_x,n_y,n_z}=\frac{h^2}{8m_eL_Q^2}\left(n_x^2+n_y^2+n_z^2\right),\qquad n_{x,y,z}=1,2,\dots,\qquad \mathcal E_{\mathrm{g.s.}}=\frac{3h^2}{8m_eL_Q^2}.$$
+  $N$ נקודות בקופסה בנפח $V\gg L_Q^3$ הן גז אידאלי קלסי (מסה $m\gg m_e$) עם דרגת חופש פנימית: $z=z_{CM}\,\zeta(T)$, $Z=z^N/N!$, ו־
+  $$\zeta(T)=\left[\sum_{n=1}^\infty\exp\left(-\frac{\theta}{T}n^2\right)\right]^3,\qquad \theta\equiv\frac{h^2}{8m_eL_Q^2k_B}.$$
+  א. הטמפרטורה האלקטרונית היא ההפרש בין הרמה המעוררת הראשונה $(2,1,1)$ לרמת היסוד: $\Theta_E=(6-3)\theta=3\theta$. כדי ש־$\Theta_E=300\ \mathrm{K}$ צריך $L_Q\approx6.61\ \mathrm{nm}$.<br>
+  ב. כש־$T\ll\Theta_E$ רק האיבר הראשון חשוב: $\ln\zeta\simeq-3\theta/T=-\mathcal E_{\mathrm{g.s.}}/k_BT$, וזה רק מזיז את האנרגיה בקבוע.<br>
+  ג. כש־$T\gg\Theta_E$ הסכום הוא כמעט אינטגרל: $\sum_n e^{-an^2}\simeq\tfrac12\sqrt{\pi/a}$, ולכן $\ln\zeta\simeq\tfrac32\ln(\pi T/\theta)-3\ln2$.</p>
+  <p>הערה על הסימון: בסעיף ב׳ בהרצאה כתוב $\Theta_E$ במקום שבו כאן כתוב $\theta$ (ההפרש בין $n^2$ סמוכים הוא $\theta$, לא $3\theta$). כאן $\Theta_E=3\theta$ כמו בסעיף א׳.</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p><b>התמונה</b> מראה את הרמות עם הניוון: $(1,1,1)$ לבד, $(2,1,1)$ שלוש פעמים, וכן הלאה. כש־$T\ll\Theta_E$ כמעט כל הנקודות ברמת היסוד;
+  כש־$T\gg\Theta_E$ הן מפוזרות על הרבה רמות, והאלקטרון מתנהג כמו חלקיק קלסי בקופסה.</p>
+  <p><b>הגרף</b> מראה את $\ln\zeta$ המדויק מול שני הגבולות, או את קיבול החום $C_V/Nk_B=\tfrac32+c_{\mathrm{int}}$, כש־$c_{\mathrm{int}}=\left(\langle\mathcal E^2\rangle-\langle\mathcal E\rangle^2\right)/(k_BT)^2$.
+  קיבול החום עולה מ־$\tfrac32$ (רק מרכז המסה) ל־$3$: האלקטרון מוסיף עוד $\tfrac32k_B$, כמו חלקיק חופשי בתלת־ממד. הוא מתחיל לעלות כבר ב־$T\approx0.1\,\Theta_E$ (תוספת).
+  הגבול של סעיף ג׳ טוב רק כש־$T$ גדול מאוד: התיקון הבא בסכום הוא $-\tfrac12$, ו־$\sum_ne^{-an^2}\simeq\tfrac12\sqrt{\pi/a}-\tfrac12$.</p>
+  <p>הבדיקות: $\Theta_E(6.61\ \mathrm{nm})=299.6\ \mathrm{K}$; $c_{\mathrm{int}}$ מהפיזור שווה ל־$\partial\langle\mathcal E\rangle/\partial T$ הנומרי עד $10^{-7}$;
+  והסכום שווה ל־$\tfrac12\sqrt{\pi/a}-\tfrac12$ עד $10^{-12}$ כש־$a=0.01$ (סכימת פואסון: ההפרש הבא הוא $e^{-\pi^2/a}$).</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>מה $L_Q$ שבו $\Theta_E=77\ \mathrm{K}$ (חנקן נוזלי)? ו־$4\ \mathrm{K}$?</li>
+    <li>ב־$T=\Theta_E$, כמה מהנקודות לא ברמת היסוד? למה כל כך מעט, אם $k_BT$ שווה להפרש האנרגיה? (רמז: $e^{-1}$, ואז הניוון.)</li>
+    <li>באיזה $T/\Theta_E$ הגבול של סעיף ג׳ טועה ב־$\ln\zeta$ בפחות מ־$0.1$?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const K0 = 6.62607015e-34 ** 2 / (8 * 9.1093837e-31 * 1.380649e-23);   // h²/(8 m_e k_B), K·m²
+  const S = { L: 10 ** 0.82 * 1e-9, T: 300, gmode: 'z' };
+  const theta = () => K0 / S.L ** 2;
+
+  /* ---------- physics: one dimension, a = θ/T ---------- */
+  function oneD(a) {   // Σ e^{−a n²}, ⟨a n²⟩, ⟨(a n²)²⟩ − ⟨a n²⟩²
+    const nm = Math.ceil(Math.sqrt(60 / a)) + 2; let s = 0, e1 = 0, e2 = 0;
+    for (let n = 1; n <= nm; n++) { const x = a * n * n, w = Math.exp(-(x - a)); s += w; e1 += w * x; e2 += w * x * x; }   // weights relative to n = 1
+    e1 /= s; e2 /= s;
+    return { lnS: Math.log(s) - a, e: e1, v: e2 - e1 * e1 };
+  }
+  const lnZeta = x => 3 * oneD(1 / (3 * x)).lnS;            // x = T/Θ_E, θ/T = 1/(3x)
+  const cInt = x => 3 * oneD(1 / (3 * x)).v;
+  const lowZ = x => -1 / x;                                  // −3θ/T = −Θ_E/T
+  const highZ = x => 1.5 * Math.log(Math.PI * 3 * x) - 3 * Math.LN2;
+  // the levels: n_x² + n_y² + n_z² − 3 ≤ EMAX, with degeneracy and one triple
+  const EMAX = 30, LEV = (() => {
+    const m = new Map();
+    for (let a = 1; a < 7; a++) for (let b = 1; b < 7; b++) for (let c = 1; c < 7; c++) {
+      const e = a * a + b * b + c * c - 3; if (e > EMAX) continue;
+      if (!m.has(e)) m.set(e, { e, g: 0, t: [a, b, c].sort((p, q) => q - p) }); m.get(e).g++;
+    }
+    return [...m.values()].sort((p, q) => p.e - q.e);
+  })();
+
+  /* ---------- drawing ---------- */
+  const pic = $('pic'), graph = $('graph');
+  let geoG = null;
+  function drawPic() {
+    const g = Sim.fit(pic); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), a = theta() / S.T, sum = Math.exp(lnZeta(S.T / (3 * theta())) + 3 * a);   // Σ g e^{−β(E − E_gs)}
+    const top = 44, bot = h - 16, Y = e => bot - (bot - top) * e / (EMAX + 1);
+    const xa = 36, xl = xa + 96, xr = xl + Math.min(130, w * 0.24), xb = xr + 14, barMax = w - xb - 64;
+    // the energy axis, its numbers on its left and its title above it
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(xa, bot + 4); ctx.lineTo(xa, top - 6); ctx.stroke();
+    ctx.fillStyle = c.ink; Sim.rich(ctx, '(ℰ − ℰ_{g.s.})/θ', 10, top - 18, { size: 16 });
+    ctx.font = '13px ' + c.mono; ctx.fillStyle = c.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    [0, 10, 20, 30].forEach(v => { ctx.fillText(v, xa - 5, Y(v)); ctx.beginPath(); ctx.moveTo(xa, Y(v)); ctx.lineTo(xa + 4, Y(v)); ctx.stroke(); });
+    let shown = 0;
+    LEV.forEach(L => {
+      const p = L.g * Math.exp(-a * L.e) / sum, y = Y(L.e); shown += p;
+      ctx.strokeStyle = c.curve; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(xl, y); ctx.lineTo(xr, y); ctx.stroke();
+      // the label: (n_x, n_y, n_z) ×g, left of the level
+      ctx.fillStyle = c.muted; ctx.font = '12px ' + c.mono; ctx.textAlign = 'right';
+      ctx.fillText('(' + L.t.join(',') + ')' + (L.g > 1 ? ' ×' + L.g : ''), xl - 6, y);
+      // the bar, joined to the level by a thin line
+      const bw = Math.max(0, p) * barMax;
+      ctx.strokeStyle = c.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(xr, y); ctx.lineTo(xb, y); ctx.stroke();
+      ctx.fillStyle = c.accent; ctx.globalAlpha = 0.8; ctx.fillRect(xb, y - 4, bw, 8); ctx.globalAlpha = 1;
+      if (p > 0.001) { ctx.fillStyle = c.ink; ctx.font = '13px ' + c.mono; ctx.textAlign = 'left'; ctx.fillText(Sim.fmt(p, 2), xb + bw + 5, y); }
+    });
+    ctx.fillStyle = c.muted; ctx.font = '14px ' + c.font; ctx.textAlign = 'right'; ctx.direction = 'rtl'; ctx.textBaseline = 'top';
+    ctx.fillText('ברמות גבוהות יותר: ' + '\u2066' + Sim.fmt(Math.max(0, 1 - shown), 2) + '\u2069', w - 10, 10); ctx.direction = 'ltr';
+  }
+
+  const X0 = -2, X1 = 2;
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), isZ = S.gmode === 'z';
+    const A = Sim.axes(ctx, w, h, isZ
+      ? { xmin: 10 ** X0, xmax: 10 ** X1, xlog: true, ymin: -10, ymax: 10, xlabel: 'T/Θ_{E}', ylabel: 'ln ζ' }
+      : { xmin: 10 ** X0, xmax: 10 ** X1, xlog: true, ymin: 0, ymax: 3.5, xlabel: 'T/Θ_{E}', ylabel: 'C_{V}/Nk_{B}' }), bx = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    const pts = f => { const o = []; for (let i = 0; i <= 400; i++) { const x = 10 ** (X0 + (X1 - X0) * i / 400); o.push([A.X(x), A.Y(f(x))]); } return o; };
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; Sim.poly(ctx, [[A.X(1), bx.t], [A.X(1), bx.b]]);
+    let items, f;
+    if (isZ) {
+      ctx.lineWidth = 2; ctx.strokeStyle = c.accent; Sim.poly(ctx, pts(lowZ)); ctx.strokeStyle = c.curve3; Sim.poly(ctx, pts(highZ));
+      f = lnZeta; items = [{ color: c.curve, text: 'מדויק' }, { color: c.accent, math: '−Θ_{E}/T' }, { color: c.curve3, math: '(3/2) ln(πT/θ) − 3 ln 2' }];
+    } else {
+      ctx.fillStyle = c.muted; [1.5, 3].forEach(v => { Sim.poly(ctx, [[bx.l, A.Y(v)], [bx.r, A.Y(v)]]); Sim.rich(ctx, v === 3 ? '3' : '3/2', bx.l + 8, A.Y(v) - 6, { size: 15 }); });
+      f = x => 1.5 + cInt(x); items = [{ color: c.curve, text: 'מדויק' }];
+    }
+    ctx.lineWidth = 2.8; ctx.strokeStyle = c.curve; Sim.poly(ctx, pts(f));
+    const xn = S.T / (3 * theta());
+    if (xn >= 10 ** X0 && xn <= 10 ** X1) { ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(xn), A.Y(f(xn)), 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+    Sim.legend(ctx, bx, items, { corner: isZ ? 'tl' : 'tl' });
+    geoG = A;
+  }
+
+  function readouts() {
+    const th = theta(), x = S.T / (3 * th);
+    $('LVal').textContent = Sim.fmt(S.L * 1e9, 3) + ' nm'; $('TVal').textContent = (S.T < 10 ? Sim.fmt(S.T, 3) : Math.round(S.T)) + ' K';
+    $('rTh').textContent = Sim.fmt(3 * th, 4) + ' K'; $('rx').textContent = Sim.fmt(x, 3);
+    $('rz').textContent = Sim.fmt(lnZeta(x), 4); $('rzl').textContent = Sim.fmt(lowZ(x), 4); $('rzh').textContent = Sim.fmt(highZ(x), 4);
+    const a = th / S.T; $('rp0').textContent = Sim.fmt(Math.exp(-3 * a - lnZeta(x)), 4);
+    $('rC').textContent = Sim.fmt(1.5 + cInt(x), 4);
+    const bd = $('badge');
+    if (x < 0.1) { bd.className = 'badge ok'; Sim.math(bd, '$T\\ll\\Theta_E$: כמעט כולן ברמת היסוד'); }
+    else if (x > 10) { bd.className = 'badge ok'; Sim.math(bd, '$T\\gg\\Theta_E$: כמעט קלסי'); }
+    else { bd.className = 'badge'; bd.textContent = 'בין הגבולות'; }
+    Sim.math($('capGraph'), (S.gmode === 'z' ? '$\\ln\\zeta$ מול $T/\\Theta_E$: הסכום המדויק ושני הגבולות של ההרצאה.' : 'קיבול החום $C_V/Nk_B$ מול $T/\\Theta_E$: מ־$\\tfrac32$ ל־$3$.') +
+      ' הקו האנכי: $T=\\Theta_E$. גררו את הנקודה; אחר כך החצים במקלדת.');
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawPic(); drawGraph(); }, [pic, graph]);
+  $('L').addEventListener('input', e => { S.L = 10 ** +e.target.value * 1e-9; redraw(); });
+  $('T').addEventListener('input', e => { S.T = 10 ** +e.target.value; redraw(); });
+  document.querySelectorAll('input[name=gmode]').forEach(r => r.addEventListener('change', () => { S.gmode = r.value; redraw(); }));
+
+  let dragging = false;
+  const fromPointer = e => {
+    if (!geoG) return; const r = graph.getBoundingClientRect(), bx = geoG.box;
+    const lx = X0 + (e.clientX - r.left - bx.l) / (bx.r - bx.l) * (X1 - X0), lT = Math.max(0, Math.min(4, lx + Math.log10(3 * theta())));
+    $('T').value = lT; S.T = 10 ** lT; redraw();
+  };
+  graph.addEventListener('pointerdown', e => { dragging = true; graph.setPointerCapture(e.pointerId); fromPointer(e); });
+  graph.addEventListener('pointermove', e => { if (dragging) fromPointer(e); });
+  graph.addEventListener('pointerup', () => { dragging = false; });
+  graph.addEventListener('pointercancel', () => { dragging = false; });
+  Sim.arrowKeys(graph, { x: [$('T'), 1] });
+
+  window.qdot = { oneD, lnZeta, cInt, lowZ, highZ, LEV, theta, S, K0 };
+})();
+</script>
+</body>
+</html>

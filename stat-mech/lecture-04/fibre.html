@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דוגמה: קרינה בסיב אופטי (חד־ממדי)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 4</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>דוגמה: קרינה בסיב אופטי (חד־ממדי)</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>הסיב</h2>
+      <label class="ctl"><div class="row"><span>האורך, $L$</span><span class="val" id="LVal"></span></div>
+        <input id="L" type="range" min="-6" max="1" step="0.01" value="-4.5"></label>
+      <label class="ctl"><div class="row"><span>הטמפרטורה, $T$</span><span class="val" id="TVal"></span></div>
+        <input id="T" type="range" min="0" max="4" step="0.005" value="2.477"></label>
+      <div class="seg" role="radiogroup" aria-label="מספר הקיטובים">
+        <label><input type="radio" name="pol" value="2" checked>שני קיטובים</label>
+        <label><input type="radio" name="pol" value="1">קיטוב אחד</label>
+      </div>
+    </section>
+    <section class="card">
+      <h2>הגרף</h2>
+      <div class="seg" role="radiogroup" aria-label="הגרף">
+        <label><input type="radio" name="gmode" value="c" checked>קיבול החום</label>
+        <label><input type="radio" name="gmode" value="s">הספקטרום</label>
+      </div>
+    </section>
+    <section class="card">
+      <h2>בטמפרטורה $T$</h2>
+      <table class="readout">
+        <tr><td>$s=Lk_BT/\pi\hbar c$</td><td id="rs"></td></tr>
+        <tr><td>$\langle E\rangle$ (סכום)</td><td id="rE"></td></tr>
+        <tr><td>$\langle E\rangle$ (אינטגרל)</td><td id="rE1"></td></tr>
+        <tr><td>הכוח, $PA$</td><td id="rF"></td></tr>
+        <tr><td>$\Delta\nu=c/2L$</td><td id="rdn"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap" id="capPic"></div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap" id="capGraph"></div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>סיב אופטי באורך $L$ ובשטח חתך $A$, בטמפרטורה $T$, הוא תווך חד־ממדי לקרינה. האופנים הם גלים עומדים, $\omega_n=c\pi n/L$, $n=1,2,\dots$, ולכל אחד $g_p$ קיטובים. אז
+  $$\ln Z=-g_p\sum_n\ln\left(1-e^{-\beta\hbar\omega_n}\right)\;\to\;-g_p\frac{L}{c\pi}\int_0^\infty\ln\left(1-e^{-\beta\hbar\omega}\right)\mathrm{d}\omega .$$
+  א. צפיפות האנרגיה ליחידת אורך וליחידת תדירות היא $\rho(\omega)=\frac{g_p}{c\pi}\frac{\hbar\omega}{e^{\beta\hbar\omega}-1}$.<br>
+  ב. האנרגיה וקיבול החום, עם $\int_0^\infty\frac{x}{e^x-1}\mathrm{d}x=\zeta(2)=\frac{\pi^2}{6}$:
+  $$\langle E\rangle=g_p\frac{\pi Lk_B^2T^2}{6c\hbar},\qquad C=g_p\frac{\pi Lk_B^2T}{3c\hbar}.$$
+  ג. הלחץ על קצה הסיב: $P=-\frac1A\frac{\partial F}{\partial L}=g_p\frac{\pi k_B^2T^2}{6c\hbar A}$, כלומר $PA=\langle E\rangle/L$.
+  בחד־ממד הכוח שווה לצפיפות האנרגיה, לעומת $P=u/3$ בתלת־ממד.</p>
+  <p>הערה על הפתרון בהרצאה: שם הגורם 2 של הקיטובים מבוטל במעבר לאינטגרל, עם ההסבר שהגל מתקדם בשני כיוונים. אבל הגלים העומדים $n\geq1$ כבר כוללים את שני הכיוונים
+  (או: גלים מתקדמים עם $\omega=2\pi c|n|/L$, $n\in\mathbb Z$, נותנים אותה צפיפות). לכן התוצאות בהרצאה הן של קיטוב אחד, $g_p=1$, ועם שני קיטובים כל התוצאות כפולות.
+  בכפתורים אפשר לבחור.</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p><b>התמונה</b> (תוספת): למעלה, האופנים הראשונים בסיב כגלים עומדים, עם משרעת ממוצעת $\propto\sqrt{\langle n\rangle}$.
+  למטה, האנרגיה הממוצעת של כל אופן, $g_p\hbar\omega_n/(e^{\beta\hbar\omega_n}-1)$, ביחידות של $k_BT$, כקווים בתדירויות $\omega_n$, מול הפונקציה הרציפה.
+  הסכום מתקרב לאינטגרל כשהמרווח בין האופנים קטן לעומת $k_BT/\hbar$, כלומר כש־$s=Lk_BT/\pi\hbar c\gg1$: מספר האופנים מתחת לתדירות התרמית.
+  בסיב של מטר ב־$300\ \mathrm{K}$, $s\approx4\times10^4$, והאינטגרל מדויק לגמרי.</p>
+  <p><b>הגרף</b> מראה את קיבול החום $C/k_B$ מהסכום המדויק, מול האינטגרל $g_p\pi^2s/3$, כפונקציה של $s$ בצירים לוגריתמיים.
+  כש־$s\lesssim1$ גם האופן הראשון "קפוא" וקיבול החום דועך מעריכית, כמו במוצק של איינשטיין. במצב "הספקטרום" רואים את הצורה $x/(e^x-1)$ של הסיב מול $x^3/(e^x-1)$ של המיכל התלת־ממדי:
+  בחד־ממד אין $\omega^2$ בצפיפות המצבים, ולכן הספקטרום הכי גדול בתדירויות הנמוכות.
+  (זו אותה פיזיקה כמו הרעש התרמי של ג׳ונסון–נייקוויסט בנגד: כל אופן של קו התמסורת מקבל $k_BT$.)</p>
+  <p>הבדיקות: $\sum_n\frac{n/s}{e^{n/s}-1}$ מתקרב ל־$\tfrac{\pi^2}{6}s-\tfrac12+\tfrac{1}{24s}$ (אוילר–מקלורן) עד $3\times10^{-13}$ כש־$s=100$; ו־$C$ מהסכום שווה לנגזרת הנומרית של $\langle E\rangle$ עד $2\times10^{-12}$.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>מה האנרגיה בסיב באורך $1\ \mathrm{m}$ ב־$300\ \mathrm{K}$? מה הכוח על הקצה?</li>
+    <li>הקטינו את $L$ עד שהסכום והאינטגרל שונים ב־10%. כמה אופנים "חיים" אז?</li>
+    <li>למה בחד־ממד $C\propto T$ ובתלת־ממד $C\propto T^3$? איזו מערכת אחרת בהרצאה נותנת $C\propto T$ בטמפרטורה נמוכה?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const hbar = 1.054571817e-34, c0 = 299792458, kB = 1.380649e-23;
+  const S = { L: 10 ** -4.5, T: 300, gp: 2, gmode: 'c' };
+  const sOf = () => S.L * kB * S.T / (Math.PI * hbar * c0);
+
+  /* ---------- physics: x_n = ħω_n/kT = n/s ---------- */
+  function sums(s) {   // e = Σ x/(e^x − 1), v = Σ x² e^x/(e^x − 1)² (per polarization)
+    const nm = Math.ceil(60 * s) + 2; let e = 0, v = 0;
+    for (let n = 1; n <= nm; n++) { const x = n / s; if (x > 700) break; const em = Math.expm1(x); e += x / em; v += x * x * (em + 1) / (em * em); }
+    return { e, v };
+  }
+  const Eexact = s => S.gp * sums(s).e;                 // ⟨E⟩/k_BT
+  const Eint = s => S.gp * Math.PI ** 2 / 6 * s;
+  const Cexact = s => S.gp * sums(s).v;                 // C/k_B = Σ c_E(x_n)
+  const Cint = s => S.gp * Math.PI ** 2 / 3 * s;
+
+  /* ---------- drawing ---------- */
+  const pic = $('pic'), graph = $('graph');
+  let geoG = null, clock = 0;
+  function drawPic() {
+    const g = Sim.fit(pic); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), s = sOf();
+    // the fibre with its first modes
+    const topH = Math.max(120, h * 0.38), x0 = 24, x1 = w - 24, NM = 6, rowH = (topH - 24) / NM;
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1.5; ctx.strokeRect(x0, 10, x1 - x0, topH - 14);
+    for (let n = 1; n <= NM; n++) {
+      const x = n / s, nb = x > 700 ? 0 : 1 / Math.expm1(x), amp = Math.min(1, 0.45 * Math.sqrt(nb)) * rowH * 0.45, yc = 10 + (n - 0.5) * rowH;
+      ctx.strokeStyle = c.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, yc); ctx.lineTo(x1, yc); ctx.stroke();
+      ctx.strokeStyle = c.accent; ctx.lineWidth = 2; ctx.beginPath();
+      const ph = Math.cos(clock * (1.5 + n * 0.9));
+      for (let i = 0; i <= 200; i++) { const u = i / 200, px = x0 + u * (x1 - x0), py = yc - amp * ph * Math.sin(n * Math.PI * u); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+      ctx.stroke();
+      ctx.fillStyle = c.muted; Sim.rich(ctx, 'n = ' + n, x1 - 6, yc - rowH * 0.18, { size: 13, align: 'right' });
+    }
+    // the energy of each mode: sticks at x_n = n/s, against the continuous g_p x/(e^x − 1)
+    ctx.save(); ctx.translate(0, topH + 4);
+    const XM = 8, A = Sim.axes(ctx, w, h - topH - 4, { xmin: 0, xmax: XM, ymin: 0, ymax: 2.2, xlabel: 'ħω/k_{B}T', ylabel: '⟨E_{n}⟩/k_{B}T' }), bx = A.box;
+    ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    const f = x => x === 0 ? S.gp : S.gp * x / Math.expm1(x);
+    const cont = []; for (let i = 0; i <= 300; i++) { const x = XM * i / 300; cont.push([A.X(x), A.Y(f(x))]); }
+    ctx.strokeStyle = c.curve; ctx.lineWidth = 2.6; Sim.poly(ctx, cont);
+    const nmax = Math.min(400, Math.floor(XM * s));
+    ctx.strokeStyle = c.accent; ctx.lineWidth = nmax > 120 ? 1 : 2.4;
+    for (let n = 1; n <= nmax; n++) { const x = n / s; ctx.beginPath(); ctx.moveTo(A.X(x), A.Y(0)); ctx.lineTo(A.X(x), A.Y(f(x))); ctx.stroke(); }
+    ctx.restore();
+    ctx.save(); ctx.translate(0, topH + 4);
+    Sim.legend(ctx, A.box, [{ color: c.accent, text: 'האופנים' }, { color: c.curve, math: 'g_{p} x/(e^{x} − 1)' }], { corner: 'tr' });
+    ctx.restore();
+  }
+
+  const S0 = -1.5, S1 = 3;
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), isC = S.gmode === 'c';
+    let A;
+    if (isC) {
+      A = Sim.axes(ctx, w, h, { xmin: 10 ** S0, xmax: 10 ** S1, xlog: true, ymin: 1e-6, ymax: 1e4, ylog: true, xlabel: 's = Lk_{B}T/πħc', ylabel: 'C/k_{B}' });
+      const bx = A.box; ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+      const pts = f => { const o = []; for (let i = 0; i <= 400; i++) { const s = 10 ** (S0 + (S1 - S0) * i / 400); o.push([A.X(s), A.Y(Math.max(1e-30, f(s)))]); } return o; };
+      ctx.strokeStyle = c.accent; ctx.lineWidth = 2.2; Sim.poly(ctx, pts(Cint));
+      ctx.strokeStyle = c.curve; ctx.lineWidth = 2.8; Sim.poly(ctx, pts(Cexact));
+      const s = sOf();
+      if (s > 10 ** S0 && s < 10 ** S1) { ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(s), A.Y(Math.max(1e-30, Cexact(s))), 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
+      ctx.restore();
+      Sim.legend(ctx, A.box, [{ color: c.curve, text: 'סכום על האופנים' }, { color: c.accent, math: 'g_{p}π^{2}s/3' }], { corner: 'tl' });
+    } else {
+      A = Sim.axes(ctx, w, h, { xmin: 0, xmax: 10, ymin: 0, ymax: 1.05, xlabel: 'x = ħω/k_{B}T', ylabel: 'ρ (\\mathrm{max} = 1)' });
+      const bx = A.box; ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+      const pts = (f, m) => { const o = []; for (let i = 0; i <= 400; i++) { const x = 10 * i / 400; o.push([A.X(x), A.Y(f(x) / m)]); } return o; };
+      ctx.strokeStyle = c.curve; ctx.lineWidth = 2.8; Sim.poly(ctx, pts(x => x === 0 ? 1 : x / Math.expm1(x), 1));
+      ctx.strokeStyle = c.curve3; ctx.lineWidth = 2.4; Sim.poly(ctx, pts(x => x === 0 ? 0 : x ** 3 / Math.expm1(x), 1.4214));
+      ctx.restore();
+      Sim.legend(ctx, A.box, [{ color: c.curve, text: 'הסיב, x/(eˣ − 1)' }, { color: c.curve3, text: 'המיכל, x³/(eˣ − 1)' }], { corner: 'tr' });
+    }
+    geoG = { A, isC };
+  }
+
+  const fL = L => L < 1e-3 ? Sim.fmt(L * 1e6, 3) + ' μm' : L < 1 ? Sim.fmt(L * 1e3, 3) + ' mm' : Sim.fmt(L, 3) + ' m';
+  function readouts() {
+    const s = sOf(), kT = kB * S.T;
+    $('LVal').textContent = fL(S.L); $('TVal').textContent = (S.T < 10 ? Sim.fmt(S.T, 3) : Math.round(S.T)) + ' K';
+    $('rs').textContent = Sim.fmt(s, 4);
+    $('rE').textContent = Sim.fmt(Eexact(s) * kT, 4) + ' J'; $('rE1').textContent = Sim.fmt(Eint(s) * kT, 4) + ' J';
+    $('rF').textContent = Sim.fmt(Eexact(s) * kT / S.L, 3) + ' N';
+    $('rdn').textContent = Sim.fmt(c0 / (2 * S.L), 3) + ' Hz';
+    const r = Eexact(s) / Eint(s), bd = $('badge');
+    if (Math.abs(r - 1) < 0.01) { bd.className = 'badge ok'; bd.textContent = 'הסכום כמעט שווה לאינטגרל'; }
+    else { bd.className = 'badge'; bd.textContent = 'הסכום שונה מהאינטגרל ב־' + '⁦' + Sim.fmt(100 * (1 - r), 2) + '%⁩'; }
+    Sim.math($('capPic'), 'למעלה: ששת האופנים הראשונים, גלים עומדים עם משרעת $\\propto\\sqrt{\\langle n\\rangle}$. למטה: האנרגיה הממוצעת של כל אופן ביחידות של $k_BT$, בתדירות שלו, מול הפונקציה הרציפה. ' +
+      'כש־$s=' + Sim.fmt(s, 3) + '$ יש בערך $' + Sim.fmt(Math.max(s, 0), 2) + '$ אופנים מתחת ל־$\\hbar\\omega=k_BT$.');
+    Sim.math($('capGraph'), S.gmode === 'c'
+      ? 'קיבול החום מול $s=Lk_BT/\\pi\\hbar c$: הסכום המדויק על האופנים, מול האינטגרל של ההרצאה. גררו את הנקודה (זה משנה את $T$); אחר כך החצים במקלדת.'
+      : 'צורת הספקטרום של האנרגיה מול $x=\\hbar\\omega/k_BT$: בסיב (חד־ממד) ובמיכל (תלת־ממד), כל אחד מנורמל לשיא 1.');
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawPic(); drawGraph(); }, [pic, graph]);
+  $('L').addEventListener('input', e => { S.L = 10 ** +e.target.value; redraw(); });
+  $('T').addEventListener('input', e => { S.T = 10 ** +e.target.value; redraw(); });
+  document.querySelectorAll('input[name=pol]').forEach(r => r.addEventListener('change', () => { S.gp = +r.value; redraw(); }));
+  document.querySelectorAll('input[name=gmode]').forEach(r => r.addEventListener('change', () => { S.gmode = r.value; redraw(); }));
+
+  // drag the point along s: that sets T (L stays)
+  let dragging = false;
+  const fromPointer = e => {
+    if (!geoG || !geoG.isC) return; const r = graph.getBoundingClientRect(), bx = geoG.A.box;
+    const ls = S0 + (e.clientX - r.left - bx.l) / (bx.r - bx.l) * (S1 - S0), lT = Math.max(0, Math.min(4, ls - Math.log10(S.L * kB / (Math.PI * hbar * c0))));
+    $('T').value = lT; S.T = 10 ** lT; redraw();
+  };
+  graph.addEventListener('pointerdown', e => { dragging = true; graph.setPointerCapture(e.pointerId); fromPointer(e); });
+  graph.addEventListener('pointermove', e => { if (dragging) fromPointer(e); });
+  graph.addEventListener('pointerup', () => { dragging = false; });
+  graph.addEventListener('pointercancel', () => { dragging = false; });
+  Sim.arrowKeys(graph, { x: [$('T'), 1] });
+
+  let last = null;
+  function tick(now) { if (last != null) { clock += Math.min(0.1, (now - last) / 1000); drawPic(); } last = now; requestAnimationFrame(tick); }
+  requestAnimationFrame(tick);
+
+  window.fibre = { sums, Eexact, Eint, Cexact, Cint, sOf, S };
+})();
+</script>
+</body>
+</html>

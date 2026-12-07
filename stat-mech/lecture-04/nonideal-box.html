@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דוגמה: הקופסה הלא אידאלית</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 4</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>דוגמה: הקופסה הלא אידאלית</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>הדפנות</h2>
+      <div class="seg" role="radiogroup" aria-label="סימן המדרגה">
+        <label><input type="radio" name="sgn" value="1" checked>דוחות, $V_0\gt0$</label>
+        <label><input type="radio" name="sgn" value="-1">מושכות, $V_0\lt0$</label>
+      </div>
+      <label class="ctl"><div class="row"><span>הטמפרטורה $k_BT/|V_0|$</span><span class="val" id="tVal"></span></div>
+        <input id="t" type="range" min="-1.5" max="1.5" step="0.01" value="0"></label>
+      <label class="ctl"><div class="row"><span>רוחב המדרגה $a/L$</span><span class="val" id="aVal"></span></div>
+        <input id="a" type="range" min="-3" max="-0.7" step="0.01" value="-1"></label>
+    </section>
+    <section class="card">
+      <h2>הגרף</h2>
+      <div class="seg" role="radiogroup" aria-label="הגרף">
+        <label><input type="radio" name="gmode" value="l" checked>האורך החסום</label>
+        <label><input type="radio" name="gmode" value="e">האנרגיה</label>
+      </div>
+    </section>
+    <section class="card">
+      <h2>בטמפרטורה הזאת</h2>
+      <table class="readout">
+        <tr><td>$\ell(\beta)/a$</td><td id="rl"></td></tr>
+        <tr><td>$z/z_{\mathrm{ideal}}=(1-2\ell/L)^3$</td><td id="rz"></td></tr>
+        <tr><td>בקירוב, $1-6\ell/L$</td><td id="rz1"></td></tr>
+        <tr><td class="h" colspan="2">התיקון לאנרגיה, $\langle E\rangle/\tfrac32Nk_BT-1$</td></tr>
+        <tr><td>מדויק</td><td id="rE"></td></tr>
+        <tr><td>בסדר ראשון</td><td id="rE1"></td></tr>
+        <tr><td>$N$ באוויר, אם $a=1\,\mathrm{nm}$</td><td id="rN"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap">למעלה: חתך של הקופסה, עם מדרגות ברוחב $a$ ליד כל דופן, ו־600 חלקיקים שמפוזרים לפי $e^{-\beta V(x)}e^{-\beta V(y)}$. למטה: $e^{-\beta V(x)}$ לאורך $x$. בקופסה אידאלית הוא 1 בכל הקופסה; השטח הצבוע הוא $2\ell(\beta)$.</div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap" id="capGraph"></div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>בקופסה אידאלית הפוטנציאל הוא 0 בפנים ו־$\infty$ בחוץ. בקופסה לא אידאלית יש ליד כל דופן מדרגה,
+  $$V(x)=\begin{cases}V_0, & 0\lt x\lt a\\ 0, & a\lt x\lt L-a\\ V_0, & L-a\lt x\lt L\\ +\infty, & \text{otherwise}\end{cases}$$
+  ובכל אחד משלושת הממדים. פונקציית החלוקה של חלקיק בודד היא $z=z_1^3$, עם $z_1=z_pz_x$, $z_p=1/\lambda_T$ ו־$z_x=\int e^{-\beta V(x)}\mathrm{d}x$.
+  מגדירים את "האורך החסום"
+  $$\ell(\beta)\equiv\frac12\int_{-\infty}^{\infty}\left[e^{-\beta V_{\mathrm{ideal}}(x)}-e^{-\beta V(x)}\right]\mathrm{d}x=a\left(1-e^{-\beta V_0}\right),$$
+  ואז $z_1=(L-2\ell)/\lambda_T$ ו־$z=(L-2\ell)^3/\lambda_T^3$. ביחידות של הצפיפות $\rho=N/V$,
+  $$\frac zN=\frac{1}{\rho\lambda_T^3}\left[1-6\left(\frac\rho N\right)^{1/3}\ell(\beta)+\mathcal{O}\left(N^{-2/3}\right)\right],\qquad \left(\frac\rho N\right)^{1/3}=\frac1L .$$
+  התיקון הוא מסדר $N^{-1/3}$: זה החלק של החלקיקים שנמצאים ליד הדפנות. האנרגיה הממוצעת היא
+  $$\langle E\rangle=\frac32Nk_BT\left[1+4a\left(\frac\rho N\right)^{1/3}\frac{V_0}{k_BT}e^{-\beta V_0}+\dots\right].$$</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p><b>התמונה</b>: כשהדפנות דוחות החלקיקים מתרחקים מהן, והקופסה "קטנה" ב־$\ell$ בכל צד. בטמפרטורה נמוכה $\ell\to a$: המדרגה היא כמו קיר.
+  בטמפרטורה גבוהה $\ell\simeq aV_0/k_BT\to0$: החלקיקים לא מרגישים את המדרגה.
+  דפנות מושכות ($V_0\lt0$, תוספת) נותנות $\ell\lt0$: החלקיקים נצמדים לדפנות, והקופסה "גדלה". בטמפרטורה נמוכה כמעט כולם על הדפנות ו־$|\ell|$ גדל מעריכית.</p>
+  <p><b>הגרף</b> מראה את $\ell/a$ מול $k_BT/|V_0|$ לשני הסימנים, או את התיקון לאנרגיה ביחידות של $a/L$: המדויק,
+  $$\frac{\langle E\rangle}{\tfrac32Nk_BT}-1=\frac{4aV_0e^{-\beta V_0}}{k_BT\,(L-2\ell)},$$
+  (מ־$\langle E\rangle=-N\,\partial\ln z/\partial\beta$, עם $\partial\ell/\partial\beta=aV_0e^{-\beta V_0}$), מול הסדר הראשון של ההרצאה, שבו $L-2\ell\to L$.
+  כשהמדרגות דוחות התיקון הגדול ביותר הוא ב־$k_BT=V_0$, והוא $4/e\simeq1.47$ כפול $a/L$.</p>
+  <p>השורה האחרונה בטבלה מראה כמה קטנה צריכה להיות הקופסה כדי שהתיקון ירגיש: עם $a=1\ \mathrm{nm}$ וצפיפות האוויר, $\rho=2.5\times10^{25}\ \mathrm{m^{-3}}$,
+  $N=\rho L^3$. ל־$a/L=0.1$ זה 25 חלקיקים; ל־$N\sim10^{23}$ (קופסה של ליטר) $a/L\sim10^{-9}$, והתיקון זניח.
+  סעיפים א–ג של "לפתור בבית" (רוחב ההתפלגות, משוואת המצב והבור ההרמוני) לא נמצאים בסימולציה.</p>
+  <p>הבדיקות: $\ell$ מהאינטגרל הנומרי של $e^{-\beta V_{\mathrm{ideal}}}-e^{-\beta V}$ שווה ל־$a(1-e^{-\beta V_0})$ עד $10^{-12}$;
+  התיקון המדויק לאנרגיה שווה לנגזרת הנומרית $-\partial\ln z/\partial\beta$ עד $10^{-7}$; והוא שואף לסדר הראשון כש־$a/L\to0$.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>למה ההתפלגות של החלקיקים בתמונה לא תלויה ב־$\lambda_T$, כלומר במסה שלהם?</li>
+    <li>בדפנות דוחות, באיזו טמפרטורה התיקון לאנרגיה הכי גדול? הסבירו למה הוא קטן גם ב־$k_BT\ll V_0$ וגם ב־$k_BT\gg V_0$.</li>
+    <li>עם דפנות מושכות, מתי הקירוב של ההרצאה, $1-6\ell/L$, נותן תוצאה שלילית? מה זה אומר על הקירוב?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const S = { sgn: 1, t: 1, aL: 0.1, gmode: 'l' };
+  const RHO_AIR = 2.5e25;
+
+  /* ---------- physics: lengths in units of L, energies in units of |V0| ---------- */
+  const u = () => S.sgn / S.t;                         // β V0
+  const ellA = (bv0) => -Math.expm1(-bv0);             // ℓ/a = 1 − e^{−βV0}
+  const ell = () => S.aL * ellA(u());                  // ℓ/L
+  // ⟨E⟩/(3/2 N k T) − 1, exact and to first order
+  const dEx = (bv0, aL) => 4 * aL * bv0 * Math.exp(-bv0) / (1 - 2 * aL * ellA(bv0));
+  const dE1 = (bv0, aL) => 4 * aL * bv0 * Math.exp(-bv0);
+
+  // positions: fixed uniform numbers, mapped through the inverse CDF of e^{−βV(x)}, so the points move smoothly
+  const M = 600, U = Array.from({ length: 2 * M }, () => Math.random());
+  function invCdf(r) {
+    const a = S.aL, w = Math.exp(-u()), Z = 1 - 2 * a + 2 * a * w, m1 = a * w / Z, m2 = m1 + (1 - 2 * a) / Z;
+    if (r < m1) return r * Z / w;
+    if (r < m2) return a + (r - m1) * Z;
+    return 1 - a + (r - m2) * Z / w;
+  }
+
+  /* ---------- drawing ---------- */
+  const pic = $('pic'), graph = $('graph');
+  let geoG = null;
+  function drawPic() {
+    const g = Sim.fit(pic); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), a = S.aL, wt = Math.exp(-u());
+    const profH = Math.max(150, h * 0.36), side = Math.min(w - 40, h - profH - 30), x0 = (w - side) / 2, y0 = 12;
+    const wallCol = S.sgn > 0 ? c.accent : c.curve3;
+    // the step regions
+    ctx.globalAlpha = 0.13; ctx.fillStyle = wallCol;
+    ctx.fillRect(x0, y0, side, a * side); ctx.fillRect(x0, y0 + side * (1 - a), side, a * side);
+    ctx.fillRect(x0, y0, a * side, side); ctx.fillRect(x0 + side * (1 - a), y0, a * side, side);
+    ctx.globalAlpha = 1; ctx.strokeStyle = c.ink; ctx.lineWidth = 3; ctx.strokeRect(x0, y0, side, side);
+    ctx.fillStyle = c.curve; const rad = Math.max(1.6, side / 240);
+    for (let i = 0; i < M; i++) { ctx.beginPath(); ctx.arc(x0 + invCdf(U[i]) * side, y0 + invCdf(U[M + i]) * side, rad, 0, 2 * Math.PI); ctx.fill(); }
+    // the profile e^{−βV(x)}
+    ctx.save(); ctx.translate(0, h - profH);
+    const YM = 2.5;
+    const A = Sim.axes(ctx, w, profH, { xmin: 0, xmax: 1, ymin: 0, ymax: YM, xlabel: 'x/L' }), bx = A.box;
+    ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    // the area between 1 and e^{−βV} in the steps: 2ℓ
+    ctx.globalAlpha = 0.3; ctx.fillStyle = wallCol;
+    [[0, a], [1 - a, 1]].forEach(([p, q]) => { const y1 = A.Y(1), y2 = A.Y(Math.min(wt, YM * 1.1)); ctx.fillRect(A.X(p), Math.min(y1, y2), A.X(q) - A.X(p), Math.abs(y2 - y1)); });
+    ctx.globalAlpha = 1; ctx.strokeStyle = c.muted; ctx.lineWidth = 1.4; Sim.poly(ctx, [[A.X(0), A.Y(1)], [A.X(1), A.Y(1)]]);
+    ctx.strokeStyle = c.curve; ctx.lineWidth = 2.6;
+    const yw = A.Y(Math.min(wt, YM * 1.1));
+    Sim.poly(ctx, [[A.X(0), A.Y(0)], [A.X(0), yw], [A.X(a), yw], [A.X(a), A.Y(1)], [A.X(1 - a), A.Y(1)], [A.X(1 - a), yw], [A.X(1), yw], [A.X(1), A.Y(0)]]);
+    ctx.fillStyle = c.ink; Sim.rich(ctx, 'e^{−βV(x)}', A.X(0.5), A.Y(1) - 10, { size: 16, align: 'center' });
+    if (wt > YM) { ctx.fillStyle = wallCol; Sim.rich(ctx, 'e^{−βV_{0}} = ' + Sim.fmt(wt, 3), A.X(Math.max(a, 0.02)) + 6, bx.t + 18, { size: 15 }); }
+    ctx.restore();
+  }
+
+  const T0 = -1.5, T1 = 1.5;
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), isL = S.gmode === 'l';
+    const A = Sim.axes(ctx, w, h, isL
+      ? { xmin: 10 ** T0, xmax: 10 ** T1, xlog: true, ymin: -5, ymax: 1.5, xlabel: 'k_{B}T/|V_{0}|', ylabel: 'ℓ/a' }
+      : { xmin: 10 ** T0, xmax: 10 ** T1, xlog: true, ymin: -6, ymax: 3, xlabel: 'k_{B}T/|V_{0}|', ylabel: '2LΔE/(3aNk_{B}T)' }), bx = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; Sim.poly(ctx, [[bx.l, A.Y(0)], [bx.r, A.Y(0)]]);
+    const pts = f => { const o = []; for (let i = 0; i <= 300; i++) { const lt = T0 + (T1 - T0) * i / 300; o.push([A.X(10 ** lt), A.Y(f(10 ** lt))]); } return o; };
+    let items, yNow;
+    if (isL) {
+      ctx.strokeStyle = c.muted; Sim.poly(ctx, [[bx.l, A.Y(1)], [bx.r, A.Y(1)]]);
+      ctx.lineWidth = S.sgn > 0 ? 2.8 : 1.8; ctx.strokeStyle = c.accent; ctx.globalAlpha = S.sgn > 0 ? 1 : 0.45; Sim.poly(ctx, pts(t => ellA(1 / t)));
+      ctx.lineWidth = S.sgn < 0 ? 2.8 : 1.8; ctx.strokeStyle = c.curve3; ctx.globalAlpha = S.sgn < 0 ? 1 : 0.45; Sim.poly(ctx, pts(t => ellA(-1 / t)));
+      ctx.globalAlpha = 1;
+      items = [{ color: c.accent, math: 'V_{0} > 0' }, { color: c.curve3, math: 'V_{0} < 0' }];
+      yNow = ellA(u());
+    } else {
+      ctx.lineWidth = 2.8; ctx.strokeStyle = c.curve; Sim.poly(ctx, pts(t => dEx(S.sgn / t, S.aL) / S.aL));
+      ctx.lineWidth = 2; ctx.strokeStyle = c.accent; Sim.poly(ctx, pts(t => dE1(S.sgn / t, S.aL) / S.aL));
+      items = [{ color: c.curve, text: 'מדויק' }, { color: c.accent, text: 'סדר ראשון (ההרצאה)' }];
+      yNow = dEx(u(), S.aL) / S.aL;
+    }
+    ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(S.t), A.Y(yNow), 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    Sim.legend(ctx, bx, items, { corner: isL ? 'bl' : (S.sgn > 0 ? 'tl' : 'tr') });
+    geoG = A;
+  }
+
+  function readouts() {
+    $('tVal').textContent = Sim.fmt(S.t, 3); $('aVal').textContent = Sim.fmt(S.aL, 3);
+    const l = ell(), bv = u();
+    $('rl').textContent = Sim.fmt(ellA(bv), 4);
+    $('rz').textContent = Sim.fmt((1 - 2 * l) ** 3, 4); $('rz1').textContent = Sim.fmt(1 - 6 * l, 4);
+    $('rE').textContent = Sim.fmt(dEx(bv, S.aL), 4); $('rE1').textContent = Sim.fmt(dE1(bv, S.aL), 4);
+    $('rN').textContent = Sim.fmt(RHO_AIR * (1e-9 / S.aL) ** 3, 3);
+    const bd = $('badge');
+    if (S.sgn > 0 && ellA(bv) > 0.9) { bd.className = 'badge'; bd.textContent = 'המדרגה כמעט קיר'; }
+    else if (Math.abs(ellA(bv)) < 0.1) { bd.className = 'badge ok'; bd.textContent = 'כמעט קופסה אידאלית'; }
+    else if (S.sgn < 0 && 1 - 6 * l < 0.5) { bd.className = 'badge'; bd.textContent = 'רוב החלקיקים על הדפנות'; }
+    else { bd.className = 'badge'; bd.textContent = S.sgn > 0 ? 'הקופסה קטנה ב־2ℓ' : 'הקופסה גדלה ב־2|ℓ|'; }
+    Sim.math($('capGraph'), S.gmode === 'l'
+      ? 'האורך החסום $\\ell(\\beta)/a=1-e^{-\\beta V_0}$ מול $k_BT/|V_0|$, לדפנות דוחות ומושכות. גררו את הנקודה; אחר כך החצים במקלדת.'
+      : 'התיקון לאנרגיה, $\\Delta E=\\langle E\\rangle-\\tfrac32Nk_BT$, ביחידות של $\\tfrac32Nk_BT\\cdot a/L$: מדויק, מול הסדר הראשון של ההרצאה. ההבדל ביניהם גדל עם $a/L$. גררו את הנקודה; אחר כך החצים במקלדת.');
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawPic(); drawGraph(); }, [pic, graph]);
+  const setT = lt => { lt = Math.max(T0, Math.min(T1, lt)); $('t').value = lt; S.t = 10 ** lt; redraw(); };
+  $('t').addEventListener('input', e => { S.t = 10 ** +e.target.value; redraw(); });
+  $('a').addEventListener('input', e => { S.aL = 10 ** +e.target.value; redraw(); });
+  document.querySelectorAll('input[name=sgn]').forEach(r => r.addEventListener('change', () => { S.sgn = +r.value; redraw(); }));
+  document.querySelectorAll('input[name=gmode]').forEach(r => r.addEventListener('change', () => { S.gmode = r.value; redraw(); }));
+
+  let dragging = false;
+  const fromPointer = e => { if (!geoG) return; const r = graph.getBoundingClientRect(), bx = geoG.box; setT(T0 + (e.clientX - r.left - bx.l) / (bx.r - bx.l) * (T1 - T0)); };
+  graph.addEventListener('pointerdown', e => { dragging = true; graph.setPointerCapture(e.pointerId); fromPointer(e); });
+  graph.addEventListener('pointermove', e => { if (dragging) fromPointer(e); });
+  graph.addEventListener('pointerup', () => { dragging = false; });
+  graph.addEventListener('pointercancel', () => { dragging = false; });
+  Sim.arrowKeys(graph, { x: [$('t'), 1] });
+
+  window.nonIdeal = { ellA, dEx, dE1, invCdf, S };
+})();
+</script>
+</body>
+</html>

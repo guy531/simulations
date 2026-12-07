@@ -155,10 +155,15 @@
     const label = (v, log) => log ? pow(v) : fmt(v);
     const tx = v => o.xlog ? Math.log10(v) : v, ty = v => o.ylog ? Math.log10(v) : v;
     const x0 = tx(o.xmin), x1 = tx(o.xmax), y0 = ty(o.ymin), y1 = ty(o.ymax);
-    const logTicks = (a, b) => { const out = []; for (let e = Math.ceil(a - 1e-9); e <= b + 1e-9; e++) out.push(Math.pow(10, e)); return out; };
+    // one tick per decade, or every 2, 3, 5, … decades when a wide range would crowd them (room: px per tick)
+    const logTicks = (a, b, room) => {
+      const nd = Math.floor(b + 1e-9) - Math.ceil(a - 1e-9), fit = Math.max(1, Math.floor(room || 1e9));
+      const st = nd <= fit ? 1 : [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 50].find(s => nd / s <= fit) || 100;
+      const out = []; for (let e = Math.ceil(a - 1e-9); e <= b + 1e-9; e++) if (e % st === 0) out.push(Math.pow(10, e)); return out;
+    };
     // y ticks first: the left margin depends on how wide their numbers are
     const top = 12, bottom = h - (TICK + 8 + TITLE + 10);
-    const yt = o.ylog ? logTicks(y0, y1) : ticks(o.ymin, o.ymax, Math.max(3, Math.floor((bottom - top) / 50)));
+    const yt = o.ylog ? logTicks(y0, y1, (bottom - top) / 30) :ticks(o.ymin, o.ymax, Math.max(3, Math.floor((bottom - top) / 50)));
     ctx.save();
     ctx.font = TICK + 'px ' + c.mono;
     const yw = Math.max(...yt.map(v => ctx.measureText(label(v, o.ylog)).width));
@@ -168,7 +173,7 @@
     const box = { l: Math.ceil(titleStrip + yw + 8), r: w - Math.max(16, Math.ceil(xw / 2) + 3), t: top, b: bottom };
     const X = v => box.l + (tx(v) - x0) / (x1 - x0) * (box.r - box.l);
     const Y = v => box.b - (ty(v) - y0) / (y1 - y0) * (box.b - box.t);
-    const xt = o.xlog ? logTicks(x0, x1) : ticks(o.xmin, o.xmax, Math.max(3, Math.floor((box.r - box.l) / 80)));
+    const xt = o.xlog ? logTicks(x0, x1, (box.r - box.l) / 58) :ticks(o.xmin, o.xmax, Math.max(3, Math.floor((box.r - box.l) / 80)));
 
     ctx.lineWidth = 1; ctx.strokeStyle = c.grid;
     xt.forEach(v => { const x = Math.round(X(v)) + .5; ctx.beginPath(); ctx.moveTo(x, box.t); ctx.lineTo(x, box.b); ctx.stroke(); });

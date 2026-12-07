@@ -88,7 +88,7 @@
   <main class="stage" data-math>
     <div class="panel">
       <canvas id="map" class="plot"></canvas>
-      <div class="cap">הפוטנציאל $1/|\mathbf{r}-\mathbf{r}'|$ של מטען שהוזז מהראשית ל־$r'$. קווי שוויון הפוטנציאל: מדויקים (כהים) ושל סכום האיברים עד $N$ (אדומים), או של האיבר $n=N$ לבדו: הפוטנציאל של מולטיפול אחד בראשית, ברמות משלו (אדום מלא: ערכים חיוביים, אדום חיוור: שליליים). בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$ (הנקודה הירוקה); אחר כך החצים במקלדת מזיזים את הנקודה שגררתם ימינה, שמאלה, למעלה ולמטה.</div>
+      <div class="cap">הפוטנציאל $1/|\mathbf{r}-\mathbf{r}'|$ של מטען שהוזז מהראשית ל־$r'$. קווי שוויון הפוטנציאל: מדויקים (כהים) ושל סכום האיברים עד $N$ (אדומים), או של האיבר $n=N$ לבדו: הפוטנציאל של מולטיפול אחד בראשית, ברמות משלו: לאורך $\mathbf{r}'$ הקווים שלו עוברים באותם מרחקים כמו המעגלים של $n=0$ (אדום מלא: ערכים חיוביים, אדום חיוור: שליליים). בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$ (הנקודה הירוקה); אחר כך החצים במקלדת מזיזים את הנקודה שגררתם ימינה, שמאלה, למעלה ולמטה.</div>
     </div>
     <div class="panel">
       <canvas id="graph" class="plot"></canvas>
@@ -201,7 +201,9 @@
   let geo = null;
 
   // contours of the partial sum, levels V_k = k V0 (k = 1..n), marching squares on a grid over the view.
-  // A single term (smode 'one') also takes negative values: levels k V0 with k = −n..−1 too. Returns [positive, negative].
+  // A single term (smode 'one') falls off as r^-(N+1) and also takes negative values: its levels ±r′^N (k V0)^(N+1), so that
+  // along r′ (where P_N = 1) its k-th line is at the radius 1/(k V0) of the k-th circle of n = 0 (for N = 0 they are the
+  // same lines). Returns [positive, negative].
   const contourCache = {};
   function contours(w, h, sc, V0, n) {
     const key = [w, h, sc.toFixed(3), V0.toFixed(5), n, S.rp, S.tp, S.N, S.smode].join();
@@ -211,15 +213,15 @@
     const X0 = -w / 2 / sc, Z0 = h / 2 / sc, d = cell / sc;
     const G = new Float64Array((I + 1) * (J + 1));
     for (let i = 0; i <= I; i++) for (let j = 0; j <= J; j++) G[i * (J + 1) + j] = partial(X0 + i * d, Z0 - j * d, S.rp, S.N, S.tp, S.smode === 'one');
-    const out = [], neg = [], kmin = S.smode === 'one' ? -n : 1;
+    const out = [], neg = [], one = S.smode === 'one';
+    const lev = []; for (let k = 1; k <= n; k++) { const L = one ? S.rp ** S.N * (k * V0) ** (S.N + 1) : k * V0; lev.push(L); if (one) lev.push(-L); }
     for (let i = 0; i < I; i++) for (let j = 0; j < J; j++) {
       const A0 = G[i * (J + 1) + j], B0 = G[(i + 1) * (J + 1) + j], C0 = G[(i + 1) * (J + 1) + j + 1], D0 = G[i * (J + 1) + j + 1];
       if (!(isFinite(A0) && isFinite(B0) && isFinite(C0) && isFinite(D0))) continue;
       const lo = Math.min(A0, B0, C0, D0), hi = Math.max(A0, B0, C0, D0);
-      const k0 = Math.max(kmin, Math.ceil(lo / V0)), k1 = Math.min(n, Math.floor(hi / V0));
-      for (let k = k0; k <= k1; k++) {
-        if (k === 0) continue;
-        const L = k * V0, o = k > 0 ? out : neg, a = A0 - L, b = B0 - L, c = C0 - L, e = D0 - L, pts = [], x0 = i * cell, y0 = j * cell;
+      for (const L of lev) {
+        if (L < lo || L > hi) continue;
+        const o = L > 0 ? out : neg, a = A0 - L, b = B0 - L, c = C0 - L, e = D0 - L, pts = [], x0 = i * cell, y0 = j * cell;
         if ((a > 0) !== (b > 0)) pts.push(x0 + cell * a / (a - b), y0);
         if ((b > 0) !== (c > 0)) pts.push(x0 + cell, y0 + cell * b / (b - c));
         if ((c > 0) !== (e > 0)) pts.push(x0 + cell * e / (e - c), y0 + cell);
@@ -263,9 +265,7 @@
     const showEx = $('showEx').checked, showSum = $('showSum').checked;
     ctx.strokeStyle = c.curve; ctx.lineWidth = 1.5;
     if (showEx) for (let k = 1; k <= S.n; k++) { const R = 1 / (k * V0); ctx.beginPath(); ctx.arc(X(qx), Y(qz), R * sc, 0, 2 * PI); ctx.stroke(); }
-    // a single term falls off as r^-(N+1): its own levels, the outermost one at 0.95 of the view along r′ (where P_N = 1)
-    const V1 = S.smode === 'one' ? S.rp ** S.N / (0.95 * S.view) ** (S.N + 1) : V0;
-    const [seg, segNeg] = showSum ? contours(w, h, sc, V1, S.n) : [[], []];
+    const [seg, segNeg] = showSum ? contours(w, h, sc, V0, S.n) : [[], []];
     [[seg, 1], [segNeg, 0.4]].forEach(([sg, al]) => {
       ctx.strokeStyle = c.accent; ctx.globalAlpha = al; ctx.lineWidth = 1.8; ctx.beginPath();
       for (let q = 0; q < sg.length; q += 4) { ctx.moveTo(sg[q], sg[q + 1]); ctx.lineTo(sg[q + 2], sg[q + 3]); }
@@ -318,7 +318,7 @@
     ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
     ctx.strokeStyle = c.muted; ctx.lineWidth = 1; Sim.poly(ctx, [[bx.l, A.Y(0) + .5], [bx.r, A.Y(0) + .5]]);
     // the terms as bars
-    const bw = Math.max(3, 0.55 * (A.X(1) - A.X(0))), one = S.smode === 'one';
+    const bw = Math.max(3, 0.55 * (A.X(1) - A.X(0))), one = S.smode === 'one' && S.N > 0;   // for N = 0 the term is the sum
     T.forEach((v, n) => { ctx.fillStyle = c.curve3; ctx.globalAlpha = (one ? n === S.N : n <= S.N) ? 0.55 : 0.15; const y0 = A.Y(0), y1 = A.Y(v); ctx.fillRect(A.X(n) - bw / 2, Math.min(y0, y1), bw, Math.abs(y1 - y0)); });
     ctx.globalAlpha = 1;
     // exact value and partial sums

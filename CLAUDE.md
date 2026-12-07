@@ -34,7 +34,8 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
   Frank Ruhl Libre and decorative Hebrew fonts), IBM Plex Mono (numbers). Not the old site's look. Dark mode: night-blue paper, cream ink.
 - Old-site simulations are ported later, in the new pattern.
 - Footer on every page (Guy, 2026-12-07), added by `shared/pages.js` (`addFooter`): "גיא עמית" / "Guy Amit",
-  the email guyam@openu.ac.il and a link to his home page https://sites.google.com/view/guy-amit . Guy asked for these
+  the email guyam@openu.ac.il a link "Homepage" (in English on every page) to https://sites.google.com/view/guy-amit and a link "Google Scholar"
+  to https://scholar.google.com/citations?user=gQhPmvoAAAAJ&hl=en . Guy asked for these
   public details on the site; they are the exception to the no-personal-details rule above.
 
 ## Courses (planned folders)

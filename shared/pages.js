@@ -105,7 +105,8 @@
     f.className = 'site-foot';
     f.innerHTML = (en ? 'Guy Amit' : 'גיא עמית') +
       ' · <a href="mailto:guyam@openu.ac.il" dir="ltr">guyam@openu.ac.il</a>' +
-      ' · <a href="https://sites.google.com/view/guy-amit" target="_blank" rel="noopener">' + (en ? 'Home page' : 'אתר הבית') + '</a>';
+      ' · <a href="https://sites.google.com/view/guy-amit" target="_blank" rel="noopener" dir="ltr">Homepage</a>' +
+      ' · <a href="https://scholar.google.com/citations?user=gQhPmvoAAAAJ&amp;hl=en" target="_blank" rel="noopener" dir="ltr">Google Scholar</a>';
     document.body.appendChild(f);
   }
   function init() { initSimHeader(); addFooter(); }

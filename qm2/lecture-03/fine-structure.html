@@ -80,8 +80,8 @@
         <button class="btn overlay" id="viewBtn" type="button" aria-pressed="false">3D atom</button>
       </div>
       <div class="cap m-graph">The shift of each level $j$ as the nuclear charge grows: the lecture's first-order formula against Dirac's exact energies (an addition beyond the lecture).</div>
-      <div class="cap m-atom" hidden>The electron of the chosen state: each point is a place where it may be found, drawn from $|\psi|^2$ (the nucleus is not to scale).
-        Red points have spin up, green spin down: in a level $j$ the two are mixed. Drag to turn, wheel to zoom.</div>
+      <div class="cap m-atom" hidden>The electron of the chosen state is inside this surface 90% of the time; a quarter is cut away to show the inside (the nucleus is not to scale).
+        The colour is the share of spin up there: red up, green down; in a level $j$ the two are mixed. Drag to turn, wheel to zoom.</div>
     </div>
   </main>
 </div>
@@ -109,10 +109,10 @@
   $$E_{nj}=mc^2\left[1+\left(\frac{Z\alpha}{n-\left(j+\frac12\right)+\sqrt{\left(j+\frac12\right)^2-Z^2\alpha^2}}\right)^2\right]^{-1/2}-mc^2 ,$$
   and expanding it to order $(Z\alpha)^4$ gives the lecture's formula. The graph shows both: for hydrogen they agree to about $10^{-5}$ of the shift, but for heavy ions, where the electron near the nucleus is fast,
   the first-order formula is far off. Dirac's energies also depend on $j$ only, so $2s_{1/2}$ and $2p_{1/2}$ remain together; the small Lamb shift that separates them (about $1058\,\mathrm{MHz}$ in hydrogen) comes from quantum electrodynamics.</p>
-  <p><b>The 3D atom</b> (also an addition). The button on the graph shows the electron of the chosen state as a cloud of points drawn from $|\psi|^2$, turning slowly; the slider $m_j$ (or $m_\ell$) picks the state within the level.
+  <p><b>The 3D atom</b> (also an addition). The button on the graph shows the surface inside which the electron of the chosen state is found 90% of the time (a surface of constant $|\psi|^2$), with a quarter cut away, turning slowly; the slider $m_j$ (or $m_\ell$) picks the state within the level.
   A state of the coupled basis is a sum of two states of the old basis,
   $$|n\,\ell\,j\,m_j\rangle=\alpha\,|n\,\ell\,m_j-\tfrac12\rangle|{\uparrow}\rangle+\beta\,|n\,\ell\,m_j+\tfrac12\rangle|{\downarrow}\rangle ,$$
-  with Clebsch–Gordan coefficients $\alpha^2,\beta^2=\frac{\ell\pm m_j+\frac12}{2\ell+1}$ for $j=\ell+\frac12$ (and swapped for $j=\ell-\frac12$). The red points come from the first part and the green from the second,
+  with Clebsch–Gordan coefficients $\alpha^2,\beta^2=\frac{\ell\pm m_j+\frac12}{2\ell+1}$ for $j=\ell+\frac12$ (and swapped for $j=\ell-\frac12$). The colour of the surface is the share of the first part (red, spin up) and the second (green, spin down) at each place,
   so the picture shows that a good state of the spin–orbit coupling has neither a definite $m_\ell$ nor a definite $m_s$. For example $2p_{1/2}$ is exactly round, like an $s$ state, although $\ell=1$.
   The Bohr level (first column) shows all its $2n^2$ states together, which is also round.</p>
   <p><b>Checks.</b> For every level shown, $E_r+E_{so}$ (or $E_r$ plus the Darwin term $\alpha^2|E_n|/n$ for $\ell=0$) equals the boxed formula to $10^{-16}$; Dirac's energy, divided by $(Z\alpha)^4$, tends to the first-order shift as $Z\alpha\to0$;
@@ -293,7 +293,7 @@
     Sim.legend(ctx, bx, [{ color: c.curve, text: 'Dirac, exact' }, { color: c.curve2, text: 'first order (lecture)' }], { corner: 'bl' });
   }
 
-  /* ---------- the 3D atom: the electron's cloud |ψ|² for the chosen state (an addition) ---------- */
+  /* ---------- the 3D atom: where the electron of the chosen state is (an addition) ---------- */
   // hydrogen in units of a/Z: R_nℓ ∝ r^ℓ e^{−r/n} L_{n−ℓ−1}^{2ℓ+1}(2r/n); |Y_ℓm|² ∝ (P_ℓ^|m|(cos θ))²
   function laguerre(k, a, x) {
     if (k === 0) return 1;
@@ -323,81 +323,160 @@
     const up = sl.j === l + 0.5 ? (l + m + 0.5) / (2 * l + 1) : (l - m + 0.5) / (2 * l + 1);
     return [{ w: up, l, m: m - 0.5, s: 1 }, { w: 1 - up, l, m: m + 0.5, s: -1 }].filter(p => p.w > 1e-12 && Math.abs(p.m) <= l);
   }
-  // sample N points: r from r²R², cos θ from |Y|² (rejection), φ even. A fixed seed: the same state gives the same cloud.
-  const cloudCache = new Map();
-  function cloud(sl) {
+  // The surface that holds 90% of the probability |ψ|², drawn shaded and turning, with a quarter cut away to show the inside.
+  // Every density here depends on r and θ only (|Y_ℓm|² has no φ), so the surface is a curve in the (s, z) half-plane
+  // (marching squares) turned about z.
+  const surfCache = new Map();
+  function surface(sl) {
     const key = JSON.stringify(sl) + mOf(sl);
-    if (cloudCache.has(key)) return cloudCache.get(key);
-    let seed = 12345; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    const n = sl.n, N = 9000, rmax = 4 * n * n + 12, G = 1500, P = parts(sl);
-    const cdfs = {};
+    if (surfCache.has(key)) return surfCache.get(key);
+    const n = sl.n, P = parts(sl), RM = 6 * n * n + 20, M = 3000;
+    // the radial densities, normalized: ∫ r² R² dr = 1
+    const radial = {};
     P.forEach(p => {
-      if (cdfs[p.l]) return;
-      const c = new Float64Array(G + 1);
-      for (let i = 1; i <= G; i++) { const r = rmax * (i - 0.5) / G, R = Math.pow(r, p.l) * Math.exp(-r / n) * laguerre(n - p.l - 1, 2 * p.l + 1, 2 * r / n); c[i] = c[i - 1] + r * r * R * R; }
-      for (let i = 1; i <= G; i++) c[i] /= c[G];
-      cdfs[p.l] = c;
+      if (radial[p.l]) return;
+      const f = r => { const v = Math.pow(r, p.l) * Math.exp(-r / n) * laguerre(n - p.l - 1, 2 * p.l + 1, 2 * r / n); return v * v; };
+      let I = 0; for (let i = 0; i < M; i++) { const r = (i + 0.5) * RM / M; I += r * r * f(r) * RM / M; }
+      radial[p.l] = r => f(r) / I;
     });
-    const xs = new Float32Array(N), ys = new Float32Array(N), zs = new Float32Array(N), sp = new Int8Array(N), rr = [];
-    for (let k = 0; k < N; k++) {
-      let u = rnd(), p = P[P.length - 1]; for (const q of P) { if (u < q.w) { p = q; break; } u -= q.w; }
-      const c = cdfs[p.l], v = rnd(); let lo = 0, hi = G; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (c[mid] < v) lo = mid; else hi = mid; }
-      const r = rmax * (lo + (v - c[lo]) / Math.max(1e-300, c[hi] - c[lo])) / G;
-      let ct;
-      if (p.m === null) ct = 2 * rnd() - 1;
-      else { const mx = (() => { let a = 0; for (let i = 0; i <= 200; i++) a = Math.max(a, Y2(p.l, p.m, -1 + i / 100)); return a * 1.02; })(); do { ct = 2 * rnd() - 1; } while (rnd() * mx > Y2(p.l, p.m, ct)); }
-      const st = Math.sqrt(1 - ct * ct), ph = 2 * Math.PI * rnd();
-      xs[k] = r * st * Math.cos(ph); ys[k] = r * st * Math.sin(ph); zs[k] = r * ct; sp[k] = p.s; rr.push(r);
+    const rho = (s, z) => {
+      const r = Math.hypot(s, z), ct = r > 0 ? z / r : 1; let up = 0, dn = 0, no = 0;
+      P.forEach(p => { const v = p.w * radial[p.l](r) * (p.m === null ? 1 / (4 * Math.PI) : Y2(p.l, p.m, ct)); if (p.s > 0) up += v; else if (p.s < 0) dn += v; else no += v; });
+      return [up + dn + no, up, dn];
+    };
+    // how far to look: the radius that holds 99.5%
+    let cum = 0, R = RM;
+    for (let i = 0; i < M; i++) { const r = (i + 0.5) * RM / M; P.forEach(p => { cum += p.w * r * r * radial[p.l](r) * RM / M; }); if (cum > 0.995) { R = r * 1.08; break; } }
+    // the density on a grid of the half-plane s ≥ 0, and the level that holds 90%
+    const NS = 100, NZ = 200, ds = R / NS, dz = 2 * R / NZ, val = new Float64Array((NS + 1) * (NZ + 1)), at = (i, j) => val[j * (NS + 1) + i];
+    const cells = [];
+    for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NS; i++) { const v = rho(i * ds, -R + j * dz)[0]; val[j * (NS + 1) + i] = v; cells.push([v, v * 2 * Math.PI * Math.max(i, 0.25) * ds * ds * dz]); }
+    cells.sort((a, b) => b[0] - a[0]);
+    let tot = 0; cells.forEach(cc => { tot += cc[1]; });
+    let acc = 0, level = cells[0][0];
+    for (const cc of cells) { acc += cc[1]; if (acc >= 0.9 * tot) { level = cc[0]; break; } }
+    // marching squares: the curve ρ = level
+    const segs = [], X = (i, j) => [i * ds, -R + j * dz];
+    const cut = (a, b, va, vb) => { const t = (level - va) / (vb - va); return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]; };
+    for (let j = 0; j < NZ; j++) for (let i = 0; i < NS; i++) {
+      const p = [X(i, j), X(i + 1, j), X(i + 1, j + 1), X(i, j + 1)], v = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
+      const k = (v[0] > level ? 1 : 0) | (v[1] > level ? 2 : 0) | (v[2] > level ? 4 : 0) | (v[3] > level ? 8 : 0);
+      if (k === 0 || k === 15) continue;
+      const e = q => cut(p[q], p[(q + 1) % 4], v[q], v[(q + 1) % 4]);   // edge q joins corner q and q+1
+      const pairs = { 1: [[3, 0]], 2: [[0, 1]], 3: [[3, 1]], 4: [[1, 2]], 6: [[0, 2]], 7: [[3, 2]], 8: [[2, 3]], 9: [[2, 0]], 11: [[1, 2]], 12: [[1, 3]], 13: [[0, 1]], 14: [[0, 3]] };
+      const mid = (v[0] + v[1] + v[2] + v[3]) / 4 > level;
+      const pr = k === 5 ? (mid ? [[3, 2], [1, 0]] : [[3, 0], [1, 2]]) : k === 10 ? (mid ? [[0, 3], [2, 1]] : [[0, 1], [2, 3]]) : pairs[k];
+      pr.forEach(([a, b]) => segs.push([e(a), e(b)]));
     }
-    rr.sort((a, b) => a - b);
-    const out = { xs, ys, zs, sp, N, r95: rr[Math.floor(0.95 * N)] };
-    cloudCache.set(key, out);
+    // each end: the outward normal in the half-plane (down the gradient) and the share of spin up there
+    const h = Math.min(ds, dz) * 0.3;
+    const info = q => {
+      const [s, z] = q, gs = (rho(s + h, z)[0] - rho(Math.max(0, s - h), z)[0]) / (s + h - Math.max(0, s - h)), gz = (rho(s, z + h)[0] - rho(s, z - h)[0]) / (2 * h);
+      const L = Math.hypot(gs, gz) || 1, d = rho(s, z);
+      return { s, z, ns: -gs / L, nz: -gz / L, up: d[0] > 0 ? d[1] / d[0] : 0, dn: d[0] > 0 ? d[2] / d[0] : 0 };
+    };
+    // turn the curve about z, leaving out φ from 0 to 90°
+    const K = 30, F0 = Math.PI / 2, F1 = 2 * Math.PI, quads = [];
+    const spinMixed = P.some(p => p.s > 0) && P.some(p => p.s < 0), noSpin = P.every(p => p.s === 0);
+    segs.forEach(([a, b]) => {
+      const A = info(a), B = info(b);
+      for (let k = 0; k < K; k++) {
+        const f0 = F0 + (F1 - F0) * k / K, f1 = F0 + (F1 - F0) * (k + 1) / K, fm = (f0 + f1) / 2;
+        const pt = (q, f) => [q.s * Math.cos(f), q.s * Math.sin(f), q.z];
+        const ns = (A.ns + B.ns) / 2, nz = (A.nz + B.nz) / 2;
+        quads.push({ p: [pt(A, f0), pt(B, f0), pt(B, f1), pt(A, f1)], nrm: [ns * Math.cos(fm), ns * Math.sin(fm), nz], up: (A.up + B.up) / 2, dn: (A.dn + B.dn) / 2 });
+      }
+    });
+    // the cut faces: the inside of the surface on the half-plane, as a picture (pixel u = s/ds, row v from z = R down),
+    // brighter where |ψ|² is larger, so the inner shells and the nodes show
+    const Q = 3, TW = NS * Q + 1, TH = NZ * Q + 1, fds = ds / Q, fdz = dz / Q;   // finer than the grid: smooth edges
+    const tex = document.createElement('canvas'); tex.width = TW; tex.height = TH;
+    const tx = tex.getContext('2d'), img = tx.createImageData(TW, TH);
+    let vmax = level; for (let q = 0; q < val.length; q++) vmax = Math.max(vmax, val[q]);
+    const span = Math.log(vmax / level) || 1;
+    let umax = 0, vlo = TH, vhi = 0;   // the part of the picture that is not empty
+    for (let v = 0; v < TH; v++) for (let u = 0; u < TW; u++) {
+      const sd = rho(u * fds, R - v * fdz), d = sd[0], o = 4 * (v * TW + u);
+      if (d <= level * 0.9) continue;
+      const up = d > 0 ? sd[1] / d : 0, dn = d > 0 ? sd[2] / d : 0;
+      const base = P.every(p => p.s === 0) ? RGB.none : RGB.up.map((x, i) => x * up + RGB.dn[i] * dn + RGB.none[i] * (1 - up - dn));
+      // a cut face is lighter than the surface; the denser, the deeper its colour; a soft edge at the surface
+      const t = Math.max(0, Math.min(1, Math.log(d / level) / span)), mix = 0.62 - 0.42 * t;
+      for (let ch = 0; ch < 3; ch++) img.data[o + ch] = base[ch] * (1 - mix) + 255 * mix;
+      img.data[o + 3] = 255 * Math.max(0, Math.min(1, 0.5 + Math.log(d / level) * 10));
+      umax = Math.max(umax, u); vlo = Math.min(vlo, v); vhi = Math.max(vhi, v);
+    }
+    tx.putImageData(img, 0, 0);
+    const out = { quads, R, level, spinMixed, noSpin, nseg: segs.length, tex, fds, fdz, umax: umax + 1, vlo, vhi: vhi + 1 };
+    surfCache.set(key, out);
     return out;
   }
 
-  const V = { az: 0.6, el: 0.35, zoom: 1 }, V0 = { ...V };
+  const V = { az: -0.45, el: 0.4, zoom: 1, rate: 0.00035 }, V0 = { ...V };   // the cut faces the viewer at the start
+  // colours of the surface, the same in both themes: spin up red, spin down green, a level without spin blue
+  const RGB = { up: [214, 92, 64], dn: [58, 150, 104], none: [80, 120, 190] };
   function drawAtom() {
     const g = Sim.fit(graph); if (!g) return;
-    const { ctx, w, h } = g, c = Sim.colors(), sl = S.sel, C = cloud(sl);
-    const cx = w / 2, cy = h / 2 + 10, k = Math.min(w, h) * 0.42 / (C.r95 * 1.05) * V.zoom;
+    const { ctx, w, h } = g, c = Sim.colors(), sl = S.sel, Sf = surface(sl);
+    const cx = w / 2, cy = h / 2 + 12, k = Math.min(w, h - 40) * 0.5 / Sf.R * V.zoom;
     const ca = Math.cos(V.az), sa = Math.sin(V.az), ce = Math.cos(V.el), se = Math.sin(V.el);
-    const proj = (x, y, z) => { const x1 = x * ca + y * sa, y1 = -x * sa + y * ca; return [cx + k * x1, cy - k * (z * ce - y1 * se), y1 * ce + z * se]; };
-    // the quantization axis z, faint
-    ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.globalAlpha = 0.5;
-    const L = C.r95 * 1.15, [ax0, ay0] = proj(0, 0, -L), [ax1, ay1] = proj(0, 0, L);
-    ctx.beginPath(); ctx.moveTo(ax0, ay0); ctx.lineTo(ax1, ay1); ctx.stroke(); ctx.globalAlpha = 1;
-    ctx.fillStyle = c.muted; Sim.rich(ctx, 'z', ax1 + 6, ay1, { size: 18, baseline: 'middle' });
-    // the points: the far ones fainter
-    const col = { 1: c.accent, '-1': c.curve3, 0: c.curve }, dot = w < 500 ? 1.7 : 2.3;
-    for (const s of [0, 1, -1]) {
-      ctx.fillStyle = col[s];
-      for (let b = 0; b < 3; b++) {
-        ctx.globalAlpha = [0.22, 0.42, 0.7][b];
-        for (let i = 0; i < C.N; i++) {
-          if (C.sp[i] !== s) continue;
-          const [X, Y, d] = proj(C.xs[i], C.ys[i], C.zs[i]), band = d < -C.r95 * 0.3 ? 0 : d < C.r95 * 0.3 ? 1 : 2;
-          if (band === b) ctx.fillRect(X - dot / 2, Y - dot / 2, dot, dot);
-        }
+    const view = (x, y, z) => { const x1 = x * ca + y * sa, y1 = -x * sa + y * ca; return [x1, z * ce - y1 * se, y1 * ce + z * se]; };   // right, up, toward the viewer
+    const Lx = -0.45, Ly = 0.6, Lz = 0.66;   // light from the upper left, in front
+    // the z axis behind everything
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.globalAlpha = 0.6;
+    const za = view(0, 0, -Sf.R * 0.95), zb = view(0, 0, Sf.R * 0.95);
+    ctx.beginPath(); ctx.moveTo(cx + k * za[0], cy - k * za[1]); ctx.lineTo(cx + k * zb[0], cy - k * zb[1]); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.fillStyle = c.muted; Sim.rich(ctx, 'z', cx + k * zb[0] + 6, cy - k * zb[1], { size: 18, baseline: 'middle' });
+    // the quads, far ones first; the nucleus among them at the centre
+    const items = Sf.quads.map(q => {
+      const P2 = q.p.map(p => view(p[0], p[1], p[2]));
+      return { q, P2, d: (P2[0][2] + P2[1][2] + P2[2][2] + P2[3][2]) / 4 };
+    });
+    items.push({ nucleus: true, d: 0 });
+    // the two cut faces (φ = 0 and 90°), in tiles so that they sort among the quads. A plane seen this way is an affine
+    // picture: s along (k ds A, k ds B sin el), z along (0, k dz cos el), with A, B from the plane's angle
+    const TU = 10, TV = 24;
+    [0, Math.PI / 2].forEach(f => {
+      const A = Math.cos(f) * ca + Math.sin(f) * sa, B = -Math.cos(f) * sa + Math.sin(f) * ca;
+      const T = [k * Sf.fds * A, k * Sf.fds * B * se, 0, k * Sf.fdz * ce, cx, cy - k * Sf.R * ce];
+      for (let a = 0; a < TU; a++) for (let b = 0; b < TV; b++) {
+        const u0 = Sf.umax * a / TU, u1 = Sf.umax * (a + 1) / TU, v0 = Sf.vlo + (Sf.vhi - Sf.vlo) * b / TV, v1 = Sf.vlo + (Sf.vhi - Sf.vlo) * (b + 1) / TV;
+        const s = (u0 + u1) / 2 * Sf.fds, z = Sf.R - (v0 + v1) / 2 * Sf.fdz;
+        items.push({ face: true, T, u0, v0, u1, v1, d: s * B * ce + z * se });
       }
+    });
+    items.sort((a, b) => a.d - b.d);
+    for (const it of items) {
+      if (it.face) {
+        ctx.save(); ctx.transform(...it.T);
+        ctx.beginPath(); ctx.rect(it.u0 - 0.6, it.v0 - 0.6, it.u1 - it.u0 + 1.2, it.v1 - it.v0 + 1.2); ctx.clip();   // overlap: no seams
+        ctx.drawImage(Sf.tex, 0, 0); ctx.restore(); continue;
+      }
+      if (it.nucleus) {
+        ctx.fillStyle = c.ink; ctx.strokeStyle = c.plot; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); continue;
+      }
+      const q = it.q, nv = view(q.nrm[0], q.nrm[1], q.nrm[2]), lam = Math.abs(nv[0] * Lx + nv[1] * Ly + nv[2] * Lz);
+      const base = Sf.noSpin ? RGB.none : RGB.up.map((u, i) => u * q.up + RGB.dn[i] * q.dn + RGB.none[i] * (1 - q.up - q.dn));
+      const sh = 0.38 + 0.62 * lam, spec = Math.pow(lam, 24) * 70;
+      const col = 'rgb(' + base.map(v => Math.min(255, Math.round(v * sh + spec))).join(',') + ')';
+      ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = 0.6;
+      ctx.beginPath(); it.P2.forEach((p, i) => { const X = cx + k * p[0], Y = cy - k * p[1]; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); });
+      ctx.closePath(); ctx.fill(); ctx.stroke();
     }
-    ctx.globalAlpha = 1;
-    // the nucleus (its size is not to scale: it is 10⁵ times smaller than the atom)
-    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 16);
-    glow.addColorStop(0, c.accent); glow.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.globalAlpha = 0.35; ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, 16, 0, 2 * Math.PI); ctx.fill(); ctx.globalAlpha = 1;
-    ctx.fillStyle = c.ink; ctx.strokeStyle = c.plot; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
     // the state's name and its m, top left
-    const m = mOf(sl), F = x => Number.isInteger(x) ? String(x) : (x < 0 ? '−' : '') + Math.abs(2 * x) + '/2';
+    const m = mOf(sl), F = x => Number.isInteger(x) ? String(x).replace('-', '−') : (x < 0 ? '−' : '') + Math.abs(2 * x) + '/2';
     ctx.fillStyle = c.ink;
-    const name = sl.col === 0 ? 'n = ' + sl.n + ', all states' : levels(sl.n).find(q => same(q, sl)).lab + (sl.col === 2 ? ',  m_{j} = ' : ',  m_{ℓ} = ') + F(m);
-    Sim.rich(ctx, name, 12, 26, { size: 19 });
+    const name = sl.col === 0 ? 'n = ' + sl.n : levels(sl.n).find(q => same(q, sl)).lab + (sl.col === 2 ? ',  m_{j} = ' : ',  m_{ℓ} = ') + F(m);
+    const nw = Sim.rich(ctx, name, 12, 26, { size: 19 });
+    if (sl.col === 0) { ctx.font = '16px ' + c.font; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(', all ' + 2 * sl.n * sl.n + ' states together', 12 + nw, 26); }
     // a scale bar, bottom right
-    const bar = Sim.ticks(0, C.r95 / V.zoom * 0.6, 2).filter(v => v > 0)[0] || 1, bl = bar * k, bx1 = w - 16, by = h - 18;
+    const bar = Sim.ticks(0, Sf.R / V.zoom * 0.5, 2).filter(v => v > 0)[0] || 1, bl = bar * k, bx1 = w - 16, by = h - 18;
     ctx.strokeStyle = c.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx1 - bl, by); ctx.lineTo(bx1, by); ctx.moveTo(bx1 - bl, by - 4); ctx.lineTo(bx1 - bl, by + 4); ctx.moveTo(bx1, by - 4); ctx.lineTo(bx1, by + 4); ctx.stroke();
-    Sim.rich(ctx, Sim.fmt(bar) + ' a' + (S.Z === 1 ? '' : '/Z'), bx1 - bl / 2, by - 8, { size: 16, align: 'center' });
-    if (sl.col === 2 && C.sp.some(s => s === -1) && C.sp.some(s => s === 1))
-      Sim.legend(ctx, { l: 0, r: w, t: 0, b: h }, [{ color: c.accent, kind: 'dot', text: 'spin up' }, { color: c.curve3, kind: 'dot', text: 'spin down' }], { corner: 'bl' });
+    ctx.fillStyle = c.ink; Sim.rich(ctx, Sim.fmt(bar) + ' a' + (S.Z === 1 ? '' : '/Z'), bx1 - bl / 2, by - 8, { size: 16, align: 'center' });
+    const rgb = a => 'rgb(' + a.join(',') + ')';
+    if (Sf.spinMixed) Sim.legend(ctx, { l: 0, r: w, t: 0, b: h }, [{ color: rgb(RGB.up), kind: 'dot', text: 'mostly spin up' }, { color: rgb(RGB.dn), kind: 'dot', text: 'mostly spin down' }], { corner: 'bl' });
+    else if (!Sf.noSpin) Sim.legend(ctx, { l: 0, r: w, t: 0, b: h }, [Sf.quads.length && Sf.quads[0].up > 0.5 ? { color: rgb(RGB.up), kind: 'dot', text: 'spin up' } : { color: rgb(RGB.dn), kind: 'dot', text: 'spin down' }], { corner: 'bl' });
   }
 
   // the m slider follows the chosen level: m_j = −j…j, m_ℓ = −ℓ…ℓ; none for the whole Bohr level
@@ -454,8 +533,8 @@
   const btn = $('viewBtn');
   let spin = null;
   function turn(t0) {
-    let last = t0;
-    const step = t => { if (S.view !== 'atom') { spin = null; return; } if (!drag) V.az += (t - last) * 0.00035; last = t; drawAtom(); spin = requestAnimationFrame(step); };
+    let last = t0;   // steps of at most 50 ms: a hidden tab does not make it jump
+    const step = t => { if (S.view !== 'atom') { spin = null; return; } if (!drag) V.az += Math.min(50, t - last) * V.rate; last = t; drawAtom(); spin = requestAnimationFrame(step); };
     spin = requestAnimationFrame(step);
   }
   btn.addEventListener('click', () => {
@@ -496,7 +575,7 @@
     if (dy) toN(Math.max(1, Math.min(NMAX, S.sel.n + dy)));
   });
 
-  window.fine = { rel, so, fs, dirac, levels, S, V, choose, parts, cloud, Y2, laguerre };
+  window.fine = { rel, so, fs, dirac, levels, S, V, choose, parts, surface, drawAtom, Y2, laguerre };
 })();
 </script>
 </body>

@@ -110,7 +110,8 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 ### Field lines
 - Seed them equally spaced in flux, so their density follows the field.
   Exception (Guy, 2026-12-07, "מעט קווים למעלה ולמטה והרבה הצידה"): a cross-section of a 3D axisymmetric field (Legendre)
-  with equal-flux lines looks sparse near the axis; there the lines leave at equal angles far away instead.
+  with equal-flux lines looks sparse near the axis; there the lines leave at equal angles far away instead, spaced evenly
+  all round (offset by half a step from the axis, so the gap across the axis is not double).
 - Trace far beyond the view (adaptive step growing with distance, RK4), so lines in view are whole; cache per setting.
 - Pair each exact line with its approximation's line (e.g. dipole r = C sin²θ through the same far crossing).
 - Draw only the part of a curve near the view: huge canvas coordinates lose dashes and precision.

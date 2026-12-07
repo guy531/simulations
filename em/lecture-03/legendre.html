@@ -68,7 +68,7 @@
         <input id="view" type="range" min="1.5" max="6" step="0.1" value="2.6"></label>
       <label class="check"><input type="checkbox" id="showEx" checked> <span class="m-pot">הפוטנציאל המדויק</span><span class="m-fld" hidden>השדה המדויק</span> <span class="legend-swatch" style="border-color:var(--curve)"></span></label>
       <label class="check"><input type="checkbox" id="showSum" checked> <span class="m-sum">סכום האיברים עד $N$</span><span class="m-one" hidden>האיבר $n=N$ לבדו</span> <span class="legend-swatch" style="border-color:var(--accent)"></span></label>
-      <label class="ctl" id="nCtl"><div class="row"><span><span class="m-pot">מספר קווי שוויון הפוטנציאל</span><span class="m-fld" hidden>מספר קווי השדה בכל צד</span></span><span class="val" id="nVal"></span></div>
+      <label class="ctl" id="nCtl"><div class="row"><span><span class="m-pot">מספר קווי שוויון הפוטנציאל</span><span class="m-fld" hidden>מספר קווי השדה סביב המטען</span></span><span class="val" id="nVal"></span></div>
         <input id="nLines" type="range" min="2" max="16" step="1" value="8"></label>
     </section>
     <section class="card">
@@ -127,7 +127,8 @@
   <p><b>קווי השדה (תוספת).</b> הכפתור על התמונה מחליף את קווי שוויון הפוטנציאל בקווי השדה $\mathbf{E}=-\nabla\Phi$. כל התמונה סימטרית סביב הציר של $\mathbf{r}'$,
   ולכן קווי השדה במישור הם קווי גובה של פונקציית הזרם של סטוקס $\Psi$: השטף של $\mathbf{E}$ דרך המעגל סביב הציר שעובר בנקודה, חלקי $2\pi$.
   לאיבר $(r'^n/r^{n+1})P_n(\cos\alpha)$ היא $\Psi_n=(r'/r)^n\,(1-\mu^2)P_n'(\mu)/n$, עם $\mu=\cos\alpha$ ו־$\Psi_0=1-\mu$, ולמטען עצמו $\Psi=1-\frac{r\mu-r'}{|\mathbf{r}-\mathbf{r}'|}$.
-  רחוק מהמקור $\Psi\to1-\cos\alpha$, והקווים מצוירים כך שהם יוצאים שם בזוויות שוות, $\alpha_k=k\pi/(L+1)$, כאשר $L$ הוא מספר הקווים בכל צד.
+  רחוק מהמקור $\Psi\to1-\cos\alpha$, והקווים מצוירים כך שהם יוצאים שם במרווחים שווים מסביב, $\alpha_k=\pm(k-\tfrac12)\,2\pi/M$, כאשר $M$ הוא מספר הקווים.
+  הקווים באים בזוגות, אחד בכל צד של הציר, כי התמונה סימטרית סביב הציר: $\Psi$ תלוי רק במרחק מהציר, ולא בצד.
   אילו ציירנו בצעדים שווים של $\Psi$, כלומר של שטף, הקווים היו נראים דלילים ליד הציר וצפופים בצדדים: בתלת־ממד קו ליד הציר מייצג טבעת קטנה, וקו בצד טבעת גדולה,
   ובחתך רואים רק את הקווים ולא את הטבעות.</p>
   <p><b>היכן הטור מתכנס.</b> האיברים קטנים כמו $(r'/r)^n$ (כי $|P_n|\le1$), ולכן הטור מתכנס כש־$r\gt r'$, ומהר יותר ככל ש־$r'/r$ קטן.
@@ -230,8 +231,8 @@
   // along r′ (where P_N = 1) its k-th line is at the radius 1/(k V0) of the k-th circle of n = 0 (for N = 0 they are the
   // same lines). Returns [positive, negative].
   const contourCache = {};
-  // With S.field, the field lines instead: contours of Ψ at 1 − cos(kπ/(n+1)), k = 1..n: far away, where Ψ → 1 − cos θ, the lines leave at
-  // equal angles θ_k = kπ/(n+1) on each side of the axis (equal flux, 2k/(n+1), would crowd them sideways in this cross-section,
+  // With S.field, the field lines instead: contours of Ψ at 1 − cos((k − ½)π/n), k = 1..n: far away, where Ψ → 1 − cos θ, the 2n lines
+  // leave at angles (k − ½)π/n on both sides of the axis, equally spaced all round, across the axis too (equal flux, 2k/(n+1), would crowd them sideways in this cross-section,
   // since a ring far from the axis carries more flux). For a single term ±max|P_(N−1) − μP_N| (r′ k V0)^N, so that its k-th line
   // reaches out to the radius 1/(k V0) like the equipotentials.
   function contours(w, h, sc, V0, n) {
@@ -246,7 +247,7 @@
     const lev = [], m = S.field && one && S.N > 0 ? termMax(S.N) : 0;
     for (let k = 1; k <= n; k++) {
       const L = !S.field ? (one ? S.rp ** S.N * (k * V0) ** (S.N + 1) : k * V0)
-        : (one && S.N > 0 ? m * (S.rp * k * V0) ** S.N : 1 - Math.cos(k * PI / (n + 1)));
+        : (one && S.N > 0 ? m * (S.rp * k * V0) ** S.N : 1 - Math.cos((k - 0.5) * PI / n));
       lev.push(L); if (one && !(S.field && S.N === 0)) lev.push(-L);
     }
     for (let i = 0; i < I; i++) for (let j = 0; j < J; j++) {
@@ -298,12 +299,12 @@
     const V0 = 1 / (1.45 * S.view * Math.max(w, h) / Math.min(w, h));
     const showEx = $('showEx').checked, showSum = $('showSum').checked;
     ctx.strokeStyle = c.curve; ctx.lineWidth = 1.5;
-    // exact: circles about the charge, or its field lines, straight rays at the angles θ' = kπ/(n+1) from the axis
+    // exact: circles about the charge, or its field lines, straight rays at the angles θ' = ±(k − ½)π/n from the axis, equally spaced all round
     if (showEx && !S.field) for (let k = 1; k <= S.n; k++) { const R = 1 / (k * V0); ctx.beginPath(); ctx.arc(X(qx), Y(qz), R * sc, 0, 2 * PI); ctx.stroke(); }
     if (showEx && S.field) {
       const ux = Math.sin(S.tp), uz = Math.cos(S.tp), far = 3 * S.view * Math.max(w, h) / Math.min(w, h);
       for (let k = 1; k <= S.n; k++) {
-        const ct = Math.cos(k * PI / (S.n + 1)), st = Math.sqrt(Math.max(0, 1 - ct * ct));
+        const ct = Math.cos((k - 0.5) * PI / S.n), st = Math.sqrt(Math.max(0, 1 - ct * ct));
         for (const sd of [1, -1]) {
           const dx = ct * ux + sd * st * uz, dz = ct * uz - sd * st * ux;
           ctx.beginPath(); ctx.moveTo(X(qx), Y(qz)); ctx.lineTo(X(qx + far * dx), Y(qz + far * dz)); ctx.stroke();
@@ -415,7 +416,7 @@
   function readouts() {
     const x = Math.cos(S.a), E = exact(S.r, x, S.rp), T = terms(S.r, x, S.rp, S.N), sum = T.reduce((s, v) => s + v, 0), t = S.rp / S.r;
     $('rpVal').textContent = S.rp.toFixed(2); $('rVal').textContent = S.r.toFixed(2); $('aVal').textContent = Math.round(S.a * 180 / PI) + '°'; $('tpVal').textContent = Math.round(S.tp * 180 / PI) + '°';
-    $('NVal').textContent = S.N; $('viewVal').textContent = '±' + (Math.round(S.view * 10) / 10); $('nVal').textContent = S.n;
+    $('NVal').textContent = S.N; $('viewVal').textContent = '±' + (Math.round(S.view * 10) / 10); $('nVal').textContent = S.field ? 2 * S.n : S.n;   // field lines: n on each side, 2n all round
     $('rT').textContent = Sim.fmt(t, 4); $('rEx').textContent = Sim.fmt(E, 5); $('rS').textContent = Sim.fmt(sum, 5);
     $('rOne').textContent = Sim.fmt(T[S.N], 5); $('rFrac').textContent = Sim.fmt(T[S.N] / E, 4);
     const err = Math.abs(sum - E) / E; $('rErr').textContent = err < 1e-15 ? '< 10⁻¹⁵' : Sim.fmt(err, 3);

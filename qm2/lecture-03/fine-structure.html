@@ -54,6 +54,8 @@
         <tr><td>Total shift</td><td id="rEv"></td></tr>
         <tr><td>Dirac, exact</td><td id="rDir"></td></tr>
       </table>
+      <label class="ctl" id="mCtl"><div class="row"><span id="mLab">The state $m_j$</span><span class="val" id="mVal"></span></div>
+        <input id="m" type="range" min="0" max="1" step="1" value="1"></label>
       <div class="badge" id="badge"></div>
     </section>
     <section class="card">
@@ -73,8 +75,13 @@
         the scale differs between the levels, and the distances between them are not to scale. Click a level to choose it; ←/→ step through its levels, ↑/↓ go to another $n$.</div>
     </div>
     <div class="panel">
-      <canvas id="graph" class="plot"></canvas>
-      <div class="cap">The shift of each level $j$ as the nuclear charge grows: the lecture's first-order formula against Dirac's exact energies (an addition beyond the lecture).</div>
+      <div class="canvas-wrap">
+        <canvas id="graph" class="plot"></canvas>
+        <button class="btn overlay" id="viewBtn" type="button" aria-pressed="false">3D atom</button>
+      </div>
+      <div class="cap m-graph">The shift of each level $j$ as the nuclear charge grows: the lecture's first-order formula against Dirac's exact energies (an addition beyond the lecture).</div>
+      <div class="cap m-atom" hidden>The electron of the chosen state: each point is a place where it may be found, drawn from $|\psi|^2$ (the nucleus is not to scale).
+        Red points have spin up, green spin down: in a level $j$ the two are mixed. Drag to turn, wheel to zoom.</div>
     </div>
   </main>
 </div>
@@ -102,6 +109,12 @@
   $$E_{nj}=mc^2\left[1+\left(\frac{Z\alpha}{n-\left(j+\frac12\right)+\sqrt{\left(j+\frac12\right)^2-Z^2\alpha^2}}\right)^2\right]^{-1/2}-mc^2 ,$$
   and expanding it to order $(Z\alpha)^4$ gives the lecture's formula. The graph shows both: for hydrogen they agree to about $10^{-5}$ of the shift, but for heavy ions, where the electron near the nucleus is fast,
   the first-order formula is far off. Dirac's energies also depend on $j$ only, so $2s_{1/2}$ and $2p_{1/2}$ remain together; the small Lamb shift that separates them (about $1058\,\mathrm{MHz}$ in hydrogen) comes from quantum electrodynamics.</p>
+  <p><b>The 3D atom</b> (also an addition). The button on the graph shows the electron of the chosen state as a cloud of points drawn from $|\psi|^2$, turning slowly; the slider $m_j$ (or $m_\ell$) picks the state within the level.
+  A state of the coupled basis is a sum of two states of the old basis,
+  $$|n\,\ell\,j\,m_j\rangle=\alpha\,|n\,\ell\,m_j-\tfrac12\rangle|{\uparrow}\rangle+\beta\,|n\,\ell\,m_j+\tfrac12\rangle|{\downarrow}\rangle ,$$
+  with Clebsch–Gordan coefficients $\alpha^2,\beta^2=\frac{\ell\pm m_j+\frac12}{2\ell+1}$ for $j=\ell+\frac12$ (and swapped for $j=\ell-\frac12$). The red points come from the first part and the green from the second,
+  so the picture shows that a good state of the spin–orbit coupling has neither a definite $m_\ell$ nor a definite $m_s$. For example $2p_{1/2}$ is exactly round, like an $s$ state, although $\ell=1$.
+  The Bohr level (first column) shows all its $2n^2$ states together, which is also round.</p>
   <p><b>Checks.</b> For every level shown, $E_r+E_{so}$ (or $E_r$ plus the Darwin term $\alpha^2|E_n|/n$ for $\ell=0$) equals the boxed formula to $10^{-16}$; Dirac's energy, divided by $(Z\alpha)^4$, tends to the first-order shift as $Z\alpha\to0$;
   and the splitting of $2p_{3/2}$ and $2p_{1/2}$ in hydrogen is $10.95\,\mathrm{GHz}$ (measured: $10.97\,\mathrm{GHz}$, the difference is the reduced mass and QED).</p>
 
@@ -120,7 +133,7 @@
   const $ = id => document.getElementById(id);
   const ALPHA = 1 / 137.035999, MC2 = 510998.95, H_EV = 4.135667696e-15;   // eV, eV·s
   const LETTER = 'spdfgh';
-  const S = { Z: 1, sel: { n: 2, col: 2, l: 0, j: 0.5 } };
+  const S = { Z: 1, view: 'graph', sel: { n: 2, col: 2, l: 0, j: 0.5 } };
   const sel0 = { ...S.sel };
 
   /* ---------- physics: shifts from E_n in units of (Zα)²|E_n| ---------- */
@@ -255,7 +268,8 @@
     const m = (hi - lo) * 0.08;
     return [lo - m, Math.min(0, hi + m * 3)];
   }
-  function drawGraph() {
+  const drawGraph = () => S.view === 'atom' ? drawAtom() : drawZ();
+  function drawZ() {
     const g = Sim.fit(graph); if (!g) return;
     const { ctx, w, h } = g, c = Sim.colors(), n = S.sel.n;
     const [ymin, ymax] = rangeFor(n);
@@ -277,6 +291,122 @@
     }
     ctx.restore();
     Sim.legend(ctx, bx, [{ color: c.curve, text: 'Dirac, exact' }, { color: c.curve2, text: 'first order (lecture)' }], { corner: 'bl' });
+  }
+
+  /* ---------- the 3D atom: the electron's cloud |ψ|² for the chosen state (an addition) ---------- */
+  // hydrogen in units of a/Z: R_nℓ ∝ r^ℓ e^{−r/n} L_{n−ℓ−1}^{2ℓ+1}(2r/n); |Y_ℓm|² ∝ (P_ℓ^|m|(cos θ))²
+  function laguerre(k, a, x) {
+    if (k === 0) return 1;
+    let L0 = 1, L1 = 1 + a - x;
+    for (let i = 1; i < k; i++) { const L2 = ((2 * i + 1 + a - x) * L1 - (i + a) * L0) / (i + 1); L0 = L1; L1 = L2; }
+    return L1;
+  }
+  function plm(l, m, x) {
+    let pmm = 1; const s = Math.sqrt(Math.max(0, 1 - x * x));
+    for (let i = 1; i <= m; i++) pmm *= (2 * i - 1) * s;
+    if (l === m) return pmm;
+    let p1 = x * (2 * m + 1) * pmm; if (l === m + 1) return p1;
+    let p2 = 0; for (let ll = m + 2; ll <= l; ll++) { p2 = ((2 * ll - 1) * x * p1 - (ll + m - 1) * pmm) / (ll - m); pmm = p1; p1 = p2; }
+    return p2;
+  }
+  const fact = k => k <= 1 ? 1 : k * fact(k - 1);
+  const Y2 = (l, m, x) => { const a = Math.abs(m); if (a > l) return 0; const p = plm(l, a, x); return (2 * l + 1) / (4 * Math.PI) * fact(l - a) / fact(l + a) * p * p; };
+
+  // the chosen state's m (m_j for a level j, m_ℓ for a level nℓ), from the slider
+  const mOf = sl => sl.col === 2 ? -sl.j + +$('m').value : sl.col === 1 ? -sl.l + +$('m').value : null;
+  // its parts: weight, the m of Y_ℓm, the radial ℓ, and the spin (+1 up, −1 down, 0 not shown)
+  function parts(sl) {
+    const n = sl.n, l = sl.l, m = mOf(sl);
+    if (sl.col === 0) { const out = []; for (let L = 0; L < n; L++) out.push({ w: (2 * L + 1) / (n * n), l: L, m: null, s: 0 }); return out; }   // the whole shell: round
+    if (sl.col === 1) return [{ w: 1, l, m, s: 0 }];
+    // |ℓ j m_j⟩ = α|ℓ, m_j−½⟩|↑⟩ + β|ℓ, m_j+½⟩|↓⟩ (Clebsch–Gordan)
+    const up = sl.j === l + 0.5 ? (l + m + 0.5) / (2 * l + 1) : (l - m + 0.5) / (2 * l + 1);
+    return [{ w: up, l, m: m - 0.5, s: 1 }, { w: 1 - up, l, m: m + 0.5, s: -1 }].filter(p => p.w > 1e-12 && Math.abs(p.m) <= l);
+  }
+  // sample N points: r from r²R², cos θ from |Y|² (rejection), φ even. A fixed seed: the same state gives the same cloud.
+  const cloudCache = new Map();
+  function cloud(sl) {
+    const key = JSON.stringify(sl) + mOf(sl);
+    if (cloudCache.has(key)) return cloudCache.get(key);
+    let seed = 12345; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const n = sl.n, N = 9000, rmax = 4 * n * n + 12, G = 1500, P = parts(sl);
+    const cdfs = {};
+    P.forEach(p => {
+      if (cdfs[p.l]) return;
+      const c = new Float64Array(G + 1);
+      for (let i = 1; i <= G; i++) { const r = rmax * (i - 0.5) / G, R = Math.pow(r, p.l) * Math.exp(-r / n) * laguerre(n - p.l - 1, 2 * p.l + 1, 2 * r / n); c[i] = c[i - 1] + r * r * R * R; }
+      for (let i = 1; i <= G; i++) c[i] /= c[G];
+      cdfs[p.l] = c;
+    });
+    const xs = new Float32Array(N), ys = new Float32Array(N), zs = new Float32Array(N), sp = new Int8Array(N), rr = [];
+    for (let k = 0; k < N; k++) {
+      let u = rnd(), p = P[P.length - 1]; for (const q of P) { if (u < q.w) { p = q; break; } u -= q.w; }
+      const c = cdfs[p.l], v = rnd(); let lo = 0, hi = G; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (c[mid] < v) lo = mid; else hi = mid; }
+      const r = rmax * (lo + (v - c[lo]) / Math.max(1e-300, c[hi] - c[lo])) / G;
+      let ct;
+      if (p.m === null) ct = 2 * rnd() - 1;
+      else { const mx = (() => { let a = 0; for (let i = 0; i <= 200; i++) a = Math.max(a, Y2(p.l, p.m, -1 + i / 100)); return a * 1.02; })(); do { ct = 2 * rnd() - 1; } while (rnd() * mx > Y2(p.l, p.m, ct)); }
+      const st = Math.sqrt(1 - ct * ct), ph = 2 * Math.PI * rnd();
+      xs[k] = r * st * Math.cos(ph); ys[k] = r * st * Math.sin(ph); zs[k] = r * ct; sp[k] = p.s; rr.push(r);
+    }
+    rr.sort((a, b) => a - b);
+    const out = { xs, ys, zs, sp, N, r95: rr[Math.floor(0.95 * N)] };
+    cloudCache.set(key, out);
+    return out;
+  }
+
+  const V = { az: 0.6, el: 0.35, zoom: 1 }, V0 = { ...V };
+  function drawAtom() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), sl = S.sel, C = cloud(sl);
+    const cx = w / 2, cy = h / 2 + 10, k = Math.min(w, h) * 0.42 / (C.r95 * 1.05) * V.zoom;
+    const ca = Math.cos(V.az), sa = Math.sin(V.az), ce = Math.cos(V.el), se = Math.sin(V.el);
+    const proj = (x, y, z) => { const x1 = x * ca + y * sa, y1 = -x * sa + y * ca; return [cx + k * x1, cy - k * (z * ce - y1 * se), y1 * ce + z * se]; };
+    // the quantization axis z, faint
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.globalAlpha = 0.5;
+    const L = C.r95 * 1.15, [ax0, ay0] = proj(0, 0, -L), [ax1, ay1] = proj(0, 0, L);
+    ctx.beginPath(); ctx.moveTo(ax0, ay0); ctx.lineTo(ax1, ay1); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.fillStyle = c.muted; Sim.rich(ctx, 'z', ax1 + 6, ay1, { size: 18, baseline: 'middle' });
+    // the points: the far ones fainter
+    const col = { 1: c.accent, '-1': c.curve3, 0: c.curve }, dot = w < 500 ? 1.7 : 2.3;
+    for (const s of [0, 1, -1]) {
+      ctx.fillStyle = col[s];
+      for (let b = 0; b < 3; b++) {
+        ctx.globalAlpha = [0.22, 0.42, 0.7][b];
+        for (let i = 0; i < C.N; i++) {
+          if (C.sp[i] !== s) continue;
+          const [X, Y, d] = proj(C.xs[i], C.ys[i], C.zs[i]), band = d < -C.r95 * 0.3 ? 0 : d < C.r95 * 0.3 ? 1 : 2;
+          if (band === b) ctx.fillRect(X - dot / 2, Y - dot / 2, dot, dot);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+    // the nucleus (its size is not to scale: it is 10⁵ times smaller than the atom)
+    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 16);
+    glow.addColorStop(0, c.accent); glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = 0.35; ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, 16, 0, 2 * Math.PI); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.fillStyle = c.ink; ctx.strokeStyle = c.plot; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    // the state's name and its m, top left
+    const m = mOf(sl), F = x => Number.isInteger(x) ? String(x) : (x < 0 ? '−' : '') + Math.abs(2 * x) + '/2';
+    ctx.fillStyle = c.ink;
+    const name = sl.col === 0 ? 'n = ' + sl.n + ', all states' : levels(sl.n).find(q => same(q, sl)).lab + (sl.col === 2 ? ',  m_{j} = ' : ',  m_{ℓ} = ') + F(m);
+    Sim.rich(ctx, name, 12, 26, { size: 19 });
+    // a scale bar, bottom right
+    const bar = Sim.ticks(0, C.r95 / V.zoom * 0.6, 2).filter(v => v > 0)[0] || 1, bl = bar * k, bx1 = w - 16, by = h - 18;
+    ctx.strokeStyle = c.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx1 - bl, by); ctx.lineTo(bx1, by); ctx.moveTo(bx1 - bl, by - 4); ctx.lineTo(bx1 - bl, by + 4); ctx.moveTo(bx1, by - 4); ctx.lineTo(bx1, by + 4); ctx.stroke();
+    Sim.rich(ctx, Sim.fmt(bar) + ' a' + (S.Z === 1 ? '' : '/Z'), bx1 - bl / 2, by - 8, { size: 16, align: 'center' });
+    if (sl.col === 2 && C.sp.some(s => s === -1) && C.sp.some(s => s === 1))
+      Sim.legend(ctx, { l: 0, r: w, t: 0, b: h }, [{ color: c.accent, kind: 'dot', text: 'spin up' }, { color: c.curve3, kind: 'dot', text: 'spin down' }], { corner: 'bl' });
+  }
+
+  // the m slider follows the chosen level: m_j = −j…j, m_ℓ = −ℓ…ℓ; none for the whole Bohr level
+  function syncM() {
+    const sl = S.sel, el = $('m'), top = sl.col === 2 ? 2 * sl.j : sl.col === 1 ? 2 * sl.l : 0;
+    $('mCtl').hidden = sl.col === 0;
+    if (+el.max !== top) { el.max = top; el.value = top; }
+    Sim.math($('mLab'), sl.col === 2 ? 'The state $m_j$ (3D atom)' : 'The state $m_\\ell$ (3D atom)');
+    const m = mOf(sl); $('mVal').textContent = m === null ? '' : Number.isInteger(m) ? String(m).replace('-', '−') : (m < 0 ? '−' : '') + Math.abs(2 * m) + '/2';
   }
 
   /* ---------- readouts ---------- */
@@ -309,33 +439,64 @@
 
   const redraw = Sim.redrawOn(() => { readouts(); drawMap(); drawGraph(); }, [map, graph]);
 
+  function choose(sl) { S.sel = sl; syncM(); redraw(); }
   // another n: the same kind of level there if it exists, otherwise the nearest one
   function toN(n) {
     if (n < 1 || n > NMAX) return;
     const l = Math.min(S.sel.l, n - 1);
-    S.sel = S.sel.col === 2 ? { n, col: 2, l, j: S.sel.j <= n - 0.5 && S.sel.j >= l - 0.5 && S.sel.j > 0 ? S.sel.j : l + 0.5 } : { n, col: S.sel.col, l: S.sel.col ? l : -1, j: -1 };
-    redraw();
+    choose(S.sel.col === 2 ? { n, col: 2, l, j: S.sel.j <= n - 0.5 && S.sel.j >= l - 0.5 && S.sel.j > 0 ? S.sel.j : l + 0.5 } : { n, col: S.sel.col, l: S.sel.col ? l : -1, j: -1 });
   }
   $('Z').addEventListener('input', e => { S.Z = +e.target.value; redraw(); });
-  Sim.onReset(() => { S.sel = { ...sel0 }; redraw(); });
+  $('m').addEventListener('input', () => { syncM(); redraw(); });
+  syncM();
+
+  // the button on the graph: the Z graph or the 3D atom, turning slowly
+  const btn = $('viewBtn');
+  let spin = null;
+  function turn(t0) {
+    let last = t0;
+    const step = t => { if (S.view !== 'atom') { spin = null; return; } if (!drag) V.az += (t - last) * 0.00035; last = t; drawAtom(); spin = requestAnimationFrame(step); };
+    spin = requestAnimationFrame(step);
+  }
+  btn.addEventListener('click', () => {
+    S.view = S.view === 'atom' ? 'graph' : 'atom';
+    btn.setAttribute('aria-pressed', S.view === 'atom'); btn.textContent = S.view === 'atom' ? 'Dirac vs first order' : '3D atom';
+    document.querySelectorAll('.m-graph').forEach(e => { e.hidden = S.view === 'atom'; });
+    document.querySelectorAll('.m-atom').forEach(e => { e.hidden = S.view !== 'atom'; });
+    if (S.view === 'atom' && !spin) turn(performance.now());
+    redraw();
+  });
+  // drag turns the atom the way the mouse moves, the wheel zooms
+  let drag = null;
+  graph.addEventListener('pointerdown', e => { if (S.view !== 'atom') return; drag = { x: e.clientX, y: e.clientY }; graph.setPointerCapture(e.pointerId); });
+  graph.addEventListener('pointermove', e => {
+    if (!drag) return;
+    V.az += (e.clientX - drag.x) * 0.01; V.el = Math.max(-1.45, Math.min(1.45, V.el + (e.clientY - drag.y) * 0.01));
+    drag = { x: e.clientX, y: e.clientY };
+  });
+  const end = () => { drag = null; };
+  graph.addEventListener('pointerup', end); graph.addEventListener('pointercancel', end);
+  graph.addEventListener('wheel', e => { if (S.view !== 'atom') return; e.preventDefault(); V.zoom = Math.max(0.3, Math.min(5, V.zoom * Math.exp(-e.deltaY * 0.0015))); }, { passive: false });
+
+  Sim.onReset(() => { Object.assign(V, V0); choose({ ...sel0 }); });
 
   // click a level to choose it
   map.addEventListener('pointerdown', e => {
     const b = map.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
     let best = null, bd = 22;
     placed.forEach(p => { const dx = Math.max(0, p.x0 - x, x - p.x1), d = Math.hypot(dx, p.yy - y); if (d < bd) { bd = d; best = p; } });
-    if (best) { S.sel = pick(best); redraw(); }
+    if (best) choose(pick(best));
   });
   // ←/→ step through the levels of this n, ↑/↓ go to the next n
   Sim.arrowKeys(map, (dx, dy, k) => {
     if (dx) {
       const lv = levels(S.sel.n), i = lv.findIndex(q => same(q, S.sel)), m = (i + dx * k + lv.length * 10) % lv.length;
-      S.sel = pick(lv[m]); redraw();
+      choose(pick(lv[m]));
     }
     if (dy) toN(Math.max(1, Math.min(NMAX, S.sel.n + dy)));
   });
 
-  window.fine = { rel, so, fs, dirac, levels, S };
+  window.fine = { rel, so, fs, dirac, levels, S, V, choose, parts, cloud, Y2, laguerre };
 })();
 </script>
 </body>

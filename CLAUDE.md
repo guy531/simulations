@@ -163,7 +163,8 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 2. QM II lecture 3 (proposed list, one at a time, Guy: "do one, we will fix and then do the rest"):
    done: fine-structure (all four levels n = 1…4 in one picture, each in three steps and on its own scale, as Guy asked;
    clicking a level chooses it for the readouts and the graph, the other levels are NOT greyed out (Guy tried it and removed it);
-   extra: hydrogen-like Z and Dirac's exact energies). To do:
+   extra: hydrogen-like Z and Dirac's exact energies; a "3D atom" button on the graph (Guy) shows the chosen state's
+   |ψ|² as a turning point cloud, spin up red / down green from the Clebsch–Gordan parts, an m_j / m_ℓ slider in the sidebar). To do:
    hyperfine + example 5 positronium (4×4 matrix of S_p·S_e, triplet/singlet; extra: Breit–Rabi in a field B),
    example 6 two fermions in an oscillator (|Ψ±(x1,x2)|², exchange hole, 3+1 splitting), example 7 WKB states and
    quantization conditions (WKB vs exact ψ and E, three wall cases), example 8 tunneling through the parabolic barrier

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סולנואיד מלא בחומר מגנטי</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#em">אלקטרומגנטיות אנליטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 4: חומרים מגנטיים</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>סולנואיד מלא בחומר מגנטי</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>החומר</h2>
+      <div class="seg" role="radiogroup" aria-label="הסימן של הסוספטביליות">
+        <label><input type="radio" name="sign" value="-1">דיאמגנט</label>
+        <label><input type="radio" name="sign" value="1" checked>פראמגנט</label>
+      </div>
+      <label class="ctl"><div class="row"><span>הסוספטביליות $\chi_m$</span><span class="val" id="chiVal"></span></div>
+        <input id="lg" type="range" min="-9" max="4" step="0.05" value="0"></label>
+      <div style="font-size:13px;color:var(--muted)">או לחצו על חומר בטבלה שבגרף.</div>
+    </section>
+    <section class="card">
+      <h2>השדה בציור</h2>
+      <div class="seg" role="radiogroup" aria-label="השדה בציור">
+        <label><input type="radio" name="field" value="B" checked>$\mathbf{B}$</label>
+        <label><input type="radio" name="field" value="H">$\mu_0\mathbf{H}$</label>
+        <label><input type="radio" name="field" value="M">$\mu_0\mathbf{M}$</label>
+      </div>
+    </section>
+    <section class="card">
+      <h2>בתוך הסולנואיד</h2>
+      <table class="readout">
+        <tr><td>$H$</td><td id="rH"></td></tr>
+        <tr><td>$B/\mu_0$</td><td id="rB"></td></tr>
+        <tr><td>$M$</td><td id="rM"></td></tr>
+        <tr><td>$K_b$</td><td id="rK"></td></tr>
+        <tr><td class="h" colspan="2">סביב לולאת אמפר באורך $\ell$</td></tr>
+        <tr><td>$\oint\mathbf{H}\cdot d\mathbf{l}=I_f$</td><td id="rIf"></td></tr>
+        <tr><td>$\oint\mathbf{B}\cdot d\mathbf{l}/\mu_0=I_f+I_b$</td><td id="rIb"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px">$H$, $B/\mu_0$, $M$ ו־$K_b$ ביחידות של $nI$; הזרמים ביחידות של $nI\ell$.</div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="map" class="plot"></canvas>
+      <div class="cap" id="cap"></div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap">$|\chi_m|$ של חומרים (גריפית', טבלה 6.1, בטמפרטורת החדר חוץ מחמצן נוזלי), בסקלה לוגריתמית: דיאמגנטים באדום, פראמגנטים בירוק. הקו האנכי: החומר שבסולנואיד. לחצו על חומר כדי לבחור אותו.</div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>הבעיה (דוגמה 3)</h2>
+  <p>סולנואיד אינסופי עם $n$ ליפופים ליחידת אורך וזרם $I$, מלא בחומר לינארי עם סוספטביליות $\chi_m$. מהו השדה המגנטי בתוך הסולנואיד?</p>
+
+  <h2>הפתרון בהרצאה</h2>
+  <p>את $\mathbf{B}$ אי אפשר לחשב ישירות, כי עדיין לא יודעים מהם הזרמים הכלואים בחומר. במקום זה מחשבים את $\mathbf{H}$ מחוק אמפר בחומר,
+  $\oint\mathbf{H}\cdot d\mathbf{l}=I_f^{\mathrm{enc}}$, עם לולאה מלבנית שצמודה לדופן ומקבילה לציר. $\mathbf{H}$ בחוץ אפס ובפנים קבוע בכיוון $\hat{\mathbf{z}}$, ולכן
+  $$\mathbf{H}=nI\,\hat{\mathbf{z}},\qquad \mathbf{B}=\mu_0(1+\chi_m)\,nI\,\hat{\mathbf{z}},\qquad \mathbf{K}_b=\mathbf{M}\times\hat{\mathbf{n}}=\chi_m nI\,\hat{\boldsymbol{\varphi}}.$$
+  $\mathbf{H}$ תלוי רק בזרם החופשי ולא בחומר. אם $\chi_m\gt 0$ הזרם הכלוא באותו כיוון כמו הזרם בליפופים, והשדה מתחזק; אם $\chi_m\lt 0$ הוא בכיוון ההפוך, והשדה נחלש.</p>
+
+  <h2>חומרים אמיתיים (תוספת)</h2>
+  <p>ברוב החומרים $|\chi_m|$ זעיר: במים $\chi_m\approx-9\times10^{-6}$, כך ש־$B$ משתנה בפחות מאלפית האחוז, והזרם הכלוא בלתי נראה בציור.
+  שני הקצוות שונים: במוליך־על $\chi_m=-1$, הזרם הכלוא מבטל את הזרם החופשי ו־$\mathbf{B}=0$ בפנים (אפקט מייסנר, דיאמגנט מושלם).
+  בברזל רך $\chi_m$ יכול להגיע לאלפים, אבל ברזל הוא פרומגנט: $\mathbf{M}$ לא יחסי ל־$\mathbf{H}$ ותלוי בהיסטוריה, וה־$\chi_m$ שבטבלה הוא רק סדר גודל.
+  בכל המקרים $H=nI$ לא משתנה, ואת זה בודקת לולאת אמפר: $\oint\mathbf{H}\cdot d\mathbf{l}$ סופר רק את הזרם החופשי, ו־$\oint\mathbf{B}\cdot d\mathbf{l}/\mu_0$ את כל הזרם.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>הציגו את $\mu_0\mathbf{H}$ ושנו את החומר. מה משתנה בציור, ומה לא?</li>
+    <li>עברו לדיאמגנט והגדילו את $|\chi_m|$ עד 1. מה הכיוון של הזרם הכלוא, ומה קורה ל־$\mathbf{B}$?</li>
+    <li>בחרו מים מהטבלה. בכמה אחוזים $B$ שונה מ־$\mu_0nI$?</li>
+    <li>למה אין סוספטביליות דיאמגנטית קטנה מ־$-1$? מה היה קורה ל־$\mathbf{B}$?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const PI = Math.PI;
+  const $ = id => document.getElementById(id);
+  const S = { sign: 1, lg: 0, field: 'B' };
+  const chi = () => S.sign * Math.pow(10, S.lg);
+
+  // Griffiths, Table 6.1 (1 atm, 20 °C), and two extremes
+  const MAT = [
+    ['מוליך־על', -1], ['ביסמוט', -1.6e-4], ['זהב', -3.4e-5], ['כסף', -2.4e-5], ['נחושת', -9.7e-6], ['מים', -9.0e-6],
+    ['פחמן דו־חמצני', -1.2e-8], ['מימן', -2.2e-9],
+    ['חמצן', 1.9e-6], ['נתרן', 8.5e-6], ['אלומיניום', 2.1e-5], ['טונגסטן', 7.8e-5], ['פלטינה', 2.8e-4],
+    ['חמצן נוזלי', 3.9e-3], ['גדוליניום', 4.8e-1], ['ברזל רך (פרומגנט, בקירוב)', 5e3],
+  ];
+
+  const map = $('map'), graph = $('graph');
+
+  function dotOrCross(ctx, x, y, r, out, col) {
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = Math.max(1.2, r * 0.18);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * PI); ctx.stroke();
+    if (out) { ctx.beginPath(); ctx.arc(x, y, Math.max(1.4, r * 0.28), 0, 2 * PI); ctx.fill(); }
+    else { const d = r * 0.62; ctx.beginPath(); ctx.moveTo(x - d, y - d); ctx.lineTo(x + d, y + d); ctx.moveTo(x + d, y - d); ctx.lineTo(x - d, y + d); ctx.stroke(); }
+  }
+
+  function drawMap() {
+    const g = Sim.fit(map); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), x = chi();
+    const sc = Math.min(w / 4.2, h / 4.8), cx = w / 2, cy = h / 2;
+    const X = v => cx + v * sc, Y = v => cy - v * sc, top = 2.1;
+    // the material
+    ctx.fillStyle = x >= 0 ? c.curve3 : c.curve2; ctx.globalAlpha = 0.06 + 0.16 * Math.min(1, Math.abs(x)); ctx.fillRect(X(-1), Y(top), 2 * sc, 2 * top * sc); ctx.globalAlpha = 1;
+    // the field inside: vertical lines, 6 per unit of μ0 nI (capped), arrows by sign
+    const F = { B: 1 + x, H: 1, M: x }[S.field], col = { B: c.curve, H: c.curve3, M: c.accent }[S.field];
+    const nl = Math.min(48, Math.round(6 * Math.abs(F)));
+    ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 1.7;
+    for (let k = 0; k < nl; k++) {
+      const xv = -0.9 + 1.8 * (k + 0.5) / nl; Sim.poly(ctx, [[X(xv), Y(top)], [X(xv), Y(-top)]]);
+      for (const z0 of [-1.1, 1.1]) Sim.arrow(ctx, X(xv), Y(z0 - 0.12 * Math.sign(F)), X(xv), Y(z0 + 0.12 * Math.sign(F)), 9);
+    }
+    ctx.fillStyle = col; ctx.font = '15px ' + c.font; ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (nl === 0) ctx.fillText(Math.abs(F) < 1e-9 ? 'השדה בפנים אפס' : 'השדה חלש מכדי לצייר קו', X(0), Y(0));
+    else if (nl === 48 && 6 * Math.abs(F) > 48.5) ctx.fillText('(צפוף יותר ממה שאפשר לצייר)', X(0), Y(-top - 0.12));
+    ctx.direction = 'ltr';
+    // the walls: free current outside (⊗ right, ⊙ left), bound current K_b = χ nI just inside, size ∝ |χ| (capped)
+    const rf = Math.max(4, Math.min(9, 0.13 * sc)), rb = rf * Math.min(1.4, Math.abs(x) ** 0.5);
+    for (let z = -top + 0.2; z < top; z += 0.4) {
+      dotOrCross(ctx, X(1.13), Y(z), rf, false, c.ink); dotOrCross(ctx, X(-1.13), Y(z), rf, true, c.ink);
+      if (rb > 1.5) { dotOrCross(ctx, X(0.96), Y(z), rb, x < 0, c.accent); dotOrCross(ctx, X(-0.96), Y(z), rb, x >= 0, c.accent); }
+    }
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X(1.02), Y(top)); ctx.lineTo(X(1.02), Y(-top)); ctx.moveTo(X(-1.02), Y(top)); ctx.lineTo(X(-1.02), Y(-top)); ctx.stroke();
+    // the Ampère loop across the right wall
+    ctx.strokeStyle = ctx.fillStyle = c.accent; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    ctx.strokeRect(X(0.55), Y(0.6), 0.95 * sc, 1.2 * sc); ctx.setLineDash([]);
+    Sim.arrow(ctx, X(0.55), Y(-0.15), X(0.55), Y(0.15), 11);
+    ctx.fillStyle = c.accent; Sim.rich(ctx, 'ℓ', X(1.56), Y(0), { size: 20, baseline: 'middle' });
+    ctx.fillStyle = c.ink; Sim.rich(ctx, 'z', X(0) + 6, Y(top) - 6, { size: 18 });
+  }
+
+  // the table of materials: horizontal bars of |χ| on a log axis
+  const XMIN = 1e-10, XMAX = 1e4;
+  let rows = null;
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors();
+    const box = { l: 22, r: w - 16, t: 10, b: h - 52 };
+    const X = v => box.l + (Math.log10(v) - Math.log10(XMIN)) / (Math.log10(XMAX) - Math.log10(XMIN)) * (box.r - box.l);
+    ctx.lineWidth = 1; ctx.font = '15px ' + c.mono; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+    const every = (box.r - box.l) / 14 < 34 ? 2 : 1;
+    for (let e = -10; e <= 4; e++) {
+      const xx = Math.round(X(Math.pow(10, e))) + .5; ctx.strokeStyle = c.grid; ctx.beginPath(); ctx.moveTo(xx, box.t); ctx.lineTo(xx, box.b); ctx.stroke();
+      if ((e + 10) % every === 0) { ctx.fillStyle = c.muted; ctx.fillText(e === 0 ? '1' : '10' + String(e).split('').map(ch => SUP[ch]).join(''), xx, box.b + 6); }
+    }
+    ctx.strokeStyle = c.muted; ctx.strokeRect(box.l + .5, box.t + .5, box.r - box.l, box.b - box.t);
+    ctx.fillStyle = c.ink; Sim.rich(ctx, '|χ_{m}|', (box.l + box.r) / 2, h - 8, { size: 19, align: 'center' });
+    const n = MAT.length, rh = (box.b - box.t) / n, x = chi();
+    rows = [];
+    ctx.font = Math.round(Math.min(15, rh * 0.62)) + 'px ' + c.font; ctx.textBaseline = 'middle';
+    MAT.forEach(([name, v], i) => {
+      const y0 = box.t + i * rh, ym = y0 + rh / 2, xe = X(Math.abs(v)), sel = Math.abs(v - x) < 1e-9 * Math.max(1, Math.abs(v));
+      ctx.fillStyle = v < 0 ? c.curve2 : (Math.abs(v) > 100 ? c.ink : c.curve3);
+      ctx.globalAlpha = sel ? 0.9 : 0.45; ctx.fillRect(box.l + 1, y0 + rh * 0.18, xe - box.l - 1, rh * 0.64); ctx.globalAlpha = 1;
+      ctx.direction = 'rtl'; const tw = ctx.measureText(name).width;
+      if (xe + 8 + tw < box.r - 4) { ctx.fillStyle = sel ? c.ink : c.muted; ctx.textAlign = 'left'; ctx.fillText(name, xe + 6, ym); }
+      else { ctx.fillStyle = c.plot; ctx.textAlign = 'right'; ctx.fillText(name, xe - 6, ym); }
+      ctx.direction = 'ltr';
+      rows.push({ y0, y1: y0 + rh, v });
+    });
+    // the material in the solenoid
+    const xm = X(Math.abs(x)); ctx.strokeStyle = c.accent; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(xm, box.t); ctx.lineTo(xm, box.b); ctx.stroke();
+  }
+
+  function readouts() {
+    const x = chi();
+    $('chiVal').textContent = Sim.fmt(x, 3);
+    $('rH').textContent = '1'; $('rB').textContent = Sim.fmt(1 + x, Math.abs(x) < 1e-3 ? 9 : 4);
+    $('rM').textContent = Sim.fmt(x, 3); $('rK').textContent = Sim.fmt(x, 3);
+    $('rIf').textContent = '1'; $('rIb').textContent = Sim.fmt(1 + x, Math.abs(x) < 1e-3 ? 9 : 4);
+    const bd = $('badge');
+    if (x <= -1 + 1e-9) { bd.className = 'badge'; Sim.math(bd, 'מוליך־על: $K_b=-nI$, ו־$\\mathbf{B}=0$'); }
+    else if (Math.abs(x) < 1e-3) { bd.className = 'badge ok'; Sim.math(bd, '$B$ שונה מ־$\\mu_0nI$ ב־' + Sim.fmt(100 * Math.abs(x), 2) + '% בלבד'); }
+    else if (x > 0) { bd.className = 'badge ok'; Sim.math(bd, '$\\chi_m\\gt 0$: $\\mathbf{K}_b$ עם הזרם, השדה מתחזק פי ' + Sim.fmt(1 + x, 3)); }
+    else { bd.className = 'badge'; Sim.math(bd, '$\\chi_m\\lt 0$: $\\mathbf{K}_b$ נגד הזרם, השדה נחלש פי ' + Sim.fmt(1 / (1 + x), 3)); }
+    const cap = { B: 'קווי $\\mathbf{B}$: צפיפותם יחסית ל־$1+\\chi_m$.', H: 'קווי $\\mu_0\\mathbf{H}$: אותה צפיפות לכל חומר.', M: 'קווי $\\mu_0\\mathbf{M}$: צפיפותם יחסית ל־$|\\chi_m|$, וכיוונם לפי הסימן.' }[S.field];
+    Sim.math($('cap'), 'חתך לאורך הציר. ' + cap + ' בחוץ (שחור) הליפופים עם הזרם החופשי, ובפנים (אדום) הזרם הכלוא $K_b=\\chi_mnI$; ⊗ נכנס לדף, ⊙ יוצא. הלולאה המקווקוות: לולאת אמפר.');
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawMap(); drawGraph(); }, [map, graph]);
+  const clampDia = () => { if (S.sign < 0 && S.lg > 0) { S.lg = 0; $('lg').value = 0; } };
+  $('lg').addEventListener('input', e => { S.lg = +e.target.value; clampDia(); redraw(); });
+  document.querySelectorAll('input[name=sign]').forEach(el => el.addEventListener('change', () => { if (el.checked) { S.sign = +el.value; clampDia(); redraw(); } }));
+  document.querySelectorAll('input[name=field]').forEach(el => el.addEventListener('change', () => { if (el.checked) { S.field = el.value; redraw(); } }));
+  graph.addEventListener('click', e => {
+    if (!rows) return;
+    const r = graph.getBoundingClientRect(), y = e.clientY - r.top, row = rows.find(q => y >= q.y0 && y < q.y1);
+    if (!row) return;
+    S.sign = row.v < 0 ? -1 : 1; S.lg = Math.log10(Math.abs(row.v));
+    document.querySelectorAll('input[name=sign]').forEach(el => { el.checked = +el.value === S.sign; });
+    $('lg').value = S.lg; redraw();
+  });
+  graph.style.cursor = 'pointer';
+
+  window.solenoid = { S, chi, MAT };
+})();
+</script>
+</body>
+</html>

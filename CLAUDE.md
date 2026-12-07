@@ -164,6 +164,13 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
    closed around the null ring s = √(5/6)R), the Legendre expansion of 1/|r−r′| (eq. 2.151; asked by Guy, "be creative": a displaced point charge,
    exact vs N-term equipotentials, divergence inside r = r′, partial sums, and a table of how the ε Taylor terms regroup into P_n),
    the square loop (multipole). Legendre also has a field-line view (contours of Stokes' stream function Ψ, leaving at equal angles far away).
+1b. EM site lecture 4 = magnetic materials (notes: "הרצאה מגנטוסטטיקה בחומרים", examples 1–3; example 2 is blank there).
+   Guy, 2026-12-07: "תעשה את כולם"; built in the notes' order, waiting for his comments: bound-currents (Tong's picture: N×N
+   square loops, net edge current ΔM vs −∂M/∂x), magnetized-sphere (ex. 1; B, μ0H, μ0M lines, σ_M, ring-sum check to 1e-12;
+   the notes' p. 4 says "מחוץ" for B = ⅔μ0M, which is the field inside: told Guy), bar-magnet (ex. 2 proposal: finite
+   solenoid by Derby–Olbert, checked on the axis to 2e-16 and by a ring sum; H lines from the top base, N_d), solenoid-material
+   (ex. 3; Griffiths Table 6.1 χ_m bars, clickable), linear-sphere (extra: sphere / thick shell of linear material in B0,
+   4×4 boundary conditions checked against Jackson's cavity formula to 1e-15; far-field lines evenly spaced).
 2. QM II lecture 3 (proposed list, one at a time, Guy: "do one, we will fix and then do the rest"):
    done: fine-structure (all four levels n = 1…4 in one picture, each in three steps and on its own scale, as Guy asked;
    clicking a level chooses it for the readouts and the graph, the other levels are NOT greyed out (Guy tried it and removed it);

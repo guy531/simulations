@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הזרמים הכלואים: לולאות קטנות שמתבטלות</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#em">אלקטרומגנטיות אנליטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 4: חומרים מגנטיים</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>הזרמים הכלואים: לולאות קטנות שמתבטלות</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>המגנטיזציה $\mathbf{M}=M(x,y)\,\hat{\mathbf{z}}$</h2>
+      <div class="seg" role="radiogroup" aria-label="המגנטיזציה">
+        <label><input type="radio" name="prof" value="uni" checked>אחידה</label>
+        <label><input type="radio" name="prof" value="ramp">עולה ב־$x$</label>
+        <label><input type="radio" name="prof" value="bump">גבעה</label>
+        <label><input type="radio" name="prof" value="dom">שני תחומים</label>
+      </div>
+      <label class="ctl"><div class="row"><span>מספר הלולאות בשורה $N$</span><span class="val" id="NVal"></span></div>
+        <input id="N" type="range" min="2" max="20" step="1" value="6"></label>
+    </section>
+    <section class="card">
+      <h2>בציור</h2>
+      <div class="seg" role="radiogroup" aria-label="בציור">
+        <label><input type="radio" name="view" value="loops" checked>הלולאות</label>
+        <label><input type="radio" name="view" value="net">הזרם נטו</label>
+      </div>
+      <label class="ctl"><div class="row"><span>השורה של הגרף, $y$</span><span class="val" id="yVal"></span></div>
+        <input id="y" type="range" min="0" max="5" step="1" value="2"></label>
+    </section>
+    <section class="card">
+      <h2>מדידות בשורה</h2>
+      <table class="readout">
+        <tr><td class="h" colspan="2">בשפה הימנית</td></tr>
+        <tr><td>$K_b$ מהלולאות</td><td id="rK"></td></tr>
+        <tr><td>$(\mathbf{M}\times\hat{\mathbf{n}})_y$</td><td id="rKf"></td></tr>
+        <tr><td class="h" colspan="2" id="hJ"></td></tr>
+        <tr><td>$J_y$ מהלולאות</td><td id="rJ"></td></tr>
+        <tr><td>$-\partial M/\partial x$</td><td id="rJf"></td></tr>
+        <tr><td class="h" colspan="2">כל השורה, כולל השפות</td></tr>
+        <tr><td>סך הזרם $\sum I_y$</td><td id="rT"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px">$M$ ביחידות של $M_0$, האורכים ביחידות של $L$.</div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="map" class="plot"></canvas>
+      <div class="cap" id="cap"></div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap">לאורך השורה המסומנת: $M$, הזרם בפנים $J_y=-\partial M/\partial x$ (הקו) ומהלולאות (הנקודות, על הצלעות שבין הלולאות), והזרם בשפה $K_b$ (החצים).</div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה רואים</h2>
+  <p>בהרצאה ראינו שהפוטנציאל הווקטורי של חומר עם מגנטיזציה $\mathbf{M}$ שווה לפוטנציאל של זרמים "כלואים":
+  $$\mathbf{J}_b=\nabla\times\mathbf{M},\qquad \mathbf{K}_b=\mathbf{M}\times\hat{\mathbf{n}}.$$
+  הסימולציה מראה מאיפה הם באים, כמו בתרשים של Tong בהרצאה: לוח דק שבנוי מ־$N\times N$ לולאות זרם ריבועיות.
+  לכל לולאה יש מומנט מגנטי $\mathbf{m}=Ia^2\hat{\mathbf{z}}$, ולכן בלוח בעובי $t$ המגנטיזציה היא $M=m/(a^2t)$, כלומר כל לולאה נושאת זרם $I=Mt$.</p>
+
+  <h2>למה הזרמים מתבטלים</h2>
+  <p>על כל צלע משותפת לשתי לולאות זורמים שני זרמים בכיוונים הפוכים: לולאה אחת עולה בצלע הימנית שלה, והשכנה יורדת בצלע השמאלית שלה.
+  הזרם נטו על הצלע הוא ההפרש $(M_i-M_{i+1})\,t$. כש־$M$ אחידה ההפרש הוא אפס בכל הצלעות הפנימיות, ונשאר רק הזרם על השפה החיצונית,
+  זרם בגובה $Mt$ על פני עובי $t$: $K_b=M$, בכיוון $\mathbf{M}\times\hat{\mathbf{n}}$.
+  כש־$M$ משתנה, ההפרש לא מתאפס. הזרם ליחידת אורך על הצלעות שבין הלולאות הוא
+  $$J_y=\frac{M_i-M_{i+1}}{a}\;\xrightarrow{\;a\to0\;}\;-\frac{\partial M}{\partial x}=(\nabla\times\mathbf{M})_y,$$
+  וכשמגדילים את $N$ הנקודות בגרף מתקרבות לקו.</p>
+  <p>בשני תחומים עם מגנטיזציה הפוכה, על הקיר שביניהם זורם זרם משטחי $2M$, ההפרש בין שני הצדדים.
+  כל הזרמים הכלואים סגורים: סך הזרם שחוצה שורה, כולל השפות, הוא אפס, בכל צורה של $M$.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>במגנטיזציה אחידה, עברו בין "הלולאות" ל"הזרם נטו". מה נשאר בפנים?</li>
+    <li>בחרו "עולה ב־$x$". למה הזרם בפנים יורד ($J_y\lt 0$) ולא עולה? בדקו עם $\nabla\times(M\hat{\mathbf{z}})=\nabla M\times\hat{\mathbf{z}}$.</li>
+    <li>ב"גבעה", מה הכיוון שבו הזרם הכלוא מסתובב? האם יש זרם על השפה?</li>
+    <li>ב"שני תחומים", הגדילו את $N$. מה קורה לנקודה האמצעית בגרף, ולמה הזרם על הקיר לא משתנה?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const PI = Math.PI;
+  const $ = id => document.getElementById(id);
+  const S = { prof: 'uni', N: 6, view: 'loops', row: 2 };
+
+  // the profiles M(x, y) on the slab −1 ≤ x, y ≤ 1, and ∂M/∂x
+  const SIG = 0.4;
+  const PROF = {
+    uni: { M: () => 1, dx: () => 0 },
+    ramp: { M: x => (1 + x) / 2, dx: () => 0.5 },
+    bump: { M: (x, y) => Math.exp(-(x * x + y * y) / (SIG * SIG)), dx: (x, y) => -2 * x / (SIG * SIG) * Math.exp(-(x * x + y * y) / (SIG * SIG)) },
+    dom: { M: x => x < 0 ? 1 : -1, dx: () => 0 },   // a delta at x = 0: drawn apart
+  };
+  const P = () => PROF[S.prof];
+  const a = () => 2 / S.N;
+  const cx = i => -1 + (i + 0.5) * a();
+  const cell = (i, j) => P().M(cx(i), cx(j));
+  const rowY = () => cx(S.row);
+  // net current on the edges, in units of M0 t (counterclockwise loops for M > 0, looking down on the slab)
+  // vertical edge k (k = 0 … N) of row j, upward: −M at the left rim, M_{k−1} − M_k inside, +M at the right rim
+  const vEdge = (k, j) => (k > 0 ? cell(k - 1, j) : 0) - (k < S.N ? cell(k, j) : 0);
+  // horizontal edge k (k = 0 … N) of column i, to the right: M_k − M_{k−1} (cell above minus cell below)
+  const hEdge = (i, k) => (k < S.N ? cell(i, k) : 0) - (k > 0 ? cell(i, k - 1) : 0);
+
+  const map = $('map'), graph = $('graph');
+
+  function drawMap() {
+    const g = Sim.fit(map); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors();
+    const side = Math.min(w, h) - 70, sc = side / 2, ox = w / 2, oy = h / 2;
+    const X = x => ox + x * sc, Y = y => oy - y * sc, A = a(), N = S.N;
+    // the slab, shaded by M: red for M > 0, green for M < 0
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const m = cell(i, j); ctx.fillStyle = m >= 0 ? c.accent : c.curve3; ctx.globalAlpha = 0.05 + 0.18 * Math.min(1, Math.abs(m));
+      ctx.fillRect(X(-1 + i * A), Y(-1 + (j + 1) * A), A * sc + 0.5, A * sc + 0.5);
+    }
+    ctx.globalAlpha = 1; ctx.strokeStyle = c.muted; ctx.lineWidth = 1.5; ctx.strokeRect(X(-1), Y(1), 2 * sc, 2 * sc);
+    // the row of the graph
+    ctx.fillStyle = c.ink; ctx.globalAlpha = 0.07; ctx.fillRect(X(-1.12), Y(rowY() + A / 2), 2.24 * sc, A * sc); ctx.globalAlpha = 1;
+    ctx.strokeStyle = c.ink; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(X(-1.12), Y(rowY()) + .5); ctx.lineTo(X(1.12), Y(rowY()) + .5); ctx.stroke(); ctx.setLineDash([]);
+
+    const head = Math.max(5, Math.min(10, A * sc * 0.16));
+    const seg = (x1, y1, x2, y2, I) => {   // an arrow along an edge, from (x1,y1) to (x2,y2) if I > 0; width ∝ |I|
+      if (Math.abs(I) < 0.02) return;   // a net current this small would only clutter the picture
+      const s = I > 0 ? 1 : -1, mx = (x1 + x2) / 2, my = (y1 + y2) / 2, hx = (x2 - x1) / 2 * 0.78, hy = (y2 - y1) / 2 * 0.78;
+      ctx.lineWidth = 1 + 3.2 * Math.min(1, Math.abs(I) / 1.2);
+      ctx.strokeStyle = ctx.fillStyle = c.ink;
+      const al = ctx.globalAlpha; if (S.view === 'net') ctx.globalAlpha = Math.min(1, 0.3 + Math.abs(I) / 0.25);
+      Sim.arrow(ctx, X(mx - s * hx), Y(my - s * hy), X(mx + s * hx), Y(my + s * hy), head + ctx.lineWidth);
+      ctx.globalAlpha = al;
+    };
+    if (S.view === 'loops') {
+      // each cell: a square loop set in from the cell's edges, counterclockwise for M > 0
+      const inset = A * 0.17;
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        const m = cell(i, j); if (Math.abs(m) < 1e-3) continue;
+        const x0 = -1 + i * A + inset, x1 = -1 + (i + 1) * A - inset, y0 = -1 + j * A + inset, y1 = -1 + (j + 1) * A - inset;
+        ctx.globalAlpha = 0.35 + 0.65 * Math.min(1, Math.abs(m));
+        seg(x0, y0, x1, y0, m); seg(x1, y0, x1, y1, m); seg(x1, y1, x0, y1, m); seg(x0, y1, x0, y0, m);
+      }
+      ctx.globalAlpha = 1;
+    } else {
+      for (let j = 0; j < N; j++) for (let k = 0; k <= N; k++) { const x = -1 + k * A; seg(x, -1 + j * A, x, -1 + (j + 1) * A, vEdge(k, j)); }
+      for (let i = 0; i < N; i++) for (let k = 0; k <= N; k++) { const y = -1 + k * A; seg(-1 + i * A, y, -1 + (i + 1) * A, y, hEdge(i, k)); }
+    }
+    // M points out of the page
+    ctx.fillStyle = c.ink; ctx.strokeStyle = c.ink; ctx.lineWidth = 1.5;
+    const mx = X(1) + 18, my = Y(1) - 18;
+    ctx.beginPath(); ctx.arc(mx, my, 9, 0, 2 * PI); ctx.stroke(); ctx.beginPath(); ctx.arc(mx, my, 2.6, 0, 2 * PI); ctx.fill();
+    ctx.fillStyle = c.ink; Sim.rich(ctx, 'M', mx - 14, my + 1, { size: 18, align: 'right', baseline: 'middle', font: 'bold 18px ' + c.math });
+    Sim.rich(ctx, 'x', X(1) + 6, Y(-1) + 18, { size: 17 }); Sim.rich(ctx, 'y', X(-1) - 18, Y(1) + 4, { size: 17 });
+  }
+
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors();
+    const A0 = Sim.axes(ctx, w, h, { xmin: -1.25, xmax: 1.25, ymin: -2.5, ymax: 2.5, xlabel: 'x/L' }), bx = A0.box;
+    const y0 = rowY(), N = S.N, A = a();
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    ctx.fillStyle = c.muted; ctx.globalAlpha = 0.1; ctx.fillRect(A0.X(-1), bx.t, A0.X(1) - A0.X(-1), bx.b - bx.t); ctx.globalAlpha = 1;
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx.l, A0.Y(0) + .5); ctx.lineTo(bx.r, A0.Y(0) + .5); ctx.stroke();
+    const xs = []; for (let i = 0; i <= 600; i++) xs.push(-1 + 2 * i / 600);
+    // M: the smooth profile and the loops' values (steps)
+    const ptsM = xs.map(x => [A0.X(x), A0.Y(P().M(x, y0))]);
+    ctx.strokeStyle = c.curve; ctx.lineWidth = 2.4; Sim.poly(ctx, S.prof === 'dom' ? ptsM.map((q, i) => i && Math.abs(q[1] - ptsM[i - 1][1]) > 20 ? [NaN, NaN] : q) : ptsM);
+    ctx.lineWidth = 1; ctx.globalAlpha = 0.6; ctx.beginPath();
+    for (let i = 0; i < N; i++) { const m = A0.Y(cell(i, S.row)); ctx.moveTo(A0.X(-1 + i * A), m); ctx.lineTo(A0.X(-1 + (i + 1) * A), m); }
+    ctx.stroke(); ctx.globalAlpha = 1;
+    // J_y = −∂M/∂x inside
+    const ptsJ = xs.map(x => [A0.X(x), A0.Y(-P().dx(x, y0))]);
+    ctx.strokeStyle = c.curve2; ctx.lineWidth = 2.4; Sim.poly(ctx, ptsJ);
+    // the domain wall: a sheet current 2M upward at x = 0
+    ctx.lineWidth = 3; ctx.strokeStyle = ctx.fillStyle = c.curve2;
+    if (S.prof === 'dom') Sim.arrow(ctx, A0.X(0), A0.Y(0), A0.X(0), A0.Y(2), 12);
+    // the rims: K_b = M × n̂ (upward on the right, downward on the left)
+    [[1, P().M(1, y0)], [-1, -P().M(-1, y0)]].forEach(([x, K]) => { if (Math.abs(K) > 1e-3) Sim.arrow(ctx, A0.X(x), A0.Y(0), A0.X(x), A0.Y(K), 12); });
+    // the loops: net current per unit length on the inner vertical edges, (M_{k−1} − M_k)/a
+    ctx.fillStyle = c.curve2;
+    for (let k = 1; k < N; k++) {
+      const J = vEdge(k, S.row) / A, x = A0.X(-1 + k * A);
+      if (Math.abs(J) > 2.45) { const y = A0.Y(Math.sign(J) * 2.38); ctx.beginPath(); ctx.moveTo(x, y - 7 * Math.sign(J)); ctx.lineTo(x - 6, y + 4 * Math.sign(J)); ctx.lineTo(x + 6, y + 4 * Math.sign(J)); ctx.fill(); }
+      else { ctx.beginPath(); ctx.arc(x, A0.Y(J), 4.5, 0, 2 * PI); ctx.fill(); }
+    }
+    ctx.restore();
+    ctx.fillStyle = c.curve2;
+    if (S.prof === 'dom') Sim.rich(ctx, '2M', A0.X(0) + 8, A0.Y(1.9), { size: 17 });
+    Sim.legend(ctx, bx, [{ color: c.curve, math: 'M' }, { color: c.curve2, math: 'J_{y}=−∂M/∂x' }, { color: c.curve2, kind: 'dot', text: 'מהלולאות' }], { corner: S.prof === 'ramp' ? 'tl' : 'bl' });
+  }
+
+  function readouts() {
+    $('NVal').textContent = S.N; $('yVal').textContent = Sim.fmt(rowY(), 3);
+    const y0 = rowY(), N = S.N, A = a();
+    $('rK').textContent = Sim.fmt(vEdge(N, S.row), 4); $('rKf').textContent = Sim.fmt(P().M(1, y0), 4);
+    // the inner edge nearest to x = 0.5
+    const k = Math.min(N - 1, Math.max(1, Math.round((0.5 + 1) / A))), xe = -1 + k * A;
+    Sim.math($('hJ'), 'בצלע הפנימית ב־$x=' + Sim.fmt(xe, 3) + '$');
+    $('rJ').textContent = Sim.fmt(vEdge(k, S.row) / A, 4);
+    $('rJf').textContent = S.prof === 'dom' ? '0' : Sim.fmt(-P().dx(xe, y0), 4);
+    let T = 0; for (let q = 0; q <= N; q++) T += vEdge(q, S.row);
+    $('rT').textContent = Math.abs(T) < 1e-12 ? '0' : Sim.fmt(T, 3);
+    const bd = $('badge');
+    const B = { uni: ['badge ok', 'בפנים הכול מתבטל: רק $\\mathbf{K}_b$ על השפה'], ramp: ['badge', 'בפנים $J_y=-\\tfrac12$, ובשפה $K_b=M$'], bump: ['badge', 'זרם סוגר מעגל בפנים, כמעט בלי זרם בשפה'], dom: ['badge', 'על הקיר בין התחומים: זרם משטחי $2M$'] }[S.prof];
+    bd.className = B[0]; Sim.math(bd, B[1]);
+    Sim.math($('cap'), S.view === 'loops'
+      ? 'מבט מלמעלה על לוח דק. כל ריבוע הוא לולאת זרם; נגד כיוון השעון כש־$M\\gt 0$ (אדום), עם כיוון השעון כש־$M\\lt 0$ (ירוק). גררו בציור כדי לבחור שורה לגרף.'
+      : 'הזרם נטו על כל צלע: הסכום של שתי הלולאות שחולקות אותה. העובי של כל חץ יחסי לזרם. גררו בציור כדי לבחור שורה לגרף.');
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawMap(); drawGraph(); }, [map, graph]);
+  const setN = n => { S.N = n; $('y').max = n - 1; if (S.row > n - 1) { S.row = n - 1; } $('y').value = S.row; };
+  $('N').addEventListener('input', e => {
+    const y0 = rowY(); setN(+e.target.value);
+    S.row = Math.max(0, Math.min(S.N - 1, Math.round((y0 + 1) / a() - 0.5))); $('y').value = S.row; redraw();
+  });
+  $('y').addEventListener('input', e => { S.row = +e.target.value; redraw(); });
+  document.querySelectorAll('input[name=prof]').forEach(el => el.addEventListener('change', () => { if (el.checked) { S.prof = el.value; redraw(); } }));
+  document.querySelectorAll('input[name=view]').forEach(el => el.addEventListener('change', () => { if (el.checked) { S.view = el.value; redraw(); } }));
+
+  let dragging = false;
+  const setFromPointer = e => {
+    const r = map.getBoundingClientRect(), sc = (Math.min(r.width, r.height) - 70) / 2;
+    const y = (r.height / 2 - (e.clientY - r.top)) / sc;
+    S.row = Math.max(0, Math.min(S.N - 1, Math.floor((y + 1) / a()))); $('y').value = S.row; redraw();
+  };
+  map.addEventListener('pointerdown', e => { dragging = true; map.setPointerCapture(e.pointerId); setFromPointer(e); });
+  map.addEventListener('pointermove', e => { if (dragging) setFromPointer(e); });
+  map.addEventListener('pointerup', () => { dragging = false; });
+  map.addEventListener('pointercancel', () => { dragging = false; });
+  Sim.arrowKeys(map, { y: [$('y'), 1] });
+
+  window.bound = { S, vEdge, hEdge, cell, PROF };
+})();
+</script>
+</body>
+</html>

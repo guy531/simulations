@@ -50,7 +50,7 @@
       <label class="ctl"><div class="row"><span>מרחק $P$ מהראשית, $r$</span><span class="val" id="rVal"></span></div>
         <input id="r" type="range" min="0.05" max="4" step="0.01" value="1.8"></label>
       <label class="ctl"><div class="row"><span>הזווית $\alpha$</span><span class="val" id="aVal"></span></div>
-        <input id="a" type="range" min="0" max="180" step="1" value="40"></label>
+        <input id="a" type="range" min="0" max="360" step="1" value="40"></label>
     </section>
     <section class="card">
       <h2>הטור</h2>
@@ -118,7 +118,8 @@
 
   <h2>מה רואים בסימולציה</h2>
   <p><b>מטען שהוזז מהראשית.</b> $1/|\mathbf{r}-\mathbf{r}'|$ הוא הפוטנציאל (עד קבוע) של מטען נקודתי שנמצא ב־$\mathbf{r}'$.
-  בהתחלה $\mathbf{r}'$ על ציר $z$, ואז $\alpha$ היא הזווית הקוטבית של $P$. אפשר לגרור את $\mathbf{r}'$ לכל כיוון: הטור תלוי רק ב־$r$, ב־$r'$ ובזווית $\alpha$ ביניהם,
+  בהתחלה $\mathbf{r}'$ על ציר $z$, ואז $\alpha$ היא הזווית הקוטבית של $P$. המחוון מודד את $\alpha$ מ־$\mathbf{r}'$ עם כיוון השעון, מ־$0^\circ$ עד $360^\circ$;
+  הטור תלוי רק ב־$\cos\alpha$, ולכן $\alpha$ ו־$360^\circ-\alpha$ נותנים אותו ערך, בשני הצדדים של הציר. אפשר לגרור את $\mathbf{r}'$ לכל כיוון: הטור תלוי רק ב־$r$, ב־$r'$ ובזווית $\alpha$ ביניהם,
   ולכן כל התמונה של הקווים מסתובבת יחד עם $\mathbf{r}'$, והפיתוח הוא תמיד סביב הכיוון שלו. כל איבר בטור הוא פוטנציאל של מטען או של מולטיפול שיושב בראשית:
   $n=0$ מטען נקודתי בראשית ($1/r$), $n=1$ דיפול ($\cos\alpha/r^2$), $n=2$ קוודרופול, וכן הלאה.
   עם $N=0$ הקווים האדומים הם מעגלים סביב הראשית; כל איבר נוסף מזיז אותם לעבר המעגלים המדויקים סביב המטען.
@@ -167,6 +168,7 @@
     S.px = S.r * (ca * ux + sa * uz); S.pz = S.r * (ca * uz - sa * ux);
   };
   toP();
+  const aFull = () => S.side > 0 ? S.a : 2 * PI - S.a;   // α measured clockwise on the screen from r′, 0..2π
   const NMAX = 20;
 
   /* ---------- math ---------- */
@@ -351,11 +353,10 @@
     ctx.strokeStyle = ctx.fillStyle = c.ink; Sim.arrow(ctx, X(0), Y(0), px, pz, 11);
     ctx.lineWidth = 1.5; ctx.strokeStyle = ctx.fillStyle = c.muted; if (Math.hypot(px - sx, pz - sz) > 16) Sim.arrow(ctx, sx, sz, px, pz, 9);
     const ra = Math.min(0.32 * S.r, 0.45 * S.rp, 0.5) * sc;
-    if (S.a > 0.02 && ra > 8) {
-      // the arc from r′ to r (screen angles: y grows downward), the short way round
-      const f1 = Math.atan2(-qz, qx), f2 = Math.atan2(-S.pz, S.px);
-      let d = f2 - f1; while (d > PI) d -= 2 * PI; while (d <= -PI) d += 2 * PI;
-      ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(X(0), Y(0), ra, f1, f1 + d, d < 0); ctx.stroke();
+    if (aFull() > 0.02 && ra > 8) {
+      // the arc from r′ to r, clockwise on the screen by the slider's α (0..360°; screen angles grow clockwise, y downward)
+      const f1 = Math.atan2(-qz, qx), d = aFull();
+      ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(X(0), Y(0), ra, f1, f1 + d, false); ctx.stroke();
       const m = f1 + d / 2; Sim.rich(ctx, 'α', X(0) + (ra + 10) * Math.cos(m), Y(0) + (ra + 10) * Math.sin(m), { size: 18, align: 'center', baseline: 'middle' });
     }
     // r′'s name on the side away from P
@@ -441,7 +442,7 @@
 
   function readouts() {
     const x = Math.cos(S.a), E = exact(S.r, x, S.rp), T = terms(S.r, x, S.rp, S.N), sum = T.reduce((s, v) => s + v, 0), t = S.rp / S.r;
-    $('rpVal').textContent = S.rp.toFixed(2); $('rVal').textContent = S.r.toFixed(2); $('aVal').textContent = Math.round(S.a * 180 / PI) + '°'; $('tpVal').textContent = Math.round(S.tp * 180 / PI) + '°';
+    $('rpVal').textContent = S.rp.toFixed(2); $('rVal').textContent = S.r.toFixed(2); $('aVal').textContent = Math.round(aFull() * 180 / PI) % 360 + '°'; $('tpVal').textContent = Math.round(S.tp * 180 / PI) + '°';
     $('NVal').textContent = S.N; $('viewVal').textContent = '±' + (Math.round(S.view * 10) / 10); $('nVal').textContent = S.field ? 2 * S.n : S.n;   // field lines: n on each side, 2n all round
     $('rT').textContent = Sim.fmt(t, 4); $('rEx').textContent = Sim.fmt(E, 5); $('rS').textContent = Sim.fmt(sum, 5);
     $('rOne').textContent = Sim.fmt(T[S.N], 5); $('rFrac').textContent = Sim.fmt(T[S.N] / E, 4);
@@ -455,8 +456,9 @@
   $('rp').addEventListener('input', e => { S.rp = +e.target.value; fromP(); syncSliders(); redraw(); });
   $('tp').addEventListener('input', e => { S.tp = +e.target.value * PI / 180; fromP(); syncSliders(); redraw(); });
   $('r').addEventListener('input', e => { S.r = +e.target.value; toP(); redraw(); });
-  $('a').addEventListener('input', e => { S.a = +e.target.value * PI / 180; toP(); redraw(); });
-  const syncSliders = () => { $('r').value = S.r; $('a').value = Math.round(S.a * 180 / PI); $('rp').value = S.rp; $('tp').value = Math.round(S.tp * 180 / PI); };
+  // the slider's α runs 0..360° clockwise from r′; the series needs only the angle between r and r′ (S.a, 0..180°) and the side
+  $('a').addEventListener('input', e => { const v = +e.target.value; S.a = Math.min(v, 360 - v) * PI / 180; S.side = v <= 180 ? 1 : -1; toP(); redraw(); });
+  const syncSliders = () => { $('r').value = S.r; $('a').value = Math.round(aFull() * 180 / PI) % 360; $('rp').value = S.rp; $('tp').value = Math.round(S.tp * 180 / PI); };
   // reset (header button): the side of P and the point the arrows move are not held by any control
   const start0 = { rp: S.rp, tp: S.tp, r: S.r, a: S.a, side: S.side };
   $('N').addEventListener('input', e => { S.N = +e.target.value; redraw(); });
@@ -521,7 +523,7 @@
       if (dx) { let v = +$('tp').value + dx * n; if (v > 180) v -= 360; if (v < -180) v += 360; $('tp').value = v; $('tp').dispatchEvent(new Event('input')); }
     } else {
       if (dz) step($('r'), dz);
-      if (dx) step($('a'), dx * S.side);
+      if (dx) { let v = +$('a').value + dx * n; if (v >= 360) v -= 360; if (v < 0) v += 360; $('a').value = v; $('a').dispatchEvent(new Event('input')); }
     }
   });
 

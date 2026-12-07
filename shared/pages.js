@@ -97,5 +97,17 @@
     });
     pick.after(reset);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initSimHeader); else initSimHeader();
+  // Footer on every page: whose site it is, the email and the home page (Guy asked for it, 2026-12-07)
+  function addFooter() {
+    if (document.querySelector('.site-foot')) return;
+    const en = document.documentElement.lang === 'en';
+    const f = document.createElement('footer');
+    f.className = 'site-foot';
+    f.innerHTML = (en ? 'A site by Guy Amit' : 'האתר של גיא עמית') +
+      ' · <a href="mailto:guyam@openu.ac.il" dir="ltr">guyam@openu.ac.il</a>' +
+      ' · <a href="https://sites.google.com/view/guy-amit" target="_blank" rel="noopener">' + (en ? 'Home page' : 'אתר הבית') + '</a>';
+    document.body.appendChild(f);
+  }
+  function init() { initSimHeader(); addFooter(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

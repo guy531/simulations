@@ -111,7 +111,8 @@ canvas.grid-bg { background-color: var(--plot); }
 .katex { direction: ltr; unicode-bidi: isolate; } /* formulas read left to right inside Hebrew text */
 
 /* ---------- catalog pages ---------- */
-.wrap { max-width: 900px; margin: 0 auto; padding: 0 20px 40px; }
+.wrap { max-width: 900px; margin: 0 auto; padding: 0 20px 40px; box-sizing: border-box;
+        min-height: calc(100vh - 130px); min-height: calc(100dvh - 130px); }   /* keeps the footer at the bottom of the window */
 .intro { color: var(--muted); margin: 18px 0 22px; }
 /* home: list of courses, each with its lectures/units */
 .course-row { margin-bottom: 26px; }
@@ -157,3 +158,9 @@ canvas.grid-bg { background-color: var(--plot); }
 /* a picture takes the arrow keys (Sim.arrowKeys): a ring only when reached by the keyboard */
 canvas.plot:focus { outline: none; }
 canvas.plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* footer of every page (pages.js) */
+.site-foot { border-top: 1px solid var(--line); padding: 14px 20px 18px; text-align: center;
+             font-size: 14px; color: var(--muted); }
+.site-foot a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.site-foot a:hover { color: var(--accent); }

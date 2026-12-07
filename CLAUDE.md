@@ -98,8 +98,9 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 ### Interaction (what Guy asked for)
 - Drag the key point (e.g. P) directly in the picture; the slider follows. After a drag the arrow keys keep moving it
   (`Sim.arrowKeys(map, {x: [slider, sign], y: [slider, sign]})`, Guy, 2026-12-06); the caption says so.
-  A point placed by polar sliders (r, angle) moves right/left/up/down on the screen, not along r and the angle
-  (Guy found the polar arrows on legendre.html "לא טריוויאלית"): pass a function, `Sim.arrowKeys(map, (dx, dy, n) => …)`.
+  A point placed by polar sliders (r, angle): ↑/↓ change its distance from the origin, ←/→ its angle (Guy, 2026-12-07,
+  after trying screen right/left/up/down on legendre.html for a day: "תחזיר למה שהיה"). `Sim.arrowKeys(map, (dx, dy, n) => …)`
+  takes a function when the target changes (legendre: P or the source r′).
   Every point that sets the picture can be dragged (legendre: P and the source r′); the arrows move the one dragged last. Mouse wheel over the picture zooms.
 - Keep a manual view-size slider (Guy rejected an automatic view size).
 - A slider for the number of field lines when lines are drawn.

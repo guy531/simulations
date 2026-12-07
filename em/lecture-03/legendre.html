@@ -91,7 +91,7 @@
         <canvas id="map" class="plot"></canvas>
         <button class="btn overlay" id="fieldBtn" aria-pressed="false">קווי השדה</button>
       </div>
-      <div class="cap m-pot">הפוטנציאל $1/|\mathbf{r}-\mathbf{r}'|$ של מטען שהוזז מהראשית ל־$r'$. קווי שוויון הפוטנציאל: מדויקים (כהים) ושל סכום האיברים עד $N$ (אדומים), או של האיבר $n=N$ לבדו: הפוטנציאל של מולטיפול אחד בראשית, ברמות משלו: לאורך $\mathbf{r}'$ הקווים שלו עוברים באותם מרחקים כמו המעגלים של $n=0$ (אדום מלא: ערכים חיוביים, אדום חיוור: שליליים). בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$ (הנקודה הירוקה); אחר כך החצים במקלדת מזיזים את הנקודה שגררתם ימינה, שמאלה, למעלה ולמטה.</div>
+      <div class="cap m-pot">הפוטנציאל $1/|\mathbf{r}-\mathbf{r}'|$ של מטען שהוזז מהראשית ל־$r'$. קווי שוויון הפוטנציאל: מדויקים (כהים) ושל סכום האיברים עד $N$ (אדומים), או של האיבר $n=N$ לבדו: הפוטנציאל של מולטיפול אחד בראשית, ברמות משלו: לאורך $\mathbf{r}'$ הקווים שלו עוברים באותם מרחקים כמו המעגלים של $n=0$ (אדום מלא: ערכים חיוביים, אדום חיוור: שליליים). בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$ (הנקודה הירוקה); אחר כך החצים במקלדת מזיזים את הנקודה שגררתם: למעלה ולמטה את המרחק שלה מהראשית, ימינה ושמאלה את הזווית.</div>
       <div class="cap m-fld" hidden>קווי השדה $\mathbf{E}=-\nabla\Phi$ במישור שמכיל את $\mathbf{r}'$: של המטען (כהים, קרניים ישרות מ־$\mathbf{r}'$) ושל סכום האיברים עד $N$ (אדומים), או של האיבר $n=N$ לבדו (קווים שיוצאים מהראשית וחוזרים אליה). החצים הקטנים: כיוון השדה. רחוק מהמקור הקווים האדומים מתיישרים לאורך הקרניים; בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$; אחר כך החצים במקלדת.</div>
     </div>
     <div class="panel">
@@ -512,15 +512,17 @@
   map.addEventListener('pointermove', e => { if (dragging) place(...toPlane(e)); });
   map.addEventListener('pointerup', () => { dragging = false; });
   map.addEventListener('pointercancel', () => { dragging = false; });
+  // arrow keys move the point dragged last in polar steps (Guy, 2026-12-07): ↑/↓ its distance from the origin (r or r′),
+  // ←/→ its angle (α for P, on the side it is drawn on; the direction of r′ for the source, round past ±180°)
   Sim.arrowKeys(map, (dx, dz, n) => {
-    const st = 0.02 * n;
+    const step = (el, k) => { if (k > 0) el.stepUp(n); else el.stepDown(n); el.dispatchEvent(new Event('input')); };
     if (target === 'src') {
-      // step on through the small disc r′ < 0.2 around the origin instead of sticking at its edge
-      let x = S.rp * Math.sin(S.tp), z = S.rp * Math.cos(S.tp), k = 0;
-      do { x += dx * st; z += dz * st; } while (Math.hypot(x, z) < 0.2 - 1e-9 && ++k < 100);
-      place(x, z);
+      if (dz) step($('rp'), dz);
+      if (dx) { let v = +$('tp').value + dx * n; if (v > 180) v -= 360; if (v < -180) v += 360; $('tp').value = v; $('tp').dispatchEvent(new Event('input')); }
+    } else {
+      if (dz) step($('r'), dz);
+      if (dx) step($('a'), dx * S.side);
     }
-    else place(S.px + dx * st, S.pz + dz * st);
   });
 
   window.legendreSim = { legendre, exact, terms, partial, ck, cell, S, fromP, toP };

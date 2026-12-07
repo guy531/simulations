@@ -109,7 +109,7 @@
   $$E_{nj}=mc^2\left[1+\left(\frac{Z\alpha}{n-\left(j+\frac12\right)+\sqrt{\left(j+\frac12\right)^2-Z^2\alpha^2}}\right)^2\right]^{-1/2}-mc^2 ,$$
   and expanding it to order $(Z\alpha)^4$ gives the lecture's formula. The graph shows both: for hydrogen they agree to about $10^{-5}$ of the shift, but for heavy ions, where the electron near the nucleus is fast,
   the first-order formula is far off. Dirac's energies also depend on $j$ only, so $2s_{1/2}$ and $2p_{1/2}$ remain together; the small Lamb shift that separates them (about $1058\,\mathrm{MHz}$ in hydrogen) comes from quantum electrodynamics.</p>
-  <p><b>The 3D atom</b> (also an addition). The button on the graph shows the surface inside which the electron of the chosen state is found 90% of the time (a surface of constant $|\psi|^2$), with a quarter cut away, turning slowly; the slider $m_j$ (or $m_\ell$) picks the state within the level.
+  <p><b>The 3D atom</b> (also an addition). The button on the graph shows the surface inside which the electron of the chosen state is found 90% of the time (a surface of constant $|\psi|^2$), with a quarter cut away; the slider $m_j$ (or $m_\ell$) picks the state within the level.
   A state of the coupled basis is a sum of two states of the old basis,
   $$|n\,\ell\,j\,m_j\rangle=\alpha\,|n\,\ell\,m_j-\tfrac12\rangle|{\uparrow}\rangle+\beta\,|n\,\ell\,m_j+\tfrac12\rangle|{\downarrow}\rangle ,$$
   with Clebsch–Gordan coefficients $\alpha^2,\beta^2=\frac{\ell\pm m_j+\frac12}{2\ell+1}$ for $j=\ell+\frac12$ (and swapped for $j=\ell-\frac12$). The colour of the surface is the share of the first part (red, spin up) and the second (green, spin down) at each place,
@@ -323,7 +323,7 @@
     const up = sl.j === l + 0.5 ? (l + m + 0.5) / (2 * l + 1) : (l - m + 0.5) / (2 * l + 1);
     return [{ w: up, l, m: m - 0.5, s: 1 }, { w: 1 - up, l, m: m + 0.5, s: -1 }].filter(p => p.w > 1e-12 && Math.abs(p.m) <= l);
   }
-  // The surface that holds 90% of the probability |ψ|², drawn shaded and turning, with a quarter cut away to show the inside.
+  // The surface that holds 90% of the probability |ψ|², drawn shaded, with a quarter cut away to show the inside.
   // Every density here depends on r and θ only (|Y_ℓm|² has no φ), so the surface is a curve in the (s, z) half-plane
   // (marching squares) turned about z.
   const surfCache = new Map();
@@ -412,7 +412,7 @@
     return out;
   }
 
-  const V = { az: -0.45, el: 0.4, zoom: 1, rate: 0.00035 }, V0 = { ...V };   // the cut faces the viewer at the start
+  const V = { az: -0.45, el: 0.4, zoom: 1 }, V0 = { ...V };   // the cut faces the viewer at the start
   // colours of the surface, the same in both themes: spin up red, spin down green, a level without spin blue
   const RGB = { up: [214, 92, 64], dn: [58, 150, 104], none: [80, 120, 190] };
   function drawAtom() {
@@ -529,20 +529,13 @@
   $('m').addEventListener('input', () => { syncM(); redraw(); });
   syncM();
 
-  // the button on the graph: the Z graph or the 3D atom, turning slowly
+  // the button on the graph: the Z graph or the 3D atom (it stands still; Guy did not want it turning by itself)
   const btn = $('viewBtn');
-  let spin = null;
-  function turn(t0) {
-    let last = t0;   // steps of at most 50 ms: a hidden tab does not make it jump
-    const step = t => { if (S.view !== 'atom') { spin = null; return; } if (!drag) V.az += Math.min(50, t - last) * V.rate; last = t; drawAtom(); spin = requestAnimationFrame(step); };
-    spin = requestAnimationFrame(step);
-  }
   btn.addEventListener('click', () => {
     S.view = S.view === 'atom' ? 'graph' : 'atom';
     btn.setAttribute('aria-pressed', S.view === 'atom'); btn.textContent = S.view === 'atom' ? 'Dirac vs first order' : '3D atom';
     document.querySelectorAll('.m-graph').forEach(e => { e.hidden = S.view === 'atom'; });
     document.querySelectorAll('.m-atom').forEach(e => { e.hidden = S.view !== 'atom'; });
-    if (S.view === 'atom' && !spin) turn(performance.now());
     redraw();
   });
   // drag turns the atom the way the mouse moves, the wheel zooms
@@ -551,11 +544,11 @@
   graph.addEventListener('pointermove', e => {
     if (!drag) return;
     V.az += (e.clientX - drag.x) * 0.01; V.el = Math.max(-1.45, Math.min(1.45, V.el + (e.clientY - drag.y) * 0.01));
-    drag = { x: e.clientX, y: e.clientY };
+    drag = { x: e.clientX, y: e.clientY }; redraw();
   });
   const end = () => { drag = null; };
   graph.addEventListener('pointerup', end); graph.addEventListener('pointercancel', end);
-  graph.addEventListener('wheel', e => { if (S.view !== 'atom') return; e.preventDefault(); V.zoom = Math.max(0.3, Math.min(5, V.zoom * Math.exp(-e.deltaY * 0.0015))); }, { passive: false });
+  graph.addEventListener('wheel', e => { if (S.view !== 'atom') return; e.preventDefault(); V.zoom = Math.max(0.3, Math.min(5, V.zoom * Math.exp(-e.deltaY * 0.0015))); redraw(); }, { passive: false });
 
   Sim.onReset(() => { Object.assign(V, V0); choose({ ...sel0 }); });
 

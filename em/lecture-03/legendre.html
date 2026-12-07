@@ -465,7 +465,7 @@
   // equipotentials or field lines
   $('fieldBtn').addEventListener('click', () => {
     S.field = !S.field;
-    $('fieldBtn').textContent = S.field ? 'קווי שוויון הפוטנציאל' : 'קווי השדה';
+    $('fieldBtn').textContent = S.field ? 'משטחים שווי־פוטנציאל' : 'קווי השדה';
     $('fieldBtn').setAttribute('aria-pressed', String(S.field));
     document.querySelectorAll('.m-pot, .m-fld').forEach(el => { el.hidden = el.classList.contains('m-pot') === S.field; });
     redraw();

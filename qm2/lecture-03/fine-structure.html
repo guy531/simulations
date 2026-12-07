@@ -43,6 +43,8 @@
       <h2>The chosen level</h2>
       <table class="readout">
         <tr><td>Level</td><td id="rLab"></td></tr>
+        <tr><td>Quantum numbers</td><td id="rQN"></td></tr>
+        <tr><td id="lSt">States</td><td id="rSt"></td></tr>
         <tr><td>Relativistic $E_r$</td><td id="rRel"></td></tr>
         <tr><td id="lSo">Spin–orbit $E_{so}$</td><td id="rSo"></td></tr>
         <tr><td>Total shift</td><td id="rTot"></td></tr>
@@ -282,6 +284,12 @@
     $('rSplit').textContent = n === 1 ? '—' : Sim.fmt((fs(n, n - 0.5) - fs(n, 0.5)) * unit / H_EV / 1e9, 4) + ' GHz';
     const lv = levels(n).find(q => same(q, sl));
     Sim.math($('rLab'), lv.col === 0 ? 'Bohr, $n=' + n + '$' : '$' + lv.lab + '$');
+    // the quantum numbers in words: students do not read 3d_{3/2} easily
+    const F = x => Number.isInteger(x) ? String(x) : '\\tfrac{' + (2 * x) + '}{2}';
+    const range = (sym, a) => a === 0 ? sym + '=0' : a === 0.5 ? sym + '=\\pm\\tfrac12' : sym + '=-' + F(a) + ',\\dots,' + F(a);
+    Sim.math($('rQN'), '$n=' + n + (lv.col ? ',\\ \\ell=' + lv.l : '') + (lv.col === 2 ? ',\\ j=' + F(lv.j) : '') + '$');
+    Sim.math($('lSt'), lv.count + ' states');
+    Sim.math($('rSt'), lv.col === 0 ? '$\\ell=0,\\dots,' + (n - 1) + '$, all $m_\\ell, m_s$' : lv.col === 1 ? '$' + range('m_\\ell', lv.l) + ',\\ m_s=\\pm\\tfrac12$' : '$' + range('m_j', lv.j) + '$');
     Sim.math($('lSo'), lv.col === 2 && lv.l === 0 ? 'Darwin term' : 'Spin–orbit $E_{so}$');
     const tot = lv.col === 0 ? 0 : lv.col === 1 ? rel(n, lv.l) : fs(n, lv.j);
     $('rRel').textContent = lv.col === 0 ? '0' : relFrac(n, lv.l);

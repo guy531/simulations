@@ -68,7 +68,7 @@
         <input id="view" type="range" min="1.5" max="6" step="0.1" value="2.6"></label>
       <label class="check"><input type="checkbox" id="showEx" checked> <span class="m-pot">הפוטנציאל המדויק</span><span class="m-fld" hidden>השדה המדויק</span> <span class="legend-swatch" style="border-color:var(--curve)"></span></label>
       <label class="check"><input type="checkbox" id="showSum" checked> <span class="m-sum">סכום האיברים עד $N$</span><span class="m-one" hidden>האיבר $n=N$ לבדו</span> <span class="legend-swatch" style="border-color:var(--accent)"></span></label>
-      <label class="ctl" id="nCtl"><div class="row"><span><span class="m-pot">מספר קווי שוויון הפוטנציאל</span><span class="m-fld" hidden>מספר קווי השדה סביב המטען</span></span><span class="val" id="nVal"></span></div>
+      <label class="ctl" id="nCtl"><div class="row"><span><span class="m-pot">מספר קווי שוויון הפוטנציאל</span><span class="m-fld" hidden>מספר קווי השדה</span></span><span class="val" id="nVal"></span></div>
         <input id="nLines" type="range" min="2" max="16" step="1" value="8"></label>
     </section>
     <section class="card">
@@ -92,7 +92,7 @@
         <button class="btn overlay" id="fieldBtn" aria-pressed="false">קווי השדה</button>
       </div>
       <div class="cap m-pot">הפוטנציאל $1/|\mathbf{r}-\mathbf{r}'|$ של מטען שהוזז מהראשית ל־$r'$. קווי שוויון הפוטנציאל: מדויקים (כהים) ושל סכום האיברים עד $N$ (אדומים), או של האיבר $n=N$ לבדו: הפוטנציאל של מולטיפול אחד בראשית, ברמות משלו: לאורך $\mathbf{r}'$ הקווים שלו עוברים באותם מרחקים כמו המעגלים של $n=0$ (אדום מלא: ערכים חיוביים, אדום חיוור: שליליים). בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$ (הנקודה הירוקה); אחר כך החצים במקלדת מזיזים את הנקודה שגררתם ימינה, שמאלה, למעלה ולמטה.</div>
-      <div class="cap m-fld" hidden>קווי השדה $\mathbf{E}=-\nabla\Phi$ במישור שמכיל את $\mathbf{r}'$: של המטען (כהים, קרניים ישרות מ־$\mathbf{r}'$) ושל סכום האיברים עד $N$ (אדומים), או של האיבר $n=N$ לבדו (קווים שיוצאים מהראשית וחוזרים אליה). רחוק מהמקור הקווים האדומים מתיישרים לאורך הקרניים; בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$; אחר כך החצים במקלדת.</div>
+      <div class="cap m-fld" hidden>קווי השדה $\mathbf{E}=-\nabla\Phi$ במישור שמכיל את $\mathbf{r}'$: של המטען (כהים, קרניים ישרות מ־$\mathbf{r}'$) ושל סכום האיברים עד $N$ (אדומים), או של האיבר $n=N$ לבדו (קווים שיוצאים מהראשית וחוזרים אליה). החצים הקטנים: כיוון השדה. רחוק מהמקור הקווים האדומים מתיישרים לאורך הקרניים; בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$; אחר כך החצים במקלדת.</div>
     </div>
     <div class="panel">
       <canvas id="graph" class="plot"></canvas>
@@ -243,7 +243,7 @@
     const X0 = -w / 2 / sc, Z0 = h / 2 / sc, d = cell / sc;
     const G = new Float64Array((I + 1) * (J + 1));
     for (let i = 0; i <= I; i++) for (let j = 0; j <= J; j++) G[i * (J + 1) + j] = (S.field ? stream : partial)(X0 + i * d, Z0 - j * d, S.rp, S.N, S.tp, S.smode === 'one');
-    const out = [], neg = [], one = S.smode === 'one';
+    const out = [], neg = [], tag = [[], []], one = S.smode === 'one';   // tag: each segment's level (for the field lines' arrows)
     const lev = [], m = S.field && one && S.N > 0 ? termMax(S.N) : 0;
     for (let k = 1; k <= n; k++) {
       const L = !S.field ? (one ? S.rp ** S.N * (k * V0) ** (S.N + 1) : k * V0)
@@ -254,17 +254,18 @@
       const A0 = G[i * (J + 1) + j], B0 = G[(i + 1) * (J + 1) + j], C0 = G[(i + 1) * (J + 1) + j + 1], D0 = G[i * (J + 1) + j + 1];
       if (!(isFinite(A0) && isFinite(B0) && isFinite(C0) && isFinite(D0))) continue;
       const lo = Math.min(A0, B0, C0, D0), hi = Math.max(A0, B0, C0, D0);
-      for (const L of lev) {
+      for (let li = 0; li < lev.length; li++) {
+        const L = lev[li];
         if (L < lo || L > hi) continue;
         const o = L > 0 ? out : neg, a = A0 - L, b = B0 - L, c = C0 - L, e = D0 - L, pts = [], x0 = i * cell, y0 = j * cell;
         if ((a > 0) !== (b > 0)) pts.push(x0 + cell * a / (a - b), y0);
         if ((b > 0) !== (c > 0)) pts.push(x0 + cell, y0 + cell * b / (b - c));
         if ((c > 0) !== (e > 0)) pts.push(x0 + cell * e / (e - c), y0 + cell);
         if ((e > 0) !== (a > 0)) pts.push(x0, y0 + cell * a / (a - e));
-        for (let q = 0; q + 3 < pts.length; q += 4) o.push(pts[q], pts[q + 1], pts[q + 2], pts[q + 3]);
+        for (let q = 0; q + 3 < pts.length; q += 4) { o.push(pts[q], pts[q + 1], pts[q + 2], pts[q + 3]); tag[L > 0 ? 0 : 1].push(li); }
       }
     }
-    return (contourCache[key] = [out, neg]);
+    return (contourCache[key] = [out, neg, tag]);
   }
 
   function drawMap() {
@@ -301,6 +302,11 @@
     ctx.strokeStyle = c.curve; ctx.lineWidth = 1.5;
     // exact: circles about the charge, or its field lines, straight rays at the angles θ' = ±(k − ½)π/n from the axis, equally spaced all round
     if (showEx && !S.field) for (let k = 1; k <= S.n; k++) { const R = 1 / (k * V0); ctx.beginPath(); ctx.arc(X(qx), Y(qz), R * sc, 0, 2 * PI); ctx.stroke(); }
+    // a small arrowhead at (x, y) pointing along (ex, ey) on the screen: the direction of E on a field line
+    const head = (x, y, ex, ey, col) => {
+      const m = Math.hypot(ex, ey); if (!(m > 0)) return; const u = ex / m, v = ey / m;
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x + 5 * u, y + 5 * v); ctx.lineTo(x - 4 * u - 3.5 * v, y - 4 * v + 3.5 * u); ctx.lineTo(x - 4 * u + 3.5 * v, y - 4 * v - 3.5 * u); ctx.closePath(); ctx.fill();
+    };
     if (showEx && S.field) {
       const ux = Math.sin(S.tp), uz = Math.cos(S.tp), far = 3 * S.view * Math.max(w, h) / Math.min(w, h);
       for (let k = 1; k <= S.n; k++) {
@@ -308,16 +314,36 @@
         for (const sd of [1, -1]) {
           const dx = ct * ux + sd * st * uz, dz = ct * uz - sd * st * ux;
           ctx.beginPath(); ctx.moveTo(X(qx), Y(qz)); ctx.lineTo(X(qx + far * dx), Y(qz + far * dz)); ctx.stroke();
+          for (const d of [0.45, 1.2]) { const ax = X(qx + d * S.view * dx), ay = Y(qz + d * S.view * dz); if (ax > 10 && ax < w - 10 && ay > 10 && ay < h - 10) head(ax, ay, dx, -dz, c.curve); }
         }
       }
     }
-    const [seg, segNeg] = showSum ? contours(w, h, sc, V0, S.n) : [[], []];
+    const [seg, segNeg, tag] = showSum ? contours(w, h, sc, V0, S.n) : [[], [], [[], []]];
     [[seg, 1], [segNeg, S.field ? 1 : 0.4]].forEach(([sg, al]) => {
       ctx.strokeStyle = c.accent; ctx.globalAlpha = al; ctx.lineWidth = 1.8; ctx.beginPath();
       for (let q = 0; q < sg.length; q += 4) { ctx.moveTo(sg[q], sg[q + 1]); ctx.lineTo(sg[q + 2], sg[q + 3]); }
       ctx.stroke();
     });
     ctx.globalAlpha = 1;
+    // arrows on the red field lines: E = −∇Φ of the sum (or of the term) at points of each line spaced about D apart,
+    // away from the origin, the charge and the edges
+    if (S.field && showSum) {
+      const D = 0.4 * Math.min(w, h), one = S.smode === 'one', hh = 1e-4;
+      const f = (x, z) => partial(x, z, S.rp, S.N, S.tp, one);
+      [[seg, tag[0]], [segNeg, tag[1]]].forEach(([sg, lv]) => {
+        const placed = {};
+        for (let q = 0, i = 0; q < sg.length; q += 4, i++) {
+          const mx = (sg[q] + sg[q + 2]) / 2, my = (sg[q + 1] + sg[q + 3]) / 2;
+          if (mx < 12 || mx > w - 12 || my < 12 || my > h - 12) continue;
+          if (Math.hypot(mx - X(0), my - Y(0)) < 0.25 * D || Math.hypot(mx - X(qx), my - Y(qz)) < 18) continue;
+          const pl = placed[lv[i]] || (placed[lv[i]] = []);
+          if (pl.some(([a, b]) => Math.hypot(a - mx, b - my) < D)) continue;
+          pl.push([mx, my]);
+          const x = (mx - cx) / sc, z = (cy - my) / sc;
+          head(mx, my, -(f(x + hh, z) - f(x - hh, z)), f(x, z + hh) - f(x, z - hh), c.accent);
+        }
+      });
+    }
 
     // the vectors: r′ (green), r (ink), r − r′ (muted), and the angle α
     const px = X(S.px), pz = Y(S.pz), sx = X(qx), sz = Y(qz);

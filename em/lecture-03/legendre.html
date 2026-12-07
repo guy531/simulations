@@ -66,9 +66,9 @@
       </div>
       <label class="ctl"><div class="row"><span>גודל התצוגה</span><span class="val" id="viewVal"></span></div>
         <input id="view" type="range" min="1.5" max="6" step="0.1" value="2.6"></label>
-      <label class="check"><input type="checkbox" id="showEx" checked> הפוטנציאל המדויק <span class="legend-swatch" style="border-color:var(--curve)"></span></label>
+      <label class="check"><input type="checkbox" id="showEx" checked> <span class="m-pot">הפוטנציאל המדויק</span><span class="m-fld" hidden>השדה המדויק</span> <span class="legend-swatch" style="border-color:var(--curve)"></span></label>
       <label class="check"><input type="checkbox" id="showSum" checked> <span class="m-sum">סכום האיברים עד $N$</span><span class="m-one" hidden>האיבר $n=N$ לבדו</span> <span class="legend-swatch" style="border-color:var(--accent)"></span></label>
-      <label class="ctl" id="nCtl"><div class="row"><span>מספר קווי שוויון הפוטנציאל</span><span class="val" id="nVal"></span></div>
+      <label class="ctl" id="nCtl"><div class="row"><span><span class="m-pot">מספר קווי שוויון הפוטנציאל</span><span class="m-fld" hidden>מספר קווי השדה בכל צד</span></span><span class="val" id="nVal"></span></div>
         <input id="nLines" type="range" min="2" max="16" step="1" value="8"></label>
     </section>
     <section class="card">
@@ -87,8 +87,12 @@
 
   <main class="stage" data-math>
     <div class="panel">
-      <canvas id="map" class="plot"></canvas>
-      <div class="cap">הפוטנציאל $1/|\mathbf{r}-\mathbf{r}'|$ של מטען שהוזז מהראשית ל־$r'$. קווי שוויון הפוטנציאל: מדויקים (כהים) ושל סכום האיברים עד $N$ (אדומים), או של האיבר $n=N$ לבדו: הפוטנציאל של מולטיפול אחד בראשית, ברמות משלו: לאורך $\mathbf{r}'$ הקווים שלו עוברים באותם מרחקים כמו המעגלים של $n=0$ (אדום מלא: ערכים חיוביים, אדום חיוור: שליליים). בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$ (הנקודה הירוקה); אחר כך החצים במקלדת מזיזים את הנקודה שגררתם ימינה, שמאלה, למעלה ולמטה.</div>
+      <div class="canvas-wrap">
+        <canvas id="map" class="plot"></canvas>
+        <button class="btn overlay" id="fieldBtn" aria-pressed="false">קווי השדה</button>
+      </div>
+      <div class="cap m-pot">הפוטנציאל $1/|\mathbf{r}-\mathbf{r}'|$ של מטען שהוזז מהראשית ל־$r'$. קווי שוויון הפוטנציאל: מדויקים (כהים) ושל סכום האיברים עד $N$ (אדומים), או של האיבר $n=N$ לבדו: הפוטנציאל של מולטיפול אחד בראשית, ברמות משלו: לאורך $\mathbf{r}'$ הקווים שלו עוברים באותם מרחקים כמו המעגלים של $n=0$ (אדום מלא: ערכים חיוביים, אדום חיוור: שליליים). בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$ (הנקודה הירוקה); אחר כך החצים במקלדת מזיזים את הנקודה שגררתם ימינה, שמאלה, למעלה ולמטה.</div>
+      <div class="cap m-fld" hidden>קווי השדה $\mathbf{E}=-\nabla\Phi$ במישור שמכיל את $\mathbf{r}'$, בצפיפות לפי השטף: של המטען (כהים, קרניים ישרות מ־$\mathbf{r}'$) ושל סכום האיברים עד $N$ (אדומים), או של האיבר $n=N$ לבדו (קווים שיוצאים מהראשית וחוזרים אליה). רחוק מהמקור הקווים האדומים מתיישרים לאורך הקרניים; בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$; אחר כך החצים במקלדת.</div>
     </div>
     <div class="panel">
       <canvas id="graph" class="plot"></canvas>
@@ -120,6 +124,10 @@
   עם $N=0$ הקווים האדומים הם מעגלים סביב הראשית; כל איבר נוסף מזיז אותם לעבר המעגלים המדויקים סביב המטען.
   הסימון "רק האיבר $n=N$" מראה איבר אחד לבדו, $\frac{r'^N}{r^{N+1}}P_N(\cos\alpha)$: לפוטנציאל של מולטיפול יש $N+1$ אונות לאורך חצי מעגל מ־$\mathbf{r}'$ ועד $-\mathbf{r}'$, בסימנים מתחלפים,
   כי ל־$P_N$ יש $N$ אפסים בין $\alpha=0$ ל־$\alpha=\pi$.</p>
+  <p><b>קווי השדה (תוספת).</b> הכפתור על התמונה מחליף את קווי שוויון הפוטנציאל בקווי השדה $\mathbf{E}=-\nabla\Phi$. כל התמונה סימטרית סביב הציר של $\mathbf{r}'$,
+  ולכן קווי השדה במישור הם קווי גובה של פונקציית הזרם של סטוקס $\Psi$: השטף של $\mathbf{E}$ דרך המעגל סביב הציר שעובר בנקודה, חלקי $2\pi$.
+  לאיבר $(r'^n/r^{n+1})P_n(\cos\alpha)$ היא $\Psi_n=(r'/r)^n\,(1-\mu^2)P_n'(\mu)/n$, עם $\mu=\cos\alpha$ ו־$\Psi_0=1-\mu$, ולמטען עצמו $\Psi=1-\frac{r\mu-r'}{|\mathbf{r}-\mathbf{r}'|}$.
+  הקווים מצוירים בצעדים שווים של $\Psi$, כלומר של שטף, ולכן הצפיפות שלהם עוקבת אחרי גודל השדה.</p>
   <p><b>היכן הטור מתכנס.</b> האיברים קטנים כמו $(r'/r)^n$ (כי $|P_n|\le1$), ולכן הטור מתכנס כש־$r\gt r'$, ומהר יותר ככל ש־$r'/r$ קטן.
   בתוך המעגל $r=r'$ האיברים גדלים, והקווים האדומים משתגעים ככל שמוסיפים איברים. בתוך המעגל צריך את הפיתוח ההפוך, $\frac{1}{r'}\sum_n (r/r')^n P_n(\cos\alpha)$.</p>
   <p><b>מ־$\epsilon$ ללז'נדר.</b> כל איבר $\epsilon^k=(r'/r)^k\left(r'/r-2\cos\alpha\right)^k$ תורם לכמה חזקות של $r'/r$, מ־$k$ עד $2k$.
@@ -142,7 +150,7 @@
   const PI = Math.PI;
   const $ = id => document.getElementById(id);
   // P is at distance r from the origin, at angle α from r′ (which is on the z axis); side = which side of the axis P is drawn on
-  const S = { rp: 1, tp: 0, r: 1.8, a: 40 * PI / 180, side: 1, px: 0, pz: 0, N: 2, view: 2.6, n: 8, gmode: 'sum', smode: 'sum' };   // smode 'one': only the term n = N
+  const S = { rp: 1, tp: 0, r: 1.8, a: 40 * PI / 180, side: 1, px: 0, pz: 0, N: 2, view: 2.6, n: 8, gmode: 'sum', smode: 'sum', field: false };   // smode 'one': only the term n = N
   // r′ points at angle tp from the z axis (toward +x); P is kept as a point (px, pz) of the plane, and r, α (from r′) and
   // the side of r′ it is on follow from it. Moving r′ leaves P where it is.
   const fromP = () => {
@@ -179,6 +187,21 @@
     if (only) return (N === 0 ? 1 : tn * p1) / r;
     return sum / r;
   }
+  // The field lines in the plane of the picture (which holds the axis r′, around which everything is symmetric) are the
+  // contours of Stokes' stream function Ψ: the flux of E through the circle about the axis through the point, over 2π.
+  // For the term (r′^n / r^(n+1)) P_n(μ) it is (r′/r)^n (1 − μ²) P_n′(μ) / n = (r′/r)^n (P_(n−1) − μ P_n), for n = 0 it is 1 − μ;
+  // for the charge itself 1 − (r μ − r′)/|r − r′|. Equal steps of Ψ are equal steps of flux: the lines' density follows |E|.
+  function stream(xx, zz, rp, N, tp = 0, only = false) {
+    const r = Math.hypot(xx, zz); if (r < 1e-9) return NaN;
+    const x = (xx * Math.sin(tp) + zz * Math.cos(tp)) / r, t = rp / r;
+    if (N === 0) return 1 - x;
+    let p0 = 1, p1 = x, tn = t, sum = 1 - x + t * (1 - x * x);   // n = 1: P_0 − μ P_1 = 1 − μ²
+    for (let k = 1; k < N; k++) { const p2 = ((2 * k + 1) * x * p1 - k * p0) / (k + 1); p0 = p1; p1 = p2; tn *= t; sum += tn * (p0 - x * p1); }
+    return only ? tn * (p0 - x * p1) : sum;
+  }
+  const streamExact = (xx, zz, rp, tp = 0) => { const u = xx * Math.sin(tp) + zz * Math.cos(tp); return 1 - (u - rp) / Math.hypot(xx - rp * Math.sin(tp), zz - rp * Math.cos(tp)); };
+  // the largest |P_(N−1)(μ) − μ P_N(μ)| on [−1, 1]: scales the levels of a single term's field lines
+  const termMax = N => { let m = 0; for (let i = 0; i <= 400; i++) { const P = legendre(N, -1 + i / 200); m = Math.max(m, Math.abs(P[N - 1] - (-1 + i / 200) * P[N])); } return m; };
 
   // exact fractions for the ε table
   const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
@@ -205,16 +228,24 @@
   // along r′ (where P_N = 1) its k-th line is at the radius 1/(k V0) of the k-th circle of n = 0 (for N = 0 they are the
   // same lines). Returns [positive, negative].
   const contourCache = {};
+  // With S.field, the field lines instead: contours of Ψ at 2k/(n+1), k = 1..n (n lines on each side of the axis, at equal
+  // flux; Ψ runs from 0 along r′ to 2 against it); for a single term ±max|P_(N−1) − μP_N| (r′ k V0)^N, so that its k-th line
+  // reaches out to the radius 1/(k V0) like the equipotentials.
   function contours(w, h, sc, V0, n) {
-    const key = [w, h, sc.toFixed(3), V0.toFixed(5), n, S.rp, S.tp, S.N, S.smode].join();
+    const key = [w, h, sc.toFixed(3), V0.toFixed(5), n, S.rp, S.tp, S.N, S.smode, S.field].join();
     if (contourCache[key]) return contourCache[key];
     if (Object.keys(contourCache).length > 60) for (const k in contourCache) delete contourCache[k];   // drags make many keys
     const cell = 2.5, I = Math.ceil(w / cell), J = Math.ceil(h / cell);
     const X0 = -w / 2 / sc, Z0 = h / 2 / sc, d = cell / sc;
     const G = new Float64Array((I + 1) * (J + 1));
-    for (let i = 0; i <= I; i++) for (let j = 0; j <= J; j++) G[i * (J + 1) + j] = partial(X0 + i * d, Z0 - j * d, S.rp, S.N, S.tp, S.smode === 'one');
+    for (let i = 0; i <= I; i++) for (let j = 0; j <= J; j++) G[i * (J + 1) + j] = (S.field ? stream : partial)(X0 + i * d, Z0 - j * d, S.rp, S.N, S.tp, S.smode === 'one');
     const out = [], neg = [], one = S.smode === 'one';
-    const lev = []; for (let k = 1; k <= n; k++) { const L = one ? S.rp ** S.N * (k * V0) ** (S.N + 1) : k * V0; lev.push(L); if (one) lev.push(-L); }
+    const lev = [], m = S.field && one && S.N > 0 ? termMax(S.N) : 0;
+    for (let k = 1; k <= n; k++) {
+      const L = !S.field ? (one ? S.rp ** S.N * (k * V0) ** (S.N + 1) : k * V0)
+        : (one && S.N > 0 ? m * (S.rp * k * V0) ** S.N : 2 * k / (n + 1));
+      lev.push(L); if (one && !(S.field && S.N === 0)) lev.push(-L);
+    }
     for (let i = 0; i < I; i++) for (let j = 0; j < J; j++) {
       const A0 = G[i * (J + 1) + j], B0 = G[(i + 1) * (J + 1) + j], C0 = G[(i + 1) * (J + 1) + j + 1], D0 = G[i * (J + 1) + j + 1];
       if (!(isFinite(A0) && isFinite(B0) && isFinite(C0) && isFinite(D0))) continue;
@@ -264,9 +295,21 @@
     const V0 = 1 / (1.45 * S.view * Math.max(w, h) / Math.min(w, h));
     const showEx = $('showEx').checked, showSum = $('showSum').checked;
     ctx.strokeStyle = c.curve; ctx.lineWidth = 1.5;
-    if (showEx) for (let k = 1; k <= S.n; k++) { const R = 1 / (k * V0); ctx.beginPath(); ctx.arc(X(qx), Y(qz), R * sc, 0, 2 * PI); ctx.stroke(); }
+    // exact: circles about the charge, or its field lines, straight rays at 1 − cos θ' = 2k/(n+1) from the axis (equal flux)
+    const rays = [];
+    if (showEx && !S.field) for (let k = 1; k <= S.n; k++) { const R = 1 / (k * V0); ctx.beginPath(); ctx.arc(X(qx), Y(qz), R * sc, 0, 2 * PI); ctx.stroke(); }
+    if (showEx && S.field) {
+      const ux = Math.sin(S.tp), uz = Math.cos(S.tp), far = 3 * S.view * Math.max(w, h) / Math.min(w, h);
+      for (let k = 1; k <= S.n; k++) {
+        const ct = 1 - 2 * k / (S.n + 1), st = Math.sqrt(Math.max(0, 1 - ct * ct));
+        for (const sd of [1, -1]) {
+          const dx = ct * ux + sd * st * uz, dz = ct * uz - sd * st * ux;
+          rays.push([dx, dz]); ctx.beginPath(); ctx.moveTo(X(qx), Y(qz)); ctx.lineTo(X(qx + far * dx), Y(qz + far * dz)); ctx.stroke();
+        }
+      }
+    }
     const [seg, segNeg] = showSum ? contours(w, h, sc, V0, S.n) : [[], []];
-    [[seg, 1], [segNeg, 0.4]].forEach(([sg, al]) => {
+    [[seg, 1], [segNeg, S.field ? 1 : 0.4]].forEach(([sg, al]) => {
       ctx.strokeStyle = c.accent; ctx.globalAlpha = al; ctx.lineWidth = 1.8; ctx.beginPath();
       for (let q = 0; q < sg.length; q += 4) { ctx.moveTo(sg[q], sg[q + 1]); ctx.lineTo(sg[q + 2], sg[q + 3]); }
       ctx.stroke();
@@ -299,10 +342,11 @@
     // keep the legend off P, the source and the curves (pick the emptiest corner)
     const avoid = [[px, pz], [px, pz - 14], [sx, sz]];
     for (const sg of [seg, segNeg]) for (let q = 0; q < sg.length; q += 16) avoid.push([sg[q], sg[q + 1]]);
-    if (showEx) for (let k = 1; k <= S.n; k++) { const R = sc / (k * V0); for (let i = 0; i < 48; i++) avoid.push([X(qx) + R * Math.cos(i * PI / 24), Y(qz) + R * Math.sin(i * PI / 24)]); }
+    if (showEx && !S.field) for (let k = 1; k <= S.n; k++) { const R = sc / (k * V0); for (let i = 0; i < 48; i++) avoid.push([X(qx) + R * Math.cos(i * PI / 24), Y(qz) + R * Math.sin(i * PI / 24)]); }
+    for (const [dx, dz] of rays) for (let i = 1; i < 60; i++) avoid.push([X(qx + i * 0.1 * S.view * dx), Y(qz + i * 0.1 * S.view * dz)]);
     const items = [];
-    if (showEx) items.push({ color: c.curve, math: '1/|r - r′|' });
-    if (showSum) items.push({ color: c.accent, text: S.smode === 'one' ? 'רק האיבר מסדר N' : 'סכום האיברים עד N' });
+    if (showEx) items.push(S.field ? { color: c.curve, text: 'השדה המדויק' } : { color: c.curve, math: '1/|r - r′|' });
+    if (showSum) items.push({ color: c.accent, text: (S.field ? 'השדה של ' : '') + (S.smode === 'one' ? (S.field ? 'האיבר מסדר N' : 'רק האיבר מסדר N') : (S.field ? 'הסכום עד N' : 'סכום האיברים עד N')) });
     if (items.length) Sim.legend(ctx, { l: 0, r: w, t: 0, b: h }, items, { avoid });
   }
 
@@ -394,6 +438,14 @@
   $('N').addEventListener('input', e => { S.N = +e.target.value; redraw(); });
   $('view').addEventListener('input', e => { S.view = +e.target.value; redraw(); });
   $('nLines').addEventListener('input', e => { S.n = +e.target.value; redraw(); });
+  // equipotentials or field lines
+  $('fieldBtn').addEventListener('click', () => {
+    S.field = !S.field;
+    $('fieldBtn').textContent = S.field ? 'קווי שוויון הפוטנציאל' : 'קווי השדה';
+    $('fieldBtn').setAttribute('aria-pressed', String(S.field));
+    document.querySelectorAll('.m-pot, .m-fld').forEach(el => { el.hidden = el.classList.contains('m-pot') === S.field; });
+    redraw();
+  });
   ['showEx', 'showSum'].forEach(id => $(id).addEventListener('change', () => {
     $('nCtl').hidden = !$('showEx').checked && !$('showSum').checked; redraw();
   }));

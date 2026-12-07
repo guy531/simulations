@@ -148,7 +148,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
    Done: the cube (Biot–Savart), the rotating shell with a tilted axis (A on the z axis), the shell spinning about z (A everywhere, B), boundary conditions (an extra, asked by Guy; a flat sheet in a field was not clear enough, so it is a magnifying glass on the spinning shell, with a Gauss box and an Ampère loop that hug the surface and shrink), the rotating solid ball (rings and slices, building the ball up to m = ωQR²/5; extra: its field lines,
    closed around the null ring s = √(5/6)R), the Legendre expansion of 1/|r−r′| (eq. 2.151; asked by Guy, "be creative": a displaced point charge,
    exact vs N-term equipotentials, divergence inside r = r′, partial sums, and a table of how the ε Taylor terms regroup into P_n),
-   the square loop (multipole).
+   the square loop (multipole). Legendre also has a field-line view (contours of Stokes' stream function Ψ; equal steps of Ψ = equal flux).
 2. Stat mech lecture 3 (Guy asked for all five at once, 2026-12-06; waiting for his comments):
    heat-work (particle in a box: δQ = Σ E dp, δW = −Σ p dE along the path; extra), second-law (D(p‖p_eq) under a
    Metropolis master equation + an ensemble of copies; extra), ising-entropy (example 1; exact chain sampling, the entropy

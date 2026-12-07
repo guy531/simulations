@@ -92,7 +92,7 @@
         <button class="btn overlay" id="fieldBtn" aria-pressed="false">קווי השדה</button>
       </div>
       <div class="cap m-pot">הפוטנציאל $1/|\mathbf{r}-\mathbf{r}'|$ של מטען שהוזז מהראשית ל־$r'$. קווי שוויון הפוטנציאל: מדויקים (כהים) ושל סכום האיברים עד $N$ (אדומים), או של האיבר $n=N$ לבדו: הפוטנציאל של מולטיפול אחד בראשית, ברמות משלו: לאורך $\mathbf{r}'$ הקווים שלו עוברים באותם מרחקים כמו המעגלים של $n=0$ (אדום מלא: ערכים חיוביים, אדום חיוור: שליליים). בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$ (הנקודה הירוקה); אחר כך החצים במקלדת מזיזים את הנקודה שגררתם ימינה, שמאלה, למעלה ולמטה.</div>
-      <div class="cap m-fld" hidden>קווי השדה $\mathbf{E}=-\nabla\Phi$ במישור שמכיל את $\mathbf{r}'$, בצפיפות לפי השטף: של המטען (כהים, קרניים ישרות מ־$\mathbf{r}'$) ושל סכום האיברים עד $N$ (אדומים), או של האיבר $n=N$ לבדו (קווים שיוצאים מהראשית וחוזרים אליה). רחוק מהמקור הקווים האדומים מתיישרים לאורך הקרניים; בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$; אחר כך החצים במקלדת.</div>
+      <div class="cap m-fld" hidden>קווי השדה $\mathbf{E}=-\nabla\Phi$ במישור שמכיל את $\mathbf{r}'$: של המטען (כהים, קרניים ישרות מ־$\mathbf{r}'$) ושל סכום האיברים עד $N$ (אדומים), או של האיבר $n=N$ לבדו (קווים שיוצאים מהראשית וחוזרים אליה). רחוק מהמקור הקווים האדומים מתיישרים לאורך הקרניים; בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$; אחר כך החצים במקלדת.</div>
     </div>
     <div class="panel">
       <canvas id="graph" class="plot"></canvas>
@@ -127,7 +127,9 @@
   <p><b>קווי השדה (תוספת).</b> הכפתור על התמונה מחליף את קווי שוויון הפוטנציאל בקווי השדה $\mathbf{E}=-\nabla\Phi$. כל התמונה סימטרית סביב הציר של $\mathbf{r}'$,
   ולכן קווי השדה במישור הם קווי גובה של פונקציית הזרם של סטוקס $\Psi$: השטף של $\mathbf{E}$ דרך המעגל סביב הציר שעובר בנקודה, חלקי $2\pi$.
   לאיבר $(r'^n/r^{n+1})P_n(\cos\alpha)$ היא $\Psi_n=(r'/r)^n\,(1-\mu^2)P_n'(\mu)/n$, עם $\mu=\cos\alpha$ ו־$\Psi_0=1-\mu$, ולמטען עצמו $\Psi=1-\frac{r\mu-r'}{|\mathbf{r}-\mathbf{r}'|}$.
-  הקווים מצוירים בצעדים שווים של $\Psi$, כלומר של שטף, ולכן הצפיפות שלהם עוקבת אחרי גודל השדה.</p>
+  רחוק מהמקור $\Psi\to1-\cos\alpha$, והקווים מצוירים כך שהם יוצאים שם בזוויות שוות, $\alpha_k=k\pi/(L+1)$, כאשר $L$ הוא מספר הקווים בכל צד.
+  אילו ציירנו בצעדים שווים של $\Psi$, כלומר של שטף, הקווים היו נראים דלילים ליד הציר וצפופים בצדדים: בתלת־ממד קו ליד הציר מייצג טבעת קטנה, וקו בצד טבעת גדולה,
+  ובחתך רואים רק את הקווים ולא את הטבעות.</p>
   <p><b>היכן הטור מתכנס.</b> האיברים קטנים כמו $(r'/r)^n$ (כי $|P_n|\le1$), ולכן הטור מתכנס כש־$r\gt r'$, ומהר יותר ככל ש־$r'/r$ קטן.
   בתוך המעגל $r=r'$ האיברים גדלים, והקווים האדומים משתגעים ככל שמוסיפים איברים. בתוך המעגל צריך את הפיתוח ההפוך, $\frac{1}{r'}\sum_n (r/r')^n P_n(\cos\alpha)$.</p>
   <p><b>מ־$\epsilon$ ללז'נדר.</b> כל איבר $\epsilon^k=(r'/r)^k\left(r'/r-2\cos\alpha\right)^k$ תורם לכמה חזקות של $r'/r$, מ־$k$ עד $2k$.
@@ -190,7 +192,7 @@
   // The field lines in the plane of the picture (which holds the axis r′, around which everything is symmetric) are the
   // contours of Stokes' stream function Ψ: the flux of E through the circle about the axis through the point, over 2π.
   // For the term (r′^n / r^(n+1)) P_n(μ) it is (r′/r)^n (1 − μ²) P_n′(μ) / n = (r′/r)^n (P_(n−1) − μ P_n), for n = 0 it is 1 − μ;
-  // for the charge itself 1 − (r μ − r′)/|r − r′|. Equal steps of Ψ are equal steps of flux: the lines' density follows |E|.
+  // for the charge itself 1 − (r μ − r′)/|r − r′|. Ψ is constant along a field line.
   function stream(xx, zz, rp, N, tp = 0, only = false) {
     const r = Math.hypot(xx, zz); if (r < 1e-9) return NaN;
     const x = (xx * Math.sin(tp) + zz * Math.cos(tp)) / r, t = rp / r;
@@ -228,8 +230,9 @@
   // along r′ (where P_N = 1) its k-th line is at the radius 1/(k V0) of the k-th circle of n = 0 (for N = 0 they are the
   // same lines). Returns [positive, negative].
   const contourCache = {};
-  // With S.field, the field lines instead: contours of Ψ at 2k/(n+1), k = 1..n (n lines on each side of the axis, at equal
-  // flux; Ψ runs from 0 along r′ to 2 against it); for a single term ±max|P_(N−1) − μP_N| (r′ k V0)^N, so that its k-th line
+  // With S.field, the field lines instead: contours of Ψ at 1 − cos(kπ/(n+1)), k = 1..n: far away, where Ψ → 1 − cos θ, the lines leave at
+  // equal angles θ_k = kπ/(n+1) on each side of the axis (equal flux, 2k/(n+1), would crowd them sideways in this cross-section,
+  // since a ring far from the axis carries more flux). For a single term ±max|P_(N−1) − μP_N| (r′ k V0)^N, so that its k-th line
   // reaches out to the radius 1/(k V0) like the equipotentials.
   function contours(w, h, sc, V0, n) {
     const key = [w, h, sc.toFixed(3), V0.toFixed(5), n, S.rp, S.tp, S.N, S.smode, S.field].join();
@@ -243,7 +246,7 @@
     const lev = [], m = S.field && one && S.N > 0 ? termMax(S.N) : 0;
     for (let k = 1; k <= n; k++) {
       const L = !S.field ? (one ? S.rp ** S.N * (k * V0) ** (S.N + 1) : k * V0)
-        : (one && S.N > 0 ? m * (S.rp * k * V0) ** S.N : 2 * k / (n + 1));
+        : (one && S.N > 0 ? m * (S.rp * k * V0) ** S.N : 1 - Math.cos(k * PI / (n + 1)));
       lev.push(L); if (one && !(S.field && S.N === 0)) lev.push(-L);
     }
     for (let i = 0; i < I; i++) for (let j = 0; j < J; j++) {
@@ -295,13 +298,13 @@
     const V0 = 1 / (1.45 * S.view * Math.max(w, h) / Math.min(w, h));
     const showEx = $('showEx').checked, showSum = $('showSum').checked;
     ctx.strokeStyle = c.curve; ctx.lineWidth = 1.5;
-    // exact: circles about the charge, or its field lines, straight rays at 1 − cos θ' = 2k/(n+1) from the axis (equal flux)
+    // exact: circles about the charge, or its field lines, straight rays at the angles θ' = kπ/(n+1) from the axis
     const rays = [];
     if (showEx && !S.field) for (let k = 1; k <= S.n; k++) { const R = 1 / (k * V0); ctx.beginPath(); ctx.arc(X(qx), Y(qz), R * sc, 0, 2 * PI); ctx.stroke(); }
     if (showEx && S.field) {
       const ux = Math.sin(S.tp), uz = Math.cos(S.tp), far = 3 * S.view * Math.max(w, h) / Math.min(w, h);
       for (let k = 1; k <= S.n; k++) {
-        const ct = 1 - 2 * k / (S.n + 1), st = Math.sqrt(Math.max(0, 1 - ct * ct));
+        const ct = Math.cos(k * PI / (S.n + 1)), st = Math.sqrt(Math.max(0, 1 - ct * ct));
         for (const sd of [1, -1]) {
           const dx = ct * ux + sd * st * uz, dz = ct * uz - sd * st * ux;
           rays.push([dx, dz]); ctx.beginPath(); ctx.moveTo(X(qx), Y(qz)); ctx.lineTo(X(qx + far * dx), Y(qz + far * dz)); ctx.stroke();

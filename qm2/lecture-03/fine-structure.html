@@ -482,7 +482,7 @@
   // the m slider follows the chosen level: m_j = −j…j, m_ℓ = −ℓ…ℓ; none for the whole Bohr level
   function syncM() {
     const sl = S.sel, el = $('m'), top = sl.col === 2 ? 2 * sl.j : sl.col === 1 ? 2 * sl.l : 0;
-    $('mCtl').hidden = sl.col === 0;
+    $('mCtl').hidden = top === 0;   // one state only (Bohr, or ns with m_ℓ = 0): nothing to choose
     if (+el.max !== top) { el.max = top; el.value = top; }
     Sim.math($('mLab'), sl.col === 2 ? 'The state $m_j$ (3D atom)' : 'The state $m_\\ell$ (3D atom)');
     const m = mOf(sl); $('mVal').textContent = m === null ? '' : Number.isInteger(m) ? String(m).replace('-', '−') : (m < 0 ? '−' : '') + Math.abs(2 * m) + '/2';

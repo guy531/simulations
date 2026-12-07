@@ -108,6 +108,21 @@ window.CATALOG = {
               desc: 'Example 6: the wave function Ψ(x₁, x₂) of two identical spin-½ fermions, symmetric or antisymmetric under exchange; the spin interaction A S₁·S₂ splits the first excited level 3 + 1.',
             },
             {
+              file: 'lecture-03/variational.html',
+              title: 'The variational principle',
+              desc: 'Examples 1–3 of the variational principle: ⟨H⟩ of a trial function against its parameter, always above the exact ground state; the proof drawn as the trial function’s weights on the eigenstates.',
+            },
+            {
+              file: 'lecture-03/helium.html',
+              title: 'Helium: the screened charge',
+              desc: 'The variational ground state of helium and helium-like ions with an effective charge Z: kinetic, attraction and repulsion; the charge an electron sees, screened by the other one.',
+            },
+            {
+              file: 'lecture-03/ritz.html',
+              title: 'More parameters: the Ritz method',
+              desc: 'A trial function made of N basis functions: the bounds on the ground and excited states fall towards the exact energies as N grows, never below them.',
+            },
+            {
               file: 'lecture-03/wkb-states.html',
               title: 'WKB energies and wave functions',
               desc: 'Example 7 and the three quantization conditions (no walls, one wall, two walls): WKB energies and wave functions against the exact ones, for the oscillator and other potentials.',

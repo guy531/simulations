@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helium: the screened charge</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .side .btn { margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">Simulations</a> › <a data-course-link href="../../index.html#qm2">Quantum Mechanics II</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>Lecture 3: The real hydrogen atom and WKB</h1>
+      <select class="picker" data-sim-picker aria-label="Choose a simulation"><option>Helium: the screened charge</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="Dark mode"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>Two electrons and a nucleus $Z_n$</h2>
+      <div class="seg" role="radiogroup" aria-label="The atom">
+        <label><input type="radio" name="zn" value="1">$\mathrm{H}^-$</label>
+        <label><input type="radio" name="zn" value="2" checked>$\mathrm{He}$</label>
+        <label><input type="radio" name="zn" value="3">$\mathrm{Li}^+$</label>
+        <label><input type="radio" name="zn" value="4">$\mathrm{Be}^{2+}$</label>
+      </div>
+      <label class="ctl"><div class="row"><span>Trial charge $Z$</span><span class="val" id="ZVal"></span></div>
+        <input id="Z" type="range" min="0.2" max="5" step="0.005" value="2"></label>
+      <button class="btn" id="best" type="button">Go to the minimum</button>
+    </section>
+    <section class="card">
+      <h2>The energy (hartree, $27.21\,\mathrm{eV}$)</h2>
+      <table class="readout">
+        <tr><td>Kinetic $\langle T\rangle=Z^2$</td><td id="rT"></td></tr>
+        <tr><td>Nucleus $-2Z_nZ$</td><td id="rN"></td></tr>
+        <tr><td>Repulsion $\frac58Z$</td><td id="rR"></td></tr>
+        <tr><td>$\langle H\rangle$</td><td id="rH"></td></tr>
+        <tr><td>$\langle H\rangle$</td><td id="rHe"></td></tr>
+        <tr><td>Best, $Z=Z_n-\frac5{16}$</td><td id="rB"></td></tr>
+        <tr><td>Exact</td><td id="rE"></td></tr>
+        <tr><td>Ion + free electron</td><td id="rI"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap">$\langle H\rangle$ against the trial charge $Z$: never below the exact energy. The grey line is one electron bound and the other gone far away; a bound below it proves the atom holds two electrons.
+        Drag along the curve; ←/→ after a drag.</div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap">The charge an electron sees at the distance $r$: the nucleus $Z_n$ less the part of the other electron that is inside $r$ (Gauss's law). Shaded: where the electron is, $4Z^3r^2e^{-2Zr}$; the red line is the trial $Z$.</div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>Why this page (an addition)</h2>
+  <p>The lecture says that the variational principle gives upper bounds for the helium atom. Here is how. In atomic units ($\hbar=m=e^2/4\pi\varepsilon_0=1$, energies in hartree $=27.21\,\mathrm{eV}$) the Hamiltonian of two electrons and a nucleus of charge $Z_n$ is
+  $$\hat H=-\tfrac12\nabla_1^2-\tfrac12\nabla_2^2-\frac{Z_n}{r_1}-\frac{Z_n}{r_2}+\frac{1}{|\mathbf r_1-\mathbf r_2|}.$$
+  Without the last term each electron would be in the hydrogen-like ground state, $E=-Z_n^2=-4$ hartree $=-108.8\,\mathrm{eV}$ for helium; measured: $-79.0\,\mathrm{eV}$. The repulsion is not small, so perturbation theory is not good enough ($-74.8\,\mathrm{eV}$).</p>
+  <p><b>The trial function.</b> Each electron partly hides the nucleus from the other, so take the same product with a free charge $Z$ in place of $Z_n$,
+  $$\psi(\mathbf r_1,\mathbf r_2)=\frac{Z^3}{\pi}e^{-Z(r_1+r_2)} .$$
+  Then $\langle T\rangle=Z^2$, $\langle -Z_n/r_1-Z_n/r_2\rangle=-2Z_nZ$, and the repulsion is $\langle1/|\mathbf r_1-\mathbf r_2|\rangle=\frac58Z$, so
+  $$\langle H\rangle=Z^2-2Z_nZ+\tfrac58Z,\qquad \text{minimum at } Z=Z_n-\tfrac5{16},\qquad \langle H\rangle_{\min}=-\left(Z_n-\tfrac5{16}\right)^2 .$$
+  For helium $Z=\frac{27}{16}=1.69$ and $E\le-2.848$ hartree $=-77.5\,\mathrm{eV}$, 1.9% above the exact $-79.0\,\mathrm{eV}$.</p>
+
+  <h2>What the simulation shows</h2>
+  <p>The left graph is the bound against $Z$. At $Z=Z_n$ it is first-order perturbation theory; letting $Z$ go lower gains energy. The right graph says why the best $Z$ is smaller than $Z_n$: close to the nucleus an electron sees the whole charge $Z_n$,
+  far away it sees $Z_n-1$, because the other electron is inside. Where the electron mostly is, the charge it sees is in between, and the variational $Z$ lands there.</p>
+  <p><b>$\mathrm{H}^-$</b> (a proton and two electrons) is a warning. The best bound is $-0.473$ hartree, above $-0.5$, the energy of a hydrogen atom and an electron far away. So this trial function cannot show that $\mathrm{H}^-$ is bound at all; it is (exactly $-0.528$),
+  as a better trial function, in which the two electrons have different sizes, shows. An upper bound proves binding only when it is below the threshold.</p>
+  <p><b>Checks.</b> $\langle H\rangle$ at the minimum is $-\left(Z_n-\frac5{16}\right)^2$: $-2.84766$ for helium; the curve $Z_n-Q_{\text{in}}(r)$ with $Q_{\text{in}}=1-e^{-2Zr}\left(1+2Zr+2Z^2r^2\right)$ goes from $Z_n$ at the nucleus to $Z_n-1$ far away;
+  the exact energies are $-0.52775$, $-2.90372$, $-7.27991$ and $-13.65557$ hartree (non-relativistic, from the literature).</p>
+
+  <h2>Try it yourself</h2>
+  <ol>
+    <li>Set $Z=Z_n$ (no screening). Which part of the energy is too large, and how does lowering $Z$ change each part?</li>
+    <li>Why is the best $Z$ the same distance, $\frac5{16}$, below $Z_n$ for every ion?</li>
+    <li>For which ions is the bound within 1% of the exact energy? Why does it get better as $Z_n$ grows?</li>
+    <li>Choose $\mathrm{H}^-$. Can any $Z$ bring the bound below the threshold?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const HA = 27.211386;
+  const EXACT = { 1: -0.527751, 2: -2.903724, 3: -7.279913, 4: -13.655566 };
+  const S = { zn: 2, Z: 2 };
+  const parts = (zn, Z) => ({ T: Z * Z, N: -2 * zn * Z, R: 5 * Z / 8, H: Z * Z - 2 * zn * Z + 5 * Z / 8 });
+  const bestZ = zn => zn - 5 / 16;
+  const range = zn => { const ex = EXACT[zn]; return { x: [0.2, zn + 1.2], y: [ex - 0.12 * zn * zn - 0.05, ex + 0.55 * zn * zn + 0.2] }; };
+
+  const pic = $('pic'), graph = $('graph');
+  let gA = null;
+  function drawPic() {
+    const g = Sim.fit(pic); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), zn = S.zn, R = range(zn), ex = EXACT[zn], thr = -zn * zn / 2, p = parts(zn, S.Z), zb = bestZ(zn), pb = parts(zn, zb);
+    const A = Sim.axes(ctx, w, h, { xmin: R.x[0], xmax: R.x[1], ymin: R.y[0], ymax: R.y[1], xlabel: 'Z', ylabel: '⟨H⟩ (\\mathrm{hartree})' }), bx = A.box;
+    gA = A;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    ctx.fillStyle = c.curve; ctx.globalAlpha = 0.07; ctx.fillRect(bx.l, A.Y(ex), bx.r - bx.l, bx.b - A.Y(ex)); ctx.globalAlpha = 1;
+    const hline = (y, col, lw) => { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(bx.l, A.Y(y)); ctx.lineTo(bx.r, A.Y(y)); ctx.stroke(); };
+    hline(thr, c.muted, 1.6); hline(ex, c.curve, 2.2);
+    // Z = Z_n: first-order perturbation theory
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.moveTo(A.X(zn), bx.t); ctx.lineTo(A.X(zn), bx.b); ctx.stroke(); ctx.globalAlpha = 1;
+    const pts = []; for (let k = 0; k <= 400; k++) { const Z = R.x[0] + (R.x[1] - R.x[0]) * k / 400; pts.push([A.X(Z), A.Y(parts(zn, Z).H)]); }
+    ctx.strokeStyle = c.curve2; ctx.lineWidth = 2.4; Sim.poly(ctx, pts);
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(zb), A.Y(pb.H), 7, 0, 2 * Math.PI); ctx.stroke();
+    ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.beginPath(); ctx.arc(A.X(S.Z), A.Y(p.H), 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    ctx.font = '14px ' + c.font; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+    ctx.fillStyle = c.muted; ctx.fillText('ion + free electron', bx.r - 8, A.Y(thr) - 3);
+    ctx.fillStyle = c.curve; ctx.textBaseline = 'top'; ctx.fillText('exact', bx.r - 8, A.Y(ex) + 3);
+    ctx.fillStyle = c.muted; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.save(); ctx.translate(A.X(zn) + 4, bx.t + 8); ctx.fillText(bx.r - A.X(zn) > 200 ? 'Z = Zₙ: perturbation theory' : 'Z = Zₙ', 0, 0); ctx.restore();
+    Sim.legend(ctx, bx, [{ color: c.curve2, text: '⟨H⟩ of the trial function' }, { color: c.curve2, kind: 'ring', text: 'the best bound' }], { corner: 'bl' });
+  }
+
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), zn = S.zn, Z = S.Z, rmax = 5 / zn + 0.5;
+    const A = Sim.axes(ctx, w, h, { xmin: 0, xmax: rmax, ymin: 0, ymax: zn + 0.35, xlabel: 'r / a_{0}', ylabel: '\\mathrm{the charge seen}' }), bx = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    // where the electron is: the radial density, drawn to its own scale
+    const P = r => 4 * Z ** 3 * r * r * Math.exp(-2 * Z * r), Pmax = P(1 / Z), sc = 0.8 * zn / Pmax;
+    ctx.fillStyle = c.curve; ctx.globalAlpha = 0.12; ctx.beginPath(); ctx.moveTo(A.X(0), A.Y(0));
+    for (let k = 0; k <= 300; k++) { const r = rmax * k / 300; ctx.lineTo(A.X(r), A.Y(P(r) * sc)); }
+    ctx.lineTo(A.X(rmax), A.Y(0)); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+    // Z_n and Z_n − 1
+    [[zn, 'the bare nucleus Zₙ'], [zn - 1, 'fully screened, Zₙ − 1']].forEach(([v, t]) => {
+      ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx.l, A.Y(v)); ctx.lineTo(bx.r, A.Y(v)); ctx.stroke();
+      ctx.fillStyle = c.muted; ctx.font = '14px ' + c.font; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText(t, bx.r - 8, A.Y(v) - 3);
+    });
+    // the charge seen: Z_n − (the other electron's charge inside r)
+    const seen = []; for (let k = 0; k <= 300; k++) { const r = rmax * k / 300, x = 2 * Z * r; seen.push([A.X(r), A.Y(zn - (1 - Math.exp(-x) * (1 + x + x * x / 2)))]); }
+    ctx.strokeStyle = c.curve; ctx.lineWidth = 2.6; Sim.poly(ctx, seen);
+    ctx.strokeStyle = c.curve2; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(bx.l, A.Y(Z)); ctx.lineTo(bx.r, A.Y(Z)); ctx.stroke();
+    ctx.restore();
+    Sim.legend(ctx, bx, [{ color: c.curve, text: 'Zₙ less the charge inside r' }, { color: c.curve2, text: 'the trial charge Z' }, { color: c.curve, kind: 'area', text: 'where the electron is' }], { corner: 'br' });
+  }
+
+  function readouts() {
+    const zn = S.zn, p = parts(zn, S.Z), zb = bestZ(zn), pb = parts(zn, zb), ex = EXACT[zn], thr = -zn * zn / 2, F = v => Sim.fmt(v, 5).replace('-', '−');
+    $('ZVal').textContent = S.Z.toFixed(3);
+    $('rT').textContent = F(p.T); $('rN').textContent = F(p.N); $('rR').textContent = F(p.R);
+    $('rH').textContent = F(p.H); $('rHe').textContent = Sim.fmt(p.H * HA, 4).replace('-', '−') + ' eV';
+    $('rB').textContent = F(pb.H); $('rE').textContent = F(ex); $('rI').textContent = F(thr);
+    $('best').textContent = 'Go to the minimum, Z = ' + zb.toFixed(4);
+    const bd = $('badge'), off = (p.H - ex) / -ex;
+    if (p.H > thr) { bd.className = 'badge'; bd.textContent = 'Above the threshold: does not prove binding'; }
+    else { bd.className = 'badge' + (off < 0.02 ? ' ok' : ''); bd.textContent = 'Above the exact energy by ' + Sim.fmt(off * 100, 2) + '%'; }
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawPic(); drawGraph(); }, [pic, graph]);
+  const setZ = Z => { const el = $('Z'); el.value = Math.max(0.2, Math.min(5, Z)); el.dispatchEvent(new Event('input')); };
+  document.querySelectorAll('input[name=zn]').forEach(r => r.addEventListener('change', () => { if (r.checked) { S.zn = +r.value; redraw(); } }));
+  $('Z').addEventListener('input', e => { S.Z = +e.target.value; redraw(); });
+  $('best').addEventListener('click', () => setZ(Math.round(bestZ(S.zn) / 0.005) * 0.005));
+  let drag = false;
+  const toZ = e => { if (!gA) return; const b = pic.getBoundingClientRect(), bx = gA.box, R = range(S.zn); setZ(R.x[0] + (e.clientX - b.left - bx.l) / (bx.r - bx.l) * (R.x[1] - R.x[0])); };
+  pic.addEventListener('pointerdown', e => { drag = true; pic.setPointerCapture(e.pointerId); toZ(e); });
+  pic.addEventListener('pointermove', e => { if (drag) toZ(e); });
+  pic.addEventListener('pointerup', () => { drag = false; }); pic.addEventListener('pointercancel', () => { drag = false; });
+  Sim.arrowKeys(pic, { x: [$('Z'), 1] });
+  window.helium = { parts, bestZ, EXACT, S };
+})();
+</script>
+</body>
+</html>

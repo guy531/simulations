@@ -172,6 +172,11 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
    |Ψ(x1,x2)|² or its sign with a draggable point and its swap; the 3+1 level diagram with A), wkb-states (example 7 +
    the three conditions: oscillator, x⁴, |x|, bouncing ball, tilted box; exact by Numerov + node counting),
    tunneling (example 8: e^{−2γ} vs exact RK4 transmission, the wave through the barrier; extra: Kemble 1/(1+e^{2γ})).
+   Variational principle (section 5 of the full lecture notes PDF, examples 1–3 with blank solutions; Guy, 2026-12-07:
+   "do what you think we need, be creative"; put in lecture 3 between two-fermions and WKB, waiting for his comments):
+   variational (examples 1a, 1b, 2, 3 + oscillator/Gaussian; ⟨H⟩ against the parameter; "In eigenstates" draws the
+   proof as |c_n|² bars; example 3 has ⟨H⟩ = 2p(4p+1)/(2p−1), minimum at p = (2+√6)/4, not 1.72), helium (extra: Z_eff,
+   H⁻ to Be²⁺, the charge an electron sees), ritz (extra: N oscillator functions, bounds on four levels against N).
 3. Stat mech lecture 3 (Guy asked for all five at once, 2026-12-06; waiting for his comments):
    heat-work (particle in a box: δQ = Σ E dp, δW = −Σ p dE along the path; extra), second-law (D(p‖p_eq) under a
    Metropolis master equation + an ensemble of copies; extra), ising-entropy (example 1; exact chain sampling, the entropy

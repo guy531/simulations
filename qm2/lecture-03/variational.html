@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The variational principle</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .radios { display: flex; flex-direction: column; gap: 1px; margin-bottom: 4px; }
+  .radios .check { margin: 0; }
+  .radios input { width: 15px; height: 15px; }
+  .radios .meta { color: var(--muted); font-size: 13px; }
+  .side .btn { margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">Simulations</a> › <a data-course-link href="../../index.html#qm2">Quantum Mechanics II</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>Lecture 3: The real hydrogen atom and WKB</h1>
+      <select class="picker" data-sim-picker aria-label="Choose a simulation"><option>The variational principle</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="Dark mode"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>The problem and the trial function</h2>
+      <div class="radios" role="radiogroup" aria-label="The problem">
+        <label class="check"><input type="radio" name="ex" value="lin" checked><span>Ex. 1a: $|x|$, $\;Ae^{-bx^2}$</span></label>
+        <label class="check"><input type="radio" name="ex" value="quart"><span>Ex. 1b: $x^4$, $\;Ae^{-bx^2}$</span></label>
+        <label class="check"><input type="radio" name="ex" value="lor"><span>Ex. 2: oscillator, $\;\dfrac{A}{x^2+b^2}$</span></label>
+        <label class="check"><input type="radio" name="ex" value="well"><span>Ex. 3: well, $\;A|x(a-x)|^p$</span></label>
+        <label class="check"><input type="radio" name="ex" value="hog"><span>Oscillator, $\;Ae^{-bx^2}$ <span class="meta">extra</span></span></label>
+      </div>
+      <label class="ctl"><div class="row"><span id="parLab">The parameter $b$</span><span class="val" id="parVal"></span></div>
+        <input id="par" type="range" min="0" max="1000" step="1" value="651"></label>
+      <button class="btn" id="best" type="button">Go to the minimum</button>
+    </section>
+    <section class="card">
+      <h2>The energy <span id="units"></span></h2>
+      <table class="readout">
+        <tr><td>Kinetic $\langle T\rangle$</td><td id="rT"></td></tr>
+        <tr><td>Potential $\langle V\rangle$</td><td id="rV"></td></tr>
+        <tr><td>$\langle H\rangle$</td><td id="rH"></td></tr>
+        <tr><td>Best bound $\min\langle H\rangle$</td><td id="rB"></td></tr>
+        <tr><td>Exact $E_{\text{g.s.}}$</td><td id="rE"></td></tr>
+        <tr><td>Overlap $|\langle\psi_1|\psi\rangle|^2$</td><td id="rO"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap">The potential, the exact ground state $\psi_1$ (ink) and the trial function $\psi$ (red), drawn on the line of the exact energy; the red line is $\langle H\rangle$ of the trial function.</div>
+    </div>
+    <div class="panel">
+      <div class="canvas-wrap">
+        <canvas id="graph" class="plot"></canvas>
+        <button class="btn overlay" id="viewBtn" type="button" aria-pressed="false">In eigenstates</button>
+      </div>
+      <div class="cap m-a">$\langle H\rangle$ for every value of the parameter: never below the exact ground-state energy. Its minimum is the best bound this family can give. Drag along the curve; ←/→ after a drag.</div>
+      <div class="cap m-b" hidden>The proof, drawn: the trial function written as $\sum c_n\psi_n$. Each bar is $|c_n|^2$ at the level $E_n$; $\langle H\rangle=\sum|c_n|^2E_n$ is their weighted mean, so it cannot be below $E_1$.</div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>What is in the lecture</h2>
+  <p>For any normalized $|\psi\rangle$, the ground-state energy has the upper bound
+  $$E_{\text{g.s.}}\le\langle\psi|\hat H|\psi\rangle .$$
+  <b>Proof:</b> write $|\psi\rangle=\sum_nc_n|\psi_n\rangle$ with $\sum_n|c_n|^2=1$. Then $\langle\hat H\rangle=\sum_n|c_n|^2E_n\ge E_{\text{g.s.}}\sum_n|c_n|^2=E_{\text{g.s.}}$.
+  A trial function with a free parameter gives a bound for every value of the parameter; the lowest of them is the best this family can do.</p>
+  <ul>
+    <li><b>Example 1:</b> a Gaussian $\psi=Ae^{-bx^2}$, $A^2=\sqrt{2b/\pi}$, for (a) $V=\alpha|x|$ and (b) $V=\alpha x^4$.</li>
+    <li><b>Example 2:</b> the oscillator with $\psi=\dfrac{A}{x^2+b^2}$.</li>
+    <li><b>Example 3</b> (problem 8.16): the infinite well $0\lt x\lt a$ with (a) $\psi=Ax(a-x)$ and (b) $\psi=A|x(a-x)|^p$; answer $\left(5+2\sqrt6\right)\hbar^2/2ma^2$.</li>
+  </ul>
+
+  <h2>The solutions</h2>
+  <p>Units: $\hbar=m=\alpha=\omega=1$, and for the well energies in $\hbar^2/2ma^2$. For the Gaussian $\langle T\rangle=\frac{\hbar^2b}{2m}$, and</p>
+  <ul>
+    <li>(1a) $\langle\alpha|x|\rangle=\dfrac{\alpha}{\sqrt{2\pi b}}$, so $\langle H\rangle=\dfrac{\hbar^2b}{2m}+\dfrac{\alpha}{\sqrt{2\pi b}}$; the minimum is at $b=\left(\dfrac{m^2\alpha^2}{2\pi\hbar^4}\right)^{1/3}$, with $E\le\dfrac32\left(\dfrac{\alpha^2\hbar^2}{2\pi m}\right)^{1/3}=0.8128$ against the exact $0.8086$.</li>
+    <li>(1b) $\langle\alpha x^4\rangle=\dfrac{3\alpha}{16b^2}$; the minimum is at $b=\left(\dfrac{3m\alpha}{4\hbar^2}\right)^{1/3}$, with $E\le\dfrac34\left(\dfrac{3\alpha\hbar^4}{4m^2}\right)^{1/3}=0.6814$ against the exact $0.6680$.</li>
+    <li>(2) $A^2=\dfrac{2b^3}{\pi}$, $\langle T\rangle=\dfrac{\hbar^2}{4mb^2}$, $\langle V\rangle=\dfrac12m\omega^2b^2$; the minimum is at $b^4=\dfrac{\hbar^2}{2m^2\omega^2}$, with $E\le\dfrac{1}{\sqrt2}\hbar\omega=0.7071\,\hbar\omega$, 41% above $\frac12\hbar\omega$: the tails $\propto1/x^2$ are far too long.</li>
+    <li>(3) With $u=x(a-x)$ and $\psi'^2\propto p^2u^{2p-2}(a-2x)^2$, the integrals are Beta functions,
+    $\langle H\rangle=\dfrac{\hbar^2}{2ma^2}\,\dfrac{p^2\left[B(2p-1,2p-1)-4B(2p,2p)\right]}{B(2p+1,2p+1)}=\dfrac{\hbar^2}{2ma^2}\,\dfrac{2p(4p+1)}{2p-1}$ (for $p\gt\frac12$). For $p=1$ this is $10\,\hbar^2/2ma^2$ against $\pi^2=9.8696$;
+    the minimum, $16p^2-16p-2=0$, is at $p=\frac{2+\sqrt6}{4}=1.1124$ with $5+2\sqrt6=9.8990$, only 0.3% above.</li>
+  </ul>
+
+  <h2>What the simulation shows</h2>
+  <p>The graph is the bound as a function of the parameter: wherever you move it, the curve stays above the exact energy, and you can see how flat it is near the minimum. A flat minimum is why the variational energy is good
+  even when the trial function is not: an error $\delta$ in the function gives an error of order $\delta^2$ in the energy. The overlap readout shows this; in Example 3 the best function is 99.98% the exact one and the energy is 0.3% high.</p>
+  <p><b>In eigenstates</b> (an addition) draws the lecture's proof for the chosen trial function: its expansion in the exact eigenstates of the problem, found numerically. Only the even states appear, because every trial function here is even about the centre.
+  The extra case is the oscillator with a Gaussian: at $b=\frac{m\omega}{2\hbar}$ the trial function is the ground state itself, all the weight is in $n=1$, and the bound is exact.</p>
+  <p><b>Checks.</b> The closed forms above against numerical integrals of $\langle T\rangle$ and $\langle V\rangle$ (to $10^{-6}$ for the Gaussians); the exact ground states (Numerov) are $0.808614$ (an Airy zero), $0.667986$, $0.5$ and $\pi^2$; and the weights $|c_n|^2$ of the 12 computed states add up to 1 within $10^{-4}$ (0.997 for the long tails of Example 2).</p>
+
+  <h2>Try it yourself</h2>
+  <ol>
+    <li>In Example 1a, make $b$ very small and very large. Which part of $\langle H\rangle$ grows in each limit, and why must there be a minimum between?</li>
+    <li>In Example 2, where does the trial function differ most from $\psi_1$? Look at $\langle V\rangle$ at the minimum.</li>
+    <li>In Example 3, which is better, $p=1$ or $p=2$? Why is $p\le\frac12$ not allowed? Check the answer $5+2\sqrt6$.</li>
+    <li>Open "In eigenstates" for the oscillator with a Gaussian and move $b$ away from $\frac12$. Which states take the weight first?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+
+  /* ---------- Beta functions (Lanczos log-gamma) ---------- */
+  const LG = [676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  function lgamma(z) {
+    if (z < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * z))) - lgamma(1 - z);
+    z -= 1; let x = 0.99999999999980993; for (let i = 0; i < 8; i++) x += LG[i] / (z + i + 1);
+    const t = z + 7.5; return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+  }
+  const Beta = (a, b) => Math.exp(lgamma(a) + lgamma(b) - lgamma(a + b));
+
+  /* ---------- the problems: potential, domain, the trial family and its ⟨T⟩, ⟨V⟩ in closed form ---------- */
+  // kin: ħ²/2m in the units used (½ with ħ = m = 1; 1 for the well in units ħ²/2ma²)
+  const gauss = { psi: (b, x) => Math.pow(2 * b / Math.PI, 0.25) * Math.exp(-b * x * x), T: b => b / 2, name: 'b' };
+  const EX = {
+    lin: { V: x => Math.abs(x), a: -13, b: 13, kin: 0.5, view: [-4, 4], fam: gauss, Vt: b => 1 / Math.sqrt(2 * Math.PI * b), range: [0.05, 5], start: 1, log: true },
+    quart: { V: x => x ** 4, a: -4.5, b: 4.5, kin: 0.5, view: [-2.3, 2.3], fam: gauss, Vt: b => 3 / (16 * b * b), range: [0.1, 8], start: 3, log: true },
+    lor: { V: x => x * x / 2, a: -9, b: 9, kin: 0.5, view: [-4.2, 4.2], name: 'b', log: true, range: [0.15, 4], start: 1.6,
+      fam: { psi: (b, x) => Math.sqrt(2 * b ** 3 / Math.PI) / (x * x + b * b), T: b => 1 / (4 * b * b), name: 'b' }, Vt: b => b * b / 2 },
+    well: { V: () => 0, a: 0, b: 1, kin: 1, walls: true, view: [-0.12, 1.12], name: 'p', log: false, range: [0.6, 4], start: 1,
+      fam: { psi: (p, x) => x <= 0 || x >= 1 ? 0 : Math.pow(x * (1 - x), p) / Math.sqrt(Beta(2 * p + 1, 2 * p + 1)),
+        T: p => p * p * (Beta(2 * p - 1, 2 * p - 1) - 4 * Beta(2 * p, 2 * p)) / Beta(2 * p + 1, 2 * p + 1), name: 'p' }, Vt: () => 0 },
+    hog: { V: x => x * x / 2, a: -9, b: 9, kin: 0.5, view: [-4.2, 4.2], fam: gauss, Vt: b => 1 / (8 * b), range: [0.05, 5], start: 1.5, log: true },
+  };
+  const S = { ex: 'lin', t: 500, view: 'curve' };
+  const P = () => EX[S.ex];
+  const parOf = (t, X) => X.log ? X.range[0] * Math.pow(X.range[1] / X.range[0], t / 1000) : X.range[0] + (X.range[1] - X.range[0]) * t / 1000;
+  const tOf = (v, X) => X.log ? 1000 * Math.log(v / X.range[0]) / Math.log(X.range[1] / X.range[0]) : 1000 * (v - X.range[0]) / (X.range[1] - X.range[0]);
+  const energy = (X, v) => { const T = X.fam.T(v), V = X.Vt(v); return { T, V, H: T + V }; };
+  // the minimum over the slider's range (golden section on the slider's scale)
+  function best(X) {
+    if (X.best) return X.best;
+    let lo = 0, hi = 1000; const f = t => energy(X, parOf(t, X)).H;
+    for (let i = 0; i < 200; i++) { const m1 = lo + (hi - lo) * 0.382, m2 = lo + (hi - lo) * 0.618; if (f(m1) < f(m2)) hi = m2; else lo = m1; }
+    const t = (lo + hi) / 2; return (X.best = { t, v: parOf(t, X), H: f(t) });
+  }
+
+  /* ---------- exact eigenstates: Numerov, ψ = 0 at both ends, by counting nodes ---------- */
+  const NG = 6000, NSTATE = 12;
+  function shoot(X, E, dir) {
+    const h = (X.b - X.a) / NG, h2 = h * h / 12, psi = new Float64Array(NG + 1), k = i => (E - X.V(X.a + i * h)) / X.kin;
+    let nodes = 0;
+    if (dir > 0) { psi[1] = 1e-6; for (let i = 1; i < NG; i++) { psi[i + 1] = (2 * psi[i] * (1 - 5 * h2 * k(i)) - psi[i - 1] * (1 + h2 * k(i - 1))) / (1 + h2 * k(i + 1)); if (psi[i + 1] * psi[i] < 0) nodes++; if (Math.abs(psi[i + 1]) > 1e150) for (let j = 0; j <= i + 1; j++) psi[j] *= 1e-150; } }
+    else { psi[NG - 1] = 1e-6; for (let i = NG - 1; i > 0; i--) { psi[i - 1] = (2 * psi[i] * (1 - 5 * h2 * k(i)) - psi[i + 1] * (1 + h2 * k(i + 1))) / (1 + h2 * k(i - 1)); if (Math.abs(psi[i - 1]) > 1e150) for (let j = i - 1; j <= NG; j++) psi[j] *= 1e-150; } }
+    return { psi, nodes, h };
+  }
+  function nodes(X, E) {
+    const h = (X.b - X.a) / NG, h2 = h * h / 12; let k0 = (E - X.V(X.a)) / X.kin, k1 = (E - X.V(X.a + h)) / X.kin, y0 = 0, y1 = 1e-6, c = 0;
+    for (let i = 1; i < NG; i++) { const k2 = (E - X.V(X.a + (i + 1) * h)) / X.kin, y2 = (2 * y1 * (1 - 5 * h2 * k1) - y0 * (1 + h2 * k0)) / (1 + h2 * k2); if (y2 * y1 < 0) c++; y0 = y1; y1 = y2; k0 = k1; k1 = k2; if (Math.abs(y1) > 1e150) { y0 *= 1e-150; y1 *= 1e-150; } }
+    return c;
+  }
+  function level(X, n, from) {
+    let lo = from == null ? 0 : from, hi = lo + 1;
+    while (nodes(X, hi) < n) hi = lo + (hi - lo) * 2;
+    for (let i = 0; i < 56; i++) { const m = (lo + hi) / 2; if (nodes(X, m) >= n) hi = m; else lo = m; }
+    return (lo + hi) / 2;
+  }
+  function state(X, E) {   // from the left up to the right turning point, from the right beyond it
+    const L = shoot(X, E, 1), h = L.h; let psi = L.psi;
+    if (!X.walls) {
+      let lo = 0, hi = X.b; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (X.V(m) < E) lo = m; else hi = m; }
+      const R = shoot(X, E, -1), im = Math.round((lo - X.a) / h), f = L.psi[im] / R.psi[im];
+      psi = L.psi.map((v, i) => i <= im ? v : R.psi[i] * f);
+    }
+    let s = 0; psi.forEach(v => { s += v * v * h; }); const c = 1 / Math.sqrt(s);
+    let sum = 0; psi.forEach(v => { sum += v; });   // the ground state positive
+    return psi.map(v => v * c * (sum < 0 ? -1 : 1));
+  }
+  function exact(X) {
+    if (X.ex) return X.ex;
+    const E = [], psi = [];
+    for (let n = 1; n <= NSTATE; n++) { E.push(level(X, n, E[n - 2])); psi.push(state(X, E[n - 1])); }
+    return (X.ex = { E, psi, h: (X.b - X.a) / NG });
+  }
+  // the trial function's weights |c_n|² on the exact states
+  function weights(X, v) {
+    const ex = exact(X), h = ex.h, tr = new Float64Array(NG + 1);
+    for (let i = 0; i <= NG; i++) tr[i] = X.fam.psi(v, X.a + i * h);
+    return ex.psi.map(ps => { let s = 0; for (let i = 0; i <= NG; i++) s += ps[i] * tr[i]; s *= h; return s * s; });
+  }
+
+  /* ---------- the picture ---------- */
+  const pic = $('pic'), graph = $('graph');
+  function drawPic() {
+    const g = Sim.fit(pic); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), X = P(), ex = exact(X), v = parOf(S.t, X), en = energy(X, v), E1 = ex.E[0];
+    const ymax = X.walls ? 2.6 * E1 : 2.6 * E1, ymin = X.walls ? -0.08 * ymax : -0.08 * ymax;
+    const A = Sim.axes(ctx, w, h, { xmin: X.view[0], xmax: X.view[1], ymin, ymax, xlabel: X.walls ? 'x / a' : 'x', ylabel: 'E' }), bx = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    // the potential
+    const pts = []; for (let k = 0; k <= 500; k++) { const x = X.view[0] + (X.view[1] - X.view[0]) * k / 500; pts.push(x >= X.a && x <= X.b ? [A.X(x), A.Y(X.V(x))] : [NaN, NaN]); }
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 2.6; Sim.poly(ctx, pts);
+    if (X.walls) { ctx.lineWidth = 3; [X.a, X.b].forEach(xw => { ctx.beginPath(); ctx.moveTo(A.X(xw), A.Y(0)); ctx.lineTo(A.X(xw), bx.t); ctx.stroke(); }); }
+    // the energies: exact (ink) and ⟨H⟩ (red)
+    ctx.lineWidth = 1.6; ctx.strokeStyle = c.curve; ctx.beginPath(); ctx.moveTo(bx.l, A.Y(E1)); ctx.lineTo(bx.r, A.Y(E1)); ctx.stroke();
+    const yH = Math.max(bx.t + 2, A.Y(en.H)), off = en.H > ymax;   // ⟨H⟩ may be above the picture: drawn at its top
+    ctx.strokeStyle = c.curve2; ctx.beginPath(); ctx.moveTo(bx.l, yH); ctx.lineTo(bx.r, yH); ctx.stroke();
+    // the two functions on the exact energy's line
+    const ps = ex.psi[0], hh = ex.h; let mx = 0; ps.forEach(q => { mx = Math.max(mx, q); });
+    const amp = 0.95 * E1 / mx, yb = A.Y(E1), Yp = q => yb - (A.Y(0) - A.Y(amp * q));
+    const xs = []; for (let k = 0; k <= 600; k++) xs.push(X.view[0] + (X.view[1] - X.view[0]) * k / 600);
+    const exAt = x => { if (x <= X.a || x >= X.b) return 0; const u = (x - X.a) / hh, i = Math.min(NG - 1, Math.floor(u)), f = u - i; return ps[i] * (1 - f) + ps[i + 1] * f; };
+    ctx.lineWidth = 3; ctx.strokeStyle = c.curve; Sim.poly(ctx, xs.map(x => [A.X(x), Yp(exAt(x))]));
+    ctx.lineWidth = 2.2; ctx.strokeStyle = c.curve2; Sim.poly(ctx, xs.map(x => [A.X(x), Yp(x < X.a || x > X.b ? 0 : X.fam.psi(v, x))]));
+    ctx.restore();
+    // names at the right end of the two energy lines
+    ctx.font = '15px ' + c.font; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+    const far = Math.abs(yH - A.Y(E1)) > 18;
+    ctx.fillStyle = c.curve2; Sim.rich(ctx, off ? '⟨H⟩ = ' + Sim.fmt(en.H, 3) + ' ↑' : '⟨H⟩', bx.r - 6, off ? yH + 18 : yH - 4, { size: 16, align: 'right' });
+    ctx.fillStyle = c.curve; Sim.rich(ctx, 'E_{1}', bx.r - (far ? 6 : 46), A.Y(E1) + (far ? 18 : -4), { size: 16, align: 'right' });
+    Sim.legend(ctx, bx, [{ color: c.curve, text: 'exact ground state' }, { color: c.curve2, text: 'trial function' }], { corner: 'tl' });
+  }
+
+  /* ---------- the graph: ⟨H⟩ against the parameter, or the weights ---------- */
+  let gA = null;
+  function yRange(X) {   // fixed per problem: from just below E₁ to a little above the bound at the minimum
+    const E1 = exact(X).E[0], b = best(X).H;
+    return [E1 - 0.25 * (b - E1) - 0.04 * E1, E1 + Math.max(4 * (b - E1), 0.6 * E1)];
+  }
+  function drawCurve() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), X = P(), E1 = exact(X).E[0], [ymin, ymax] = yRange(X), B = best(X), v = parOf(S.t, X), en = energy(X, v);
+    const A = Sim.axes(ctx, w, h, { xmin: X.range[0], xmax: X.range[1], xlog: X.log, ymin, ymax, xlabel: X.fam.name, ylabel: '⟨H⟩' }), bx = A.box;
+    gA = A;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    // below E₁: no trial function can get there
+    ctx.fillStyle = c.curve; ctx.globalAlpha = 0.07; ctx.fillRect(bx.l, A.Y(E1), bx.r - bx.l, bx.b - A.Y(E1)); ctx.globalAlpha = 1;
+    ctx.strokeStyle = c.curve; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(bx.l, A.Y(E1)); ctx.lineTo(bx.r, A.Y(E1)); ctx.stroke();
+    const pts = []; for (let t = 0; t <= 1000; t += 4) { const p = parOf(t, X); pts.push([A.X(p), A.Y(energy(X, p).H)]); }
+    ctx.strokeStyle = c.curve2; ctx.lineWidth = 2.4; Sim.poly(ctx, pts);
+    // the minimum (a ring) and the chosen value (a dot)
+    ctx.strokeStyle = c.curve2; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(B.v), A.Y(B.H), 7, 0, 2 * Math.PI); ctx.stroke();
+    ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.beginPath(); ctx.arc(A.X(v), A.Y(en.H), 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = c.muted; ctx.font = '15px ' + c.font; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('no trial function reaches here', bx.l + 10, A.Y(E1) + 6);
+    Sim.legend(ctx, { ...bx, t: bx.t + 34 }, [{ color: c.curve, text: 'exact ground-state energy' }, { color: c.curve2, text: '⟨H⟩ of the trial function' }, { color: c.curve2, kind: 'ring', text: 'the best bound' }], { avoid: pts });
+  }
+  function drawWeights() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), X = P(), ex = exact(X), v = parOf(S.t, X), en = energy(X, v), wt = weights(X, v);
+    const show = 5, E = ex.E, ymin = E[0] - 0.12 * (E[show - 1] - E[0]), ymax = E[show - 1] + 0.12 * (E[show - 1] - E[0]);
+    const A = Sim.axes(ctx, w, h, { xmin: 0, xmax: 1, ymin, ymax, xlabel: '|c_{n}|^{2}', ylabel: 'E' }), bx = A.box;
+    gA = null;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    for (let n = 0; n < show; n++) {
+      const y = A.Y(E[n]);
+      ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx.l, y); ctx.lineTo(bx.r, y); ctx.stroke();
+      ctx.fillStyle = c.curve; ctx.fillRect(bx.l, y - 7, Math.max(0, A.X(wt[n]) - bx.l), 14);
+      ctx.fillStyle = c.ink; ctx.font = '15px ' + c.mono; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      const lab = wt[n] < 5e-7 ? '0' : Sim.fmt(wt[n], 4);
+      if (A.X(wt[n]) > bx.r - 90) { ctx.textAlign = 'right'; ctx.fillStyle = c.plot; ctx.textBaseline = 'middle'; ctx.fillText(lab, A.X(wt[n]) - 6, y); }
+      else ctx.fillText(lab, A.X(wt[n]) + 8, y - 2);
+      ctx.fillStyle = c.muted; Sim.rich(ctx, 'n = ' + (n + 1), bx.r - 8, y - 4, { size: 15, align: 'right' });
+    }
+    // ⟨H⟩ as the weighted mean
+    const yH = Math.max(bx.t + 2, A.Y(en.H));
+    ctx.strokeStyle = c.curve2; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(bx.l, yH); ctx.lineTo(bx.r, yH); ctx.stroke();
+    ctx.fillStyle = c.curve2; Sim.rich(ctx, '⟨H⟩ = Σ |c_{n}|^{2} E_{n}' + (en.H > ymax ? ' = ' + Sim.fmt(en.H, 3) + ' ↑' : ''), (bx.l + bx.r) / 2, en.H > ymax ? yH + 20 : yH - 6, { size: 16, align: 'center' });
+    ctx.restore();
+    let rest = 1; wt.slice(0, show).forEach(q => { rest -= q; });
+    ctx.fillStyle = c.muted; ctx.font = '14px ' + c.font; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+    ctx.fillText('n > ' + show + ': ' + (Math.abs(rest) < 5e-6 ? '0' : Sim.fmt(Math.max(0, rest), 3)) + ' in all', bx.r - 8, bx.b - 6);
+  }
+  const drawGraph = () => S.view === 'eig' ? drawWeights() : drawCurve();
+
+  /* ---------- readouts ---------- */
+  function readouts() {
+    const X = P(), v = parOf(S.t, X), en = energy(X, v), E1 = exact(X).E[0], F = q => Sim.fmt(q, 5), B = best(X);
+    Sim.math($('parLab'), 'The parameter $' + X.fam.name + '$');
+    $('parVal').textContent = Sim.fmt(v, 3);
+    Sim.math($('units'), X.walls ? '(in $\\hbar^2/2ma^2$)' : '($\\hbar=m=1$)');
+    $('rT').textContent = F(en.T); $('rV').textContent = X.walls ? '0' : F(en.V); $('rH').textContent = F(en.H);
+    $('rB').textContent = F(B.H);
+    $('best').textContent = 'Go to the minimum, ' + X.fam.name + ' = ' + Sim.fmt(B.v, 4);
+    $('rE').textContent = F(E1);
+    $('rO').textContent = Sim.fmt(weights(X, v)[0], 5);
+    const off = (en.H - E1) / E1, bd = $('badge');
+    bd.className = 'badge' + (off < 0.01 ? ' ok' : '');
+    bd.textContent = off < 1e-6 ? 'Exact: the trial function is the ground state' : 'Above the exact energy by ' + (off >= 0.1 ? Math.round(off * 100) : Sim.fmt(off * 100, 2)) + '%';
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawPic(); drawGraph(); }, [pic, graph]);
+  const setT = t => { const el = $('par'); el.value = Math.round(Math.max(0, Math.min(1000, t))); el.dispatchEvent(new Event('input')); };
+  document.querySelectorAll('input[name=ex]').forEach(r => r.addEventListener('change', () => {
+    if (!r.checked) return; S.ex = r.value; const X = P(); $('par').value = Math.round(tOf(X.start, X)); S.t = +$('par').value; redraw();
+  }));
+  $('par').addEventListener('input', e => { S.t = +e.target.value; redraw(); });
+  $('best').addEventListener('click', () => setT(best(P()).t));
+  // drag along the curve
+  let drag = false;
+  const toT = e => { if (!gA) return; const b = graph.getBoundingClientRect(), x = e.clientX - b.left, bx = gA.box, X = P();
+    const f = Math.max(0, Math.min(1, (x - bx.l) / (bx.r - bx.l))), v = X.log ? X.range[0] * Math.pow(X.range[1] / X.range[0], f) : X.range[0] + f * (X.range[1] - X.range[0]); setT(tOf(v, X)); };
+  graph.addEventListener('pointerdown', e => { if (S.view !== 'curve') return; drag = true; graph.setPointerCapture(e.pointerId); toT(e); });
+  graph.addEventListener('pointermove', e => { if (drag) toT(e); });
+  graph.addEventListener('pointerup', () => { drag = false; }); graph.addEventListener('pointercancel', () => { drag = false; });
+  Sim.arrowKeys(graph, { x: [$('par'), 1] });
+  const btn = $('viewBtn');
+  btn.addEventListener('click', () => {
+    S.view = S.view === 'eig' ? 'curve' : 'eig';
+    btn.setAttribute('aria-pressed', S.view === 'eig'); btn.textContent = S.view === 'eig' ? '⟨H⟩ against the parameter' : 'In eigenstates';
+    document.querySelectorAll('.m-a').forEach(e => { e.hidden = S.view === 'eig'; });
+    document.querySelectorAll('.m-b').forEach(e => { e.hidden = S.view !== 'eig'; });
+    redraw();
+  });
+  S.t = +$('par').value;   // the HTML value is Example 1a's start, b = 1
+  window.vari = { EX, energy, best, exact, weights, parOf, tOf, Beta, S };
+})();
+</script>
+</body>
+</html>

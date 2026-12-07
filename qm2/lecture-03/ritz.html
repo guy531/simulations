@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>More parameters: the Ritz method</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td { white-space: nowrap; }
+  .readout td:nth-child(2) { text-align: end; font-family: var(--mono); direction: ltr; color: var(--accent); }
+  .readout th { font: 600 13px var(--font); color: var(--muted); text-align: end; }
+  .readout th:first-child { text-align: start; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">Simulations</a> › <a data-course-link href="../../index.html#qm2">Quantum Mechanics II</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>Lecture 3: The real hydrogen atom and WKB</h1>
+      <select class="picker" data-sim-picker aria-label="Choose a simulation"><option>More parameters: the Ritz method</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="Dark mode"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>The potential ($\hbar=m=1$)</h2>
+      <div class="seg" role="radiogroup" aria-label="The potential">
+        <label><input type="radio" name="pot" value="quart" checked>$x^4$</label>
+        <label><input type="radio" name="pot" value="lin">$|x|$</label>
+        <label><input type="radio" name="pot" value="dw">$(x^2-2)^2$</label>
+      </div>
+      <label class="ctl"><div class="row"><span>Basis functions $N$</span><span class="val" id="NVal"></span></div>
+        <input id="N" type="range" min="1" max="24" step="1" value="1"></label>
+      <label class="ctl"><div class="row"><span>Their width, $\omega$</span><span class="val" id="wVal"></span></div>
+        <input id="w" type="range" min="0" max="1000" step="1" value="513"></label>
+    </section>
+    <section class="card">
+      <h2>The four lowest levels</h2>
+      <table class="readout">
+        <tr><th></th><th>Ritz</th><th>exact</th></tr>
+        <tr><td>$E_1$</td><td id="r1"></td><td id="e1"></td></tr>
+        <tr><td>$E_2$</td><td id="r2"></td><td id="e2"></td></tr>
+        <tr><td>$E_3$</td><td id="r3"></td><td id="e3"></td></tr>
+        <tr><td>$E_4$</td><td id="r4"></td><td id="e4"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap">The potential with its exact levels (ink) and the $N$ Ritz levels (red), and the ground state, exact and Ritz. ↑/↓ change $N$.</div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap">The four lowest Ritz energies as $N$ grows (red), for the chosen width: each falls towards its exact level (ink) and never below it. The line marks the chosen $N$.</div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>Why this page (an addition)</h2>
+  <p>In the lecture's examples the trial function has one parameter. The bound gets better with more parameters, and the easiest way to add many is a sum of fixed functions with free coefficients,
+  $$\psi=\sum_{k=1}^{N}c_k\varphi_k .$$
+  Here the $\varphi_k$ are the first $N$ eigenstates of an oscillator with frequency $\omega$ (orthonormal, so $\sum|c_k|^2=1$). Then $\langle H\rangle=\sum_{jk}c_j^*H_{jk}c_k$ with $H_{jk}=\langle\varphi_j|\hat H|\varphi_k\rangle$,
+  and making it stationary in the $c_k$ gives the eigenvalue problem of the $N\times N$ matrix,
+  $$\sum_kH_{jk}c_k=E\,c_j .$$
+  Its lowest eigenvalue is the best bound on $E_1$ from this family (the Ritz method). For $N=1$ the trial function is the Gaussian $Ae^{-bx^2}$ with $b=\omega/2$, the lecture's Example 1.</p>
+
+  <h2>What the simulation shows</h2>
+  <ul>
+    <li><b>More functions, lower bounds.</b> A family with $N+1$ functions contains the one with $N$, so the bound can only go down as $N$ grows, and it never goes below the exact energy.</li>
+    <li><b>The excited states too.</b> The $k$-th eigenvalue of the matrix is an upper bound on $E_k$ (the Hylleraas–Undheim–MacDonald theorem), and it also only goes down as $N$ grows. The graph shows the four lowest ones falling onto their levels.</li>
+    <li><b>Parity.</b> The potentials are even and the $\varphi_k$ are even or odd, so adding an odd $\varphi_k$ does not move the even levels: the bounds fall in steps of two.</li>
+    <li><b>The width matters.</b> With few functions a good $\omega$ helps a lot; with many it hardly matters. The double well $(x^2-2)^2$ needs many: its two lowest states are almost degenerate (tunneling between the wells), and a narrow basis centred at $x=0$ is a poor start.</li>
+  </ul>
+  <p><b>Checks.</b> For $N=1$ the bound equals the lecture's Gaussian $\langle H\rangle$ with $b=\omega/2$ (for $x^4$: $\frac\omega4+\frac{3}{4\omega^2}$); every Ritz level is above its exact level for every $N$ and $\omega$ on the sliders;
+  with $N=24$ the four levels agree with the exact ones (Numerov) to $10^{-6}$ for $x^4$.</p>
+
+  <h2>Try it yourself</h2>
+  <ol>
+    <li>For $x^4$, find the $\omega$ that gives the lowest bound with $N=1$. Compare with Example 1b.</li>
+    <li>Raise $N$ one at a time. Why does $E_1$ only move at odd $N$?</li>
+    <li>For the double well, how many functions do you need before $E_1$ and $E_2$ come close together? What does a wider basis (smaller $\omega$) do?</li>
+    <li>Which converges more slowly, $|x|$ or $x^4$? Look at the kink of $|x|$ at $x=0$.</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const POT = {
+    quart: { V: x => x ** 4, a: -4.5, b: 4.5, view: [-2.6, 2.6] },
+    lin: { V: x => Math.abs(x), a: -13, b: 13, view: [-5.5, 5.5] },
+    dw: { V: x => (x * x - 2) ** 2, a: -5, b: 5, view: [-2.7, 2.7] },
+  };
+  const S = { pot: 'quart', N: 1, t: 513 };   // ω = 1.82: the best Gaussian for x⁴ (b = ω/2)
+  const W0 = 0.25, W1 = 12;   // the width slider: ω from 0.25 to 12, on a log scale
+  const omega = t => W0 * Math.pow(W1 / W0, t / 1000);
+  const NMAX = 24, K = 4;
+
+  /* ---------- exact levels: Numerov and node counting ---------- */
+  const NG = 6000;
+  function nodes(P, E) {
+    const h = (P.b - P.a) / NG, h2 = h * h / 12; let k0 = 2 * (E - P.V(P.a)), k1 = 2 * (E - P.V(P.a + h)), y0 = 0, y1 = 1e-6, c = 0;
+    for (let i = 1; i < NG; i++) { const k2 = 2 * (E - P.V(P.a + (i + 1) * h)), y2 = (2 * y1 * (1 - 5 * h2 * k1) - y0 * (1 + h2 * k0)) / (1 + h2 * k2); if (y2 * y1 < 0) c++; y0 = y1; y1 = y2; k0 = k1; k1 = k2; if (Math.abs(y1) > 1e150) { y0 *= 1e-150; y1 *= 1e-150; } }
+    return c;
+  }
+  function exactLevels(P) {
+    if (P.E) return P.E;
+    const E = []; let lo = 0;
+    for (let n = 1; n <= K; n++) {
+      let a = lo, b = a + 1; while (nodes(P, b) < n) b = a + (b - a) * 2;
+      for (let i = 0; i < 56; i++) { const m = (a + b) / 2; if (nodes(P, m) >= n) b = m; else a = m; }
+      E.push((a + b) / 2); lo = E[n - 1];
+    }
+    return (P.E = E);
+  }
+  // the exact ground state on a grid (for the picture): from both ends, joined at the right turning point
+  function exactGround(P) {
+    if (P.g) return P.g;
+    const E = exactLevels(P)[0], h = (P.b - P.a) / NG, h2 = h * h / 12, k = i => 2 * (E - P.V(P.a + i * h));
+    const L = new Float64Array(NG + 1), R = new Float64Array(NG + 1); L[1] = 1e-6; R[NG - 1] = 1e-6;
+    for (let i = 1; i < NG; i++) { L[i + 1] = (2 * L[i] * (1 - 5 * h2 * k(i)) - L[i - 1] * (1 + h2 * k(i - 1))) / (1 + h2 * k(i + 1)); if (Math.abs(L[i + 1]) > 1e150) for (let j = 0; j <= i + 1; j++) L[j] *= 1e-150; }
+    for (let i = NG - 1; i > 0; i--) { R[i - 1] = (2 * R[i] * (1 - 5 * h2 * k(i)) - R[i + 1] * (1 + h2 * k(i + 1))) / (1 + h2 * k(i - 1)); if (Math.abs(R[i - 1]) > 1e150) for (let j = i - 1; j <= NG; j++) R[j] *= 1e-150; }
+    let xt = 0; { let lo = 0, hi = P.b; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (P.V(m) < E) lo = m; else hi = m; } xt = lo; }
+    const im = Math.round((xt - P.a) / h), f = L[im] / R[im], psi = L.map((v, i) => i <= im ? v : R[i] * f);
+    let s = 0, sum = 0; psi.forEach(v => { s += v * v * h; sum += v; });
+    const c = 1 / Math.sqrt(s) * (sum < 0 ? -1 : 1);
+    return (P.g = { psi: psi.map(v => v * c), h });
+  }
+
+  /* ---------- the Ritz matrix in the oscillator basis ---------- */
+  // φ_k(x; ω), k = 0…n−1, on the points xs (recurrence)
+  function basis(w, n, xs) {
+    const sw = Math.sqrt(w), c0 = Math.pow(w / Math.PI, 0.25), out = [];
+    for (let k = 0; k < n; k++) out.push(new Float64Array(xs.length));
+    xs.forEach((x, i) => {
+      const q = sw * x; let p0 = c0 * Math.exp(-q * q / 2), p1 = Math.SQRT2 * q * p0;
+      out[0][i] = p0; if (n > 1) out[1][i] = p1;
+      for (let k = 1; k + 1 < n; k++) { const p2 = Math.sqrt(2 / (k + 1)) * q * p1 - Math.sqrt(k / (k + 1)) * p0; out[k + 1][i] = p2; p0 = p1; p1 = p2; }
+    });
+    return out;
+  }
+  // H_jk = T_jk (exact in this basis) + V_jk (by quadrature on a fine grid)
+  function hmatrix(P, w) {
+    const L = 9 / Math.sqrt(w) + 3, M = 3000, h = 2 * L / M, xs = []; for (let i = 0; i <= M; i++) xs.push(-L + i * h);
+    const B = basis(w, NMAX, xs), V = xs.map(P.V), H = [];
+    for (let j = 0; j < NMAX; j++) {
+      H.push(new Float64Array(NMAX));
+      for (let k = 0; k <= j; k++) {
+        if ((j + k) % 2) continue;   // even potential: even and odd do not mix
+        let s = 0; for (let i = 0; i <= M; i++) s += B[j][i] * V[i] * B[k][i]; s *= h;
+        H[j][k] = s;
+      }
+    }
+    // kinetic: p²/2 = (ω/4)(2n + 1 − a² − a†²)
+    for (let j = 0; j < NMAX; j++) { H[j][j] += w * (2 * j + 1) / 4; if (j >= 2) H[j][j - 2] -= w / 4 * Math.sqrt(j * (j - 1)); }
+    for (let j = 0; j < NMAX; j++) for (let k = j + 1; k < NMAX; k++) H[j][k] = H[k][j];
+    return H;
+  }
+  // eigenvalues and vectors of a small symmetric matrix (cyclic Jacobi)
+  function eig(A0) {
+    const n = A0.length, A = A0.map(r => Array.from(r)), Vv = A.map((r, i) => r.map((_, j) => i === j ? 1 : 0));
+    for (let sweep = 0; sweep < 60; sweep++) {
+      let off = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += A[i][j] ** 2;
+      if (off < 1e-22) break;
+      for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+        if (Math.abs(A[p][q]) < 1e-300) continue;
+        const th = (A[q][q] - A[p][p]) / (2 * A[p][q]), t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s = t * c;
+        for (let k = 0; k < n; k++) { const akp = A[k][p], akq = A[k][q]; A[k][p] = c * akp - s * akq; A[k][q] = s * akp + c * akq; }
+        for (let k = 0; k < n; k++) { const apk = A[p][k], aqk = A[q][k]; A[p][k] = c * apk - s * aqk; A[q][k] = s * apk + c * aqk; }
+        for (let k = 0; k < n; k++) { const vkp = Vv[k][p], vkq = Vv[k][q]; Vv[k][p] = c * vkp - s * vkq; Vv[k][q] = s * vkp + c * vkq; }
+      }
+    }
+    const idx = A.map((_, i) => i).sort((i, j) => A[i][i] - A[j][j]);
+    return { E: idx.map(i => A[i][i]), vec: idx.map(i => Vv.map(r => r[i])) };
+  }
+  // the Ritz levels for N = 1…24 at this width (cached)
+  const cache = new Map();
+  function ritz(key, t) {
+    const id = key + ':' + t; if (cache.has(id)) return cache.get(id);
+    const P = POT[key], w = omega(t), H = hmatrix(P, w), out = [];
+    for (let N = 1; N <= NMAX; N++) out.push(eig(H.slice(0, N).map(r => r.slice(0, N))));
+    const res = { w, out }; cache.set(id, res); if (cache.size > 60) cache.delete(cache.keys().next().value);
+    return res;
+  }
+
+  /* ---------- the picture ---------- */
+  const pic = $('pic'), graph = $('graph');
+  function drawPic() {
+    const g = Sim.fit(pic); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), P = POT[S.pot], Ex = exactLevels(P), R = ritz(S.pot, S.t), cur = R.out[S.N - 1];
+    const ymin = Math.min(0, Ex[0]) - 0.08 * Ex[3], ymax = Ex[3] * 1.35;
+    const A = Sim.axes(ctx, w, h, { xmin: P.view[0], xmax: P.view[1], ymin, ymax, xlabel: 'x', ylabel: 'E' }), bx = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    const pts = []; for (let k = 0; k <= 500; k++) { const x = P.view[0] + (P.view[1] - P.view[0]) * k / 500; pts.push([A.X(x), A.Y(P.V(x))]); }
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 2.6; Sim.poly(ctx, pts);
+    // levels across the allowed region of the exact level
+    const span = E => { let lo = 0, hi = P.view[1] * 2; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (P.V(m) < E) lo = m; else hi = m; } return lo; };
+    Ex.forEach(E => { const s = span(E); ctx.strokeStyle = c.curve; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(A.X(-s), A.Y(E)); ctx.lineTo(A.X(s), A.Y(E)); ctx.stroke(); });
+    cur.E.forEach(E => { if (E > ymax) return; const s = span(E); ctx.strokeStyle = c.curve2; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(A.X(-s), A.Y(E)); ctx.lineTo(A.X(s), A.Y(E)); ctx.stroke(); });
+    // the ground state, exact and Ritz, on the exact E₁ line
+    const G = exactGround(P), xs = []; for (let k = 0; k <= 500; k++) xs.push(P.view[0] + (P.view[1] - P.view[0]) * k / 500);
+    const exAt = x => { const u = (x - P.a) / G.h, i = Math.max(0, Math.min(NG - 1, Math.floor(u))), f = u - i; return G.psi[i] * (1 - f) + G.psi[i + 1] * f; };
+    const B = basis(R.w, S.N, xs), v = cur.vec[0]; let ps = xs.map((_, i) => v.reduce((s, ck, k) => s + ck * B[k][i], 0));
+    if (ps.reduce((a, q) => a + q, 0) < 0) ps = ps.map(q => -q);
+    let mx = 0; xs.forEach(x => { mx = Math.max(mx, exAt(x)); });
+    const gap = (Ex[1] - Ex[0]) || Ex[0], amp = Math.max(0.5 * gap, 0.08 * (ymax - ymin)) / mx, y0 = A.Y(Ex[0]), Yp = q => y0 - (A.Y(0) - A.Y(amp * q));
+    ctx.lineWidth = 3.2; ctx.strokeStyle = c.curve; Sim.poly(ctx, xs.map(x => [A.X(x), Yp(exAt(x))]));
+    ctx.lineWidth = 1.8; ctx.strokeStyle = c.curve2; Sim.poly(ctx, xs.map((x, i) => [A.X(x), Yp(ps[i])]));
+    ctx.restore();
+    Sim.legend(ctx, bx, [{ color: c.curve, text: 'exact' }, { color: c.curve2, text: 'Ritz, N = ' + S.N }], { corner: 'tl' });
+  }
+
+  /* ---------- the graph: the bounds against N ---------- */
+  let gBox = null;
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), P = POT[S.pot], Ex = exactLevels(P), R = ritz(S.pot, S.t);
+    const ymin = Ex[0] - 0.1 * (Ex[3] - Ex[0]), ymax = Ex[3] + 0.9 * (Ex[3] - Ex[0]);
+    const A = Sim.axes(ctx, w, h, { xmin: 0.5, xmax: NMAX + 0.5, ymin, ymax, xlabel: 'N', ylabel: 'E' }), bx = A.box;
+    gBox = bx;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(A.X(S.N), bx.t); ctx.lineTo(A.X(S.N), bx.b); ctx.stroke();
+    Ex.forEach(E => { ctx.strokeStyle = c.curve; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx.l, A.Y(E)); ctx.lineTo(bx.r, A.Y(E)); ctx.stroke(); });
+    for (let k = 0; k < K; k++) {
+      const pts = []; for (let N = k + 1; N <= NMAX; N++) pts.push([A.X(N), A.Y(R.out[N - 1].E[k])]);
+      ctx.strokeStyle = c.curve2; ctx.lineWidth = 2; Sim.poly(ctx, pts);
+      pts.forEach((p, i) => { const on = i + k + 1 === S.N; ctx.fillStyle = on ? c.accent : c.curve2; ctx.beginPath(); ctx.arc(p[0], p[1], on ? 5 : 3, 0, 2 * Math.PI); ctx.fill(); });
+    }
+    ctx.restore();
+    ctx.fillStyle = c.ink; Ex.forEach((E, k) => Sim.rich(ctx, 'E_{' + (k + 1) + '}', bx.r - 8, A.Y(E) - 5, { size: 16, align: 'right' }));
+  }
+
+  /* ---------- readouts ---------- */
+  function readouts() {
+    const P = POT[S.pot], Ex = exactLevels(P), R = ritz(S.pot, S.t), cur = R.out[S.N - 1], F = v => Sim.fmt(v, 6);
+    $('NVal').textContent = S.N; $('wVal').textContent = Sim.fmt(R.w, 3);
+    let ok = true;
+    for (let k = 0; k < K; k++) { $('r' + (k + 1)).textContent = k < S.N ? F(cur.E[k]) : '—'; $('e' + (k + 1)).textContent = F(Ex[k]); if (k < S.N && cur.E[k] < Ex[k] - 1e-9) ok = false; }
+    const off = (cur.E[0] - Ex[0]) / Math.abs(Ex[0]), bd = $('badge');
+    bd.className = 'badge' + (ok && off < 0.01 ? ' ok' : '');
+    bd.textContent = !ok ? 'Below an exact level?!' : 'E₁ bound ' + (off < 1e-6 ? 'exact to 10⁻⁶' : 'above by ' + (off >= 0.1 ? Math.round(off * 100) : Sim.fmt(off * 100, 2)) + '%');
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawPic(); drawGraph(); }, [pic, graph]);
+  document.querySelectorAll('input[name=pot]').forEach(r => r.addEventListener('change', () => { if (r.checked) { S.pot = r.value; redraw(); } }));
+  $('N').addEventListener('input', e => { S.N = +e.target.value; redraw(); });
+  $('w').addEventListener('input', e => { S.t = +e.target.value; redraw(); });
+  Sim.arrowKeys(pic, { y: [$('N'), 1], x: [$('w'), 1] });
+  graph.addEventListener('pointerdown', e => {
+    if (!gBox) return;
+    const b = graph.getBoundingClientRect(), N = Math.round(0.5 + (e.clientX - b.left - gBox.l) / (gBox.r - gBox.l) * NMAX);   // the N under the pointer const el = $('N'); el.value = Math.max(1, Math.min(NMAX, N)); el.dispatchEvent(new Event('input'));
+  });
+  window.ritzPage = { POT, ritz, exactLevels, omega, S };
+})();
+</script>
+</body>
+</html>

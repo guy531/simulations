@@ -97,7 +97,7 @@ canvas.grid-bg { background-color: var(--plot); }
 
 .readout { width: 100%; border-collapse: collapse; font-size: 15px; }
 .readout td { padding: 1px 0; }
-.readout td:last-child { text-align: left; font-family: var(--mono); direction: ltr; }
+.readout td:last-child { text-align: end; font-family: var(--mono); direction: ltr; }
 .badge { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 99px; font-size: 14px;
          background: var(--accent-soft); color: var(--accent); }
 .badge.ok { background: color-mix(in srgb, var(--curve3) 18%, transparent); color: var(--curve3); }
@@ -123,6 +123,7 @@ canvas.grid-bg { background-color: var(--plot); }
               background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
               text-decoration: none; color: var(--ink); font-weight: 500; }
 .lectures a::after { content: '‹'; color: var(--accent); font-size: 20px; line-height: 1; }
+[dir="ltr"] .lectures a::after { content: '›'; }
 .lectures a > span:first-child { flex: 1; }
 .lectures a:hover { border-color: var(--accent); }
 .simlist { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }

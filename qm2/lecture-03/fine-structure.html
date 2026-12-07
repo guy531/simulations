@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fine structure of hydrogen</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  /* the level picture needs the width; the graph can be narrower */
+  @media (min-width: 1151px) and (min-height: 561px) { .stage { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">Simulations</a> › <a data-course-link href="../../index.html#qm2">Quantum Mechanics II</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>Lecture 3: The real hydrogen atom and WKB</h1>
+      <select class="picker" data-sim-picker aria-label="Choose a simulation"><option>Fine structure of hydrogen</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="Dark mode"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>The atom</h2>
+      <label class="ctl"><div class="row"><span>The level $n$</span><span class="val" id="nVal"></span></div>
+        <input id="n" type="range" min="1" max="3" step="1" value="2"></label>
+      <label class="ctl"><div class="row"><span>Nuclear charge $Z$</span><span class="val" id="ZVal"></span></div>
+        <input id="Z" type="range" min="1" max="100" step="1" value="1"></label>
+    </section>
+    <section class="card">
+      <h2>The chosen level</h2>
+      <table class="readout">
+        <tr><td>Level</td><td id="rLab"></td></tr>
+        <tr><td>Relativistic $E_r$</td><td id="rRel"></td></tr>
+        <tr><td id="lSo">Spin–orbit $E_{so}$</td><td id="rSo"></td></tr>
+        <tr><td>Total shift</td><td id="rTot"></td></tr>
+        <tr><td>Total shift</td><td id="rEv"></td></tr>
+        <tr><td>Dirac, exact</td><td id="rDir"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+    <section class="card">
+      <h2>The level $n$</h2>
+      <table class="readout">
+        <tr><td>Bohr energy $E_n$</td><td id="rEn"></td></tr>
+        <tr><td>Unit $(Z\alpha)^2|E_n|$</td><td id="rU"></td></tr>
+        <tr><td>Splitting $\Delta E/h$</td><td id="rSplit"></td></tr>
+      </table>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="map" class="plot"></canvas>
+      <div class="cap" id="mapCap">The level $n$ in three steps, one dot per state (spin included). Shifts are drawn to scale, in units of $\alpha^2|E_n|$.
+        Click a level to read it; the arrow keys ←/→ step through the levels and ↑/↓ change $Z$.</div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap">The shift of each level $j$ as the nuclear charge grows: the lecture's first-order formula against Dirac's exact energies (an addition beyond the lecture).</div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>What is in the lecture</h2>
+  <p>The Bohr levels $E_n=-13.6\,\mathrm{eV}/n^2=-\tfrac12\alpha^2mc^2/n^2$ are degenerate: all $\ell=0,\dots,n-1$ and both spin states have the same energy,
+  $2n^2$ states in all. Two corrections of order $\alpha^2|E_n|$ change this.</p>
+  <p><b>The relativistic correction</b> to the kinetic energy, $\hat H'_r=-\hat p^4/8m^3c^2$, commutes with $\hat L^2$ and $\hat L_z$, so the states $|n,\ell,m\rangle$ are good states and
+  $$E_{r}=-\frac{E_n^2}{2mc^2}\left(\frac{4n}{\ell+\frac12}-3\right)=-\frac{\alpha^2|E_n|}{4n^2}\left(\frac{4n}{\ell+\frac12}-3\right).$$
+  Every level is lowered, and the lower $\ell$, the more: the degeneracy in $\ell$ is lifted.</p>
+  <p><b>The spin–orbit coupling</b> $\hat H_{so}\propto\hat{\mathbf S}\cdot\hat{\mathbf L}/r^3$ commutes with $\hat J^2$ and $\hat J_z$ but not with $\hat L_z$ or $\hat S_z$, so the good states are $|n,\ell,j,m_j\rangle$, with
+  $j=\ell\pm\frac12$. For $\ell=0$ there is no spin–orbit term but the Darwin term takes its place. Adding the corrections, $\ell$ drops out:
+  $$E_{nj}=-\frac{13.6\,\mathrm{eV}}{n^2}\left[1+\frac{\alpha^2}{n^2}\left(\frac{n}{j+\frac12}-\frac34\right)\right].$$
+  The level $n$ splits into $n$ levels, $j=\frac12,\dots,n-\frac12$, each with $2j+1$ states; for example $2s_{1/2}$ and $2p_{1/2}$ stay together.</p>
+
+  <h2>What the simulation shows</h2>
+  <p>The picture repeats the lecture's figure of the level $n=2$ in three steps, for $n=1,2,3$. The first column is the Bohr level with its $2n^2$ states; the second has the levels $n\ell$
+  after the relativistic correction, with $2(2\ell+1)$ states each; the third has the levels $n\ell_j$ after spin–orbit (and Darwin for $s$), with $2j+1$ states each.
+  The shifts are measured from $E_n$ in units of $\alpha^2|E_n|$, so the picture is the same for every $Z$. The readouts give the chosen level's two corrections, which add up to the formula above.
+  For example $3s_{1/2}$, $3p_{3/2}$ and $3d_{5/2}$ are shifted by $-\frac14$, $-\frac1{12}$ and $-\frac1{36}$.</p>
+  <p><b>Beyond the lecture.</b> The same corrections hold for a hydrogen-like ion with nuclear charge $Z$ (one electron), with $\alpha$ replaced by $Z\alpha$: the shifts grow as $Z^4$.
+  Dirac's equation gives these energies exactly,
+  $$E_{nj}=mc^2\left[1+\left(\frac{Z\alpha}{n-\left(j+\frac12\right)+\sqrt{\left(j+\frac12\right)^2-Z^2\alpha^2}}\right)^2\right]^{-1/2}-mc^2 ,$$
+  and expanding it to order $(Z\alpha)^4$ gives the lecture's formula. The graph shows both: for hydrogen they agree to about $10^{-5}$ of the shift, but for heavy ions, where the electron near the nucleus is fast,
+  the first-order formula is far off. Dirac's energies also depend on $j$ only, so $2s_{1/2}$ and $2p_{1/2}$ remain together; the small Lamb shift that separates them (about $1058\,\mathrm{MHz}$ in hydrogen) comes from quantum electrodynamics.</p>
+  <p><b>Checks.</b> For every level shown, $E_r+E_{so}$ (or $E_r$ plus the Darwin term $\alpha^2|E_n|/n$ for $\ell=0$) equals the boxed formula to $10^{-16}$; Dirac's energy, divided by $(Z\alpha)^4$, tends to the first-order shift as $Z\alpha\to0$;
+  and the splitting of $2p_{3/2}$ and $2p_{1/2}$ in hydrogen is $10.95\,\mathrm{GHz}$ (measured: $10.97\,\mathrm{GHz}$, the difference is the reduced mass and QED).</p>
+
+  <h2>Try it yourself</h2>
+  <ol>
+    <li>For $n=2$, which level does the relativistic correction lower most? Why is $2s$ lowered more than $2p$, in terms of where the electron is?</li>
+    <li>Choose $2s_{1/2}$ and then $2p_{1/2}$. Their two corrections are different, but the sums are equal. Check it with the readouts.</li>
+    <li>How many levels does $n=3$ split into, and how many states does each have? Do they add up to $2n^2$?</li>
+    <li>Raise $Z$. Where does the first-order formula stop being good to 1%? Which level fails first, and why the one with the lowest $j$?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const ALPHA = 1 / 137.035999, MC2 = 510998.95, H_EV = 4.135667696e-15;   // eV, eV·s
+  const LETTER = 'spdfgh';
+  const S = { n: 2, Z: 1, sel: { col: 2, l: 0, j: 0.5 } };
+  const sel0 = { ...S.sel };
+
+  /* ---------- physics: shifts from E_n in units of (Zα)²|E_n| ---------- */
+  const rel = (n, l) => -(4 * n / (l + 0.5) - 3) / (4 * n * n);
+  const so = (n, l, j) => l === 0 ? 1 / n                                   // Darwin, for s
+    : (j * (j + 1) - l * (l + 1) - 0.75) / (2 * n * l * (l + 0.5) * (l + 1));
+  const fs = (n, j) => -(n / (j + 0.5) - 0.75) / (n * n);
+  // Dirac's exact energy, the same way: (E − E_n)/((Zα)²|E_n|), x = Zα; written so that small x loses no digits
+  function dirac(n, j, x) {
+    const k = j + 0.5, d = x * x / (k + Math.sqrt(k * k - x * x)), N = n - d;
+    const E = Math.expm1(-0.5 * Math.log1p((x / N) ** 2));               // E/mc² (binding, negative)
+    return (E + x * x / (2 * n * n)) / (x ** 4 / (2 * n * n));
+  }
+  // exact fractions: rel = −(8n − 3(2ℓ+1)) / (4n²(2ℓ+1)), fs = −(4n − 3k) / (4n²k) with k = j + ½
+  const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+  const frac = (p, q) => { if (p === 0) return '0'; const g = gcd(p, q); p /= g; q /= g; return (p < 0 ? '−' : '') + Math.abs(p) + (q === 1 ? '' : '/' + q); };
+  const relFrac = (n, l) => frac(-(8 * n - 3 * (2 * l + 1)), 4 * n * n * (2 * l + 1));
+  const fsFrac = (n, j) => frac(-(4 * n - 3 * (j + 0.5)), 4 * n * n * (j + 0.5));
+  const soFrac = (n, l, j) => l === 0 ? frac(1, n)
+    : frac(2 * j * (2 * j + 2) - 4 * l * (l + 1) - 3, 4 * n * l * (2 * l + 1) * (l + 1));   // so, top and bottom times 8
+  const half = j => (2 * j) + '/2';
+
+  // the levels of the picture: column 0 Bohr, 1 the levels nℓ, 2 the levels nℓ_j
+  function levels(n) {
+    const out = [{ col: 0, l: -1, j: -1, y: 0, count: 2 * n * n, lab: 'n = ' + n }];
+    for (let l = 0; l < n; l++) out.push({ col: 1, l, j: -1, y: rel(n, l), count: 2 * (2 * l + 1), lab: '\\mathrm{' + n + LETTER[l] + '}' });
+    for (let l = 0; l < n; l++) for (const j of [l - 0.5, l + 0.5]) if (j > 0)
+      out.push({ col: 2, l, j, y: fs(n, j), count: 2 * j + 1, lab: '\\mathrm{' + n + LETTER[l] + '}_{' + half(j) + '}' });
+    return out;
+  }
+  const same = (a, b) => a.col === b.col && a.l === b.l && a.j === b.j;
+
+  /* ---------- the level picture ---------- */
+  const map = $('map'), graph = $('graph');
+  let placed = [];
+
+  function drawMap() {
+    const g = Sim.fit(map); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), n = S.n, lv = levels(n);
+    const ymin = rel(n, 0) * 1.1, ymax = -ymin * 0.04;
+    const top = 62, bot = h - 34, Y = v => top + (ymax - v) / (ymax - ymin) * (bot - top);
+
+    // widths: each level as wide as its dots; the dot spacing s is what fits
+    const axisW = 96, G = 34, pad = 10, gap = 12, segFix = 14, minW = 26;
+    const cols = [0, 1, 2].map(k => lv.filter(q => q.col === k));
+    const dots = lv.reduce((a, q) => a + q.count, 0);
+    const fixed = axisW + pad + 2 * G + lv.length * segFix + cols.reduce((a, cl) => a + gap * (cl.length - 1), 0);
+    let s = Math.min(9, (w - fixed) / dots); if (s < 2.5) s = 0;
+    const segW = q => Math.max(minW, q.count * s + segFix);
+    const colW = cols.map(cl => cl.reduce((a, q) => a + segW(q), 0) + gap * (cl.length - 1));
+    let x = axisW + Math.max(0, (w - axisW - pad - colW[0] - colW[1] - colW[2] - 2 * G) / 2);
+    placed = [];
+    cols.forEach((cl, k) => {
+      cl.forEach(q => { placed.push({ ...q, x0: x, x1: x + segW(q), yy: Y(q.y) }); x += segW(q) + gap; });
+      x += G - gap;
+    });
+    // a narrow screen: squeeze the whole diagram into the width (no dots there)
+    const over = (x - G) - (w - pad);
+    if (over > 0) { const k = (w - pad - axisW) / (x - G - axisW); placed.forEach(p => { p.x0 = axisW + (p.x0 - axisW) * k; p.x1 = axisW + (p.x1 - axisW) * k; }); }
+    const fs16 = w < 520 ? 13 : 16;
+    const P = q => placed.find(p => same(p, q));
+
+    // the energy axis
+    ctx.strokeStyle = c.muted; ctx.fillStyle = c.muted; ctx.lineWidth = 1;
+    ctx.font = '16px ' + c.mono; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    const ax = axisW - 18;
+    ctx.beginPath(); ctx.moveTo(ax + .5, Y(ymax)); ctx.lineTo(ax + .5, bot); ctx.stroke();
+    Sim.ticks(ymin, ymax, Math.max(3, Math.floor((bot - top) / 55))).forEach(v => {
+      const y = Math.round(Y(v)) + .5; ctx.beginPath(); ctx.moveTo(ax - 4, y); ctx.lineTo(ax, y); ctx.stroke(); ctx.fillText(Sim.fmt(v).replace('-', '−'), ax - 7, y);
+    });
+    ctx.save(); ctx.fillStyle = c.ink; ctx.translate(14, (top + bot) / 2); ctx.rotate(-Math.PI / 2);
+    Sim.rich(ctx, S.Z === 1 ? 'ΔE / α^{2}|E_{n}|' : 'ΔE / (Zα)^{2}|E_{n}|', 0, 0, { size: 19, align: 'center', baseline: 'middle' });
+    ctx.restore();
+
+    // column titles
+    ctx.fillStyle = c.ink; ctx.font = '500 ' + (w < 520 ? 13 : 15) + 'px ' + c.font; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ['Bohr', '+ relativistic', '+ spin–orbit'].forEach((t, k) => {
+      const cl = placed.filter(p => p.col === k); ctx.fillText(t, (cl[0].x0 + cl[cl.length - 1].x1) / 2, 8);
+    });
+    ctx.fillStyle = c.muted; ctx.font = (w < 520 ? 11 : 13) + 'px ' + c.font;
+    { const cl = placed.filter(p => p.col === 2); ctx.fillText('(Darwin for s)', (cl[0].x0 + cl[cl.length - 1].x1) / 2, 27); }
+
+    // which levels belong to the chosen one: its parents and children are drawn stronger
+    const sl = S.sel, related = p => same(p, sl) || p.col === 0 || sl.col === 0 ||
+      (p.col === 1 && sl.col === 2 && p.l === sl.l) || (p.col === 2 && sl.col === 1 && p.l === sl.l);
+    // connecting lines: Bohr → nℓ → nℓ_j
+    ctx.lineWidth = 1;
+    placed.filter(p => p.col > 0).forEach(p => {
+      const par = p.col === 1 ? placed[0] : P({ col: 1, l: p.l, j: -1 });
+      ctx.strokeStyle = c.muted; ctx.globalAlpha = related(p) && related(par) ? 0.75 : 0.3;
+      ctx.beginPath(); ctx.moveTo(par.x1 + 2, par.yy); ctx.lineTo(p.x0 - 2, p.yy); ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+
+    // the levels, their dots and names; a name goes below when the level just before it is at the same height
+    placed.forEach((p, i) => {
+      const on = same(p, sl), col = on ? c.accent : c.curve, r = Math.min(2.8, s * 0.36);
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = on ? 3.2 : 2.2;
+      ctx.beginPath(); ctx.moveTo(p.x0, p.yy); ctx.lineTo(p.x1, p.yy); ctx.stroke();
+      if (s > 0) {
+        const x0 = (p.x0 + p.x1) / 2 - (p.count - 1) * s / 2;
+        for (let k = 0; k < p.count; k++) { ctx.beginPath(); ctx.arc(x0 + k * s, p.yy - r - 2.5, r, 0, 2 * Math.PI); ctx.fill(); }
+      }
+      const prev = placed[i - 1], below = prev && prev.col === p.col && Math.abs(prev.yy - p.yy) < 18;
+      ctx.fillStyle = on ? c.accent : c.ink;
+      Sim.rich(ctx, p.lab, (p.x0 + p.x1) / 2, below ? p.yy + 8 : p.yy - (s > 0 ? 2 * r + 12 : 7), { size: fs16, align: 'center', baseline: below ? 'top' : 'alphabetic' });
+    });
+  }
+
+  /* ---------- the graph: first order against Dirac, as Z grows ---------- */
+  const ZMAX = 100;
+  function rangeFor(n) {   // fixed for each n (not following Z): the axes stay still while Z moves
+    let lo = 0, hi = -Infinity;
+    for (let j = 0.5; j < n; j++) { lo = Math.min(lo, fs(n, j), dirac(n, j, ZMAX * ALPHA)); hi = Math.max(hi, fs(n, j), dirac(n, j, ZMAX * ALPHA)); }
+    const m = (hi - lo) * 0.08;
+    return [lo - m, Math.min(0, hi + m * 3)];
+  }
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), n = S.n;
+    const [ymin, ymax] = rangeFor(n);
+    const A = Sim.axes(ctx, w, h, { xmin: 1, xmax: ZMAX, ymin, ymax, xlabel: 'Z', ylabel: 'ΔE / (Zα)^{2}|E_{n}|' }), bx = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    const selJ = S.sel.col === 2 ? S.sel.j : null;
+    // the chosen Z
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(A.X(S.Z), bx.t); ctx.lineTo(A.X(S.Z), bx.b); ctx.stroke();
+    for (let j = 0.5; j < n; j++) {
+      const on = j === selJ, lw = on ? 3.2 : 2;
+      ctx.globalAlpha = selJ == null || on ? 1 : 0.55;
+      ctx.strokeStyle = c.curve2; ctx.lineWidth = lw; Sim.poly(ctx, [[A.X(1), A.Y(fs(n, j))], [A.X(ZMAX), A.Y(fs(n, j))]]);
+      const pts = []; for (let Z = 1; Z <= ZMAX; Z += 0.5) pts.push([A.X(Z), A.Y(dirac(n, j, Z * ALPHA))]);
+      ctx.strokeStyle = c.curve; Sim.poly(ctx, pts);
+      ctx.fillStyle = c.curve2; ctx.beginPath(); ctx.arc(A.X(S.Z), A.Y(fs(n, j)), on ? 5 : 4, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = c.curve; ctx.beginPath(); ctx.arc(A.X(S.Z), A.Y(dirac(n, j, S.Z * ALPHA)), on ? 5 : 4, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = c.ink; Sim.rich(ctx, 'j = ' + half(j), A.X(4), A.Y(fs(n, j)) - 7, { size: 16 });
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+    Sim.legend(ctx, bx, [{ color: c.curve, text: 'Dirac, exact' }, { color: c.curve2, text: 'first order (lecture)' }], { corner: 'bl' });
+  }
+
+  /* ---------- readouts ---------- */
+  function readouts() {
+    const n = S.n, x = S.Z * ALPHA, En = 0.5 * x * x * MC2 / (n * n), unit = x * x * En, sl = S.sel;
+    $('nVal').textContent = n; $('ZVal').textContent = S.Z;
+    $('rEn').textContent = '−' + Sim.fmt(En, 4) + ' eV'; $('rU').textContent = Sim.fmt(unit, 3) + ' eV';
+    $('rSplit').textContent = n === 1 ? '—' : Sim.fmt((fs(n, n - 0.5) - fs(n, 0.5)) * unit / H_EV / 1e9, 4) + ' GHz';
+    const lv = levels(n).find(q => same(q, sl));
+    Sim.math($('rLab'), lv.col === 0 ? 'Bohr, $n=' + n + '$' : '$' + lv.lab + '$');
+    Sim.math($('lSo'), lv.col === 2 && lv.l === 0 ? 'Darwin term' : 'Spin–orbit $E_{so}$');
+    const tot = lv.col === 0 ? 0 : lv.col === 1 ? rel(n, lv.l) : fs(n, lv.j);
+    $('rRel').textContent = lv.col === 0 ? '0' : relFrac(n, lv.l);
+    $('rSo').textContent = lv.col === 2 ? soFrac(n, lv.l, lv.j) : '—';
+    $('rTot').textContent = lv.col === 0 ? '0' : lv.col === 1 ? relFrac(n, lv.l) : fsFrac(n, lv.j);
+    $('rEv').textContent = tot === 0 ? '0' : '−' + Sim.fmt(-tot * unit, 4) + ' eV';
+    const bd = $('badge');
+    if (lv.col === 2) {
+      const d = dirac(n, lv.j, x), off = Math.abs(tot / d - 1);
+      $('rDir').textContent = Sim.fmt(d, 5).replace('-', '−');
+      bd.hidden = false; bd.className = 'badge' + (off < 0.01 ? ' ok' : '');
+      bd.textContent = off < 0.01 ? 'First order within ' + (off < 1e-4 ? '0.01' : (off * 100).toPrecision(2)) + '% of Dirac' : 'First order off by ' + (off * 100).toPrecision(2) + '%';
+    } else { $('rDir').textContent = '—'; bd.hidden = true; }
+  }
+
+  const redraw = Sim.redrawOn(() => { readouts(); drawMap(); drawGraph(); }, [map, graph]);
+
+  // keep the chosen level when n changes, if it still exists; otherwise the nearest one
+  function fixSel() {
+    const lv = levels(S.n); if (lv.some(q => same(q, S.sel))) return;
+    const l = Math.min(S.sel.l, S.n - 1);
+    S.sel = S.sel.col === 2 ? { col: 2, l, j: l + 0.5 } : { col: S.sel.col, l, j: -1 };
+  }
+  $('n').addEventListener('input', e => { S.n = +e.target.value; fixSel(); redraw(); });
+  $('Z').addEventListener('input', e => { S.Z = +e.target.value; redraw(); });
+  Sim.onReset(() => { S.sel = { ...sel0 }; redraw(); });
+
+  // click a level to choose it
+  map.addEventListener('pointerdown', e => {
+    const b = map.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+    let best = null, bd = 22;
+    placed.forEach(p => { const dx = Math.max(0, p.x0 - x, x - p.x1), d = Math.hypot(dx, p.yy - y); if (d < bd) { bd = d; best = p; } });
+    if (best) { S.sel = { col: best.col, l: best.l, j: best.j }; redraw(); }
+  });
+  // ←/→ step through the levels, ↑/↓ change Z
+  Sim.arrowKeys(map, (dx, dy, k) => {
+    if (dx) {
+      const lv = levels(S.n), i = lv.findIndex(q => same(q, S.sel)), m = (i + dx * k + lv.length * 10) % lv.length;
+      S.sel = { col: lv[m].col, l: lv[m].l, j: lv[m].j }; redraw();
+    }
+    if (dy) { const el = $('Z'); if (dy > 0) el.stepUp(k); else el.stepDown(k); el.dispatchEvent(new Event('input')); }
+  });
+
+  window.fine = { rel, so, fs, dirac, levels, S };
+})();
+</script>
+</body>
+</html>

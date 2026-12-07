@@ -86,6 +86,20 @@ window.CATALOG = {
         },
       ],
     },
-    { slug: 'qm2', title: 'מכניקת קוונטים 2', number: '', dir: 'rtl', groups: [] },
+    {
+      slug: 'qm2', title: 'Quantum Mechanics II', number: '', dir: 'ltr',
+      groups: [
+        {
+          id: 'lecture-03', title: 'Lecture 3: The real hydrogen atom and WKB',
+          sims: [
+            {
+              file: 'lecture-03/fine-structure.html',
+              title: 'Fine structure of hydrogen',
+              desc: 'The level n in three steps: Bohr, the relativistic correction, spin–orbit and Darwin. The energy depends on j only; first order against Dirac’s exact energies for hydrogen-like ions.',
+            },
+          ],
+        },
+      ],
+    },
   ],
 };

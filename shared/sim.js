@@ -66,7 +66,7 @@
     }
     const ctx = cv.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.direction = 'ltr'; // the page is RTL; numbers and formulas on canvases are not
+    ctx.direction = 'ltr'; // the page may be RTL; numbers and formulas on canvases are not
     ctx.clearRect(0, 0, w, h);
     return { ctx, w, h };
   }
@@ -114,7 +114,7 @@
       if (word || p.rm) { segs.push({ t: p.t, k: p.k, f: upr }); return; }
       p.t.replace(/[A-Za-z]+|[Ͱ-Ͽ]|[^A-Za-zͰ-Ͽ]+/g, m => {
         if (/^[A-Za-z]+$/.test(m) && !FN.test(m)) { for (const ch of m) segs.push({ t: ch, k: p.k, f: it }); }
-        else segs.push({ t: m, k: p.k, f: /^[Ͱ-Ͽ]$/.test(m) ? it : upr });
+        else segs.push({ t: m, k: p.k, f: /^[α-ωϑϕϵϖ]$/.test(m) ? it : upr });   // like KaTeX: small Greek italic, capital (Δ, Ψ) upright
       });
     });
     const fontOf = p => p.f;
@@ -239,8 +239,10 @@
       ctx.fillStyle = c.ink; const xt = xs + sw + gap;
       if (it.math) rich(ctx, it.math, xt, yc, { size, baseline: 'middle' });
       else {
-        ctx.font = textFont; ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-        ctx.fillText(it.text, xt + labelW(it), yc + 1); ctx.direction = 'ltr';
+        // words in the page's language: Hebrew right to left, English (an English course) left to right
+        const rtl = document.documentElement.dir !== 'ltr';
+        ctx.font = textFont; ctx.direction = rtl ? 'rtl' : 'ltr'; ctx.textAlign = rtl ? 'right' : 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(it.text, rtl ? xt + labelW(it) : xt, yc + 1); ctx.direction = 'ltr';
       }
     });
     ctx.restore();

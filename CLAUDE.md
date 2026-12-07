@@ -38,7 +38,10 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - Analytical Electromagnetism (אלקטרומגנטיות אנליטית, 20589) → `em/`, grouped by lecture.
   One simulation per worked example (the grey boxes) of the typed lecture notes, then extras.
   Site "lecture 3" = magnetostatics (it sits at the end of the typed lecture 2 document).
-- Quantum Mechanics II → `qm2/` (English)
+- Quantum Mechanics II → `qm2/`, grouped by lecture. All its simulations in English (Guy, 2026-12-07): pages are
+  `<html lang="en" dir="ltr">`, the catalog entry has `dir: 'ltr'` (home page shows it in English), pages.js labels the
+  header button "Reset", and `Sim.legend` writes text items in the page's direction. Site "lecture 3" = the typed
+  lecture 2 document from section 4 ("The real hydrogen atom") to the end (fine structure, hyperfine, examples 5–8, WKB).
 - Statistical Mechanics (מכניקה סטטיסטית, 20314) → `stat-mech/`, grouped by lecture (the typed lecture notes "הרצאה N").
   Lecture 3 = the canonical ensemble. Units on its pages: k_B = 1, energies in the system's own unit (J, ε, ħω).
 - Physics Fundamentals (יסודות הפיסיקה, 20125) → `yesodot/` (by study units)
@@ -141,6 +144,8 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - Readable level/bar pictures (Guy found the first heat-work picture "קשה מאוד לקרוא"): put each bar right next to the thing
   it belongs to, join them with a line, label each row (n = 1) and print the value at the bar's end; no grid inside a drawing.
 - `Sim.fmt` wrote 1000 as "1.00e+3" (toPrecision); values ≥ 1000 are now rounded integers.
+- `Sim.rich`: small Greek letters italic, capital Greek (Δ, Ψ) upright, as in KaTeX.
+- Catalog strings are single-quoted JS: an apostrophe (Dirac's) breaks the whole catalog (no header, no Reset); write ’.
 - Curve colours: `--curve2` is the same red as `--accent`; a third curve uses `--curve3` (green).
 - Hebrew terms: covariance is "שונות משותפת" (Guy: "אין מילה כזאת קווריאנס"); use Hebrew terms, not transliterations.
 - KaTeX inside RTL: `.katex { direction: ltr }`; use \mathrm{} not \text{} for word subscripts.
@@ -155,7 +160,13 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
    closed around the null ring s = √(5/6)R), the Legendre expansion of 1/|r−r′| (eq. 2.151; asked by Guy, "be creative": a displaced point charge,
    exact vs N-term equipotentials, divergence inside r = r′, partial sums, and a table of how the ε Taylor terms regroup into P_n),
    the square loop (multipole). Legendre also has a field-line view (contours of Stokes' stream function Ψ, leaving at equal angles far away).
-2. Stat mech lecture 3 (Guy asked for all five at once, 2026-12-06; waiting for his comments):
+2. QM II lecture 3 (proposed list, one at a time, Guy: "do one, we will fix and then do the rest"):
+   done: fine-structure (the level n in three steps, n ≤ 3; extra: hydrogen-like Z and Dirac's exact energies). To do:
+   hyperfine + example 5 positronium (4×4 matrix of S_p·S_e, triplet/singlet; extra: Breit–Rabi in a field B),
+   example 6 two fermions in an oscillator (|Ψ±(x1,x2)|², exchange hole, 3+1 splitting), example 7 WKB states and
+   quantization conditions (WKB vs exact ψ and E, three wall cases), example 8 tunneling through the parabolic barrier
+   (e^{−2γ} vs exact transmission). Waiting for Guy's comments on fine-structure.
+3. Stat mech lecture 3 (Guy asked for all five at once, 2026-12-06; waiting for his comments):
    heat-work (particle in a box: δQ = Σ E dp, δW = −Σ p dE along the path; extra), second-law (D(p‖p_eq) under a
    Metropolis master equation + an ensemble of copies; extra), ising-entropy (example 1; exact chain sampling, the entropy
    as the binary entropy of domain walls), covariance (example 2, Callen; open Ising chain in a field, exact sampling by

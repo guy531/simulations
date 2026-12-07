@@ -1,7 +1,8 @@
 /* Pages built from window.CATALOG: the home list, and the lecture header of every simulation page. */
 (function () {
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-  const nSims = n => n + (n === 1 ? ' סימולציה' : ' סימולציות');
+  // an English course (dir ltr) speaks English on the home page and in its header
+  const nSims = (n, en) => en ? n + (n === 1 ? ' simulation' : ' simulations') : n + (n === 1 ? ' סימולציה' : ' סימולציות');
   const lectures = c => c.groups.filter(g => g.sims.length);
 
   // Home: every course with its lectures/units; each lecture links straight to its page (its first simulation).
@@ -14,11 +15,11 @@
     el.innerHTML = window.CATALOG.courses.map(c => {
       const head = '<h2 class="course-h" dir="' + c.dir + '">' + esc(c.title) +
         (c.number ? ' <span class="meta">' + c.number + '</span>' : '') + '</h2>';
-      const gs = lectures(c);
-      if (!gs.length) return '<section class="course-row soon" id="' + c.slug + '">' + head + '<div class="meta">בקרוב</div></section>';
-      return '<section class="course-row" id="' + c.slug + '">' + head + '<ul class="lectures">' + gs.map(g =>
+      const gs = lectures(c), en = c.dir === 'ltr';
+      if (!gs.length) return '<section class="course-row soon" id="' + c.slug + '">' + head + '<div class="meta">' + (en ? 'Coming soon' : 'בקרוב') + '</div></section>';
+      return '<section class="course-row" id="' + c.slug + '" dir="' + c.dir + '">' + head + '<ul class="lectures">' + gs.map(g =>
         '<li><a href="' + c.slug + '/' + esc(g.sims[0].file) + '"><span>' + esc(g.title) + '</span><span class="meta">' +
-        nSims(g.sims.length) + '</span></a></li>').join('') + '</ul></section>';
+        nSims(g.sims.length, en) + '</span></a></li>').join('') + '</ul></section>';
     }).join('');
   };
 
@@ -63,10 +64,12 @@
     // one that changed, fires its events so the page's code follows, then runs the page's Sim.onReset hooks.
     const reset = document.createElement('button');
     reset.type = 'button'; reset.className = 'btn reset-btn';
-    // the word, then (to its left, in RTL) a circular arrow with its head at the top
-    reset.innerHTML = '<span>איפוס</span><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" ' +
+    // the word, then (to its left in RTL, its right in LTR) a circular arrow with its head at the top
+    const en = document.documentElement.lang === 'en';
+    reset.innerHTML = '<span>' + (en ? 'Reset' : 'איפוס') + '</span><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" ' +
       'stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v4h4"/></svg>';
-    reset.title = 'כל הפרמטרים חוזרים לערכי ההתחלה'; reset.setAttribute('aria-label', 'איפוס כל הפרמטרים');
+    reset.title = en ? 'Every parameter goes back to its starting value' : 'כל הפרמטרים חוזרים לערכי ההתחלה';
+    reset.setAttribute('aria-label', en ? 'Reset all parameters' : 'איפוס כל הפרמטרים');
     const ctls = [...document.querySelectorAll('input, select')].filter(el => el !== pick);
     const lim = el => el.min + '/' + el.max + '/' + el.step;   // a slider's range, in case a page moves it
     const start = ctls.map(el => ({ el, value: el.value, checked: el.checked, lim: lim(el) }));

@@ -22,11 +22,29 @@
     }).join('');
   };
 
+  function undoRestore() {
+    // On a reload the browser may put back the controls' last values (form restoration) while the page's code starts from
+    // its own defaults: a slider at 0 next to "2". Put back the HTML defaults, let the page's code follow, and ask the
+    // browser not to do it again (autocomplete off).
+    const sane = el => { const t = document.createElement('input'); t.type = el.type; ['min', 'max', 'step'].forEach(a => { if (el.hasAttribute(a)) t.setAttribute(a, el.getAttribute(a)); }); t.value = el.defaultValue; return t.value; };
+    const ctls = [...document.querySelectorAll('input, select')].filter(el => !el.hasAttribute('data-sim-picker'));
+    const restored = ctls.filter(el => el.tagName === 'INPUT' &&
+      (el.type === 'checkbox' || el.type === 'radio' ? el.checked !== el.defaultChecked : el.value !== sane(el)));
+    ctls.forEach(el => { el.autocomplete = 'off'; });
+    restored.forEach(el => { if (el.type === 'checkbox' || el.type === 'radio') el.checked = el.defaultChecked; else el.value = el.defaultValue; });
+    restored.forEach(el => {
+      if (el.type === 'radio' && !el.checked) return;
+      el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }
+
   // Simulation page: the header shows the lecture as the title and a drop-down list of its simulations.
   // Markup: <h1 data-lecture-title>, <select data-sim-picker>, <a data-course-link>.
   function initSimHeader() {
     const pick = document.querySelector('[data-sim-picker]');
-    if (!pick || !window.CATALOG) return;
+    if (!pick) return;
+    undoRestore();   // first: the reset button keeps the values it finds
+    if (!window.CATALOG) return;
     const path = decodeURIComponent(location.pathname).replace(/\\/g, '/');
     let found = null;
     for (const c of window.CATALOG.courses) for (const g of c.groups) for (const s of g.sims) {

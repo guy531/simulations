@@ -67,6 +67,8 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
   the changed ones (twice, since one control's code may clamp another), fires their input/change events, clicks
   `aria-pressed` toggles back (3D view), then runs the page's `Sim.onReset(fn)` hooks for state no control holds
   (3D angles, a running animation, a dragged start, the arrows' target). A new page with such state must register a hook.
+  On load pages.js also undoes the browser's form restoration (a reload put back old slider values while the code started
+  from its defaults: Guy saw a slider at 0 next to "2"), and sets autocomplete=off on the controls.
 - One screen on a computer: header + simulation fill exactly the window (`.screen`); no scrolling to reach the best view.
   Theory (KaTeX, lecture's notation) and "נסו בעצמכם" come below. Narrow/short screens just flow; check 375 px.
 - Columns (RTL): sidebar on the right, the picture in the middle, the graph on the left; each with a short caption.

@@ -299,7 +299,6 @@
     const showEx = $('showEx').checked, showSum = $('showSum').checked;
     ctx.strokeStyle = c.curve; ctx.lineWidth = 1.5;
     // exact: circles about the charge, or its field lines, straight rays at the angles θ' = kπ/(n+1) from the axis
-    const rays = [];
     if (showEx && !S.field) for (let k = 1; k <= S.n; k++) { const R = 1 / (k * V0); ctx.beginPath(); ctx.arc(X(qx), Y(qz), R * sc, 0, 2 * PI); ctx.stroke(); }
     if (showEx && S.field) {
       const ux = Math.sin(S.tp), uz = Math.cos(S.tp), far = 3 * S.view * Math.max(w, h) / Math.min(w, h);
@@ -307,7 +306,7 @@
         const ct = Math.cos(k * PI / (S.n + 1)), st = Math.sqrt(Math.max(0, 1 - ct * ct));
         for (const sd of [1, -1]) {
           const dx = ct * ux + sd * st * uz, dz = ct * uz - sd * st * ux;
-          rays.push([dx, dz]); ctx.beginPath(); ctx.moveTo(X(qx), Y(qz)); ctx.lineTo(X(qx + far * dx), Y(qz + far * dz)); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(X(qx), Y(qz)); ctx.lineTo(X(qx + far * dx), Y(qz + far * dz)); ctx.stroke();
         }
       }
     }
@@ -342,15 +341,10 @@
     ctx.fillStyle = c.ink; ctx.beginPath(); ctx.arc(X(0), Y(0), 3, 0, 2 * PI); ctx.fill();
 
     // the legend of the map
-    // keep the legend off P, the source and the curves (pick the emptiest corner)
-    const avoid = [[px, pz], [px, pz - 14], [sx, sz]];
-    for (const sg of [seg, segNeg]) for (let q = 0; q < sg.length; q += 16) avoid.push([sg[q], sg[q + 1]]);
-    if (showEx && !S.field) for (let k = 1; k <= S.n; k++) { const R = sc / (k * V0); for (let i = 0; i < 48; i++) avoid.push([X(qx) + R * Math.cos(i * PI / 24), Y(qz) + R * Math.sin(i * PI / 24)]); }
-    for (const [dx, dz] of rays) for (let i = 1; i < 60; i++) avoid.push([X(qx + i * 0.1 * S.view * dx), Y(qz + i * 0.1 * S.view * dz)]);
     const items = [];
     if (showEx) items.push(S.field ? { color: c.curve, text: 'השדה המדויק' } : { color: c.curve, math: '1/|r - r′|' });
     if (showSum) items.push({ color: c.accent, text: (S.field ? 'השדה של ' : '') + (S.smode === 'one' ? (S.field ? 'האיבר מסדר N' : 'רק האיבר מסדר N') : (S.field ? 'הסכום עד N' : 'סכום האיברים עד N')) });
-    if (items.length) Sim.legend(ctx, { l: 0, r: w, t: 0, b: h }, items, { avoid });
+    if (items.length) Sim.legend(ctx, { l: 0, r: w, t: 0, b: h }, items, { corner: 'tl' });   // fixed: it does not jump about as things move
   }
 
   function drawGraph() {
@@ -384,7 +378,7 @@
     ctx.globalAlpha = 1;
     ctx.restore();
     Sim.legend(ctx, bx, [{ color: c.curve, math: '1/|r - r′|' }, { color: c.accent, text: 'סכום חלקי' }, { color: c.curve3, kind: 'area', text: 'איבר' }],
-      { avoid: pts.concat(T.map((v, n) => [A.X(n), A.Y(v)]), [[bx.l + 20, A.Y(E)], [bx.l + 120, A.Y(E)], [bx.r - 120, A.Y(E)], [bx.r - 20, A.Y(E)]]) });
+      { corner: 'tl' });
   }
 
   // the ε table: rows k (Taylor terms c_k ε^k), columns n (powers of r′/r); a column's sum is P_n(x)

@@ -13,6 +13,9 @@
 <script src="../../shared/pages.js"></script>
 <style>
   .readout td:last-child { white-space: nowrap; }
+  /* the quantum numbers: a whole row each, wrapping if needed (they did not fit beside a label) */
+  .readout td.wide { white-space: normal; text-align: start; font-family: inherit; padding: 1px 0; }
+  .readout td.wide .katex { white-space: nowrap; }   /* a formula wraps as a whole, not after its = */
   /* the level picture needs the width; the graph can be narrower */
   /* four levels one above the other need height when the picture is alone in its row */
   @media (max-width: 1150px), (max-height: 560px) { .stage > .panel:first-child > canvas.plot { height: min(170vw, 860px); } }
@@ -43,8 +46,8 @@
       <h2>The chosen level</h2>
       <table class="readout">
         <tr><td>Level</td><td id="rLab"></td></tr>
-        <tr><td>Quantum numbers</td><td id="rQN"></td></tr>
-        <tr><td id="lSt">States</td><td id="rSt"></td></tr>
+        <tr><td colspan="2" class="wide" id="rQN"></td></tr>
+        <tr><td colspan="2" class="wide" id="rSt"></td></tr>
         <tr><td>Relativistic $E_r$</td><td id="rRel"></td></tr>
         <tr><td id="lSo">Spin–orbit $E_{so}$</td><td id="rSo"></td></tr>
         <tr><td>Total shift</td><td id="rTot"></td></tr>
@@ -288,8 +291,7 @@
     const F = x => Number.isInteger(x) ? String(x) : '\\tfrac{' + (2 * x) + '}{2}';
     const range = (sym, a) => a === 0 ? sym + '=0' : a === 0.5 ? sym + '=\\pm\\tfrac12' : sym + '=-' + F(a) + ',\\dots,' + F(a);
     Sim.math($('rQN'), '$n=' + n + (lv.col ? ',\\ \\ell=' + lv.l : '') + (lv.col === 2 ? ',\\ j=' + F(lv.j) : '') + '$');
-    Sim.math($('lSt'), lv.count + ' states');
-    Sim.math($('rSt'), lv.col === 0 ? '$\\ell=0,\\dots,' + (n - 1) + '$, all $m_\\ell, m_s$' : lv.col === 1 ? '$' + range('m_\\ell', lv.l) + ',\\ m_s=\\pm\\tfrac12$' : '$' + range('m_j', lv.j) + '$');
+    Sim.math($('rSt'), lv.count + ' states: ' + (lv.col === 0 ? '$\\ell=0,\\dots,' + (n - 1) + '$, all $m_\\ell, m_s$' : lv.col === 1 ? '$' + range('m_\\ell', lv.l) + '$, $m_s=\\pm\\tfrac12$' : '$' + range('m_j', lv.j) + '$'));
     Sim.math($('lSo'), lv.col === 2 && lv.l === 0 ? 'Darwin term' : 'Spin–orbit $E_{so}$');
     const tot = lv.col === 0 ? 0 : lv.col === 1 ? rel(n, lv.l) : fs(n, lv.j);
     $('rRel').textContent = lv.col === 0 ? '0' : relFrac(n, lv.l);

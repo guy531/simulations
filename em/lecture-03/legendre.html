@@ -56,10 +56,7 @@
       <h2>הטור</h2>
       <label class="ctl"><div class="row"><span><span class="m-sum">האיברים עד $n=N$</span><span class="m-one" hidden>האיבר $n=N$</span></span><span class="val" id="NVal"></span></div>
         <input id="N" type="range" min="0" max="20" step="1" value="2"></label>
-      <div class="seg" role="radiogroup" aria-label="מה מראים מהטור">
-        <label><input type="radio" name="smode" value="sum" checked>הסכום עד $N$</label>
-        <label><input type="radio" name="smode" value="one">רק האיבר $n=N$</label>
-      </div>
+      <label class="check"><input type="checkbox" id="only"> רק האיבר $n=N$, לא הסכום עד $N$</label>
     </section>
     <section class="card">
       <h2>תצוגה</h2>
@@ -121,7 +118,7 @@
   ולכן כל התמונה של הקווים מסתובבת יחד עם $\mathbf{r}'$, והפיתוח הוא תמיד סביב הכיוון שלו. כל איבר בטור הוא פוטנציאל של מטען או של מולטיפול שיושב בראשית:
   $n=0$ מטען נקודתי בראשית ($1/r$), $n=1$ דיפול ($\cos\alpha/r^2$), $n=2$ קוודרופול, וכן הלאה.
   עם $N=0$ הקווים האדומים הם מעגלים סביב הראשית; כל איבר נוסף מזיז אותם לעבר המעגלים המדויקים סביב המטען.
-  הכפתור "רק האיבר $n=N$" מראה איבר אחד לבדו, $\frac{r'^N}{r^{N+1}}P_N(\cos\alpha)$: לפוטנציאל של מולטיפול יש $N+1$ אונות לאורך חצי מעגל מ־$\mathbf{r}'$ ועד $-\mathbf{r}'$, בסימנים מתחלפים,
+  הסימון "רק האיבר $n=N$" מראה איבר אחד לבדו, $\frac{r'^N}{r^{N+1}}P_N(\cos\alpha)$: לפוטנציאל של מולטיפול יש $N+1$ אונות לאורך חצי מעגל מ־$\mathbf{r}'$ ועד $-\mathbf{r}'$, בסימנים מתחלפים,
   כי ל־$P_N$ יש $N$ אפסים בין $\alpha=0$ ל־$\alpha=\pi$.</p>
   <p><b>היכן הטור מתכנס.</b> האיברים קטנים כמו $(r'/r)^n$ (כי $|P_n|\le1$), ולכן הטור מתכנס כש־$r\gt r'$, ומהר יותר ככל ש־$r'/r$ קטן.
   בתוך המעגל $r=r'$ האיברים גדלים, והקווים האדומים משתגעים ככל שמוסיפים איברים. בתוך המעגל צריך את הפיתוח ההפוך, $\frac{1}{r'}\sum_n (r/r')^n P_n(\cos\alpha)$.</p>
@@ -400,9 +397,10 @@
   ['showEx', 'showSum'].forEach(id => $(id).addEventListener('change', () => {
     $('nCtl').hidden = !$('showEx').checked && !$('showSum').checked; redraw();
   }));
-  document.querySelectorAll('input[name=smode]').forEach(r => r.addEventListener('change', () => {
-    S.smode = r.value; document.querySelectorAll('.m-sum, .m-one').forEach(el => { el.hidden = el.classList.contains('m-sum') === (S.smode === 'one'); }); redraw();
-  }));
+  $('only').addEventListener('change', e => {
+    S.smode = e.target.checked ? 'one' : 'sum';
+    document.querySelectorAll('.m-sum, .m-one').forEach(el => { el.hidden = el.classList.contains('m-sum') === (S.smode === 'one'); }); redraw();
+  });
   document.querySelectorAll('input[name=gmode]').forEach(r => r.addEventListener('change', () => {
     S.gmode = r.value; const eps = S.gmode === 'eps';
     graph.hidden = eps; $('epsWrap').hidden = !eps; $('capSum').hidden = eps; $('capEps').hidden = !eps;

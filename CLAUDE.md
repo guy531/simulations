@@ -33,7 +33,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
   dark-blue ink (#1f2a44), red-orange accent (#b0412e), small corner radius. Fonts: Heebo (headings and text; Guy dislikes
   Frank Ruhl Libre and decorative Hebrew fonts), IBM Plex Mono (numbers). Not the old site's look. Dark mode: night-blue paper, cream ink.
 - Old-site simulations are ported later, in the new pattern.
-- Footer on every page (Guy, 2026-12-07), added by `shared/pages.js` (`addFooter`): "האתר של גיא עמית" / "A site by Guy Amit",
+- Footer on every page (Guy, 2026-12-07), added by `shared/pages.js` (`addFooter`): "גיא עמית" / "Guy Amit",
   the email guyam@openu.ac.il and a link to his home page https://sites.google.com/view/guy-amit . Guy asked for these
   public details on the site; they are the exception to the no-personal-details rule above.
 

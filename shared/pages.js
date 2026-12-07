@@ -103,7 +103,7 @@
     const en = document.documentElement.lang === 'en';
     const f = document.createElement('footer');
     f.className = 'site-foot';
-    f.innerHTML = (en ? 'A site by Guy Amit' : 'האתר של גיא עמית') +
+    f.innerHTML = (en ? 'Guy Amit' : 'גיא עמית') +
       ' · <a href="mailto:guyam@openu.ac.il" dir="ltr">guyam@openu.ac.il</a>' +
       ' · <a href="https://sites.google.com/view/guy-amit" target="_blank" rel="noopener">' + (en ? 'Home page' : 'אתר הבית') + '</a>';
     document.body.appendChild(f);

@@ -377,7 +377,7 @@
     ctx.globalAlpha = 1;
     ctx.restore();
     Sim.legend(ctx, bx, [{ color: c.curve, math: '1/|r - r′|' }, { color: c.accent, text: 'סכום חלקי' }, { color: c.curve3, kind: 'area', text: 'איבר' }],
-      { corner: 'tl' });
+      { corner: 'br' });
   }
 
   // the relative error of the partial sums against n (log scale, fixed range so it does not jump while P is dragged),
@@ -405,7 +405,7 @@
     ctx.globalAlpha = 1; ctx.restore();
     const items = [{ color: c.accent, kind: 'dot', text: 'טעות יחסית' }];
     if (t < 1) items.push({ color: c.curve3, text: 'חסם עליון' });
-    Sim.legend(ctx, bx, items, { corner: 'tr' });
+    Sim.legend(ctx, bx, items, { corner: 'br' });
   }
 
   function readouts() {

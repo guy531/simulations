@@ -13,17 +13,6 @@
 <script src="../../shared/pages.js"></script>
 <style>
   .readout td:last-child { white-space: nowrap; }
-  /* the ε table sits in the graph's panel instead of the canvas */
-  .eps-wrap { flex: 1; min-height: 0; overflow: auto; background: var(--plot); border: 1px solid var(--line); border-radius: var(--r); padding: 8px; direction: ltr; display: flex; }
-  .eps { border-collapse: collapse; margin: auto; font-size: 16px; }
-  .eps th, .eps td { border: 1px solid var(--grid); padding: 10px 5px; text-align: center; white-space: nowrap; }
-  .eps th { color: var(--muted); font-weight: 500; }
-  .eps td.row { text-align: left; color: var(--ink); }
-  .eps tr.sum td { border-top: 2px solid var(--ink); font-weight: 600; }
-  .eps td.on { background: var(--accent-soft); }
-  .eps .muted { color: var(--muted); }
-  .eps tr.val td { font-family: var(--mono); font-size: 14px; color: var(--accent); }
-  @media (max-width: 900px) { .eps-wrap { flex: none; height: auto; } }
 </style>
 </head>
 <body>
@@ -60,10 +49,6 @@
     </section>
     <section class="card">
       <h2>תצוגה</h2>
-      <div class="seg" role="radiogroup" aria-label="הגרף">
-        <label><input type="radio" name="gmode" value="sum" checked>סכומים חלקיים</label>
-        <label><input type="radio" name="gmode" value="eps">מ־$\epsilon$ ללז'נדר</label>
-      </div>
       <label class="ctl"><div class="row"><span>גודל התצוגה</span><span class="val" id="viewVal"></span></div>
         <input id="view" type="range" min="1.5" max="6" step="0.1" value="2.6"></label>
       <label class="check"><input type="checkbox" id="showEx" checked> <span class="m-pot">הפוטנציאל המדויק</span><span class="m-fld" hidden>השדה המדויק</span> <span class="legend-swatch" style="border-color:var(--curve)"></span></label>
@@ -96,9 +81,8 @@
     </div>
     <div class="panel">
       <canvas id="graph" class="plot"></canvas>
-      <div class="eps-wrap" id="epsWrap" hidden><table class="eps" id="eps"></table></div>
-      <div class="cap" id="capSum">האיברים של הטור ב־$P$, $(r'/r)^n\,P_n(\cos\alpha)/r$, והסכומים החלקיים שלהם. האיברים עד $N$ מודגשים, או רק האיבר $n=N$.</div>
-      <div class="cap" id="capEps" hidden>כל שורה היא איבר בטור טיילור של $(1+\epsilon)^{-1/2}$, מפורק לחזקות של $r'/r$. כל עמודה אוספת חזקה אחת, והסכום שלה הוא $P_n(x)$, עם $x=\cos\alpha$. העמודות עד $N$ צבועות, והשורה האחרונה היא הערך של כל עמודה ב־$P$, $(r'/r)^nP_n(\cos\alpha)$. השורות עד $k=4$ משלימות את העמודות עד $n=4$.</div>
+      <canvas id="errG" class="plot"></canvas>
+      <div class="cap" id="capSum">למעלה: האיברים של הטור ב־$P$, $(r'/r)^n\,P_n(\cos\alpha)/r$, והסכומים החלקיים שלהם; האיברים עד $N$ מודגשים, או רק האיבר $n=N$. למטה: הטעות היחסית של הסכום עד $n$, והחסם $(r'/r)^{n+1}(1+r'/r)/(1-r'/r)$.</div>
     </div>
   </main>
 </div>
@@ -134,10 +118,13 @@
   ובחתך רואים רק את הקווים ולא את הטבעות.</p>
   <p><b>היכן הטור מתכנס.</b> האיברים קטנים כמו $(r'/r)^n$ (כי $|P_n|\le1$), ולכן הטור מתכנס כש־$r\gt r'$, ומהר יותר ככל ש־$r'/r$ קטן.
   בתוך המעגל $r=r'$ האיברים גדלים, והקווים האדומים משתגעים ככל שמוסיפים איברים. בתוך המעגל צריך את הפיתוח ההפוך, $\frac{1}{r'}\sum_n (r/r')^n P_n(\cos\alpha)$.</p>
-  <p><b>מ־$\epsilon$ ללז'נדר.</b> כל איבר $\epsilon^k=(r'/r)^k\left(r'/r-2\cos\alpha\right)^k$ תורם לכמה חזקות של $r'/r$, מ־$k$ עד $2k$.
-  לכן הפקטור של $(r'/r)^n$ נאסף מכמה איברים של טור טיילור. הטבלה מראה את האיסוף: שורה לכל $k$ ועמודה לכל $n$,
-  והתא שלהן הוא $c_k\binom{k}{n-k}(-2x)^{2k-n}$, כאשר $c_k=\binom{-1/2}{k}$ ו־$x=\cos\alpha$. הסכום של כל עמודה הוא $P_n(x)$.</p>
-  <p>הבדיקה: הסכום של 60 איברים ב־$P$ (כש־$r'/r\lt0.6$) שווה ל־$1/|\mathbf{r}-\mathbf{r}'|$ עד דיוק המחשב, והעמודות של הטבלה שוות לפולינומים מנוסחת הנסיגה $(n+1)P_{n+1}=(2n+1)xP_n-nP_{n-1}$.</p>
+  <p><b>גודל הטעות (תוספת).</b> הגרף התחתון מראה את הטעות היחסית של הסכום עד $n$, $\left|S_n-1/|\mathbf{r}-\mathbf{r}'|\right|\,|\mathbf{r}-\mathbf{r}'|$, בסקאלה לוגריתמית.
+  כש־$r\gt r'$ הנקודות יורדות בערך לאורך קו ישר: כל איבר נוסף מקטין את הטעות פי $r'/r$ בערך. הקו הירוק הוא חסם עליון:
+  השארית אחרי $n$ קטנה מ־$\frac1r\sum_{k\gt n}(r'/r)^k=\frac{(r'/r)^{n+1}}{r(1-r'/r)}$, והערך המדויק גדול מ־$\frac{1}{r+r'}$, ולכן הטעות היחסית $\delta_n$ מקיימת
+  $$\delta_n\le\left(\frac{r'}{r}\right)^{n+1}\frac{1+r'/r}{1-r'/r}.$$
+  כש־$P$ על הציר ($\alpha=0$) הנקודות צמודות לחסם; ב־$\alpha=90^\circ$ הן יורדות בקפיצות, כי האיברים האי־זוגיים מתאפסים. בתוך המעגל $r=r'$ הטעות גדלה עם $n$.
+  ליד $10^{-16}$ הטעות נעצרת: זה דיוק המחשב.</p>
+  <p>הבדיקה: הסכום של 60 איברים ב־$P$ (כש־$r'/r\lt0.6$) שווה ל־$1/|\mathbf{r}-\mathbf{r}'|$ עד דיוק המחשב, והפולינומים מנוסחת הנסיגה $(n+1)P_{n+1}=(2n+1)xP_n-nP_{n-1}$ שווים לאלה שמתקבלים מהפיתוח של $(1+\epsilon)^{-1/2}$.</p>
 
   <h2>נסו בעצמכם</h2>
   <ol>
@@ -154,7 +141,7 @@
   const PI = Math.PI;
   const $ = id => document.getElementById(id);
   // P is at distance r from the origin, at angle α from r′ (which is on the z axis); side = which side of the axis P is drawn on
-  const S = { rp: 1, tp: 0, r: 1.8, a: 40 * PI / 180, side: 1, px: 0, pz: 0, N: 2, view: 2.6, n: 8, gmode: 'sum', smode: 'sum', field: false };   // smode 'one': only the term n = N
+  const S = { rp: 1, tp: 0, r: 1.8, a: 40 * PI / 180, side: 1, px: 0, pz: 0, N: 2, view: 2.6, n: 8, smode: 'sum', field: false };   // smode 'one': only the term n = N
   // r′ points at angle tp from the z axis (toward +x); P is kept as a point (px, pz) of the plane, and r, α (from r′) and
   // the side of r′ it is on follow from it. Moving r′ leaves P where it is.
   const fromP = () => {
@@ -208,24 +195,8 @@
   // the largest |P_(N−1)(μ) − μ P_N(μ)| on [−1, 1]: scales the levels of a single term's field lines
   const termMax = N => { let m = 0; for (let i = 0; i <= 400; i++) { const P = legendre(N, -1 + i / 200); m = Math.max(m, Math.abs(P[N - 1] - (-1 + i / 200) * P[N])); } return m; };
 
-  // exact fractions for the ε table
-  const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
-  const frac = (p, q) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; return [p / g, q / g]; };
-  const fmul = (a, b) => frac(a[0] * b[0], a[1] * b[1]);
-  const binom = (n, k) => { let v = 1; for (let i = 1; i <= k; i++) v = v * (n - k + i) / i; return Math.round(v); };
-  // c_k = binom(−1/2, k) = (−1)^k (2k)! / (4^k (k!)²)
-  const ck = k => frac((k % 2 ? -1 : 1) * binom(2 * k, k), 4 ** k);
-  // cell (k, n): c_k binom(k, n−k) (−2)^{2k−n} x^{2k−n}
-  const cell = (k, n) => (n < k || n > 2 * k) ? null : { c: fmul(ck(k), frac(binom(k, n - k) * (-2) ** (2 * k - n), 1)), p: 2 * k - n };
-  const texMono = ({ c, p }, first) => {
-    const [a, b] = c, s = a < 0 ? '-' : (first ? '' : '+'), A = Math.abs(a);
-    const num = b === 1 ? (A === 1 && p > 0 ? '' : String(A)) : '\\tfrac{' + A + '}{' + b + '}';
-    return s + num + (p === 0 ? '' : p === 1 ? 'x' : 'x^{' + p + '}');
-  };
-  const KMAX = 4, NCOL = 4;
-
   /* ---------- drawing helpers ---------- */
-  const map = $('map'), graph = $('graph');
+  const map = $('map'), graph = $('graph'), errG = $('errG');
   let geo = null;
 
   // contours of the partial sum, levels V_k = k V0 (k = 1..n), marching squares on a grid over the view.
@@ -409,35 +380,32 @@
       { corner: 'tl' });
   }
 
-  // the ε table: rows k (Taylor terms c_k ε^k), columns n (powers of r′/r); a column's sum is P_n(x)
-  let tableBuilt = false;
-  function buildTable() {
-    if (!window.katex) { setTimeout(buildTable, 80); return; }
-    const K = s => window.katex.renderToString(s, { throwOnError: false });
-    let html = '<tr><th></th>' + Array.from({ length: NCOL + 1 }, (_, n) => '<th data-n="' + n + '">' + K('(r\'/r)^{' + n + '}') + '</th>').join('') + '</tr>';
-    for (let k = 0; k <= KMAX; k++) {
-      const [a, b] = ck(k), A = Math.abs(a), coef = (a < 0 ? '-' : '') + (b === 1 ? String(A) : '\\tfrac{' + A + '}{' + b + '}');
-      html += '<tr><td class="row">' + K((k === 0 ? '1' : coef + '\\,\\epsilon' + (k > 1 ? '^{' + k + '}' : ''))) + '</td>';
-      for (let n = 0; n <= NCOL; n++) { const cl = cell(k, n); html += '<td data-n="' + n + '" data-k="' + k + '">' + (cl ? K(texMono(cl, true)) : '') + '</td>'; }
-      html += '</tr>';
+  // the relative error of the partial sums against n (log scale, fixed range so it does not jump while P is dragged),
+  // and the bound t^(n+1) (1+t)/(1−t) for t = r′/r < 1
+  const EMIN = 1e-17, EMAX = 1e3;
+  function drawErr() {
+    const g = Sim.fit(errG); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors();
+    const x = Math.cos(S.a), E = exact(S.r, x, S.rp), T = terms(S.r, x, S.rp, NMAX), t = S.rp / S.r;
+    let s = 0; const err = T.map(v => (s += v, Math.abs(s - E) / E));
+    const A = Sim.axes(ctx, w, h, { xmin: -0.6, xmax: NMAX + 0.6, ymin: EMIN, ymax: EMAX, ylog: true, xlabel: 'n' }), bx = A.box;
+    const Yc = v => A.Y(Math.min(EMAX, Math.max(EMIN, v)));
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    if (t < 1) {   // the bound, as a line through the integers
+      ctx.strokeStyle = c.curve3; ctx.lineWidth = 2;
+      Sim.poly(ctx, Array.from({ length: NMAX + 1 }, (_, n) => [A.X(n), Yc(t ** (n + 1) * (1 + t) / (1 - t))]));
     }
-    html += '<tr class="sum"><td class="row">' + K('P_n(x)') + '</td>';
-    for (let n = 0; n <= NCOL; n++) {
-      const cells = []; for (let k = 0; k <= KMAX; k++) { const cl = cell(k, n); if (cl) cells.push(cl); }
-      cells.sort((p, q) => q.p - p.p);
-      html += '<td data-n="' + n + '">' + K(cells.map((cl, i) => texMono(cl, i === 0)).join('')) + '</td>';
-    }
-    html += '</tr><tr class="val"><td class="row" dir="rtl">ב־<i>P</i></td>' + Array.from({ length: NCOL + 1 }, (_, n) => '<td data-v="' + n + '"></td>').join('') + '</tr>';
-    $('eps').innerHTML = html; tableBuilt = true; markTable();
-  }
-  const inN = n => S.smode === 'one' ? n === S.N : n <= S.N;   // the columns shown: up to N, or N alone
-  function markTable() {
-    if (!tableBuilt) return;
-    const x = Math.cos(S.a), t = S.rp / S.r, P = legendre(NCOL, x);
-    $('eps').querySelectorAll('td[data-k]').forEach(td => td.classList.toggle('on', inN(+td.dataset.n) && !!cell(+td.dataset.k, +td.dataset.n)));
-    $('eps').querySelectorAll('tr.sum td[data-n]').forEach(td => td.classList.toggle('on', inN(+td.dataset.n)));
-    // the value of each column at P: (r′/r)^n P_n(cos α), the term of the series before the factor 1/r
-    $('eps').querySelectorAll('td[data-v]').forEach(td => { const n = +td.dataset.v; td.textContent = Sim.fmt(t ** n * P[n], 3); });
+    const pts = err.map((e, n) => [A.X(n), Yc(e)]);
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 1; ctx.globalAlpha = 0.35; Sim.poly(ctx, pts);
+    pts.forEach(([px, py], n) => {
+      const on = S.smode === 'one' ? n === S.N : n <= S.N, off = err[n] > EMAX;   // off the top: an open ring on the edge
+      ctx.globalAlpha = on ? 1 : 0.35; ctx.fillStyle = ctx.strokeStyle = c.accent; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(px, off ? py + 6 : py, n === S.N ? 6 : 3.5, 0, 2 * PI); off ? ctx.stroke() : ctx.fill();
+    });
+    ctx.globalAlpha = 1; ctx.restore();
+    const items = [{ color: c.accent, kind: 'dot', text: 'טעות יחסית' }];
+    if (t < 1) items.push({ color: c.curve3, text: 'חסם עליון' });
+    Sim.legend(ctx, bx, items, { corner: 'tr' });
   }
 
   function readouts() {
@@ -452,7 +420,7 @@
     else { bd.className = 'badge'; Sim.math(bd, "הטור מתבדר: $r\\lt r'$"); }
   }
 
-  const redraw = Sim.redrawOn(() => { readouts(); drawMap(); if (S.gmode === 'sum') drawGraph(); else markTable(); }, [map, graph]);
+  const redraw = Sim.redrawOn(() => { readouts(); drawMap(); drawGraph(); drawErr(); }, [map, graph, errG]);
   $('rp').addEventListener('input', e => { S.rp = +e.target.value; fromP(); syncSliders(); redraw(); });
   $('tp').addEventListener('input', e => { S.tp = +e.target.value * PI / 180; fromP(); syncSliders(); redraw(); });
   $('r').addEventListener('input', e => { S.r = +e.target.value; toP(); redraw(); });
@@ -479,12 +447,6 @@
     S.smode = e.target.checked ? 'one' : 'sum';
     document.querySelectorAll('.m-sum, .m-one').forEach(el => { el.hidden = el.classList.contains('m-sum') === (S.smode === 'one'); }); redraw();
   });
-  document.querySelectorAll('input[name=gmode]').forEach(r => r.addEventListener('change', () => {
-    S.gmode = r.value; const eps = S.gmode === 'eps';
-    graph.hidden = eps; $('epsWrap').hidden = !eps; $('capSum').hidden = eps; $('capEps').hidden = !eps;
-    if (eps && !tableBuilt) buildTable();
-    redraw();
-  }));
 
   map.addEventListener('wheel', e => {
     e.preventDefault();
@@ -527,7 +489,7 @@
     }
   });
 
-  window.legendreSim = { legendre, exact, terms, partial, ck, cell, S, fromP, toP };
+  window.legendreSim = { legendre, exact, terms, partial, S, fromP, toP };
 })();
 </script>
 </body>

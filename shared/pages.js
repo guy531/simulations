@@ -117,6 +117,15 @@
     s.src = BASE + 'notes.js';
     document.body.appendChild(s);
   }
-  function init() { initSimHeader(); addFooter(); addNotes(); }
+  // Visit counter for Guy (guy531.goatcounter.com, 2026-12-13): no cookies, and nothing is shown on the page.
+  // Only on the public site, so local work is not counted; ?nocount in the address: this one visit is not counted.
+  function addCounter() {
+    if (location.hostname !== 'guy531.github.io' || new URLSearchParams(location.search).has('nocount')) return;
+    const s = document.createElement('script');
+    s.async = true; s.src = 'https://gc.zgo.at/count.js';
+    s.dataset.goatcounter = 'https://guy531.goatcounter.com/count';
+    document.body.appendChild(s);
+  }
+  function init() { initSimHeader(); addFooter(); addNotes(); addCounter(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

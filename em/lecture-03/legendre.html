@@ -60,6 +60,7 @@
         <input id="view" type="range" min="1.5" max="6" step="0.1" value="2.6"></label>
       <label class="check"><input type="checkbox" id="showEx" checked> <span class="m-pot">הפוטנציאל המדויק</span><span class="m-fld" hidden>השדה המדויק</span> <span class="legend-swatch" style="border-color:var(--curve)"></span></label>
       <label class="check"><input type="checkbox" id="showSum" checked> <span class="m-sum">סכום האיברים עד $N$</span><span class="m-one" hidden>האיבר $n=N$ לבדו</span> <span class="legend-swatch" style="border-color:var(--accent)"></span></label>
+      <label class="check m-pot k-mag" hidden><input type="checkbox" id="showDir" checked> <span>הכיוון של $\mathbf{A}$ ($\otimes$ ו־$\odot$)</span></label>
       <label class="ctl" id="nCtl"><div class="row"><span><span class="m-pot k-base k-el">מספר קווי שוויון הפוטנציאל</span><span class="m-pot k-mag" hidden>מספר הקווים של $A$ קבוע</span><span class="m-fld" hidden>מספר קווי השדה</span></span><span class="val" id="nVal"></span></div>
         <input id="nLines" type="range" min="2" max="16" step="1" value="8"></label>
     </section>
@@ -406,15 +407,16 @@
       arrows(seg, tag[0], dir, c.accent); arrows(segNeg, tag[1], dir, c.accent);
     }
     // A itself is perpendicular to the page: crosses and dots on a grid along r′ and the axis, their size growing with |A| (its fourth root, so that the weak far ones stay readable, up to the
-    // largest size at A = 2π): of the exact A, or of the series when the exact one is hidden
-    if (mag && !S.field && (showEx || showSum)) {
+    // largest size at A = 2π): of the exact A, or of the series when only the series is shown
+    if (mag && !S.field && $('showDir').checked) {
+      const ser = showSum && !showEx;
       const ux = Math.sin(S.tp), uz = Math.cos(S.tp), g0 = 44, M = Math.ceil(Math.hypot(w, h) / 2 / g0);
-      ctx.strokeStyle = ctx.fillStyle = showEx ? c.curve : c.accent; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.6;
+      ctx.strokeStyle = ctx.fillStyle = ser ? c.accent : c.curve; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.6;
       for (let i = -M; i < M; i++) for (let j = -M; j < M; j++) {
         const a = (i + 0.5) * g0 / sc, b = (j + 0.5) * g0 / sc, x = a * ux - b * uz, z = a * uz + b * ux, mx = X(x), my = Y(z);
         if (mx < 10 || mx > w - 10 || my < 10 || my > h - 10 || Math.hypot(mx - X(S.px), my - Y(S.pz)) < 20) continue;
         if (Math.hypot(mx - X(qx), my - Y(qz)) < 20 || Math.hypot(mx - X(-qx), my - Y(-qz)) < 20) continue;
-        const A = (showEx ? magAt(x, z, S.rp, S.tp) : partialMag(x, z, S.rp, S.N, S.tp, one)) * Math.sign(a), q = 9 * Math.min(1, (Math.abs(A) / (2 * PI)) ** 0.25);
+        const A = (ser ? partialMag(x, z, S.rp, S.N, S.tp, one) : magAt(x, z, S.rp, S.tp)) * Math.sign(a), q = 9 * Math.min(1, (Math.abs(A) / (2 * PI)) ** 0.25);
         if (!(q > 2)) continue;
         ctx.beginPath(); ctx.arc(mx, my, q, 0, 2 * PI); ctx.stroke();
         if (A > 0) { const d = q * Math.SQRT1_2; ctx.beginPath(); ctx.moveTo(mx - d, my - d); ctx.lineTo(mx + d, my + d); ctx.moveTo(mx + d, my - d); ctx.lineTo(mx - d, my + d); ctx.stroke(); }
@@ -579,6 +581,7 @@
     show();
     redraw();
   });
+  $('showDir').addEventListener('change', () => redraw());
   ['showEx', 'showSum'].forEach(id => $(id).addEventListener('change', () => {
     $('nCtl').hidden = !$('showEx').checked && !$('showSum').checked; redraw();
   }));

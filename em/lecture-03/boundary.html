@@ -303,22 +303,32 @@
     if (S.mode === 'parts') {
       ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
       ctx.beginPath(); ctx.moveTo(qx, 0); ctx.lineTo(qx, h); ctx.moveTo(0, qy); ctx.lineTo(w, qy); ctx.stroke(); ctx.setLineDash([]);
-      // B outside and inside from Q, with dashed projections; the shared ⊥ part thick; the difference (red) along the surface
-      const draw = (b, col) => {
-        const ex = qx + b[0] * unit, ey = qy - b[1] * unit;
-        ctx.setLineDash([4, 4]); ctx.strokeStyle = col; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(qx, ey); ctx.moveTo(ex, ey); ctx.lineTo(ex, qy); ctx.stroke(); ctx.setLineDash([]);
-        ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 3.5; Sim.arrow(ctx, qx, qy, ex, ey, 13);
-        return [ex, ey];
+      // Each field is drawn wholly on its own side of the surface (Guy: both arrows on one side were confusing), centred on
+      // the normal and a little off the surface, so nothing jumps when B⊥ changes sign at the equator.
+      // A copy of B_in (faint, dashed) starts at the tail of B_out; the red arrow between their heads is the jump μ0K.
+      const gap = Math.max(14, 0.03 * Math.min(w, h));
+      const place = (b, side) => {   // side: 1 outside, −1 inside. Returns tail and head in pixels
+        const dx = b[0] * unit, dy = -b[1] * unit, yc = qy - side * (gap + Math.abs(dy) / 2);
+        return [qx - dx / 2, yc - dy / 2, qx + dx / 2, yc + dy / 2];
       };
-      if (Math.abs(sd.out[1]) > 0.01) { ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 9; ctx.globalAlpha = 0.18; Sim.arrow(ctx, qx, qy, qx, qy - sd.out[1] * unit, 16); ctx.globalAlpha = 1; }
-      const eo = draw(sd.out, c.curve), ei = draw(sd.inn, c.curve3);
-      if (Math.abs(muK(S.th)) > 0.02) { ctx.strokeStyle = ctx.fillStyle = c.curve2; ctx.lineWidth = 3; Sim.arrow(ctx, ei[0], ei[1], eo[0], eo[1], 12); }
-      ctx.font = 'italic 17px ' + c.math;
-      lab('B_{out}', eo[0] + (eo[0] >= qx ? 8 : -8), eo[1] - 12, c.curve, eo[0] >= qx ? 'left' : 'right');
-      lab('B_{in}', ei[0] + (ei[0] >= qx ? 8 : -8), ei[1] + 14, c.curve3, ei[0] >= qx ? 'left' : 'right');
-      if (Math.abs(sd.out[1]) > 0.03) lab('B_{⊥}', qx + (sd.out[0] + sd.inn[0] > 0 ? -10 : 10), qy - sd.out[1] * unit / 2, c.ink, sd.out[0] + sd.inn[0] > 0 ? 'right' : 'left');
-      if (Math.abs(muK(S.th)) > 0.02) lab('μ_{0}K', (ei[0] + eo[0]) / 2, (ei[1] + eo[1]) / 2 + (sd.out[1] >= 0 ? -16 : 16), c.curve2, 'center');
+      const draw = (q, col, name) => {
+        const [x0, y0, x1, y1] = q, sg = x1 >= x0 ? 1 : -1, tall = Math.abs(y1 - y0);
+        ctx.setLineDash([4, 4]); ctx.strokeStyle = col; ctx.lineWidth = 1.4; Sim.poly(ctx, [[x0, y0], [x1, y0]]); ctx.setLineDash([]);   // B∥
+        if (tall > 6) { ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 9; ctx.globalAlpha = 0.18; Sim.arrow(ctx, x1, y0, x1, y1, Math.min(16, tall)); ctx.globalAlpha = 1; }   // B⊥
+        ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 3.5; Sim.arrow(ctx, x0, y0, x1, y1, 13);
+        if (col === c.curve) lab(name, x1 + sg * 12, y1, col, sg > 0 ? 'left' : 'right');
+        else lab(name, qx + Math.min(1, tall / 40) * ((y1 > y0 ? x1 : x0) - qx), Math.max(y0, y1) + 18, col, 'center');   // at the deep end, away from the surface
+        if (tall > 50) lab('B_{⊥}', x1 + sg * 12, (y0 + y1) / 2, c.ink, sg > 0 ? 'left' : 'right');
+      };
+      const po = place(sd.out, 1), pi = place(sd.inn, -1);
+      if (Math.abs(muK(S.th)) > 0.02) {
+        const gx = po[0] + sd.inn[0] * unit, gy = po[1] - sd.inn[1] * unit;
+        ctx.globalAlpha = 0.55; ctx.setLineDash([7, 5]); ctx.strokeStyle = ctx.fillStyle = c.curve3; ctx.lineWidth = 2.2; Sim.arrow(ctx, po[0], po[1], gx, gy, 11); ctx.setLineDash([]);
+        ctx.globalAlpha = 1;   // no label: a second B_in, on the outside, would confuse
+        ctx.strokeStyle = ctx.fillStyle = c.curve2; ctx.lineWidth = 3; Sim.arrow(ctx, gx, gy, po[2], po[3], 12);
+        lab('μ_{0}K', (gx + po[2]) / 2, gy - 16, c.curve2, 'center');
+      }
+      draw(po, c.curve, 'B_{out}'); draw(pi, c.curve3, 'B_{in}');
       ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(qx, qy, 5.5, 0, 2 * PI); ctx.fill(); ctx.stroke();
     } else {
       // the curved outline: outer arc, side at θ = b, inner arc, side at θ = a (in the magnified frame)
@@ -388,7 +398,7 @@
       Sim.math($('capZ'), 'לולאת אמפר צמודה לקליפה, באורך $l$ ובגובה $h$, במישור הניצב לזרם (נכנס לדף ⊗ בחצי הימני של הקליפה, יוצא ממנו ⊙ בחצי השמאלי; זרם שנכנס לדף נספר כחיובי). המספרים: $\\int\\mathbf{B}\\cdot d\\mathbf{l}$ לאורך כל צלע, מחושב מהשדה המדויק.');
     } else {
       bd.className = 'badge ok'; Sim.math(bd, '$B_\\perp$ שווה משני הצדדים; ההפרש (אדום) מקביל למשטח');
-      Sim.math($('capZ'), 'מקרוב הקליפה נראית שטוחה: הנורמל $\\hat{\\mathbf{n}}$ למעלה והמשיק $\\hat{\\mathbf{t}}$ לרוחב. $\\mathbf{B}$ בחוץ (כחול כהה) ובפנים (ירוק) עם הרכיבים שלהם, וההפרש ביניהם (אדום) באורך $\\mu_0K$.');
+      Sim.math($('capZ'), 'מקרוב הקליפה נראית שטוחה: הנורמל $\\hat{\\mathbf{n}}$ למעלה והמשיק $\\hat{\\mathbf{t}}$ לרוחב. $\\mathbf{B}$ ממש מעל $Q$ (כחול כהה) וממש מתחתיה (ירוק), כל אחד מצויר בצד שלו, עם הרכיבים שלו. החץ הירוק המקווקו הוא העתק של $\\mathbf{B}_{\\mathrm{in}}$ לצד השדה שבחוץ, וההפרש ביניהם (אדום) באורך $\\mu_0K$.');
     }
   }
 

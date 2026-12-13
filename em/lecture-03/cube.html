@@ -40,6 +40,7 @@
         <input id="nLines" type="range" min="2" max="20" step="1" value="8"></label>
       <label class="check"><input type="checkbox" id="showExact" checked> קווי השדה של הקובייה <span class="legend-swatch" style="border-color:var(--curve)"></span></label>
       <label class="check"><input type="checkbox" id="showEl"> קווי השדה של אלמנט הזרם <span class="legend-swatch" style="border-color:var(--curve2)"></span></label>
+      <label class="check"><input type="checkbox" id="showCircuit" checked> מקור המתח והחוטים <span class="legend-swatch" style="border-color:var(--curve3)"></span></label>
       <label class="check"><input type="checkbox" id="showMid"> ביטוי הביניים בגרף <span class="legend-swatch" style="border-color:var(--curve3)"></span></label>
       <label class="check"><input type="checkbox" id="logScale"> גרף בסקאלה לוגריתמית</label>
     </section>
@@ -62,8 +63,8 @@
         <canvas id="map" class="plot"></canvas>
         <button class="btn overlay" id="mode3d" aria-pressed="false">תצוגה תלת־ממדית</button>
       </div>
-      <div class="cap" id="capYZ">חתך במישור $yz$ דרך מרכז הקובייה. הזרם יוצא מהדף (⊙, בכיוון $x$), וקווי השדה מקיפים אותו. גררו בציור כדי להזיז את $P$ (ואחר כך בחצים במקלדת), וגלגלת העכבר משנה את גודל התצוגה.</div>
-      <div class="cap" id="cap3D" hidden>הקובייה וקווי השדה במרחב. כל קו שדה הוא לולאה שטוחה במישור $x$ קבוע, והקווים שמאחור חלשים יותר. גררו את הציור כדי לסובב אותו, או את $P$ כדי להזיז אותה, וגלגלת העכבר משנה את גודל התצוגה. מישור החתך $yz$ מסומן ברקע.</div>
+      <div class="cap" id="capYZ">חתך במישור $yz$ דרך מרכז הקובייה. הזרם יוצא מהדף (⊙, בכיוון $x$), וקווי השדה מקיפים אותו. גררו בציור כדי להזיז את $P$ (ואחר כך בחצים במקלדת), וגלגלת העכבר משנה את גודל התצוגה.<span data-circuit> בתיבה הקטנה: המעגל במבט מהצד.</span></div>
+      <div class="cap" id="cap3D" hidden>הקובייה וקווי השדה במרחב. כל קו שדה הוא לולאה שטוחה במישור $x$ קבוע, והקווים שמאחור חלשים יותר. גררו את הציור כדי לסובב אותו, או את $P$ כדי להזיז אותה, וגלגלת העכבר משנה את גודל התצוגה. מישור החתך $yz$ מסומן ברקע.<span data-circuit> קווי השדה הם של הקובייה בלבד, בלי החוטים.</span></div>
     </div>
     <div class="panel">
       <canvas id="graph" class="plot"></canvas>
@@ -116,7 +117,9 @@
   לשדה אין רכיב $x$, כל קו שדה נמצא במישור $x$ קבוע, וקווי השדה הם קווי גובה של $A_x$.
   $A_x$ הוא בדיוק הפוטנציאל של קובייה טעונה באופן אחיד, שיש לו נוסחה סגורה. הקווים מצוירים בהפרשים שווים של $A_x$,
   ולכן הצפיפות שלהם יחסית לגודל השדה. רחוק מהקובייה $A_x\approx\mu_0J_0a^3/4\pi r$, והקווים הופכים למעגלים.</p>
-  <p>שימו לב: זו התרומה של הקובייה בלבד. הזרם נכנס ויוצא דרך הפאות $x=\pm a/2$, והשדה של החוטים במעגל לא נכלל.</p>
+  <p>שימו לב: זו התרומה של הקובייה בלבד. הזרם נכנס ויוצא דרך הפאות $x=\pm a/2$, והשדה של החוטים במעגל לא נכלל.
+  בציור, מקור המתח מחובר לשני לוחות מוליכים שמכסים את הפאות האלה, כדי שהזרם $I=J_0a^2$ יתפזר באופן אחיד על החתך.
+  ההדק החיובי מחובר לפאה $x=-a/2$, ולכן הזרם בקובייה זורם בכיוון $\hat{\mathbf{x}}$. צורת המעגל היא להמחשה בלבד.</p>
 
   <h2>נסו בעצמכם</h2>
   <ol>
@@ -216,6 +219,64 @@
     ctx.fillText('P', px + 14, py + 2);
   }
 
+  /* ---------- the circuit: a battery, leads and contact plates on the faces x = ±a/2 (illustration only) ----------
+     The current runs along +x in the cube, so it comes back along −x in the battery's branch: the + plate is on the −x side. */
+  // the cross-section looks along the current, so there the circuit is a small inset seen from the side (x to the right, z up)
+  function circuitInset(ctx, c, w, h) {
+    const W = Math.max(130, Math.min(190, w * 0.36)), H = W * 0.78, l = w - W - 8, t = h - H - 28;
+    const mx = l + W / 2, s = H * 0.17, top = t + H * 0.43, bot = t + H * 0.84, dx = W * 0.38;
+    ctx.save();
+    ctx.fillStyle = c.plot; ctx.strokeStyle = c.line; ctx.lineWidth = 1;
+    ctx.fillRect(l, t, W, H); ctx.strokeRect(l + .5, t + .5, W - 1, H - 1);
+    ctx.fillStyle = c.muted; ctx.font = '13px ' + c.font; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+    ctx.direction = 'rtl'; ctx.fillText('מבט מהצד', l + W - 7, t + 5); ctx.direction = 'ltr';
+    // leads
+    ctx.strokeStyle = ctx.fillStyle = c.curve3; ctx.lineWidth = 2;
+    Sim.poly(ctx, [[mx + s, top], [mx + dx, top], [mx + dx, bot], [mx + 4, bot]]);
+    Sim.poly(ctx, [[mx - s, top], [mx - dx, top], [mx - dx, bot], [mx - 4, bot]]);
+    const mid = (top + bot) / 2;
+    Sim.arrow(ctx, mx + dx, mid - 5, mx + dx, mid + 6, 9); Sim.arrow(ctx, mx - dx, mid + 5, mx - dx, mid - 6, 9);
+    Sim.rich(ctx, 'I', mx - dx + 8, mid + 5, { size: 15 });
+    // battery: long plate +, short thick plate −
+    ctx.lineWidth = 2; Sim.poly(ctx, [[mx - 4, bot - 11], [mx - 4, bot + 11]]);
+    ctx.lineWidth = 4; Sim.poly(ctx, [[mx + 4, bot - 6], [mx + 4, bot + 6]]);
+    ctx.font = '15px ' + c.mono; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('+', mx - 14, bot - 10); ctx.fillText('−', mx + 15, bot - 10);
+    // the cube, its contact plates and the current in it
+    ctx.fillStyle = c.accent; ctx.globalAlpha = 0.12; ctx.fillRect(mx - s, top - s, 2 * s, 2 * s); ctx.globalAlpha = 1;
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 1.5; ctx.strokeRect(mx - s, top - s, 2 * s, 2 * s);
+    ctx.lineWidth = 2; for (const q of [-0.45, 0.45]) Sim.arrow(ctx, mx - s * 0.65, top + q * s, mx + s * 0.65, top + q * s, 8);
+    ctx.strokeStyle = c.curve3; ctx.lineWidth = 4;
+    for (const q of [-1, 1]) Sim.poly(ctx, [[mx + q * s, top - s], [mx + q * s, top + s]]);
+    ctx.restore();
+  }
+  // in 3D: the circuit itself, in the plane y = 0 under the cube
+  function circuit3D(ctx, c, P) {
+    const X = 1.15, Z = -1.3, g = 0.09;
+    const plate = (x, r, alpha) => {            // a square plate perpendicular to x, centred on height z
+      const z = Math.abs(x) === b ? 0 : Z;
+      const q = [[-r, -r], [r, -r], [r, r], [-r, r], [-r, -r]].map(([y, dz]) => P(x, y, z + dz));
+      ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p));
+      ctx.globalAlpha = alpha; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke();
+    };
+    ctx.save();
+    ctx.strokeStyle = ctx.fillStyle = c.curve3; ctx.lineWidth = 2.6; ctx.lineJoin = 'round';
+    const leads = () => { for (const q of [1, -1]) Sim.poly(ctx, [P(q * b, 0, 0), P(q * X, 0, 0), P(q * X, 0, Z), P(q * g, 0, Z)]); };
+    ctx.strokeStyle = c.plot; ctx.lineWidth = 8; leads();   // a light edge parts the leads from the field lines behind them
+    ctx.strokeStyle = c.curve3; ctx.lineWidth = 3; leads();
+    Sim.arrow(ctx, ...P(X, 0, -0.5), ...P(X, 0, -0.72), 11); Sim.arrow(ctx, ...P(-X, 0, -0.72), ...P(-X, 0, -0.5), 11);
+    const i = P(-X, 0, -0.6); Sim.rich(ctx, 'I', i[0] - 16, i[1] + 6, { size: 18 });
+    ctx.lineWidth = 1.6;
+    plate(-b, b, 0.16); plate(b, b, 0.16);
+    const cell = [[-g, 0.3, 0.3], [g, 0.15, 0.9]];   // the + plate (large) and the − plate (small), the farther one first
+    if (Math.sin(S.az) < 0) cell.reverse();
+    cell.forEach(([x, r, alpha]) => { ctx.fillStyle = c.plot; plate(x, r, 0.85); ctx.fillStyle = c.curve3; plate(x, r, alpha); });
+    ctx.font = '500 20px ' + c.mono; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.strokeStyle = c.plot; ctx.lineWidth = 5;
+    for (const [t, x] of [['+', -0.55], ['−', 0.5]]) { const p = P(x, 0, Z + 0.2); ctx.strokeText(t, ...p); ctx.fillText(t, ...p); }
+    ctx.restore();
+  }
+
   function drawYZ() {
     const g = Sim.fit(map); if (!g) return;
     const { ctx, w, h } = g, c = Sim.colors();
@@ -267,6 +328,8 @@
         if (sc * t[1] > 14) Sim.arrow(ctx, x + 6, y, x - 6, y, 9);
       });
     }
+
+    if ($('showCircuit').checked) circuitInset(ctx, c, w, h);
 
     // probe point with the two arrows along −y (lengths in proportion to the two fields)
     const py = Y(S.z), px = X(0);
@@ -326,6 +389,8 @@
       Sim.arrow(ctx, ...P(V * 0.9 * ax, V * 0.9 * ay, V * 0.9 * az), ...e, 10);
       ctx.fillStyle = c.ink; Sim.rich(ctx, name, e[0] + 6, e[1] - 6, { size: 19 }); ctx.fillStyle = c.muted;
     });
+
+    if ($('showCircuit').checked) circuit3D(ctx, c, P);
 
     // the cube: faint faces, edges, and arrows for the current along x on the top face
     const corner = (i) => [(i & 1 ? b : -b), (i & 2 ? b : -b), (i & 4 ? b : -b)];
@@ -387,6 +452,7 @@
     $('zVal').textContent = S.z.toFixed(2) + 'a';
     $('viewVal').textContent = '±' + Math.round(S.view * 10) / 10 + 'a';
     $('nVal').textContent = S.n;
+    document.querySelectorAll('[data-circuit]').forEach(e => { e.hidden = !$('showCircuit').checked; });
     $('rEx').textContent = Sim.fmt(ex, 4);
     $('rEl').textContent = isFinite(el) ? Sim.fmt(el, 4) : '∞';
     $('rErr').textContent = ex > 0 ? pct(err) : '∞';
@@ -406,7 +472,7 @@
   $('z').addEventListener('input', e => { S.z = +e.target.value; redraw(); });
   $('view').addEventListener('input', e => { S.view = +e.target.value; redraw(); });
   $('nLines').addEventListener('input', e => { S.n = +e.target.value; redraw(); });
-  ['showExact', 'showEl', 'showMid', 'logScale'].forEach(id => $(id).addEventListener('change', redraw));
+  ['showExact', 'showEl', 'showCircuit', 'showMid', 'logScale'].forEach(id => $(id).addEventListener('change', redraw));
 
   // mouse wheel over the picture: zoom (same range as the slider)
   map.addEventListener('wheel', e => {

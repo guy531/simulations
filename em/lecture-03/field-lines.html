@@ -52,7 +52,7 @@
       <label class="ctl"><div class="row"><span>החוזק $K$</span><span class="val" id="KVal"></span></div>
         <input id="K" type="range" min="0.1" max="1.5" step="0.05" value="1"></label>
       <label class="ctl" id="epsRow" hidden><div class="row"><span>ההפרעה $\varepsilon$</span><span class="val" id="epsVal"></span></div>
-        <input id="eps" type="range" min="0" max="0.6" step="0.01" value="0.2"></label>
+        <input id="eps" type="range" min="0" max="1.8" step="0.01" value="0.2"></label>
     </section>
     <section class="card">
       <h2>קו השדה</h2>
@@ -127,7 +127,7 @@
   const $ = id => document.getElementById(id), PI = Math.PI, TAU = 2 * PI;
   const S = { sys: 'pend', K: 1, eps: 0.2, q0: 2, p0: 0, z: 5 };
   const V0 = { az: -0.5, el: 0.42, zoom: 1 }, V = { ...V0 };
-  const PMAX = 3.4, OSC = 3.4;
+  const OSC = 3.4; let PMAX = 3.4;   // the range of p shown; wider with the perturbation (set in compute)
   const zMax = () => S.sys === 'chaos' ? 16 * PI : 8 * PI;
   const periodic = () => S.sys !== 'osc';
   const eps = () => S.sys === 'chaos' ? S.eps : 0;
@@ -190,11 +190,12 @@
   function compute() {
     const kb = [S.sys, S.K, eps()].join(), k = [kb, S.q0, S.p0].join();
     if (k === key) return; key = k;
+    PMAX = S.sys === 'chaos' ? 4.6 : 3.4;
     if (D.kb !== kb) {
       D.kb = kb; D.lev = S.sys === 'chaos' ? [] : levels(); D.sec = []; D.more = [];
       const ps = 2 * Math.sqrt(S.K);
       if (S.sys === 'chaos') {
-        for (let i = 0; i <= 26; i++) D.sec.push(section(0, -3.25 + i * 0.25, 260));
+        for (let i = 0; i <= 32; i++) D.sec.push(section(0, -4.8 + i * 0.3, 240));
         [-1.2, -0.6, 0.5, 1, 1.5].forEach(p => D.sec.push(section(PI, p, 260)));
         [[0, 0.7, -1], [0, 1.3, 0], [0, 0.7, 1], [0, -2.9, 0], [0, 2.9, 0]].forEach(([q, p, n]) => D.more.push(trace(q + n * TAU, p, zMax())));
       } else if (S.sys === 'pend') {
@@ -341,7 +342,7 @@
     ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 2; Sim.arrow(ctx, gx, gy, gx, gy + u * S.K, 9);
     Sim.rich(ctx, 'K', gx - 18, gy + u * S.K / 2, { size: 17, align: 'center', baseline: 'middle' });
     if (eps() > 0) {
-      const ex = cx + R + Math.min(80, w / 2 - R - 40), l = 12 + 45 * S.eps;
+      const ex = cx + R + Math.min(80, w / 2 - R - 40), l = 12 + (h / 2 - 38) * S.eps / 1.8;
       ctx.strokeStyle = ctx.fillStyle = c.muted; ctx.lineWidth = 2; Sim.arrow(ctx, ex, cy, ex + l * Math.sin(S.z), cy + l * Math.cos(S.z), 9);
       ctx.beginPath(); ctx.setLineDash([3, 4]); ctx.lineWidth = 1; ctx.arc(ex, cy, l + 3, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = c.ink; Sim.rich(ctx, 'ε', ex, cy - l - 14, { size: 17, align: 'center', baseline: 'middle' });

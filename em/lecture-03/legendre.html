@@ -60,7 +60,7 @@
         <input id="view" type="range" min="1.5" max="6" step="0.1" value="2.6"></label>
       <label class="check"><input type="checkbox" id="showEx" checked> <span class="m-pot">הפוטנציאל המדויק</span><span class="m-fld" hidden>השדה המדויק</span> <span class="legend-swatch" style="border-color:var(--curve)"></span></label>
       <label class="check"><input type="checkbox" id="showSum" checked> <span class="m-sum">סכום האיברים עד $N$</span><span class="m-one" hidden>האיבר $n=N$ לבדו</span> <span class="legend-swatch" style="border-color:var(--accent)"></span></label>
-      <label class="ctl" id="nCtl"><div class="row"><span><span class="m-pot">מספר קווי שוויון הפוטנציאל</span><span class="m-fld" hidden>מספר קווי השדה</span></span><span class="val" id="nVal"></span></div>
+      <label class="ctl" id="nCtl"><div class="row"><span><span class="m-pot k-base k-el">מספר קווי שוויון הפוטנציאל</span><span class="m-pot k-mag" hidden>מספר הקווים של $A$ קבוע</span><span class="m-fld" hidden>מספר קווי השדה</span></span><span class="val" id="nVal"></span></div>
         <input id="nLines" type="range" min="2" max="16" step="1" value="8"></label>
     </section>
     <section class="card">
@@ -89,7 +89,7 @@
       <div class="cap m-pot k-base">הפוטנציאל $1/|\mathbf{r}-\mathbf{r}'|$ של מטען שהוזז מהראשית ל־$r'$. קווי שוויון הפוטנציאל: מדויקים (כהים) ושל סכום האיברים עד $N$ (אדומים), או של האיבר $n=N$ לבדו: הפוטנציאל של מולטיפול אחד בראשית, ברמות משלו: לאורך $\mathbf{r}'$ הקווים שלו עוברים באותם מרחקים כמו המעגלים של $n=0$ (אדום מלא: ערכים חיוביים, אדום חיוור: שליליים). בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$ (הנקודה הירוקה); אחר כך החצים במקלדת מזיזים את הנקודה שגררתם: למעלה ולמטה את המרחק שלה מהראשית, ימינה ושמאלה את הזווית.</div>
       <div class="cap m-fld k-base k-el" hidden>קווי השדה $\mathbf{E}=-\nabla\Phi$ במישור שמכיל את $\mathbf{r}'$: של המטען (כהים, קרניים ישרות מ־$\mathbf{r}'$) ושל סכום האיברים עד $N$ (אדומים), או של האיבר $n=N$ לבדו (קווים שיוצאים מהראשית וחוזרים אליה). החצים הקטנים: כיוון השדה. רחוק מהמקור הקווים האדומים מתיישרים לאורך הקרניים; בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$; אחר כך החצים במקלדת.</div>
       <div class="cap m-pot k-el" hidden>הפוטנציאל החשמלי של מטען נקודתי $q$ שנמצא ב־$\mathbf{r}'$: $\;\Phi=\frac{q}{4\pi\varepsilon_0}\sum_n\frac{r'^n}{r^{n+1}}P_n(\cos\alpha)$. קווי שוויון הפוטנציאל: מדויקים (כהים) ושל הטור (אדומים). $n=0$ הוא המונופול: כל המטען בראשית. בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המטען (הנקודה הירוקה); אחר כך החצים במקלדת מזיזים את הנקודה שגררתם.</div>
-      <div class="cap m-pot k-mag" hidden>חתך של לולאת זרם עגולה ברדיוס $r'$ שמרכזה בראשית. $\mathbf{r}'$ הוא נקודה על הלולאה, והטור מסוכם על כל הלולאה: $\mathbf{A}=\frac{\mu_0I}{4\pi}\sum_n\frac{1}{r^{n+1}}\oint r'^nP_n(\cos\alpha)\,\mathrm{d}\mathbf{l}'$. הקווים: $A$ קבוע, מדויק (כהים) ושל הטור (אדומים). $\mathbf{A}$ מקביל לזרם: נכנס לדף בצד של $\mathbf{r}'$ ויוצא ממנו בצד השני. גררו את $P$ או את $\mathbf{r}'$; אחר כך החצים במקלדת.</div>
+      <div class="cap m-pot k-mag" hidden>חתך של לולאת זרם עגולה ברדיוס $r'$ שמרכזה בראשית. $\mathbf{r}'$ הוא נקודה על הלולאה, והטור מסוכם על כל הלולאה: $\mathbf{A}=\frac{\mu_0I}{4\pi}\sum_n\frac{1}{r^{n+1}}\oint r'^nP_n(\cos\alpha)\,\mathrm{d}\mathbf{l}'$. הקווים: $A$ קבוע, מדויק (כהים) ושל הטור (אדומים). $\mathbf{A}$ עצמו מקביל לזרם, ולכן ניצב לדף: $\otimes$ נכנס, $\odot$ יוצא, וגודל הסימן גדל עם $A$. גררו את $P$ או את $\mathbf{r}'$; אחר כך החצים במקלדת.</div>
       <div class="cap m-fld k-mag" hidden>קווי השדה $\mathbf{B}=\nabla\times\mathbf{A}$ של הלולאה: מדויקים (כהים) ושל הטור (אדומים). עם $N=1$ זה השדה של דיפול מגנטי טהור, ועם $N=0$ אין שדה בכלל. ליד הלולאה הקווים המדויקים נסגרים סביב התיל, והאדומים נסגרים דרך הראשית. גררו את $P$ או את $\mathbf{r}'$; אחר כך החצים במקלדת.</div>
     </div>
     <div class="panel">
@@ -404,6 +404,23 @@
     if (S.field && showSum) {
       const dir = mag ? dirB((x, z) => partialMag(x, z, S.rp, S.N, S.tp, one)) : (x, z) => grad((a, b) => -partial(a, b, S.rp, S.N, S.tp, one), x, z);
       arrows(seg, tag[0], dir, c.accent); arrows(segNeg, tag[1], dir, c.accent);
+    }
+    // A itself is perpendicular to the page: crosses and dots on a grid along r′ and the axis, their size growing with |A| (its fourth root, so that the weak far ones stay readable, up to the
+    // largest size at A = 2π): of the exact A, or of the series when the exact one is hidden
+    if (mag && !S.field && (showEx || showSum)) {
+      const ux = Math.sin(S.tp), uz = Math.cos(S.tp), g0 = 44, M = Math.ceil(Math.hypot(w, h) / 2 / g0);
+      ctx.strokeStyle = ctx.fillStyle = showEx ? c.curve : c.accent; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.6;
+      for (let i = -M; i < M; i++) for (let j = -M; j < M; j++) {
+        const a = (i + 0.5) * g0 / sc, b = (j + 0.5) * g0 / sc, x = a * ux - b * uz, z = a * uz + b * ux, mx = X(x), my = Y(z);
+        if (mx < 10 || mx > w - 10 || my < 10 || my > h - 10 || Math.hypot(mx - X(S.px), my - Y(S.pz)) < 20) continue;
+        if (Math.hypot(mx - X(qx), my - Y(qz)) < 20 || Math.hypot(mx - X(-qx), my - Y(-qz)) < 20) continue;
+        const A = (showEx ? magAt(x, z, S.rp, S.tp) : partialMag(x, z, S.rp, S.N, S.tp, one)) * Math.sign(a), q = 9 * Math.min(1, (Math.abs(A) / (2 * PI)) ** 0.25);
+        if (!(q > 2)) continue;
+        ctx.beginPath(); ctx.arc(mx, my, q, 0, 2 * PI); ctx.stroke();
+        if (A > 0) { const d = q * Math.SQRT1_2; ctx.beginPath(); ctx.moveTo(mx - d, my - d); ctx.lineTo(mx + d, my + d); ctx.moveTo(mx + d, my - d); ctx.lineTo(mx - d, my + d); ctx.stroke(); }
+        else { ctx.beginPath(); ctx.arc(mx, my, Math.max(0.8, q * 0.28), 0, 2 * PI); ctx.fill(); }
+      }
+      ctx.globalAlpha = 1;
     }
     // the loop, seen slightly from above its plane: a thin ellipse through ±r′
     if (mag) {

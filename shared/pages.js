@@ -1,5 +1,6 @@
 /* Pages built from window.CATALOG: the home list, and the lecture header of every simulation page. */
 (function () {
+  const BASE = document.currentScript.src.replace(/[^/]*$/, '');   // the shared/ folder
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   // an English course (dir ltr) speaks English on the home page and in its header
   const nSims = (n, en) => en ? n + (n === 1 ? ' simulation' : ' simulations') : n + (n === 1 ? ' סימולציה' : ' סימולציות');
@@ -109,6 +110,13 @@
       ' · <a href="https://scholar.google.com/citations?user=gQhPmvoAAAAJ&amp;hl=en" target="_blank" rel="noopener" dir="ltr">Google Scholar</a>';
     document.body.appendChild(f);
   }
-  function init() { initSimHeader(); addFooter(); }
+  // Review notes (key N) only on a local copy of the site; the public site never loads them
+  function addNotes() {
+    if (location.protocol !== 'file:' && !['localhost', '127.0.0.1'].includes(location.hostname)) return;
+    const s = document.createElement('script');
+    s.src = BASE + 'notes.js';
+    document.body.appendChild(s);
+  }
+  function init() { initSimHeader(); addFooter(); addNotes(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

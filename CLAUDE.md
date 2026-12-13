@@ -58,6 +58,15 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - Files: `shared/site.css` (tokens, layout, `.seg` radio buttons), `shared/sim.js` (theme, KaTeX, canvas helpers: fit, axes, rich, arrow, poly, legend, arrowKeys,
   redrawOn), `shared/pages.js` (home page from the catalog). Each group in the catalog has an `id` (e.g. `lecture-03`).
 
+## Review notes (key N), the same system as in the lecture decks (2026-12-13)
+- `shared/notes.js`, loaded by `pages.js` only on localhost / file://, so the public site never has it. New pages get it
+  for free. N = note mode: a click pins a note (page, element, place in it, the controls' values), plus general notes and export to txt.
+- A review round: the user says the notes are in. Read them in the Browser pane tab with `JSON.stringify(Notes.all())` (all pages
+  at once) or from the exported txt; fix every one and check it; answer note by note in chat. Clear with `Notes.clear()`
+  only after all were handled and nothing new was added meanwhile.
+- Notes live in localStorage, per browser and per port (8765, 8790 and 8791 are separate stores).
+- `python -m http.server` pages may come from the browser's cache: after editing `shared/`, refetch with `{cache: 'reload'}` and reload.
+
 ## Guidelines for new simulations (learned from `em/lecture-03/square-loop.html`; copy it as the template)
 
 ### Choosing what to build

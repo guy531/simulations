@@ -391,7 +391,8 @@
     // time is measured between frames only: a frame's clock may be a little behind performance.now()
     if (last != null) S.z = Math.max(0, Math.min(zMax(), S.z + Math.max(0, Math.min(0.05, (t - last) / 1000)) * 2.2));
     last = t; $('z').value = S.z; draw();
-    if (S.z >= zMax() - 1e-6) stop(); else requestAnimationFrame(u => step(u, id));
+    if (S.z >= zMax() - 1e-6) S.z = 0;   // at the top: again from the start, until stopped
+    requestAnimationFrame(u => step(u, id));
   }
   btn.addEventListener('click', () => {
     if (run) { stop(); return; }

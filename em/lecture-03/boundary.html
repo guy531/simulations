@@ -32,43 +32,66 @@
 <div class="sim">
   <aside class="side" data-math>
     <section class="card">
-      <h2>מה רואים בזכוכית המגדלת</h2>
+      <h2>המשטח שנושא את הזרם</h2>
+      <div class="seg" role="radiogroup" aria-label="המשטח">
+        <label><input type="radio" name="sys" value="sheet" checked>המשטח מההרצאה</label>
+        <label><input type="radio" name="sys" value="shell">קליפה מסתובבת</label>
+      </div>
       <div class="seg" role="radiogroup">
         <label><input type="radio" name="mode" value="parts" checked>רכיבים</label>
         <label><input type="radio" name="mode" value="gauss">קופסת גאוס</label>
         <label><input type="radio" name="mode" value="loop">לולאת אמפר</label>
       </div>
-      <label class="ctl"><div class="row"><span>הזווית $\theta$ של הנקודה $Q$</span><span class="val" id="thVal"></span></div>
+      <div class="sheet-only" style="display:grid;grid-template-columns:1fr 1fr;column-gap:14px">
+      <label class="ctl"><div class="row"><span>מקום $Q$</span><span class="val" id="xVal"></span></div>
+        <input id="x" type="range" min="-1.15" max="1.15" step="0.01" value="0"></label>
+      <label class="ctl"><div class="row"><span>הזרם $K$</span><span class="val" id="kVal"></span></div>
+        <input id="k" type="range" min="-1" max="1" step="0.05" value="1"></label>
+      <label class="ctl"><div class="row"><span>$B_0$ אנכי</span><span class="val" id="b0Val"></span></div>
+        <input id="b0" type="range" min="-1" max="1" step="0.05" value="0.6"></label>
+      <label class="ctl"><div class="row"><span>$B_1$ מקביל</span><span class="val" id="b1Val"></span></div>
+        <input id="b1" type="range" min="-1" max="1" step="0.05" value="0"></label>
+      <label class="ctl" id="hsCtl"><div class="row"><span>גובה $h$</span><span class="val" id="hsVal"></span></div>
+        <input id="hs" type="range" min="0" max="0.6" step="0.005" value="0.36"></label>
+      <label class="ctl" id="lsCtl"><div class="row"><span>רוחב $l$</span><span class="val" id="lsVal"></span></div>
+        <input id="ls" type="range" min="0.2" max="1.2" step="0.01" value="0.8"></label>
+      </div>
+      <label class="ctl shell-only" hidden><div class="row"><span>הזווית $\theta$ של הנקודה $Q$</span><span class="val" id="thVal"></span></div>
         <input id="th" type="range" min="0" max="360" step="1" value="50"></label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;column-gap:14px">
       <label class="ctl" id="hCtl"><div class="row"><span>גובה $h$</span><span class="val" id="hVal"></span></div>
         <input id="h" type="range" min="0" max="1" step="0.005" value="0.7"></label>
       <label class="ctl" id="lCtl"><div class="row"><span>רוחב $l$</span><span class="val" id="lVal"></span></div>
         <input id="l" type="range" min="0.1" max="0.8" step="0.01" value="0.4"></label>
+      </div>
     </section>
     <section class="card">
-      <h2>ב־$Q$: בחוץ / בפנים</h2>
+      <h2>ב־$Q$: <span class="sheet-only">מעל / מתחת</span><span class="shell-only" hidden>בחוץ / בפנים</span></h2>
       <table class="readout">
         <tr><td>$B_\perp$</td><td id="rPerp"></td></tr>
         <tr><td>$B_\parallel$</td><td id="rPar"></td></tr>
+        <tr id="rowT"><td>$B$ לאורך $\mathbf{K}$</td><td id="rT"></td></tr>
         <tr><td>קפיצה / $\mu_0K$</td><td id="rJump"></td></tr>
         <tr class="gauss-only"><td class="h" colspan="2">שטף דרך הקופסה</td></tr>
-        <tr class="gauss-only"><td>פאה עליונה + תחתונה</td><td id="gTB"></td></tr>
+        <tr class="gauss-only"><td>עליונה + תחתונה</td><td id="gTB"></td></tr>
         <tr class="gauss-only"><td>ארבע הדפנות</td><td id="gS"></td></tr>
         <tr class="gauss-only"><td>סך הכל</td><td id="gT"></td></tr>
         <tr class="loop-only"><td class="h" colspan="2">$\oint\mathbf{B}\cdot d\mathbf{l}$ סביב הלולאה</td></tr>
-        <tr class="loop-only"><td>צלע עליונה + תחתונה</td><td id="aTB"></td></tr>
-        <tr class="loop-only"><td>שתי הצלעות הקצרות</td><td id="aS"></td></tr>
+        <tr class="loop-only"><td>עליונה + תחתונה</td><td id="aTB"></td></tr>
+        <tr class="loop-only"><td>הצלעות הקצרות</td><td id="aS"></td></tr>
         <tr class="loop-only"><td>סך הכל / $\mu_0I_{\mathrm{enc}}$</td><td id="aT"></td></tr>
       </table>
       <div class="badge" id="badge"></div>
-      <div style="font-size:13px;color:var(--muted);margin-top:4px">$B$ ביחידות של $\mu_0\sigma\omega R$, אורכים ביחידות של $R$.</div>
+      <div class="sheet-only" style="font-size:13px;color:var(--muted);margin-top:4px">$K$ ביחידות של $K_0$, $B$ ביחידות של $\mu_0K_0$.</div>
+      <div class="shell-only" hidden style="font-size:13px;color:var(--muted);margin-top:4px">$B$ ביחידות של $\mu_0\sigma\omega R$, אורכים ביחידות של $R$.</div>
     </section>
   </aside>
 
   <main class="stage" data-math>
     <div class="panel">
       <canvas id="map" class="plot"></canvas>
-      <div class="cap">הקליפה הטעונה המסתובבת (הדוגמה הקודמת) נושאת זרם משטחי $\mathbf{K}=\sigma\omega R\sin\theta\,\hat{\boldsymbol{\varphi}}$: בפנים השדה אחיד ובחוץ שדה דיפול. הריבוע הוא האזור שבזכוכית המגדלת; גררו את $Q$ לאורך כל ההיקף, ואחר כך אפשר להמשיך בחצים במקלדת.</div>
+      <div class="cap sheet-only">המשטח מההרצאה: הזרם המשטחי $\mathbf{K}$ זורם לאורך הגל. גררו את $Q$ לאורך המשטח (ואחר כך בחצים במקלדת), או את הציור כדי לסובב אותו. גלגלת העכבר משנה את הגודל. הקווים המקווקווים נמצאים מעברו השני של המשטח. $B_0$ ו־$B_1$ הם שדה חיצוני אחיד.</div>
+      <div class="cap shell-only" hidden>הקליפה הטעונה המסתובבת (הדוגמה הקודמת) נושאת זרם משטחי $\mathbf{K}=\sigma\omega R\sin\theta\,\hat{\boldsymbol{\varphi}}$: בפנים השדה אחיד ובחוץ שדה דיפול. הריבוע הוא האזור שבזכוכית המגדלת; גררו את $Q$ לאורך כל ההיקף, ואחר כך אפשר להמשיך בחצים במקלדת.</div>
     </div>
     <div class="panel">
       <canvas id="zoom" class="plot"></canvas>
@@ -79,12 +102,21 @@
 </div>
 
 <article class="text" data-math>
-  <h2>הרעיון</h2>
+  <h2>המשטח מההרצאה</h2>
+  <p>משטח כלשהו נושא זרם משטחי $\mathbf{K}$, והשדה משני הצדדים שלו שונה. כדי למצוא את ההבדל בונים סביב נקודה $Q$ על המשטח קופסת גאוס או לולאת אמפר,
+  ומקטינים את הגובה $h$ שלהן. התוצאה לא תלויה בצורת המשטח, וגם לא בשדות של מקורות אחרים.</p>
+  <p>בסימולציה המשטח גלי בכיוון אחד, לא משתנה לרוחבו (כיוון $\hat{\mathbf{y}}$) ואינסופי, ו־$K$ אחיד וזורם לאורך הגל. אז הזרמים נמצאים כולם במישורים מקבילים, והשדה שלהם הוא רק בכיוון
+  $\mathbf{K}\times\hat{\mathbf{n}}$, שהוא אותו כיוון בכל נקודה. לפי חוק אמפר הוא אחיד בכל צד, לכל צורה של הגל:
+  $$\mathbf{B}_{\mathrm{sheet}}=\pm\tfrac12\mu_0\,\mathbf{K}\times\hat{\mathbf{n}}\qquad(+\text{ above},\ -\text{ below}).$$
+  אליו מוסיפים שדה חיצוני אחיד: $B_0$ בכיוון האנכי ו־$B_1$ בכיוון המקביל למשטח וניצב לזרם. השדה החיצוני זהה משני הצדדים, ולכן הוא לא משנה את הקפיצה.
+  גם הרכיב של $\mathbf{B}$ לאורך $\mathbf{K}$ רציף: רק הרכיב המקביל למשטח שניצב ל־$\mathbf{K}$ קופץ.</p>
+
+  <h2>הקליפה המסתובבת</h2>
   <p>מקרוב, כל משטח נראה שטוח וכל זרם משטחי נראה כמו יריעה אחידה. בזכוכית המגדלת (משמאל) מסובבים את התמונה כך
   שהנורמל $\hat{\mathbf{n}}$ לקליפה מצביע למעלה והמשיק $\hat{\mathbf{t}}$ לרוחב. בתצוגה הזו מפרקים את $\mathbf{B}$ לרכיב ניצב
   $B_\perp=\mathbf{B}\cdot\hat{\mathbf{n}}$ ולרכיב מקביל $B_\parallel=\mathbf{B}\cdot\hat{\mathbf{t}}$. השדה הוא של הקליפה הטעונה המסתובבת מהדוגמה הקודמת:
   $\mathbf{B}=\tfrac23\mu_0\sigma R\omega\,\hat{\mathbf{z}}$ בפנים ושדה דיפול בחוץ, והזרם המשטחי הוא $\mathbf{K}=\sigma\mathbf{v}=\sigma\omega R\sin\theta\,\hat{\boldsymbol{\varphi}}$.</p>
-  <p>המחוון מודד את $\theta$ מציר $z$ עם כיוון השעון, מ־$0^\circ$ עד $360^\circ$, סביב כל החתך, ו־$\hat{\mathbf{t}}$ הוא תמיד המשיק בכיוון הזה.
+  <p>המחוון של הקליפה מודד את $\theta$ מציר $z$ עם כיוון השעון, מ־$0^\circ$ עד $360^\circ$, סביב כל החתך, ו־$\hat{\mathbf{t}}$ הוא תמיד המשיק בכיוון הזה.
   בחצי הימני $\hat{\mathbf{t}}=\hat{\boldsymbol{\theta}}$ והזרם נכנס לדף; בחצי השמאלי הזרם יוצא מהדף. לכן שם הקפיצה ב־$B_\parallel$ ו־$\mu_0K$ שליליים:
   המספר $K$ הוא הרכיב של $\mathbf{K}$ לתוך הדף, $\sigma\omega R\sin\theta$.</p>
 
@@ -111,10 +143,12 @@
 
   <h2>נסו בעצמכם</h2>
   <ol>
-    <li>במצב "רכיבים", הזיזו את $Q$ מהקוטב לקו המשווה. למה הקפיצה גדלה? היכן היא אפס, ולמה?</li>
+    <li>במשטח מההרצאה, הקטינו את $K$ לאפס והפכו את הסימן שלו. איזה רכיב משתנה ואיזה לא?</li>
+    <li>שנו את $B_1$ עד ששני הרכיבים המקבילים, מעל ומתחת, באותו כיוון, כמו באיור בהרצאה. מה קרה לקפיצה?</li>
+    <li>בקליפה המסתובבת, במצב "רכיבים", הזיזו את $Q$ מהקוטב לקו המשווה. למה הקפיצה גדלה? היכן היא אפס, ולמה?</li>
     <li>במצב "קופסת גאוס", הגדילו את $h$. השטף דרך הדפנות גדל, אבל הסכום נשאר אפס. למה?</li>
     <li>במצב "לולאת אמפר", הקטינו את $h$ לאפס. מה נשאר מ־$\oint\mathbf{B}\cdot d\mathbf{l}$, ולמה $\mu_0I_{\mathrm{enc}}$ לא משתנה?</li>
-    <li>בקו המשווה ($\theta=90^\circ$) קווי השדה עולים בפנים ויורדים בחוץ. איך רואים את זה בפירוק לרכיבים?</li>
+    <li>בקו המשווה של הקליפה ($\theta=90^\circ$) קווי השדה עולים בפנים ויורדים בחוץ. איך רואים את זה בפירוק לרכיבים?</li>
   </ol>
 </article>
 
@@ -135,7 +169,7 @@
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
   const $ = id => document.getElementById(id);
-  const S = { th: 50 * PI / 180, h: 0.7, l: 0.4, mode: 'parts' };
+  const S = { sys: 'sheet', th: 50 * PI / 180, h: 0.7, l: 0.4, mode: 'parts' };   // sys: the lecture's wavy sheet, or the spinning shell
   const hOf = v => 0.6 * v * v; // the h slider is finer near zero
 
   // local frame at Q (in the xz plane): n̂ = r̂, t̂ = the clockwise tangent (θ̂ on the right half), f̂ = ŷ, into the page (= n̂ × t̂)
@@ -365,15 +399,191 @@
     ctx.fillText('זכוכית מגדלת: ' + (2 * Wz).toFixed(2) + 'R', w - 10, 10); ctx.direction = 'ltr';
   }
 
+  /* ================= the lecture's surface: a wavy sheet with K along the wave =================
+     z = f(x), straight along y, infinite; K is uniform along t̂. The currents lie in planes y = const and nothing depends on y,
+     so the sheet's field is along t̂ × n̂ = −ŷ only and, by Ampère, uniform on each side: ±(μ0K/2)(t̂ × n̂), for any f.
+     Added: a uniform field B0 ẑ + B1 (−ŷ). Units: K in K0, B in μ0 K0. */
+  const T = { x: 0, k: 1, b0: 0.6, b1: 0, h: 0.36, l: 0.8 }, V0 = { az: 0.72, el: 0.5, zoom: 1 }, V = { ...V0 };
+  const LX = 1.6, LY = 1.1;
+  const f = x => 0.3 * Math.sin(1.45 * x), fp = x => 0.435 * Math.cos(1.45 * x);
+  const nrm = x => { const q = Math.hypot(1, fp(x)); return [-fp(x) / q, 0, 1 / q]; };
+  const tan = x => { const q = Math.hypot(1, fp(x)); return [1 / q, 0, fp(x) / q]; };
+  const off = (x, y, d) => { const n = nrm(x); return [x + d * n[0], y, f(x) + d * n[2]]; };
+  const go = (p, v, q) => [p[0] + q * v[0], p[1] + q * v[1], p[2] + q * v[2]];
+  const Bsheet = above => [0, -(above ? 1 : -1) * T.k / 2 - T.b1, T.b0];
+  // x of the point at arc length s from Q along the wave
+  const along = s => { let x = T.x; for (let i = 0; i < 40; i++) { const m = x + s / 80 / Math.hypot(1, fp(x)); x += s / 40 / Math.hypot(1, fp(m)); } return x; };
+  // outward flux through the box that hugs the sheet (length l along the wave and along y, height h), face by face
+  function gaussSheet() {
+    const N = 400, xa = along(-T.l / 2), xb = along(T.l / 2), hh = T.h / 2, Ba = Bsheet(true), Bb = Bsheet(false);
+    const face = (d, B) => { let F = 0; for (let i = 0; i < N; i++) { const p = off(xa + (xb - xa) * i / N, 0, d), q = off(xa + (xb - xa) * (i + 1) / N, 0, d); F += (B[2] * (q[0] - p[0]) - B[0] * (q[2] - p[2])) * T.l; } return F; };
+    const top = face(hh, Ba), bot = -face(-hh, Bb);
+    // ends x = const: normals ±t̂; sides y = const: normals ±ŷ, with the same B_y on both, so they cancel
+    const end = x => hh * T.l * (dot(Ba, tan(x)) + dot(Bb, tan(x)));
+    const sides = end(xb) - end(xa);
+    return { top, bot, sides, total: top + bot + sides };
+  }
+  // circulation around the loop in the plane of n̂ and ŷ at Q, along K̂ × n̂ on top
+  function ampereSheet() {
+    const hh = T.h / 2, e = [0, -1, 0], n = nrm(T.x), Ba = Bsheet(true), Bb = Bsheet(false);
+    const top = dot(Ba, e) * T.l, bot = -dot(Bb, e) * T.l, up = hh * (dot(Ba, n) + dot(Bb, n)), sides = up - up;
+    return { top, bot, sides, total: top + bot + sides, Ienc: T.k * T.l };
+  }
+
+  let proj = null;   // the projection of the last drawing, for dragging Q
+  function drawSheet() {
+    const g = Sim.fit(map); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), sc = Math.min(w / 3.9, h / 3.1) * V.zoom, cx = w / 2, cy = h * 0.54;
+    const ca = Math.cos(V.az), sa = Math.sin(V.az), ce = Math.cos(V.el), se = Math.sin(V.el), up = V.el >= 0;
+    const P = ([x, y, z]) => [cx + sc * (x * ca - y * sa), cy - sc * (z * ce + (x * sa + y * ca) * se)];
+    proj = P;
+    const path = pts => { ctx.beginPath(); pts.forEach((p, i) => { const q = P(p); i ? ctx.lineTo(...q) : ctx.moveTo(...q); }); };
+    const line = (pts, col, lw, dash) => { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash || []); Sim.poly(ctx, pts.map(P)); ctx.setLineDash([]); };
+    const vec = (p, q, col, lw) => { ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = lw; Sim.arrow(ctx, ...P(p), ...P(q), 13); };
+    const lab = (t, p, col, dx, dy, al) => { ctx.fillStyle = col; const q = P(p), W = 64, x = al === 'right' ? Math.max(W, q[0] + (dx || 0)) : Math.min(w - W, q[0] + (dx || 0)); Sim.rich(ctx, t, x, q[1] + (dy || 0), { size: 18, align: al || 'left', baseline: 'middle' }); };
+    const hid = above => above === up ? [] : [5, 4];        // dashed on the far side of the sheet
+    // the sheet in strips, far to near, shaded by its slope
+    const N = 60, far = (sa > 0) === up, order = Array.from({ length: N }, (_, i) => far ? N - 1 - i : i);
+    order.forEach(i => {
+      const a = -LX + 2 * LX * i / N, b2 = a + 2 * LX / N + 0.004;
+      path([[a, -LY, f(a)], [b2, -LY, f(b2)], [b2, LY, f(b2)], [a, LY, f(a)]]); ctx.closePath();
+      ctx.fillStyle = c.plot; ctx.fill(); ctx.globalAlpha = 0.2 + 0.22 * fp((a + b2) / 2); ctx.fillStyle = c.muted; ctx.fill(); ctx.globalAlpha = 1;
+    });
+    const edge = y => Array.from({ length: 61 }, (_, i) => { const x = -LX + 2 * LX * i / 60; return [x, y, f(x)]; });
+    line([...edge(-LY), ...edge(LY).reverse(), edge(-LY)[0]], c.ink, 1.6);
+    if (Math.abs(T.k) > 0.01) {
+      for (const [x0, y0] of [[-0.95, 0.75], [-0.95, -0.75], [0.8, 0.8], [0.8, -0.8]]) {
+        const L = 0.85 * Math.abs(T.k), pts = Array.from({ length: 21 }, (_, i) => { const x = x0 + (i / 20 - 0.5) * L * Math.sign(T.k); return [x, y0, f(x)]; });
+        line(pts.slice(0, 19), c.accent, 2.6); vec(pts[13], pts[20], c.accent, 2.6);
+      }
+      const q = P([-0.95, -0.75, f(-0.95)]); ctx.font = 'bold 19px ' + c.math; ctx.fillStyle = c.accent; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('K', q[0] + 6, q[1] + 20);
+    }
+    const Q = off(T.x, 0, 0), n = nrm(T.x), u = 0.95, hh = T.h / 2, a = T.l / 2, Ba = Bsheet(true), Bb = Bsheet(false);
+    if (S.mode === 'parts') {
+      const A = go(Q, Ba, u), B = go(Q, Bb, u), N1 = go(Q, n, 1.1), q = P(N1);
+      vec(Q, N1, c.muted, 1.4); hatLetter(ctx, 'n', q[0], q[1] - 8, c.muted, 'center');
+      if (Math.abs(T.k) > 0.02) { vec(B, A, c.curve2, 3); lab('μ_{0}K', go(A, go([0, 0, 0], [B[0] - A[0], B[1] - A[1], B[2] - A[2]], 0.5), 1), c.curve2, 10, T.b0 >= 0 ? -16 : 16); }
+      vec(Q, A, c.curve, 3.6); vec(Q, B, c.curve3, 3.6);
+      const r = P(A)[0] >= P(B)[0];
+      if (Math.abs(T.k) > 0.02) { lab('B_{above}', A, c.curve, r ? 10 : -10, 4, r ? 'left' : 'right'); lab('B_{below}', B, c.curve3, r ? -10 : 10, 4, r ? 'right' : 'left'); }
+    } else if (S.mode === 'gauss') {
+      const xa = along(-a), xb = along(a), xs = Array.from({ length: 17 }, (_, i) => xa + (xb - xa) * i / 16);
+      const ring = d => [...xs.map(x => off(x, -a, d)), ...xs.slice().reverse().map(x => off(x, a, d)), off(xa, -a, d)];
+      const half = (above) => { const d = above ? hh : -hh; [[xa, -a], [xb, -a], [xb, a], [xa, a]].forEach(([x, y]) => line([off(x, y, 0), off(x, y, d)], c.ink, 1.8, hid(above))); line(ring(d), c.ink, 1.8, hid(above)); };
+      half(!up);
+      ctx.fillStyle = c.plot; ctx.globalAlpha = 0.75; path(ring(up ? hh : -hh)); ctx.fill(); ctx.globalAlpha = 1;
+      line(ring(0), c.muted, 1.1); half(up);
+      const bn = dot(Ba, n) * u, s = Math.sign(bn), ar = (above, col, t) => {   // into the box on one side, out of it on the other
+        const e = off(T.x, 0, above ? hh : -hh), outward = above ? s : -s, p = go(e, n, (above ? 1 : -1) * Math.abs(bn));
+        ctx.setLineDash(hid(above)); outward > 0 ? vec(e, p, col, 3.6) : vec(p, e, col, 3.6); ctx.setLineDash([]); lab(t, p, col, 12, 0);
+      };
+      if (Math.abs(bn) > 0.03) { ar(false, c.curve3, 'B^{⊥}_{below}'); ar(true, c.curve, 'B^{⊥}_{above}'); }
+    } else {
+      const A = (y, d) => off(T.x, y, d);
+      ctx.fillStyle = c.accent; ctx.globalAlpha = 0.14; path(up ? [A(a, 0), A(a, hh), A(-a, hh), A(-a, 0)] : [A(a, 0), A(a, -hh), A(-a, -hh), A(-a, 0)]); ctx.fill(); ctx.globalAlpha = 1;
+      line([A(a, 0), A(a, hh), A(-a, hh), A(-a, 0)], c.accent, 2.4, hid(true)); line([A(-a, 0), A(-a, -hh), A(a, -hh), A(a, 0)], c.accent, 2.4, hid(false));
+      vec(A(0.08, hh), A(-0.1, hh), c.accent, 2.4); vec(A(-0.08, -hh), A(0.1, -hh), c.accent, 2.4);
+      // a field of either sign is drawn beside the loop, on the same stretch
+      const beside = (above, col, t) => {
+        const b = -(above ? Ba : Bb)[1] * u, y0 = -a - 0.12, d = above ? Math.max(hh, 0.1) : -Math.max(hh, 0.1), m = Math.abs(b);
+        if (m < 0.03) return;
+        ctx.setLineDash(hid(above)); b > 0 ? vec(A(y0, d), A(y0 - m, d), col, 3.6) : vec(A(y0 - m, d), A(y0, d), col, 3.6); ctx.setLineDash([]);
+        lab(t, A(y0 - m, d), col, above ? 6 : -4, above ? -18 : 18);
+      };
+      beside(false, c.curve3, 'B^{∥}_{below}'); beside(true, c.curve, 'B^{∥}_{above}');
+    }
+    const q = P(Q); ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q[0], q[1], 5.5, 0, 2 * PI); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c.ink; ctx.font = 'italic 17px ' + c.math; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText('Q', q[0] - 10, q[1] + 15);
+  }
+
+  // the cut through Q in the plane perpendicular to K: n̂ up, t̂ × n̂ (= K̂ × n̂ for K > 0) to the right, t̂ into the page
+  function drawCut() {
+    const g = Sim.fit(zoom); if (!g) return;
+    const { ctx, w, h } = g, c = Sim.colors(), sc = Math.min(w, h) / 2, cx = w / 2, cy = h / 2, u = sc * 0.62, bn = dot(Bsheet(true), nrm(T.x));
+    const bp = above => -Bsheet(above)[1];
+    ctx.fillStyle = c.accent; ctx.globalAlpha = 0.07; ctx.fillRect(0, cy, w, h / 2); ctx.globalAlpha = 1;
+    ctx.globalAlpha = 0.3; ctx.lineWidth = 1.3;
+    const cell = sc * 0.26;
+    for (let i = -Math.floor(w / 2 / cell); i <= w / 2 / cell; i++) for (let j = 0.6; j * cell < h / 2 - 4; j++) for (const s of [1, -1]) {
+      const x = cx + i * cell, y = cy - s * j * cell, bx = bp(s > 0), m = Math.hypot(bx, bn); if (m < 0.02) continue;
+      const L = 0.75 * cell * Math.min(1, Math.sqrt(m)); ctx.strokeStyle = ctx.fillStyle = c.curve;
+      Sim.arrow(ctx, x - bx / m * L / 2, y + bn / m * L / 2, x + bx / m * L / 2, y - bn / m * L / 2, 7);
+    }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+    if (Math.abs(T.k) > 0.02) for (let i = -8; i <= 8; i++) { const x = cx + i * sc * 0.3, r = 3 + 4 * Math.abs(T.k); if (i === 0 || x < 8 || x > w - 8) continue; ctx.fillStyle = c.plot; ctx.beginPath(); ctx.arc(x, cy, r, 0, 2 * PI); ctx.fill(); dotOrCross(ctx, x, cy, r, T.k < 0, c.accent); }
+    ctx.font = '15px ' + c.font; ctx.fillStyle = c.muted; ctx.textAlign = 'left'; ctx.direction = 'rtl'; ctx.textBaseline = 'top'; ctx.fillText('מעל (above)', 10, 10); ctx.textBaseline = 'bottom'; ctx.fillText('מתחת (below)', 10, h - 10); ctx.direction = 'ltr';
+    const lab = (t, x, y, col, al) => { ctx.fillStyle = col; Sim.rich(ctx, t, x, y, { size: 18, align: al || 'left', baseline: 'middle' }); };
+    if (S.mode === 'parts') {
+      const ax = cx + bp(true) * u, bx = cx + bp(false) * u, y = cy - bn * u;
+      ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, y); ctx.moveTo(cx, y); ctx.lineTo(ax, y); ctx.lineTo(ax, cy); ctx.moveTo(cx, y); ctx.lineTo(bx, y); ctx.lineTo(bx, cy); ctx.stroke(); ctx.setLineDash([]);
+      const vec = (x1, y1, x2, y2, col) => { ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 3.5; Sim.arrow(ctx, x1, y1, x2, y2, 13); };
+      vec(cx, cy, ax, y, c.curve); vec(cx, cy, bx, y, c.curve3);
+      const r = ax >= bx;
+      if (Math.abs(T.k) > 0.02) {
+        vec(bx, y, ax, y, c.curve2); lab('μ_{0}K', (ax + bx) / 2, y + (bn >= 0 ? -18 : 18), c.curve2, 'center');
+        // the outer ends, kept inside the canvas
+        const put = (t, x, right, col) => { const fits = right ? x + 66 < w : x - 66 > 0; lab(t, fits ? x + (right ? 10 : -10) : x, fits ? y : y + (bn >= 0 ? -20 : 20), col, fits ? (right ? 'left' : 'right') : (right ? 'right' : 'left')); };
+        put('B_{above}', ax, r, c.curve); put('B_{below}', bx, !r, c.curve3);
+      }
+      if (Math.abs(bn) > 0.12) lab('B_{⊥}', cx + (bp(true) + bp(false) > 0.05 ? -8 : 8), cy - bn * u * 0.62, c.ink, bp(true) + bp(false) > 0.05 ? 'right' : 'left');
+    } else {
+      const gs = S.mode === 'gauss', G = gs ? gaussSheet() : ampereSheet(), col = gs ? c.curve3 : c.accent, W = T.l * sc * 0.8, H = T.h * sc * 0.8, x0 = cx - W / 2, y0 = cy - H / 2, y1 = cy + H / 2;
+      ctx.fillStyle = ctx.strokeStyle = col; ctx.globalAlpha = 0.13; ctx.fillRect(x0, y0, W, H); ctx.globalAlpha = 1; ctx.lineWidth = 2.5; ctx.strokeRect(x0, y0, W, H);
+      if (gs) { ctx.lineWidth = 2; Sim.arrow(ctx, cx, y0, cx, y0 - 22, 9); Sim.arrow(ctx, cx, y1, cx, y1 + 22, 9); }
+      else { Sim.arrow(ctx, cx - 12, y0, cx + 12, y0, 10); Sim.arrow(ctx, cx + 12, y1, cx - 12, y1, 10); }
+      const num = v => '\u2066' + Sim.fmt(Math.abs(v) < 5e-5 ? 0 : v, 3) + '\u2069';
+      ctx.font = '500 15px ' + c.font; ctx.direction = 'rtl';
+      const tag = (t, x, y) => { const m = ctx.measureText(t).width; ctx.save(); ctx.fillStyle = c.plot; ctx.globalAlpha = 0.85; ctx.fillRect(x - m / 2 - 3, y - 10, m + 6, 20); ctx.restore(); ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y); };
+      const d = gs ? 36 : 18;
+      tag('עליונה: ' + num(G.top), cx, y0 - d); tag('תחתונה: ' + num(G.bot), cx, y1 + d);
+      const st = (gs ? 'דפנות: ' : 'קצרות: ') + num(G.sides), sw = ctx.measureText(st).width;
+      if (x0 + W + sw + 14 < w) tag(st, x0 + W + 8 + sw / 2, cy - 20); else tag(st, cx, y1 + d + 24);
+      ctx.direction = 'ltr';
+    }
+    ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, 2 * PI); ctx.fill(); ctx.stroke();
+    hatLetter(ctx, 'n', cx + 8, 26, c.ink, 'left');
+  }
+
+  function readSheet() {
+    const v3 = v => Sim.fmt(Math.abs(v) < 5e-6 ? 0 : v, 3), Ba = Bsheet(true), Bb = Bsheet(false), n = nrm(T.x), t = tan(T.x);
+    $('xVal').textContent = T.x.toFixed(2); $('kVal').textContent = T.k.toFixed(2); $('b0Val').textContent = T.b0.toFixed(2); $('b1Val').textContent = T.b1.toFixed(2);
+    $('hsVal').textContent = T.h.toFixed(3); $('lsVal').textContent = T.l.toFixed(2);
+    $('rPerp').textContent = v3(dot(Ba, n)) + ' / ' + v3(dot(Bb, n)); $('rPar').textContent = v3(-Ba[1]) + ' / ' + v3(-Bb[1]);
+    $('rT').textContent = v3(dot(Ba, t)) + ' / ' + v3(dot(Bb, t)); $('rJump').textContent = v3(Bb[1] - Ba[1]) + ' / ' + v3(T.k);
+    $('hsCtl').hidden = $('lsCtl').hidden = S.mode === 'parts';
+    const bd = $('badge'); bd.className = 'badge ok';
+    if (S.mode === 'gauss') {
+      const G = gaussSheet(); $('gTB').textContent = v3(G.top + G.bot); $('gS').textContent = v3(G.sides); $('gT').textContent = v3(G.total);
+      Sim.math(bd, 'השטף הכולל אפס. כש־$h\\to0$ נשאר: $B_\\perp$ רציף');
+      Sim.math($('capZ'), 'חתך דרך $Q$ במישור שניצב ל־$\\mathbf{K}$. קופסת גאוס צמודה למשטח, בגובה $h$ וברוחב $l$. המספרים: השטף כלפי חוץ דרך כל פאה. כשמקטינים את $h$ הדפנות נעלמות.');
+    } else if (S.mode === 'loop') {
+      const A = ampereSheet(); $('aTB').textContent = v3(A.top + A.bot); $('aS').textContent = v3(A.sides); $('aT').textContent = v3(A.total) + ' / ' + v3(A.Ienc);
+      Sim.math(bd, '$(B_\\parallel^{\\mathrm{above}}-B_\\parallel^{\\mathrm{below}})\\,l=\\mu_0Kl$');
+      Sim.math($('capZ'), 'חתך דרך $Q$ במישור שניצב ל־$\\mathbf{K}$, והלולאה נמצאת בו. המספרים: $\\int\\mathbf{B}\\cdot d\\mathbf{l}$ לאורך כל צלע. כאן שתי הצלעות הקצרות מבטלות זו את זו לכל $h$, כי $B_\\perp$ זהה בשתיהן.');
+    } else {
+      Sim.math(bd, '$B_\\perp$ שווה משני הצדדים; ההפרש (אדום) מקביל למשטח');
+      Sim.math($('capZ'), 'חתך דרך $Q$ במישור שניצב ל־$\\mathbf{K}$, עם הנורמל $\\hat{\\mathbf{n}}$ למעלה. $\\mathbf{B}$ מעל (כחול כהה) ומתחת (ירוק), וההפרש ביניהם (אדום) באורך $\\mu_0K$.');
+    }
+  }
+
   function readouts() {
+    const sheet = S.sys === 'sheet';
+    document.querySelectorAll('.sheet-only').forEach(e => { e.hidden = !sheet; });
+    document.querySelectorAll('.shell-only').forEach(e => { e.hidden = sheet; });
+    document.querySelectorAll('.gauss-only').forEach(e => { e.hidden = S.mode !== 'gauss'; });
+    document.querySelectorAll('.loop-only').forEach(e => { e.hidden = S.mode !== 'loop'; });
+    $('rowT').hidden = !sheet || S.mode !== 'parts';
+    if (sheet) { $('hCtl').hidden = $('lCtl').hidden = true; readSheet(); } else readShell();
+  }
+
+  function readShell() {
     const sd = sides(), f = v => Sim.fmt(Math.abs(v) < 5e-6 ? 0 : v, 3);
     $('thVal').textContent = Math.round(S.th * 180 / PI) % 360 + '°';
     $('hVal').textContent = hOf(S.h).toFixed(3) + 'R'; $('lVal').textContent = S.l.toFixed(2) + 'R';
     $('rPerp').textContent = f(sd.out[1]) + ' / ' + f(sd.inn[1]);
     $('rPar').textContent = f(sd.out[0]) + ' / ' + f(sd.inn[0]);
     $('rJump').textContent = f(sd.out[0] - sd.inn[0]) + ' / ' + f(muK(S.th));
-    document.querySelectorAll('.gauss-only').forEach(e => { e.hidden = S.mode !== 'gauss'; });
-    document.querySelectorAll('.loop-only').forEach(e => { e.hidden = S.mode !== 'loop'; });
     $('hCtl').hidden = $('lCtl').hidden = S.mode === 'parts';
     const bd = $('badge');
     if (S.mode === 'gauss') {
@@ -392,7 +602,13 @@
     }
   }
 
-  const redraw = Sim.redrawOn(() => { readouts(); drawMap(); drawZoom(); }, [map, zoom]);
+  const redraw = Sim.redrawOn(() => {
+    readouts();
+    if (S.sys === 'sheet') { drawSheet(); drawCut(); } else { drawMap(); drawZoom(); }
+  }, [map, zoom]);
+  Sim.onReset(() => { Object.assign(V, V0); redraw(); });   // the 3D view's angles and size
+  document.querySelectorAll('input[name=sys]').forEach(r => r.addEventListener('change', () => { if (r.checked) { S.sys = r.value; map.style.cursor = ''; redraw(); } }));
+  [['x', 'x'], ['k', 'k'], ['b0', 'b0'], ['b1', 'b1'], ['hs', 'h'], ['ls', 'l']].forEach(([id, key]) => $(id).addEventListener('input', e => { T[key] = +e.target.value; redraw(); }));
   $('th').addEventListener('input', e => { S.th = e.target.value * PI / 180; redraw(); });
   $('h').addEventListener('input', e => { S.h = +e.target.value; redraw(); });
   $('l').addEventListener('input', e => { S.l = +e.target.value; redraw(); });
@@ -405,11 +621,36 @@
     const r = map.getBoundingClientRect(), x = e.clientX - r.left - geo.cx, z = geo.cy - (e.clientY - r.top);
     S.th = (Math.atan2(x, z) + 2 * PI) % (2 * PI); $('th').value = Math.round(S.th * 180 / PI); redraw();
   };
-  map.addEventListener('pointerdown', e => { dragging = true; map.setPointerCapture(e.pointerId); setFromPointer(e); });
-  map.addEventListener('pointermove', e => { if (dragging) setFromPointer(e); });
-  map.addEventListener('pointerup', () => { dragging = false; });
+  // the sheet: drag Q along the wave, or turn the picture (the way the mouse moves); the wheel changes the size
+  let last = null, onQ = false;
+  const spot = e => { const r = map.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const nearQ = e => { if (!proj) return false; const [x, y] = spot(e), q = proj(off(T.x, 0, 0)); return Math.hypot(x - q[0], y - q[1]) < 18; };
+  const slideQ = e => {
+    const [x, y] = spot(e); let best = T.x, d = Infinity;
+    for (let i = 0; i <= 230; i++) { const t = -1.15 + i * 0.01, q = proj([t, 0, f(t)]), k = Math.hypot(q[0] - x, q[1] - y); if (k < d) { d = k; best = t; } }
+    T.x = Math.round(best * 100) / 100; $('x').value = T.x; redraw();
+  };
+  map.addEventListener('pointerdown', e => {
+    dragging = true; map.setPointerCapture(e.pointerId);
+    if (S.sys === 'shell') { setFromPointer(e); return; }
+    last = [e.clientX, e.clientY]; onQ = nearQ(e);
+  });
+  map.addEventListener('pointermove', e => {
+    if (S.sys === 'shell') { if (dragging) setFromPointer(e); return; }
+    if (!dragging) { map.style.cursor = nearQ(e) ? 'pointer' : 'grab'; return; }
+    if (onQ) { slideQ(e); return; }
+    V.az += (V.el >= 0 ? 1 : -1) * (e.clientX - last[0]) * 0.01; V.el = Math.max(-1.45, Math.min(1.45, V.el + (e.clientY - last[1]) * 0.01));
+    last = [e.clientX, e.clientY]; redraw();
+  });
+  map.addEventListener('pointerup', () => { dragging = false; onQ = false; });
+  map.addEventListener('wheel', e => {
+    if (S.sys !== 'sheet') return;
+    e.preventDefault(); V.zoom = Math.max(0.6, Math.min(2.5, V.zoom * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)))); redraw();
+  }, { passive: false });
   // arrow keys after a drag: → clockwise and ← counterclockwise, all the way round; ↑/↓ toward the north/south pole, stopping there
+  // (on the sheet every arrow moves Q along the wave: → and ↑ along +x)
   Sim.arrowKeys(map, (dx, dy, n) => {
+    if (S.sys === 'sheet') { const q = $('x'); q.value = T.x + (dx || dy) * n * 0.01; q.dispatchEvent(new Event('input')); return; }
     const el = $('th'), v = +el.value % 360, right = v < 180 || (v === 180 && dy > 0);
     let u = v + dx * n;
     if (dy > 0) u = v === 0 ? 0 : right ? Math.max(0, v - n) : Math.min(360, v + n);
@@ -418,7 +659,7 @@
   });
   map.addEventListener('pointercancel', () => { dragging = false; });
 
-  window.boundary = { B3, Bsph, sides, gauss, ampere, S, hOf };
+  window.boundary = { B3, Bsph, sides, gauss, ampere, S, hOf, T, V, f, Bsheet, gaussSheet, ampereSheet, along, nrm, tan };
 })();
 </script>
 </body>

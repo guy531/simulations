@@ -6,6 +6,11 @@
   const nSims = (n, en) => en ? n + (n === 1 ? ' simulation' : ' simulations') : n + (n === 1 ? ' סימולציה' : ' סימולציות');
   const lectures = c => c.groups.filter(g => g.sims.length);
 
+  // ?nocount in the address: this visit is not counted, also on the next pages opened in the same tab
+  // (kept in sessionStorage until the tab is closed). Read here, before the home page may redirect to a lecture.
+  let noCount = new URLSearchParams(location.search).has('nocount');
+  try { if (noCount) sessionStorage.setItem('nocount', '1'); else noCount = sessionStorage.getItem('nocount') === '1'; } catch (e) { /* storage blocked */ }
+
   // Home: every course with its lectures/units; each lecture links straight to its page (its first simulation).
   // index.html#em-lecture-03 also opens that lecture, so a lecture can be linked from outside.
   window.renderHome = function (el) {
@@ -118,9 +123,9 @@
     document.body.appendChild(s);
   }
   // Visit counter for Guy (guy531.goatcounter.com, 2026-12-13): no cookies, and nothing is shown on the page.
-  // Only on the public site, so local work is not counted; ?nocount in the address: this one visit is not counted.
+  // Only on the public site, so local work is not counted; and not after ?nocount (above).
   function addCounter() {
-    if (location.hostname !== 'guy531.github.io' || new URLSearchParams(location.search).has('nocount')) return;
+    if (location.hostname !== 'guy531.github.io' || noCount) return;
     const s = document.createElement('script');
     s.async = true; s.src = 'https://gc.zgo.at/count.js';
     s.dataset.goatcounter = 'https://guy531.goatcounter.com/count';

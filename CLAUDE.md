@@ -39,8 +39,8 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
   public details on the site; they are the exception to the no-personal-details rule above.
 
 - Visit counter (Guy, 2026-12-13): GoatCounter, the same account as study-planner (guy531.goatcounter.com), added by
-  `addCounter` in `shared/pages.js` on guy531.github.io only; no cookies, nothing shown on the page. `?nocount` skips one
-  visit: use it when checking the live site in a browser.
+  `addCounter` in `shared/pages.js` on guy531.github.io only; no cookies, nothing shown on the page. `?nocount` skips the
+  visit, on every page opened in that tab until it is closed: use it when checking the live site in a browser.
 
 ## Courses (planned folders)
 - Analytical Electromagnetism (אלקטרומגנטיות אנליטית, 20589) → `em/`, grouped by lecture.

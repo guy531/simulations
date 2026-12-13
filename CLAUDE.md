@@ -14,7 +14,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - If a pull reports a conflict, merge the versions; never overwrite.
 - Commit messages: no `Co-Authored-By: Claude` trailer or other AI attribution (owner's decision, 2026-12-06).
 - `drafts/` is git-ignored: mockups and experiments go there.
-- Local preview: `.claude/launch.json` runs `python -m http.server 8765` in the repo root.
+- Local preview: one server, `site` in `.claude/launch.json`: `py -m http.server 8765` in the repo root.
 
 ## Decisions
 - Interface language: Hebrew (RTL). Quantum Mechanics II simulations are in English.
@@ -64,7 +64,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - A review round: the user says the notes are in. Read them in the Browser pane tab with `JSON.stringify(Notes.all())` (all pages
   at once) or from the exported txt; fix every one and check it; answer note by note in chat. Clear with `Notes.clear()`
   only after all were handled and nothing new was added meanwhile.
-- Notes live in localStorage, per browser and per port (8765, 8790 and 8791 are separate stores).
+- Notes live in localStorage, per browser and per port (always use 8765).
 - `python -m http.server` pages may come from the browser's cache: after editing `shared/`, refetch with `{cache: 'reload'}` and reload.
 
 ## Guidelines for new simulations (learned from `em/lecture-03/square-loop.html`; copy it as the template)
@@ -166,7 +166,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - KaTeX inside RTL: `.katex { direction: ltr }`; use \mathrm{} not \text{} for word subscripts.
 - A `.check` label is a flex row: wrap its text in one `<span>` when it holds a formula, or each run of words and each
   formula becomes its own column (Guy saw "רק האיבר $n=N$" broken into columns).
-- The browser pane shows file:// pages as static snapshots: check through `python -m http.server 8765`;
+- The browser pane shows file:// pages as static snapshots: check through `py -m http.server 8765`;
   after editing shared JS, reload with the cache bypassed. A hidden pane throttles animation frames (timings lie).
 
 ## Next steps

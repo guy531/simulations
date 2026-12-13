@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>קווי שדה מגנטי כמערכת המילטונית</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  #play { width: 100%; margin-top: 2px; }
+  #view { cursor: grab; } #plane { cursor: crosshair; }
+  .panel > canvas#plane { flex: 2.5; }
+  .panel > canvas#mech { flex: 1; min-height: 120px; touch-action: auto; }
+  @media (max-width: 1150px), (max-height: 560px) {
+    .panel > canvas#plane { flex: none; height: min(92vw, 440px); }
+    .panel > canvas#mech { flex: none; height: 170px; }
+  }
+  .dict { border-collapse: collapse; margin: 8px 0; }
+  .dict th, .dict td { border-bottom: 1px solid var(--line); padding: 5px 14px; text-align: start; }
+  .dict th { color: var(--muted); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#em">אלקטרומגנטיות אנליטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 3: מגנטוסטטיקה</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>קווי שדה מגנטי כמערכת המילטונית</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>ההמילטוניאן</h2>
+      <div class="seg">
+        <label><input type="radio" name="sys" value="osc">אוסצילטור</label>
+        <label><input type="radio" name="sys" value="pend" checked>מטוטלת</label>
+        <label><input type="radio" name="sys" value="chaos">עם הפרעה</label>
+      </div>
+      <div id="Hform" style="min-height:26px; font-size:13.5px; white-space:nowrap"></div>
+      <label class="ctl"><div class="row"><span>החוזק $K$</span><span class="val" id="KVal"></span></div>
+        <input id="K" type="range" min="0.1" max="1.5" step="0.05" value="1"></label>
+      <label class="ctl" id="epsRow" hidden><div class="row"><span>ההפרעה $\varepsilon$</span><span class="val" id="epsVal"></span></div>
+        <input id="eps" type="range" min="0" max="0.6" step="0.01" value="0.2"></label>
+    </section>
+    <section class="card">
+      <h2>קו השדה</h2>
+      <label class="ctl"><div class="row"><span>התחלה $x_0=q_0$</span><span class="val" id="q0Val"></span></div>
+        <input id="q0" type="range" min="-3.14" max="3.14" step="0.02" value="2"></label>
+      <label class="ctl"><div class="row"><span>התחלה $y_0=p_0$</span><span class="val" id="p0Val"></span></div>
+        <input id="p0" type="range" min="-3" max="3" step="0.02" value="0"></label>
+      <label class="ctl"><div class="row"><span>הגובה $z$, כלומר הזמן $t$</span><span class="val" id="zVal"></span></div>
+        <input id="z" type="range" min="0" max="12.56" step="0.02" value="5"></label>
+      <button class="btn primary" id="play" type="button">לעלות לאורך הקו</button>
+    </section>
+    <section class="card">
+      <h2>תצוגה</h2>
+      <label class="check"><input id="more" type="checkbox" checked><span>עוד קווי שדה</span></label>
+      <label class="check" id="nbRow" hidden><input id="nb" type="checkbox" checked><span>קו שכן, במרחק התחלתי $0.01$</span></label>
+    </section>
+    <section class="card">
+      <table class="readout">
+        <tr><td>$x=q$</td><td id="rq"></td></tr>
+        <tr><td>$y=p$</td><td id="rp"></td></tr>
+        <tr><td>$H=A_z/B_0$</td><td id="rH"></td></tr>
+        <tr id="rdRow" hidden><td>המרחק מהקו השכן</td><td id="rd"></td></tr>
+      </table>
+      <span class="badge" id="badge"></span>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <div class="cap">קווי השדה המגנטי במרחב. גרירה מסובבת, גלגלת מקרבת.</div>
+      <canvas class="plot" id="view"></canvas>
+    </div>
+    <div class="panel">
+      <div class="cap" id="planeCap"></div>
+      <canvas class="plot" id="plane"></canvas>
+      <div class="cap" id="mechCap"></div>
+      <canvas class="plot" id="mech"></canvas>
+    </div>
+  </main>
+</div>
+</div>
+
+<section class="text" data-math>
+  <h2>קו שדה הוא מסלול</h2>
+  <p>בסעיף 2.13 בהרצאה מסתכלים על שדה שהרכיב שלו בכיוון $z$ קבוע:</p>
+  $$\mathbf{B}=B_0\hat{\mathbf z}+\hat{\mathbf z}\times\nabla f=B_0\hat{\mathbf z}-\frac{\partial f}{\partial y}\,\hat{\mathbf x}+\frac{\partial f}{\partial x}\,\hat{\mathbf y}$$
+  <p>קו שדה משיק ל־$\mathbf B$ בכל נקודה, ולכן $\mathrm dx/\mathrm dz=B_x/B_z$ ו־$\mathrm dy/\mathrm dz=B_y/B_z$. עם $f=-B_0H$ ועם השמות $x=q$, $y=p$, $z=t$ מקבלים את משוואות המילטון:</p>
+  $$\frac{\mathrm dq}{\mathrm dt}=\frac{\partial H}{\partial p},\qquad \frac{\mathrm dp}{\mathrm dt}=-\frac{\partial H}{\partial q}$$
+  <h2>המילון</h2>
+  <table class="dict">
+    <tr><th>מגנטיות</th><th>מכניקה</th></tr>
+    <tr><td>המקום במישור, $(x,y)$</td><td>מרחב הפאזה, $(q,p)$</td></tr>
+    <tr><td>הגובה לאורך הקו, $z$</td><td>הזמן, $t$</td></tr>
+    <tr><td>הפוטנציאל הווקטורי, $A_z/B_0$</td><td>ההמילטוניאן, $H$</td></tr>
+    <tr><td>קו שדה</td><td>מסלול במרחב הפאזה</td></tr>
+    <tr><td>השטף דרך צינור קווים קבוע, כי $\nabla\cdot\mathbf B=0$</td><td>השטח במרחב הפאזה נשמר (משפט ליוביל)</td></tr>
+  </table>
+  <p>השורה השלישית היא תוספת להרצאה: החלק הניצב של השדה הוא $\nabla\times(-f\,\hat{\mathbf z})$, ולכן $A_z=-f=B_0H$.</p>
+  <h2>מתי יש כאוס?</h2>
+  <p>אם $H$ לא תלוי ב־$z$, הוא קבוע לאורך כל קו שדה. הקו נשאר על משטח אחד, ואין כאוס. כאוס אפשרי רק כאשר השדה משתנה גם לאורך $z$. כדי לראות אותו מסמנים נקודה בכל פעם שקו עולה ב־$2\pi$ (חתך פואנקרה): קו מסודר מצייר עקומה, וקו כאוטי ממלא שטח.</p>
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>במטוטלת, התחילו ב־$q_0=0$ והגדילו את $p_0$. באיזה ערך קו השדה מפסיק להתלפף ובורח הצידה? השוו ל־$2\sqrt K$.</li>
+    <li>באוסצילטור, האם הפסיעה של הסליל תלויה במרחק מהציר? ובמטוטלת?</li>
+    <li>בחרו "עם הפרעה" והעלו את $\varepsilon$ מאפס. היכן הכאוס מופיע קודם?</li>
+    <li>התחילו פעם במרכז האי ופעם ליד $q_0=2.8$, $p_0=0$. מה קורה למרחק מהקו השכן?</li>
+  </ol>
+</section>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id), PI = Math.PI, TAU = 2 * PI;
+  const S = { sys: 'pend', K: 1, eps: 0.2, q0: 2, p0: 0, z: 5 };
+  const V0 = { az: -0.5, el: 0.42, zoom: 1 }, V = { ...V0 };
+  const PMAX = 3.4, OSC = 3.4;
+  const zMax = () => S.sys === 'chaos' ? 8 * PI : 4 * PI;
+  const periodic = () => S.sys !== 'osc';
+  const eps = () => S.sys === 'chaos' ? S.eps : 0;
+
+  /* ---- physics: H = p²/2 + U(q,z); the field is B/B0 = (∂H/∂p, −∂H/∂q, 1) ---- */
+  const U = (q, z) => S.sys === 'osc' ? S.K * q * q / 2 : -S.K * Math.cos(q) - eps() * Math.cos(q - z);
+  const F = (q, z) => S.sys === 'osc' ? -S.K * q : -S.K * Math.sin(q) - eps() * Math.sin(q - z);
+  const H = (q, p, z) => p * p / 2 + U(q, z);
+  const DZ = TAU / 400;
+  function rk(q, p, z, h) {
+    const a = p, b = F(q, z), c = p + h / 2 * b, d = F(q + h / 2 * a, z + h / 2),
+      e = p + h / 2 * d, f = F(q + h / 2 * c, z + h / 2), g = p + h * f, k = F(q + h * e, z + h);
+    return [q + h / 6 * (a + 2 * c + 2 * e + g), p + h / 6 * (b + 2 * d + 2 * f + k)];
+  }
+  function trace(q, p, zm) {
+    const n = Math.ceil(zm / DZ), out = [[q, p, 0]];
+    for (let i = 0; i < n; i++) { [q, p] = rk(q, p, i * DZ, DZ); out.push([q, p, (i + 1) * DZ]); }
+    return out;
+  }
+  const at = (L, z) => {
+    const u = Math.min(L.length - 1.000001, z / DZ), i = Math.floor(u), w = u - i;
+    return [0, 1].map(k => L[i][k] * (1 - w) + L[i + 1][k] * w);
+  };
+  const wrap = (q, half) => q - 2 * half * Math.floor((q + half) / (2 * half));
+  // Poincaré section z = 2πn: symplectic leapfrog, so that invariant curves stay curves for hundreds of periods
+  function section(q, p, N) {
+    const n = 60, h = TAU / n, out = new Float32Array(2 * N), K = S.K, e = eps();
+    const f = (q, z) => -K * Math.sin(q) - e * Math.sin(q - z);
+    for (let j = 0; j < N; j++) {
+      out[2 * j] = wrap(q, PI); out[2 * j + 1] = p;
+      for (let i = 0; i < n; i++) { p += h / 2 * f(q, i * h); q += h * p; p += h / 2 * f(q, (i + 1) * h); }
+      q = wrap(q, PI);
+    }
+    return out;
+  }
+  // level curves of H for the two systems without z, as lists of [q, p] inside one period
+  function levels() {
+    const out = [];
+    if (S.sys === 'osc') {
+      for (let r = 0.6; r < 5; r += 0.6) out.push(Array.from({ length: 121 }, (_, i) => [r / Math.sqrt(S.K) * Math.cos(i * TAU / 120), r * Math.sin(i * TAU / 120)]));
+      return out;
+    }
+    const K = S.K, ps = 2 * Math.sqrt(K);
+    [0.25, 0.5, 0.75].forEach(s => {
+      const E = (s * ps) ** 2 / 2 - K, qm = Math.acos(-E / K);
+      out.push(Array.from({ length: 161 }, (_, i) => {
+        const t = i * TAU / 160, q = qm * Math.sin(t);
+        return [q, Math.sign(Math.cos(t)) * Math.sqrt(Math.max(0, 2 * (E + K * Math.cos(q))))];
+      }));
+    });
+    for (let p = ps + 0.4; p < PMAX + 1; p += 0.5) [1, -1].forEach(sg => out.push(Array.from({ length: 81 }, (_, i) => {
+      const q = -PI + i * TAU / 80; return [q, sg * Math.sqrt(p * p - 2 * K + 2 * K * Math.cos(q))];
+    })));
+    return out;
+  }
+  const separatrix = sg => Array.from({ length: 81 }, (_, i) => { const q = -PI + i * TAU / 80; return [q, sg * 2 * Math.sqrt(S.K) * Math.cos(q / 2)]; });
+
+  /* ---- computed once per setting ---- */
+  let D = {}, key = '';
+  function compute() {
+    const kb = [S.sys, S.K, eps()].join(), k = [kb, S.q0, S.p0].join();
+    if (k === key) return; key = k;
+    if (D.kb !== kb) {
+      D.kb = kb; D.lev = S.sys === 'chaos' ? [] : levels(); D.sec = []; D.more = [];
+      const ps = 2 * Math.sqrt(S.K);
+      if (S.sys === 'chaos') {
+        for (let i = 0; i <= 26; i++) D.sec.push(section(0, -3.25 + i * 0.25, 260));
+        [-1.2, -0.6, 0.5, 1, 1.5].forEach(p => D.sec.push(section(PI, p, 260)));
+        [[0, 0.7, -1], [0, 1.3, 0], [0, 0.7, 1], [0, -2.9, 0], [0, 2.9, 0]].forEach(([q, p, n]) => D.more.push(trace(q + n * TAU, p, zMax())));
+      } else if (S.sys === 'pend') {
+        [[.3, -1], [.7, -1], [.3, 0], [.6, 0], [.3, 1], [.7, 1], [1.25, 0], [-1.25, 0], [1.25, 1], [-1.25, 1], [1.25, -1], [-1.25, -1]]
+          .forEach(([s, n]) => D.more.push(trace(n * TAU, s * ps, zMax())));
+      } else for (let i = 0; i < 8; i++) { const r = i % 2 ? 2.6 : 1.3, a = i * TAU / 8; D.more.push(trace(Math.min(3, r / Math.sqrt(S.K)) * Math.cos(a), r * Math.sin(a), zMax())); }
+    }
+    D.L = trace(S.q0, S.p0, zMax());
+    D.N = S.sys === 'chaos' ? trace(S.q0 + 0.01, S.p0, zMax()) : null;
+    D.s1 = S.sys === 'chaos' ? section(S.q0, S.p0, 900) : null;
+  }
+
+  /* ---- 3D view ---- */
+  const cv = $('view');
+  function draw3() {
+    const g = Sim.fit(cv); if (!g) return; const { ctx, w, h } = g, c = Sim.colors();
+    const half = periodic() ? 3 * PI : OSC, Z = zMax(), zs = S.sys === 'chaos' ? 0.55 : 1;
+    const ca = Math.cos(V.az), sa = Math.sin(V.az), ce = Math.cos(V.el), se = Math.sin(V.el);
+    const R = Math.hypot(half, PMAX);
+    const sc = Math.min((w - 70) / (2 * R), (h - 70) / (Z * zs * ce + 2 * R * Math.abs(se))) * V.zoom;
+    const P = (x, y, z) => {
+      const u = x * ca - y * sa, v = x * sa + y * ca;
+      return [w / 2 + sc * u, h / 2 - sc * ((z - Z / 2) * zs * ce + v * se)];
+    };
+    const line = pts => Sim.poly(ctx, pts.map(p => P(...p)));
+    ctx.lineJoin = ctx.lineCap = 'round';
+    // floor
+    ctx.fillStyle = c.card; ctx.beginPath();
+    [[-half, -PMAX], [half, -PMAX], [half, PMAX], [-half, PMAX]].forEach((p, i) => { const s = P(...p, 0); i ? ctx.lineTo(...s) : ctx.moveTo(...s); });
+    ctx.closePath(); ctx.fill(); ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.stroke();
+    // box edges, the plane at height z
+    ctx.strokeStyle = c.line;
+    [[-half, -PMAX], [half, -PMAX], [half, PMAX], [-half, PMAX]].forEach(p => line([[...p, 0], [...p, Z]]));
+    line([[-half, -PMAX, Z], [half, -PMAX, Z], [half, PMAX, Z], [-half, PMAX, Z], [-half, -PMAX, Z]]);
+    // floor pattern
+    const shifts = periodic() ? [-TAU, 0, TAU] : [0];
+    const inside = p => Math.abs(p[1]) <= PMAX && Math.abs(p[0]) <= half + 1e-9;
+    ctx.strokeStyle = c.muted; ctx.globalAlpha = 0.45;
+    shifts.forEach(s => {
+      D.lev.forEach(L => line(L.map(p => [p[0] + s, p[1], 0]).map(p => inside(p) ? p : [NaN, NaN, NaN])));
+      if (S.sys === 'pend') { ctx.globalAlpha = 0.9; [1, -1].forEach(sg => line(separatrix(sg).map(p => [p[0] + s, p[1], 0]))); ctx.globalAlpha = 0.45; }
+      ctx.fillStyle = c.ink;
+      D.sec.forEach(a => { for (let i = 0; i < a.length; i += 6) if (Math.abs(a[i + 1]) < PMAX) { const q = P(a[i] + s, a[i + 1], 0); ctx.fillRect(q[0], q[1], 1.1, 1.1); } });
+    });
+    ctx.globalAlpha = 1;
+    // a field line, cut where it goes through a side wall and returns on the other side (the field is periodic in x)
+    const cut = (L, upTo) => {
+      const out = []; let last = null;
+      for (let i = 0; i < L.length; i += 2) {
+        const p = L[i]; if (p[2] > upTo) break;
+        const q = periodic() ? wrap(p[0], half) : p[0];
+        if (last != null && Math.abs(q - last) > half) out.push([NaN, NaN, NaN]);
+        out.push(Math.abs(p[1]) <= PMAX + .3 && Math.abs(q) <= half + .3 ? [q, p[1], p[2]] : [NaN, NaN, NaN]); last = q;
+      }
+      return out;
+    };
+    if ($('more').checked) { ctx.strokeStyle = c.ink; ctx.globalAlpha = 0.33; ctx.lineWidth = 1.2; D.more.forEach(L => line(cut(L, 1e9))); ctx.globalAlpha = 1; }
+    // the plane z = now
+    const now = at(D.L, S.z), hq = x => periodic() ? wrap(x, half) : x;
+    ctx.beginPath(); [[-half, -PMAX], [half, -PMAX], [half, PMAX], [-half, PMAX]].forEach((p, i) => { const s = P(...p, S.z); i ? ctx.lineTo(...s) : ctx.moveTo(...s); });
+    ctx.closePath(); ctx.fillStyle = c.accent; ctx.globalAlpha = 0.07; ctx.fill(); ctx.globalAlpha = 0.5; ctx.strokeStyle = c.accent; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
+    const main = (L, col) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.4; line(cut(L, 1e9));
+      ctx.globalAlpha = 1; ctx.lineWidth = 3; line(cut(L, S.z));
+      const n = at(L, S.z), s = P(hq(n[0]), n[1], S.z); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(...s, 6, 0, TAU); ctx.fill();
+    };
+    if (D.N && $('nb').checked) main(D.N, c.curve3);
+    main(D.L, c.accent);
+    // B at the point: along (p, F, 1)
+    const b = [now[1], F(now[0], S.z), 1], bl = Math.hypot(...b), k = 46 / sc / bl, q = hq(now[0]);
+    const s1 = P(q, now[1], S.z), s2 = P(q + b[0] * k, now[1] + b[1] * k, S.z + b[2] * k / zs);
+    ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 2.4; Sim.arrow(ctx, ...s1, ...s2, 11);
+    ctx.font = 'bold 18px KaTeX_Main, serif'; ctx.fillText('B', s2[0] + 7, s2[1]);
+    // axes titles
+    const lab = (t, p, dx, dy) => { const s = P(...p); Sim.rich(ctx, t, s[0] + dx, s[1] + dy, { size: 18, align: 'center', baseline: 'middle' }); };
+    ctx.fillStyle = c.ink;
+    const fy = ca > 0 ? -1 : 1;                // the near edge of the floor
+    lab('x = q', [0, fy * PMAX, 0], 0, 18); lab('y = p', [(V.az < 0 ? 1 : -1) * half, 0, 0], V.az < 0 ? 30 : -30, 12);
+    lab('z = t', [-half * (ca > 0 ? 1 : -1), PMAX * (ca > 0 ? 1 : -1), Z], 0, -14);
+  }
+
+  /* ---- the plane (q, p) ---- */
+  const pl = $('plane'); let M = null;
+  function drawP() {
+    const g = Sim.fit(pl); if (!g) return; const { ctx, w, h } = g, c = Sim.colors(), half = periodic() ? PI : OSC;
+    const { X, Y, box } = Sim.axes(ctx, w, h, { xmin: -half, xmax: half, ymin: -PMAX, ymax: PMAX, xlabel: 'x = q', ylabel: 'y = p' });
+    M = { X, Y, box, half };
+    ctx.save(); ctx.beginPath(); ctx.rect(box.l, box.t, box.r - box.l, box.b - box.t); ctx.clip();
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.globalAlpha = 0.6;
+    D.lev.forEach(L => Sim.poly(ctx, L.map(p => [X(p[0]), Y(p[1])])));
+    ctx.globalAlpha = 1;
+    if (S.sys === 'pend') { ctx.strokeStyle = c.ink; ctx.lineWidth = 1.6; [1, -1].forEach(sg => Sim.poly(ctx, separatrix(sg).map(p => [X(p[0]), Y(p[1])]))); }
+    ctx.fillStyle = c.ink; ctx.globalAlpha = 0.6;
+    D.sec.forEach(a => { for (let i = 0; i < a.length; i += 2) ctx.fillRect(X(a[i]) - .6, Y(a[i + 1]) - .6, 1.3, 1.3); });
+    ctx.globalAlpha = 1;
+    const path = (L, z0, z1) => {
+      const out = []; let last = null;
+      for (let i = Math.max(0, Math.floor(z0 / DZ)); i < L.length && L[i][2] <= z1; i += 2) {
+        const q = periodic() ? wrap(L[i][0], PI) : L[i][0];
+        if (last != null && Math.abs(q - last) > half) out.push([NaN, NaN]);
+        out.push([X(q), Y(L[i][1])]); last = q;
+      }
+      Sim.poly(ctx, out);
+    };
+    const dot = (L, col) => { const n = at(L, S.z); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(periodic() ? wrap(n[0], PI) : n[0]), Y(n[1]), 6.5, 0, TAU); ctx.fill(); };
+    ctx.strokeStyle = c.accent;
+    if (S.sys === 'chaos') {
+      ctx.fillStyle = c.accent; for (let i = 0; i < D.s1.length; i += 2) ctx.fillRect(X(D.s1[i]) - 1, Y(D.s1[i + 1]) - 1, 2.2, 2.2);
+      const tail = (L, col) => { ctx.strokeStyle = col; ctx.lineWidth = 2.2; path(L, S.z - 2.5, S.z); dot(L, col); };
+      if ($('nb').checked) tail(D.N, c.curve3); tail(D.L, c.accent);
+    } else { ctx.globalAlpha = .4; ctx.lineWidth = 1.6; path(D.L, 0, 1e9); ctx.globalAlpha = 1; ctx.lineWidth = 3; path(D.L, 0, S.z); dot(D.L, c.accent); }
+    // the start: a ring
+    ctx.strokeStyle = c.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(S.q0), Y(S.p0), 8, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+
+  /* ---- the mechanical twin ---- */
+  function drawM() {
+    const g = Sim.fit($('mech')); if (!g) return; const { ctx, w, h } = g, c = Sim.colors();
+    const [q] = at(D.L, S.z), cx = w / 2, cy = h / 2;
+    ctx.lineCap = 'round';
+    if (S.sys === 'osc') {
+      const u = (w / 2 - 110) / 4.5, x = cx + 40 + u * q, l = 24, y = cy + 4;
+      ctx.strokeStyle = c.muted; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(l, y - 34); ctx.lineTo(l, y + 23); ctx.lineTo(w - 16, y + 23); ctx.stroke();
+      ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx + 40, y + 23); ctx.lineTo(cx + 40, y + 33); ctx.stroke();
+      ctx.strokeStyle = c.ink; ctx.lineWidth = 2; const e = x - 20, n = 12, pts = [[l, y], [l + 10, y]];
+      for (let i = 0; i < n; i++) pts.push([l + 10 + (e - l - 20) * (i + .5) / n, y + (i % 2 ? 9 : -9)]);
+      pts.push([e - 10, y], [e, y]); Sim.poly(ctx, pts);
+      ctx.fillStyle = c.accent; ctx.fillRect(x - 20, y - 20, 40, 41);
+      return;
+    }
+    const R = h / 2 - 17;
+    ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+    const bob = (q, col) => {
+      const x = cx + R * Math.sin(q), y = cy + R * Math.cos(q);
+      ctx.strokeStyle = c.ink; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 10, 0, TAU); ctx.fill();
+    };
+    if (D.N && $('nb').checked) bob(at(D.N, S.z)[0], c.curve3);
+    bob(q, c.accent);
+    ctx.fillStyle = c.ink; ctx.beginPath(); ctx.arc(cx, cy, 4, 0, TAU); ctx.fill();
+    // the forces on the bob: K down, and ε in a direction that turns with z
+    const gx = cx - R - Math.min(80, w / 2 - R - 30), gy = cy - 18, u = 34;
+    ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 2; Sim.arrow(ctx, gx, gy, gx, gy + u * S.K, 9);
+    Sim.rich(ctx, 'K', gx - 18, gy + u * S.K / 2, { size: 17, align: 'center', baseline: 'middle' });
+    if (eps() > 0) {
+      const ex = cx + R + Math.min(80, w / 2 - R - 40), l = 12 + 45 * S.eps;
+      ctx.strokeStyle = ctx.fillStyle = c.muted; ctx.lineWidth = 2; Sim.arrow(ctx, ex, cy, ex + l * Math.sin(S.z), cy + l * Math.cos(S.z), 9);
+      ctx.beginPath(); ctx.setLineDash([3, 4]); ctx.lineWidth = 1; ctx.arc(ex, cy, l + 3, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = c.ink; Sim.rich(ctx, 'ε', ex, cy - l - 14, { size: 17, align: 'center', baseline: 'middle' });
+    }
+  }
+
+  function read() {
+    ['K', 'eps', 'q0', 'p0', 'z'].forEach(k => { $(k + 'Val').textContent = S[k].toFixed(2); });
+    const [q, p] = at(D.L, S.z);
+    $('rq').textContent = (periodic() ? wrap(q, PI) : q).toFixed(2); $('rp').textContent = p.toFixed(2); $('rH').textContent = H(q, p, S.z).toFixed(3);
+    const ch = S.sys === 'chaos', b = $('badge');
+    $('epsRow').hidden = $('nbRow').hidden = $('rdRow').hidden = !ch;
+    Sim.math($('Hform'), { osc: '$H=\\frac12p^2+\\frac12Kq^2$', pend: '$H=\\frac12p^2-K\\cos q$', chaos: '$H=\\frac12p^2-K\\cos q-\\varepsilon\\cos(q-t)$' }[S.sys]);
+    Sim.math($('planeCap'), ch ? 'חתך פואנקרה: נקודה בכל עלייה של $2\\pi$ ב־$z$. גררו את ההתחלה.' : 'מבט מלמעלה: מרחב הפאזה, עם קווי הגובה של $H$. גררו את ההתחלה.');
+    Sim.math($('mechCap'), { osc: 'אותה תנועה במכניקה: מסה על קפיץ, $q$ הוא המקום', pend: 'אותה תנועה במכניקה: מטוטלת, $q$ היא הזווית', chaos: 'אותה תנועה במכניקה: מטוטלת עם כוח נוסף $\\varepsilon$ שמסתובב בזמן' }[S.sys]);
+    if (ch) {
+      const n = at(D.N, S.z), d = Math.hypot(wrap(n[0] - q, PI), n[1] - p);
+      $('rd').textContent = Sim.fmt(d, 2);
+      b.className = 'badge'; Sim.math(b, '$H$ משתנה לאורך הקו');
+    } else {
+      b.className = 'badge ok';
+      const E = H(S.q0, S.p0, 0);
+      Sim.math(b, S.sys === 'osc' ? 'הקו מתלפף: תנודה' : E < S.K - 1e-9 ? 'הקו לכוד באי: תנודה' : 'הקו בורח הצידה: סיבוב');
+    }
+  }
+  function draw() { compute(); read(); draw3(); drawP(); drawM(); }
+  const redraw = Sim.redrawOn(draw, [cv, pl, $('mech')]);
+
+  /* ---- controls ---- */
+  ['K', 'eps', 'q0', 'p0', 'z'].forEach(k => $(k).addEventListener('input', () => { S[k] = +$(k).value; redraw(); }));
+  ['more', 'nb'].forEach(k => $(k).addEventListener('change', redraw));
+  let kept = null;
+  const put = (k, v) => { $(k).value = v; S[k] = +$(k).value; };
+  document.querySelectorAll('[name=sys]').forEach(r => r.addEventListener('change', () => {
+    const was = S.sys; S.sys = r.value; stop();
+    // chaos starts next to the separatrix, where it appears first; the old start returns on leaving
+    if (S.sys === 'chaos' && was !== 'chaos') { kept = [S.q0, S.p0]; put('q0', 2.8); put('p0', 0); }
+    if (S.sys !== 'chaos' && kept) { put('q0', kept[0]); put('p0', kept[1]); kept = null; }
+    $('z').max = zMax().toFixed(2); put('z', S.sys === 'chaos' ? 17 : 5); redraw();
+  }));
+  let run = 0, last = 0;
+  const btn = $('play');
+  function stop() { run = 0; btn.textContent = 'לעלות לאורך הקו'; }
+  function step(t) {
+    if (!run) return;
+    S.z = Math.min(zMax(), S.z + Math.max(0, Math.min(0.05, (t - last) / 1000)) * 2.2); last = t; $('z').value = S.z; draw();
+    if (S.z >= zMax() - 1e-6) stop(); else requestAnimationFrame(step);
+  }
+  btn.addEventListener('click', () => {
+    if (run) { stop(); return; }
+    if (S.z >= zMax() - 0.05) S.z = 0;
+    run = 1; last = performance.now(); btn.textContent = 'עצירה'; requestAnimationFrame(step);
+  });
+  $('z').addEventListener('pointerdown', stop);
+
+  let grab = null;
+  cv.addEventListener('pointerdown', e => { grab = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => {
+    if (!grab) return;
+    V.az += (e.clientX - grab[0]) * 0.008; V.el = Math.max(0, Math.min(PI / 2, V.el + (e.clientY - grab[1]) * 0.008));
+    V.az = wrap(V.az, PI); grab = [e.clientX, e.clientY]; redraw();
+  });
+  ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, () => { grab = null; cv.style.cursor = ''; }));
+  cv.addEventListener('wheel', e => { e.preventDefault(); V.zoom = Math.max(0.6, Math.min(5, V.zoom * Math.exp(-e.deltaY * 0.001))); redraw(); }, { passive: false });
+
+  let drag = false;
+  const move = e => {
+    const r = pl.getBoundingClientRect(), b = M.box, x = e.clientX - r.left, y = e.clientY - r.top;
+    put('q0', ((x - b.l) / (b.r - b.l) * 2 - 1) * M.half); put('p0', (1 - (y - b.t) / (b.b - b.t) * 2) * PMAX); redraw();
+  };
+  pl.addEventListener('pointerdown', e => { if (!M) return; drag = true; pl.setPointerCapture(e.pointerId); move(e); });
+  pl.addEventListener('pointermove', e => { if (drag) move(e); });
+  ['pointerup', 'pointercancel'].forEach(t => pl.addEventListener(t, () => { drag = false; }));
+  Sim.arrowKeys(pl, { x: [$('q0'), 1], y: [$('p0'), 1] });
+  // leaving 'chaos' brings back the kept start, so the reset sets the start and the height again at the end
+  Sim.onReset(() => { stop(); kept = null; Object.assign(V, V0); ['q0', 'p0', 'z'].forEach(k => put(k, $(k).defaultValue)); redraw(); });
+})();
+</script>
+</body>
+</html>

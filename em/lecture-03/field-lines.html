@@ -61,7 +61,7 @@
       <label class="ctl"><div class="row"><span>התחלה $y_0=p_0$</span><span class="val" id="p0Val"></span></div>
         <input id="p0" type="range" min="-3" max="3" step="0.02" value="0"></label>
       <label class="ctl"><div class="row"><span>הגובה $z$, כלומר הזמן $t$</span><span class="val" id="zVal"></span></div>
-        <input id="z" type="range" min="0" max="12.56" step="0.02" value="5"></label>
+        <input id="z" type="range" min="0" max="25.12" step="0.02" value="5"></label>
       <button class="btn primary" id="play" type="button">לעלות לאורך הקו</button>
     </section>
     <section class="card">
@@ -128,7 +128,7 @@
   const S = { sys: 'pend', K: 1, eps: 0.2, q0: 2, p0: 0, z: 5 };
   const V0 = { az: -0.5, el: 0.42, zoom: 1 }, V = { ...V0 };
   const PMAX = 3.4, OSC = 3.4;
-  const zMax = () => S.sys === 'chaos' ? 8 * PI : 4 * PI;
+  const zMax = () => S.sys === 'chaos' ? 16 * PI : 8 * PI;
   const periodic = () => S.sys !== 'osc';
   const eps = () => S.sys === 'chaos' ? S.eps : 0;
 
@@ -211,7 +211,7 @@
   const cv = $('view');
   function draw3() {
     const g = Sim.fit(cv); if (!g) return; const { ctx, w, h } = g, c = Sim.colors();
-    const half = periodic() ? 3 * PI : OSC, Z = zMax(), zs = S.sys === 'chaos' ? 0.55 : 1;
+    const half = periodic() ? 3 * PI : OSC, Z = zMax(), zs = S.sys === 'chaos' ? 0.35 : 0.6;   // heights are drawn shorter
     const ca = Math.cos(V.az), sa = Math.sin(V.az), ce = Math.cos(V.el), se = Math.sin(V.el);
     const R = Math.hypot(half, PMAX);
     const sc = Math.min((w - 70) / (2 * R), (h - 70) / (Z * zs * ce + 2 * R * Math.abs(se))) * V.zoom;
@@ -264,8 +264,8 @@
     if (D.N && $('nb').checked) main(D.N, c.curve3);
     main(D.L, c.accent);
     // B at the point: along (p, F, 1)
-    const b = [now[1], F(now[0], S.z), 1], bl = Math.hypot(...b), k = 46 / sc / bl, q = hq(now[0]);
-    const s1 = P(q, now[1], S.z), s2 = P(q + b[0] * k, now[1] + b[1] * k, S.z + b[2] * k / zs);
+    const b = [now[1], F(now[0], S.z), 1], bl = Math.hypot(b[0], b[1], zs), k = 46 / sc / bl, q = hq(now[0]);
+    const s1 = P(q, now[1], S.z), s2 = P(q + b[0] * k, now[1] + b[1] * k, S.z + b[2] * k);
     ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 2.4; Sim.arrow(ctx, ...s1, ...s2, 11);
     ctx.font = 'bold 18px KaTeX_Main, serif'; ctx.fillText('B', s2[0] + 7, s2[1]);
     // axes titles
@@ -382,18 +382,21 @@
     if (S.sys !== 'chaos' && kept) { put('q0', kept[0]); put('p0', kept[1]); kept = null; }
     $('z').max = zMax().toFixed(2); put('z', S.sys === 'chaos' ? 17 : 5); redraw();
   }));
-  let run = 0, last = 0;
+  let run = 0, last = null;           // run: the number of the current animation, 0 when stopped
+  let runs = 0;
   const btn = $('play');
   function stop() { run = 0; btn.textContent = 'לעלות לאורך הקו'; }
-  function step(t) {
-    if (!run) return;
-    S.z = Math.min(zMax(), S.z + Math.max(0, Math.min(0.05, (t - last) / 1000)) * 2.2); last = t; $('z').value = S.z; draw();
-    if (S.z >= zMax() - 1e-6) stop(); else requestAnimationFrame(step);
+  function step(t, id) {
+    if (run !== id) return;           // stopped, or replaced by a newer animation
+    // time is measured between frames only: a frame's clock may be a little behind performance.now()
+    if (last != null) S.z = Math.max(0, Math.min(zMax(), S.z + Math.max(0, Math.min(0.05, (t - last) / 1000)) * 2.2));
+    last = t; $('z').value = S.z; draw();
+    if (S.z >= zMax() - 1e-6) stop(); else requestAnimationFrame(u => step(u, id));
   }
   btn.addEventListener('click', () => {
     if (run) { stop(); return; }
     if (S.z >= zMax() - 0.05) S.z = 0;
-    run = 1; last = performance.now(); btn.textContent = 'עצירה'; requestAnimationFrame(step);
+    const id = run = ++runs; last = null; btn.textContent = 'עצירה'; requestAnimationFrame(t => step(t, id));
   });
   $('z').addEventListener('pointerdown', stop);
 

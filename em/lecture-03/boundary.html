@@ -39,7 +39,7 @@
         <label><input type="radio" name="mode" value="loop">לולאת אמפר</label>
       </div>
       <label class="ctl"><div class="row"><span>הזווית $\theta$ של הנקודה $Q$</span><span class="val" id="thVal"></span></div>
-        <input id="th" type="range" min="0" max="180" step="1" value="50"></label>
+        <input id="th" type="range" min="0" max="360" step="1" value="50"></label>
       <label class="ctl" id="hCtl"><div class="row"><span>גובה $h$</span><span class="val" id="hVal"></span></div>
         <input id="h" type="range" min="0" max="1" step="0.005" value="0.7"></label>
       <label class="ctl" id="lCtl"><div class="row"><span>רוחב $l$</span><span class="val" id="lVal"></span></div>
@@ -68,7 +68,7 @@
   <main class="stage" data-math>
     <div class="panel">
       <canvas id="map" class="plot"></canvas>
-      <div class="cap">הקליפה הטעונה המסתובבת (הדוגמה הקודמת) נושאת זרם משטחי $\mathbf{K}=\sigma\omega R\sin\theta\,\hat{\boldsymbol{\varphi}}$: בפנים השדה אחיד ובחוץ שדה דיפול. הריבוע הוא האזור שבזכוכית המגדלת; גררו את $Q$ לאורך הקליפה, ואחר כך אפשר להמשיך בחצים במקלדת.</div>
+      <div class="cap">הקליפה הטעונה המסתובבת (הדוגמה הקודמת) נושאת זרם משטחי $\mathbf{K}=\sigma\omega R\sin\theta\,\hat{\boldsymbol{\varphi}}$: בפנים השדה אחיד ובחוץ שדה דיפול. הריבוע הוא האזור שבזכוכית המגדלת; גררו את $Q$ לאורך כל ההיקף, ואחר כך אפשר להמשיך בחצים במקלדת.</div>
     </div>
     <div class="panel">
       <canvas id="zoom" class="plot"></canvas>
@@ -84,6 +84,9 @@
   שהנורמל $\hat{\mathbf{n}}$ לקליפה מצביע למעלה והמשיק $\hat{\mathbf{t}}$ לרוחב. בתצוגה הזו מפרקים את $\mathbf{B}$ לרכיב ניצב
   $B_\perp=\mathbf{B}\cdot\hat{\mathbf{n}}$ ולרכיב מקביל $B_\parallel=\mathbf{B}\cdot\hat{\mathbf{t}}$. השדה הוא של הקליפה הטעונה המסתובבת מהדוגמה הקודמת:
   $\mathbf{B}=\tfrac23\mu_0\sigma R\omega\,\hat{\mathbf{z}}$ בפנים ושדה דיפול בחוץ, והזרם המשטחי הוא $\mathbf{K}=\sigma\mathbf{v}=\sigma\omega R\sin\theta\,\hat{\boldsymbol{\varphi}}$.</p>
+  <p>המחוון מודד את $\theta$ מציר $z$ עם כיוון השעון, מ־$0^\circ$ עד $360^\circ$, סביב כל החתך, ו־$\hat{\mathbf{t}}$ הוא תמיד המשיק בכיוון הזה.
+  בחצי הימני $\hat{\mathbf{t}}=\hat{\boldsymbol{\theta}}$ והזרם נכנס לדף; בחצי השמאלי הזרם יוצא מהדף. לכן שם הקפיצה ב־$B_\parallel$ ו־$\mu_0K$ שליליים:
+  המספר $K$ הוא הרכיב של $\mathbf{K}$ לתוך הדף, $\sigma\omega R\sin\theta$.</p>
 
   <h2>הרכיב הניצב רציף: קופסת גאוס</h2>
   <p>השטף דרך כל משטח סגור הוא אפס, כי $\nabla\cdot\mathbf{B}=0$. נבחר קופסה שטוחה בעובי $h$, ששטח פאותיה $A$, שחוצה את המשטח (בסימולציה היא צמודה לקליפה: פאותיה ב־$r=R\pm h/2$):
@@ -126,6 +129,8 @@
     const k = 1 / (3 * r * r * r), c = z / r;
     return [3 * k * c * x / r, 3 * k * c * y / r, k * (3 * c * c - 1)];
   }
+  // θ runs over the whole cross-section, 0..2π clockwise from the z axis; the polar angle is θ on the right half and 2π − θ
+  // on the left. K is the component into the page (ŷ), so it is negative on the left, where the current comes out of the page.
   const muK = th => Math.sin(th); // μ0 K = μ0 σ ω R sinθ
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
@@ -133,7 +138,7 @@
   const S = { th: 50 * PI / 180, h: 0.7, l: 0.4, mode: 'parts' };
   const hOf = v => 0.6 * v * v; // the h slider is finer near zero
 
-  // local frame at Q (in the xz plane, x ≥ 0): n̂ = r̂, t̂ = θ̂, f̂ = φ̂ = ŷ (= n̂ × t̂)
+  // local frame at Q (in the xz plane): n̂ = r̂, t̂ = the clockwise tangent (θ̂ on the right half), f̂ = ŷ, into the page (= n̂ × t̂)
   function frame() {
     const s = Math.sin(S.th), c = Math.cos(S.th);
     return { Q: [s, 0, c], n: [s, 0, c], t: [c, 0, -s], f: [0, 1, 0] };
@@ -150,20 +155,21 @@
   // The box and the loop hug the shell: r from 1 − h/2 to 1 + h/2, θ within l/2 of Q (arc length l), φ within ±l/2.
   // Field in spherical components [B_r, B_θ] (B_φ = 0): inside 2/3 ẑ, outside the dipole 1/(3r³)(2cosθ r̂ + sinθ θ̂).
   const Bsph = (r, th) => r < 1 ? [2 / 3 * Math.cos(th), -2 / 3 * Math.sin(th)] : [2 * Math.cos(th) / (3 * r * r * r), Math.sin(th) / (3 * r * r * r)];
-  const span = () => { const a = Math.max(0, S.th - S.l / 2), b = Math.min(PI, S.th + S.l / 2); return [a, b]; };
-  // outward flux through the curved box (midpoint rule): the two caps r = const, and the sides θ = const (the sides φ = const carry none)
+  const span = () => [S.th - S.l / 2, S.th + S.l / 2];   // may pass over a pole
+  // outward flux through the curved box (midpoint rule): the two caps r = const, and the sides θ = const (the sides φ = const carry none);
+  // areas go with |sinθ|, the distance from the axis
   function gauss() {
     const [a, b] = span(), h = hOf(S.h), r0 = 1 - h / 2, r1 = 1 + h / 2, dphi = S.l, N = 400;
     let top = 0, bot = 0, sides = 0;
     for (let i = 0; i < N; i++) {
-      const th = a + (i + .5) * (b - a) / N, d = (b - a) / N * dphi * Math.sin(th);
+      const th = a + (i + .5) * (b - a) / N, d = (b - a) / N * dphi * Math.abs(Math.sin(th));
       top += Bsph(r1, th)[0] * r1 * r1 * d; bot -= Bsph(r0, th)[0] * r0 * r0 * d;
       const r = r0 + (i + .5) * h / N, dr = h / N;
-      sides += (Bsph(r, b)[1] * Math.sin(b) - Bsph(r, a)[1] * Math.sin(a)) * r * dr * dphi;
+      sides += (Bsph(r, b)[1] * Math.abs(Math.sin(b)) - Bsph(r, a)[1] * Math.abs(Math.sin(a))) * r * dr * dphi;
     }
     return { top, bot, sides, total: top + bot + sides };
   }
-  // circulation around the curved loop in the plane φ = 0, normal φ̂ (along K): +θ̂ on the outer arc, inwards at θ = b, −θ̂ on the inner arc, outwards at θ = a
+  // circulation around the curved loop in the plane φ = 0, normal ŷ (into the page): +θ̂ on the outer arc, inwards at θ = b, −θ̂ on the inner arc, outwards at θ = a
   function ampere() {
     const [a, b] = span(), h = hOf(S.h), r0 = 1 - h / 2, r1 = 1 + h / 2, N = 800;
     let top = 0, bot = 0, sides = 0, Ienc = 0;
@@ -251,9 +257,10 @@
     ctx.strokeStyle = c.ink; ctx.lineWidth = 2; ctx.stroke();
     const qx = X(F.Q[0]), qy = Y(F.Q[2]), L = Wz * sc + 30;
     ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 2; Sim.arrow(ctx, qx, qy, qx + F.n[0] * L, qy - F.n[2] * L, 10);
-    hatLetter(ctx, 'n', qx + F.n[0] * (L + 10) + 2, qy - F.n[2] * (L + 10) + 6, c.ink, 'left');
+    hatLetter(ctx, 'n', qx + F.n[0] * (L + 16), qy - F.n[2] * (L + 16) + 6, c.ink, 'center');
     ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.beginPath(); ctx.arc(qx, qy, 5.5, 0, 2 * PI); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = c.ink; ctx.font = 'italic 17px ' + c.math; ctx.textAlign = 'right'; ctx.fillText('Q', qx - 10, qy + 14);
+    ctx.fillStyle = c.ink; ctx.font = 'italic 17px ' + c.math; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('Q', qx - F.n[0] * 20 - F.t[0] * 8, qy + F.n[2] * 20 + F.t[2] * 8);   // on the inner side of the shell
   }
 
   /* ---------- the magnifying glass, in the local frame (n̂ up, t̂ to the right) ---------- */
@@ -271,9 +278,12 @@
     ctx.strokeStyle = c.accent; ctx.lineWidth = 3; Sim.poly(ctx, arcPts.map(([u, v]) => [U(u), Vv(v)]));
     ctx.fillStyle = c.muted; ctx.font = '15px ' + c.font; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.direction = 'rtl';
     ctx.fillText('בחוץ (above)', 10, 10); ctx.textBaseline = 'bottom'; ctx.fillText('בפנים (below)', 10, h - 10); ctx.direction = 'ltr';
-    // K along the surface, into the page (φ̂ = n̂ × t̂ points away from the viewer)
-    const nk = 5, kr = 3 + 4 * Math.min(1, muK(S.th));
-    if (muK(S.th) > 0.02) for (let k = 0; k < nk; k++) { const p = arcPts[Math.round((k + 0.5) / nk * 200)]; dotOrCross(ctx, U(p[0]), Vv(p[1]), kr, false, c.accent); }
+    // K along the surface: into the page on the right half of the shell, out of it on the left (each symbol by its own θ)
+    const nk = 5;
+    for (let k = 0; k < nk; k++) {
+      const i = Math.round((k + 0.5) / nk * 200), p = arcPts[i], K = muK(S.th - 0.9 + 1.8 * i / 200);
+      if (Math.abs(K) > 0.02) dotOrCross(ctx, U(p[0]), Vv(p[1]), 3 + 4 * Math.abs(K), K < 0, c.accent);
+    }
 
     // the field on a grid of points
     const Ng = 7, cell = 2 * Wz / Ng;
@@ -303,12 +313,12 @@
       };
       if (Math.abs(sd.out[1]) > 0.01) { ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 9; ctx.globalAlpha = 0.18; Sim.arrow(ctx, qx, qy, qx, qy - sd.out[1] * unit, 16); ctx.globalAlpha = 1; }
       const eo = draw(sd.out, c.curve), ei = draw(sd.inn, c.curve3);
-      if (muK(S.th) > 0.02) { ctx.strokeStyle = ctx.fillStyle = c.curve2; ctx.lineWidth = 3; Sim.arrow(ctx, ei[0], ei[1], eo[0], eo[1], 12); }
+      if (Math.abs(muK(S.th)) > 0.02) { ctx.strokeStyle = ctx.fillStyle = c.curve2; ctx.lineWidth = 3; Sim.arrow(ctx, ei[0], ei[1], eo[0], eo[1], 12); }
       ctx.font = 'italic 17px ' + c.math;
       lab('B_{out}', eo[0] + (eo[0] >= qx ? 8 : -8), eo[1] - 12, c.curve, eo[0] >= qx ? 'left' : 'right');
       lab('B_{in}', ei[0] + (ei[0] >= qx ? 8 : -8), ei[1] + 14, c.curve3, ei[0] >= qx ? 'left' : 'right');
       if (Math.abs(sd.out[1]) > 0.03) lab('B_{⊥}', qx + (sd.out[0] + sd.inn[0] > 0 ? -10 : 10), qy - sd.out[1] * unit / 2, c.ink, sd.out[0] + sd.inn[0] > 0 ? 'right' : 'left');
-      if (muK(S.th) > 0.02) lab('μ_{0}K', (ei[0] + eo[0]) / 2, (ei[1] + eo[1]) / 2 + (sd.out[1] >= 0 ? -16 : 16), c.curve2, 'center');
+      if (Math.abs(muK(S.th)) > 0.02) lab('μ_{0}K', (ei[0] + eo[0]) / 2, (ei[1] + eo[1]) / 2 + (sd.out[1] >= 0 ? -16 : 16), c.curve2, 'center');
       ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(qx, qy, 5.5, 0, 2 * PI); ctx.fill(); ctx.stroke();
     } else {
       // the curved outline: outer arc, side at θ = b, inner arc, side at θ = a (in the magnified frame)
@@ -357,7 +367,7 @@
 
   function readouts() {
     const sd = sides(), f = v => Sim.fmt(Math.abs(v) < 5e-6 ? 0 : v, 3);
-    $('thVal').textContent = Math.round(S.th * 180 / PI) + '°';
+    $('thVal').textContent = Math.round(S.th * 180 / PI) % 360 + '°';
     $('hVal').textContent = hOf(S.h).toFixed(3) + 'R'; $('lVal').textContent = S.l.toFixed(2) + 'R';
     $('rPerp').textContent = f(sd.out[1]) + ' / ' + f(sd.inn[1]);
     $('rPar').textContent = f(sd.out[0]) + ' / ' + f(sd.inn[0]);
@@ -375,7 +385,7 @@
       const A = ampere(); $('aTB').textContent = f(A.top + A.bot); $('aS').textContent = f(A.sides); $('aT').textContent = f(A.total) + ' / ' + f(A.Ienc);
       const small = Math.abs(A.sides) < 0.02 * Math.max(Math.abs(A.top + A.bot), 1e-3);
       bd.className = small ? 'badge ok' : 'badge'; Sim.math(bd, small ? '$h$ קטן: נשאר $(B_\\parallel^{\\mathrm{out}}-B_\\parallel^{\\mathrm{in}})\\,l=\\mu_0Kl$' : 'הקטינו את $h$: הצלעות הקצרות עדיין תורמות');
-      Sim.math($('capZ'), 'לולאת אמפר צמודה לקליפה, באורך $l$ ובגובה $h$, במישור הניצב לזרם ($\\mathbf{K}$ נכנס לדף, ⊗). המספרים: $\\int\\mathbf{B}\\cdot d\\mathbf{l}$ לאורך כל צלע, מחושב מהשדה המדויק.');
+      Sim.math($('capZ'), 'לולאת אמפר צמודה לקליפה, באורך $l$ ובגובה $h$, במישור הניצב לזרם (נכנס לדף ⊗ בחצי הימני של הקליפה, יוצא ממנו ⊙ בחצי השמאלי; זרם שנכנס לדף נספר כחיובי). המספרים: $\\int\\mathbf{B}\\cdot d\\mathbf{l}$ לאורך כל צלע, מחושב מהשדה המדויק.');
     } else {
       bd.className = 'badge ok'; Sim.math(bd, '$B_\\perp$ שווה משני הצדדים; ההפרש (אדום) מקביל למשטח');
       Sim.math($('capZ'), 'מקרוב הקליפה נראית שטוחה: הנורמל $\\hat{\\mathbf{n}}$ למעלה והמשיק $\\hat{\\mathbf{t}}$ לרוחב. $\\mathbf{B}$ בחוץ (כחול כהה) ובפנים (ירוק) עם הרכיבים שלהם, וההפרש ביניהם (אדום) באורך $\\mu_0K$.');
@@ -388,18 +398,24 @@
   $('l').addEventListener('input', e => { S.l = +e.target.value; redraw(); });
   document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => { S.mode = r.value; redraw(); }));
 
-  // drag Q along the shell (the right half; the left half is its mirror image)
+  // drag Q all the way round the shell
   let dragging = false;
   const setFromPointer = e => {
     if (!geo) return;
-    const r = map.getBoundingClientRect(), x = Math.abs(e.clientX - r.left - geo.cx), z = geo.cy - (e.clientY - r.top);
-    S.th = Math.atan2(x, z); $('th').value = Math.round(S.th * 180 / PI); redraw();
+    const r = map.getBoundingClientRect(), x = e.clientX - r.left - geo.cx, z = geo.cy - (e.clientY - r.top);
+    S.th = (Math.atan2(x, z) + 2 * PI) % (2 * PI); $('th').value = Math.round(S.th * 180 / PI); redraw();
   };
   map.addEventListener('pointerdown', e => { dragging = true; map.setPointerCapture(e.pointerId); setFromPointer(e); });
   map.addEventListener('pointermove', e => { if (dragging) setFromPointer(e); });
   map.addEventListener('pointerup', () => { dragging = false; });
-  // arrow keys after a drag: Q moves along the shell (↑ toward the north pole)
-  Sim.arrowKeys(map, { x: [$('th'), 1], y: [$('th'), -1] });
+  // arrow keys after a drag: → clockwise and ← counterclockwise, all the way round; ↑/↓ toward the north/south pole, stopping there
+  Sim.arrowKeys(map, (dx, dy, n) => {
+    const el = $('th'), v = +el.value % 360, right = v < 180 || (v === 180 && dy > 0);
+    let u = v + dx * n;
+    if (dy > 0) u = v === 0 ? 0 : right ? Math.max(0, v - n) : Math.min(360, v + n);
+    if (dy < 0) u = right ? Math.min(180, v + n) : Math.max(180, v - n);
+    el.value = (u + 360) % 360; el.dispatchEvent(new Event('input'));
+  });
   map.addEventListener('pointercancel', () => { dragging = false; });
 
   window.boundary = { B3, Bsph, sides, gauss, ampere, S, hOf };

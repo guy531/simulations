@@ -31,15 +31,22 @@
 <div class="sim">
   <aside class="side" data-math>
     <section class="card">
-      <h2>הנקודות</h2>
-      <label class="ctl"><div class="row"><span>מרחק המקור מהראשית, $r'$</span><span class="val" id="rpVal"></span></div>
+      <h2>מה מפתחים</h2>
+      <div class="seg" role="radiogroup" aria-label="מה מפתחים">
+        <label><input type="radio" name="kind" value="base" checked>$1/|\mathbf{r}-\mathbf{r}'|$</label>
+        <label><input type="radio" name="kind" value="el">חשמלי $\Phi$</label>
+        <label><input type="radio" name="kind" value="mag">מגנטי $\mathbf{A}$</label>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;column-gap:14px">
+      <label class="ctl"><div class="row"><span><span class="k-base k-el">המרחק $r'$</span><span class="k-mag" hidden>הרדיוס $r'$</span></span><span class="val" id="rpVal"></span></div>
         <input id="rp" type="range" min="0.2" max="1.5" step="0.01" value="1"></label>
-      <label class="ctl"><div class="row"><span>הכיוון של $\mathbf{r}'$ (מציר $z$)</span><span class="val" id="tpVal"></span></div>
+      <label class="ctl"><div class="row"><span>כיוון $\mathbf{r}'$</span><span class="val" id="tpVal"></span></div>
         <input id="tp" type="range" min="-180" max="180" step="1" value="0"></label>
-      <label class="ctl"><div class="row"><span>מרחק $P$ מהראשית, $r$</span><span class="val" id="rVal"></span></div>
+      <label class="ctl"><div class="row"><span>המרחק $r$</span><span class="val" id="rVal"></span></div>
         <input id="r" type="range" min="0.05" max="4" step="0.01" value="1.8"></label>
       <label class="ctl"><div class="row"><span>הזווית $\alpha$</span><span class="val" id="aVal"></span></div>
         <input id="a" type="range" min="0" max="360" step="1" value="40"></label>
+      </div>
     </section>
     <section class="card">
       <h2>הטור</h2>
@@ -60,13 +67,16 @@
       <h2>ב־$P$</h2>
       <table class="readout">
         <tr><td>$r'/r$</td><td id="rT"></td></tr>
-        <tr><td>$1/|\mathbf{r}-\mathbf{r}'|$ מדויק</td><td id="rEx"></td></tr>
+        <tr><td><span class="k-base">$1/|\mathbf{r}-\mathbf{r}'|$</span><span class="k-el" hidden>$\Phi$</span><span class="k-mag" hidden>$A$</span> מדויק</td><td id="rEx"></td></tr>
         <tr class="m-sum"><td>סכום האיברים עד $N$</td><td id="rS"></td></tr>
         <tr class="m-sum"><td>שגיאה יחסית</td><td id="rErr"></td></tr>
         <tr class="m-one" hidden><td>האיבר $n=N$</td><td id="rOne"></td></tr>
         <tr class="m-one" hidden><td>החלק שלו מהמדויק</td><td id="rFrac"></td></tr>
       </table>
       <div class="badge" id="badge"></div>
+      <div class="k-el k-mag" hidden id="name" style="font-size:13px;margin-top:4px"></div>
+      <div class="k-el" hidden style="font-size:13px;color:var(--muted)">$\Phi$ ביחידות של $q/4\pi\varepsilon_0$.</div>
+      <div class="k-mag" hidden style="font-size:13px;color:var(--muted)">$A$ ביחידות של $\mu_0I/4\pi$.</div>
     </section>
   </aside>
 
@@ -76,13 +86,17 @@
         <canvas id="map" class="plot"></canvas>
         <button class="btn overlay" id="fieldBtn" aria-pressed="false">קווי השדה</button>
       </div>
-      <div class="cap m-pot">הפוטנציאל $1/|\mathbf{r}-\mathbf{r}'|$ של מטען שהוזז מהראשית ל־$r'$. קווי שוויון הפוטנציאל: מדויקים (כהים) ושל סכום האיברים עד $N$ (אדומים), או של האיבר $n=N$ לבדו: הפוטנציאל של מולטיפול אחד בראשית, ברמות משלו: לאורך $\mathbf{r}'$ הקווים שלו עוברים באותם מרחקים כמו המעגלים של $n=0$ (אדום מלא: ערכים חיוביים, אדום חיוור: שליליים). בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$ (הנקודה הירוקה); אחר כך החצים במקלדת מזיזים את הנקודה שגררתם: למעלה ולמטה את המרחק שלה מהראשית, ימינה ושמאלה את הזווית.</div>
-      <div class="cap m-fld" hidden>קווי השדה $\mathbf{E}=-\nabla\Phi$ במישור שמכיל את $\mathbf{r}'$: של המטען (כהים, קרניים ישרות מ־$\mathbf{r}'$) ושל סכום האיברים עד $N$ (אדומים), או של האיבר $n=N$ לבדו (קווים שיוצאים מהראשית וחוזרים אליה). החצים הקטנים: כיוון השדה. רחוק מהמקור הקווים האדומים מתיישרים לאורך הקרניים; בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$; אחר כך החצים במקלדת.</div>
+      <div class="cap m-pot k-base">הפוטנציאל $1/|\mathbf{r}-\mathbf{r}'|$ של מטען שהוזז מהראשית ל־$r'$. קווי שוויון הפוטנציאל: מדויקים (כהים) ושל סכום האיברים עד $N$ (אדומים), או של האיבר $n=N$ לבדו: הפוטנציאל של מולטיפול אחד בראשית, ברמות משלו: לאורך $\mathbf{r}'$ הקווים שלו עוברים באותם מרחקים כמו המעגלים של $n=0$ (אדום מלא: ערכים חיוביים, אדום חיוור: שליליים). בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$ (הנקודה הירוקה); אחר כך החצים במקלדת מזיזים את הנקודה שגררתם: למעלה ולמטה את המרחק שלה מהראשית, ימינה ושמאלה את הזווית.</div>
+      <div class="cap m-fld k-base k-el" hidden>קווי השדה $\mathbf{E}=-\nabla\Phi$ במישור שמכיל את $\mathbf{r}'$: של המטען (כהים, קרניים ישרות מ־$\mathbf{r}'$) ושל סכום האיברים עד $N$ (אדומים), או של האיבר $n=N$ לבדו (קווים שיוצאים מהראשית וחוזרים אליה). החצים הקטנים: כיוון השדה. רחוק מהמקור הקווים האדומים מתיישרים לאורך הקרניים; בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המקור $\mathbf{r}'$; אחר כך החצים במקלדת.</div>
+      <div class="cap m-pot k-el" hidden>הפוטנציאל החשמלי של מטען נקודתי $q$ שנמצא ב־$\mathbf{r}'$: $\;\Phi=\frac{q}{4\pi\varepsilon_0}\sum_n\frac{r'^n}{r^{n+1}}P_n(\cos\alpha)$. קווי שוויון הפוטנציאל: מדויקים (כהים) ושל הטור (אדומים). $n=0$ הוא המונופול: כל המטען בראשית. בתוך המעגל $r=r'$ הטור מתבדר. גררו את $P$ או את המטען (הנקודה הירוקה); אחר כך החצים במקלדת מזיזים את הנקודה שגררתם.</div>
+      <div class="cap m-pot k-mag" hidden>חתך של לולאת זרם עגולה ברדיוס $r'$ שמרכזה בראשית. $\mathbf{r}'$ הוא נקודה על הלולאה, והטור מסוכם על כל הלולאה: $\mathbf{A}=\frac{\mu_0I}{4\pi}\sum_n\frac{1}{r^{n+1}}\oint r'^nP_n(\cos\alpha)\,\mathrm{d}\mathbf{l}'$. הקווים: $A$ קבוע, מדויק (כהים) ושל הטור (אדומים). $\mathbf{A}$ מקביל לזרם: נכנס לדף בצד של $\mathbf{r}'$ ויוצא ממנו בצד השני. גררו את $P$ או את $\mathbf{r}'$; אחר כך החצים במקלדת.</div>
+      <div class="cap m-fld k-mag" hidden>קווי השדה $\mathbf{B}=\nabla\times\mathbf{A}$ של הלולאה: מדויקים (כהים) ושל הטור (אדומים). עם $N=1$ זה השדה של דיפול מגנטי טהור, ועם $N=0$ אין שדה בכלל. ליד הלולאה הקווים המדויקים נסגרים סביב התיל, והאדומים נסגרים דרך הראשית. גררו את $P$ או את $\mathbf{r}'$; אחר כך החצים במקלדת.</div>
     </div>
     <div class="panel">
       <canvas id="graph" class="plot"></canvas>
       <canvas id="errG" class="plot"></canvas>
-      <div class="cap" id="capSum">למעלה: האיברים של הטור ב־$P$, $(r'/r)^n\,P_n(\cos\alpha)/r$, והסכומים החלקיים שלהם; האיברים עד $N$ מודגשים, או רק האיבר $n=N$. למטה: הטעות היחסית של הסכום עד $n$, והחסם $(r'/r)^{n+1}(1+r'/r)/(1-r'/r)$.</div>
+      <div class="cap k-base k-el" id="capSum">למעלה: האיברים של הטור ב־$P$, $(r'/r)^n\,P_n(\cos\alpha)/r$, והסכומים החלקיים שלהם; האיברים עד $N$ מודגשים, או רק האיבר $n=N$. למטה: הטעות היחסית של הסכום עד $n$, והחסם $(r'/r)^{n+1}(1+r'/r)/(1-r'/r)$.</div>
+      <div class="cap k-mag" hidden>למעלה: האיברים של $A$ ב־$P$ אחרי האינטגרל על הלולאה, והסכומים החלקיים שלהם. המונופול $n=0$ מתאפס, וכאן גם כל האיברים הזוגיים, כי הלולאה סימטרית סביב הראשית. למטה: הטעות היחסית של הסכום עד $n$.</div>
     </div>
   </main>
 </div>
@@ -126,12 +140,28 @@
   ליד $10^{-16}$ הטעות נעצרת: זה דיוק המחשב.</p>
   <p>הבדיקה: הסכום של 60 איברים ב־$P$ (כש־$r'/r\lt0.6$) שווה ל־$1/|\mathbf{r}-\mathbf{r}'|$ עד דיוק המחשב, והפולינומים מנוסחת הנסיגה $(n+1)P_{n+1}=(2n+1)xP_n-nP_{n-1}$ שווים לאלה שמתקבלים מהפיתוח של $(1+\epsilon)^{-1/2}$.</p>
 
+  <h2>פוטנציאל חשמלי ופוטנציאל מגנטי</h2>
+  <p>אותו פיתוח משמש בשני הפוטנציאלים. המתג "מה מפתחים" מחליף ביניהם, ו־$1/|\mathbf{r}-\mathbf{r}'|$ מחזיר לתמונה המקורית.</p>
+  <p><b>חשמלי.</b> המקור הוא סקלר, המטען. למטען נקודתי $q$ ב־$\mathbf{r}'$
+  $$\Phi(\mathbf{r})=\frac{q}{4\pi\varepsilon_0}\frac{1}{|\mathbf{r}-\mathbf{r}'|}=\frac{q}{4\pi\varepsilon_0}\left[\frac1r+\frac{r'\cos\alpha}{r^2}+\frac{r'^2}{r^3}\,\frac{3\cos^2\alpha-1}{2}+\dots\right].$$
+  האיבר הראשון הוא המונופול, והוא השולט רחוק מהמטען. השני הוא דיפול עם מומנט $\mathbf{p}=q\mathbf{r}'$.</p>
+  <p><b>מגנטי.</b> המקור הוא וקטור, $I\,\mathrm{d}\mathbf{l}'$, והזרם זורם בלולאה סגורה, ולכן מסכמים את הטור על כל הלולאה:
+  $$\mathbf{A}(\mathbf{r})=\frac{\mu_0I}{4\pi}\sum_{n=0}^{\infty}\frac{1}{r^{n+1}}\oint (r')^n P_n(\cos\alpha)\,\mathrm{d}\mathbf{l}'.\qquad(2.152)$$
+  המונופול מתאפס תמיד, כי $\oint\mathrm{d}\mathbf{l}'=0$: אין מטענים מגנטיים. האיבר הראשון שנשאר הוא הדיפול,
+  $$\mathbf{A}_{\mathrm{dip}}=\frac{\mu_0}{4\pi}\frac{\mathbf{m}\times\hat{\mathbf{r}}}{r^2},\qquad \mathbf{m}=I\mathbf{a}.\qquad(2.157)$$</p>
+  <p><b>הלולאה בסימולציה (תוספת).</b> הלולאה עגולה, ברדיוס $r'$, ומרכזה בראשית. אם $\theta$ היא הזווית בין $\mathbf{r}$ לציר הלולאה, אז $\cos\alpha=\sin\theta\cos\varphi'$ לאורך הלולאה, והאינטגרל של כל איבר נותן
+  $$A_n=\frac{\mu_0I}{4\pi}\,\frac{2\pi}{n(n+1)}\,P_n'(0)\,P_n'(\cos\theta)\,\sin\theta\left(\frac{r'}{r}\right)^{n+1}.$$
+  ל־$n$ זוגי $P_n'(0)=0$, ולכן בלולאה שמרכזה בראשית נשארים רק האיברים האי־זוגיים: דיפול, אוקטופול וכן הלאה. הערך המדויק מחושב מהאינטגרלים האליפטיים של הלולאה.
+  קווי השדה $\mathbf{B}$ הם הקווים שלאורכם $sA$ קבוע, כאשר $s$ הוא המרחק מציר הלולאה.</p>
+
   <h2>נסו בעצמכם</h2>
   <ol>
     <li>שימו את $P$ על ציר $z$ ($\alpha=0$). אז כל $P_n=1$ והטור הוא טור הנדסי. מה הסכום שלו?</li>
     <li>ב־$\alpha=90^\circ$ כל האיברים האי־זוגיים מתאפסים. למה? (רמז: מה הסימטריה של $P$ שבמישור המשווה?)</li>
     <li>קבעו $r'/r=0.5$. כמה איברים צריך כדי שהשגיאה היחסית תהיה קטנה מ־$10^{-3}$? ומה עם $r'/r=0.9$?</li>
     <li>הזיזו את $P$ לתוך המעגל והגדילו את $N$. מה קורה לסכומים החלקיים בגרף?</li>
+    <li>קבעו $N=0$ ועברו בין החשמלי למגנטי. למה נשארים קווים אדומים רק באחד מהם?</li>
+    <li>במגנטי, עברו מ־$N=1$ ל־$N=2$. למה שום דבר לא משתנה?</li>
   </ol>
 </article>
 
@@ -141,7 +171,7 @@
   const PI = Math.PI;
   const $ = id => document.getElementById(id);
   // P is at distance r from the origin, at angle α from r′ (which is on the z axis); side = which side of the axis P is drawn on
-  const S = { rp: 1, tp: 0, r: 1.8, a: 40 * PI / 180, side: 1, px: 0, pz: 0, N: 2, view: 2.6, n: 8, smode: 'sum', field: false };   // smode 'one': only the term n = N
+  const S = { rp: 1, tp: 0, r: 1.8, a: 40 * PI / 180, side: 1, px: 0, pz: 0, N: 2, view: 2.6, n: 8, smode: 'sum', field: false, kind: 'base' };   // kind: 'base' 1/|r − r′|, 'el' Φ of a charge at r′, 'mag' A of a current loop through r′;   // smode 'one': only the term n = N
   // r′ points at angle tp from the z axis (toward +x); P is kept as a point (px, pz) of the plane, and r, α (from r′) and
   // the side of r′ it is on follow from it. Moving r′ leaves P where it is.
   const fromP = () => {
@@ -195,7 +225,41 @@
   // the largest |P_(N−1)(μ) − μ P_N(μ)| on [−1, 1]: scales the levels of a single term's field lines
   const termMax = N => { let m = 0; for (let i = 0; i <= 400; i++) { const P = legendre(N, -1 + i / 200); m = Math.max(m, Math.abs(P[N - 1] - (-1 + i / 200) * P[N])); } return m; };
 
+  /* The magnetic case: a circular loop of radius r′ centred at the origin, whose plane is perpendicular to the picture and cuts it
+     at ±r′. Its axis is n = r′ turned 90° counterclockwise; the current goes into the page at r′. Units μ0 I/4π.
+     A = A_φ (into the page on the side of r′, out of it on the other side). */
+  // P_n′(x), n = 0..n, by P′_(k+1) = P′_(k−1) + (2k+1) P_k
+  function dLegendre(n, x) { const P = legendre(n, x), D = [0, 1]; for (let k = 1; k < n; k++) D.push(D[k - 1] + (2 * k + 1) * P[k]); return D.slice(0, n + 1); }
+  const LOOP = dLegendre(NMAX + 1, 0).map((d, n) => n ? 2 * PI * d / (n * (n + 1)) : 0);   // ∮ P_n(sinθ cosφ′) cosφ′ dφ′ = LOOP[n] sinθ P_n′(cosθ)
+  const termsMag = (s, z, R, N) => { const r = Math.hypot(s, z), t = R / r; return dLegendre(N, z / r).map((d, n) => LOOP[n] * d * s / r * t ** (n + 1)); };
+  // exact: (4/k) √(R/s) [(1 − k²/2) K − E], with the bracket summed inside the AGM so that nothing cancels near the axis
+  function exactMag(s, z, R) {
+    if (s < 1e-12) return 0;
+    const q = (s + R) ** 2 + z * z, k2 = 4 * s * R / q, kp = Math.sqrt(((s - R) ** 2 + z * z) / q);
+    if (kp < 1e-12) return Infinity;
+    let a = 1, b = kp, c = k2 / (2 * (1 + kp)), w = 1, sum = 0;
+    for (let i = 0; i < 12; i++) { const a1 = (a + b) / 2; b = Math.sqrt(a * b); a = a1; sum += w * c * c; w *= 2; c = c * c / (4 * ((a + b) / 2)); if (c < 1e-17) break; }
+    return 4 * Math.sqrt(R / (s * k2)) * PI / (2 * a) * sum;
+  }
+  const loopCoords = (x, z, tp) => [Math.abs(x * Math.sin(tp) + z * Math.cos(tp)), -x * Math.cos(tp) + z * Math.sin(tp)];
+  const magAt = (x, z, rp, tp) => exactMag(...loopCoords(x, z, tp), rp);
+  function partialMag(x, z, rp, N, tp, only) {
+    const [s, u] = loopCoords(x, z, tp), r = Math.hypot(s, u); if (r < 1e-9) return NaN;
+    const m = u / r, t = rp / r; let p0 = 1, p1 = m, d0 = 0, d1 = 1, tn = t * t, sum = 0, last = 0;
+    for (let n = 1; n <= N; n++) {
+      last = LOOP[n] * d1 * tn; sum += last;
+      const p2 = ((2 * n + 1) * m * p1 - n * p0) / (n + 1), d2 = d0 + (2 * n + 1) * p1; p0 = p1; p1 = p2; d0 = d1; d1 = d2; tn *= t;
+    }
+    return (only ? last : sum) * s / r;
+  }
+  // the values at P for the chosen kind
+  const atP = N => {
+    if (S.kind !== 'mag') { const x = Math.cos(S.a); return { E: exact(S.r, x, S.rp), T: terms(S.r, x, S.rp, N) }; }
+    const s = Math.abs(S.r * Math.cos(S.a)), u = S.r * Math.sin(S.a); return { E: s < 1e-9 ? 0 : exactMag(s, u, S.rp), T: termsMag(s < 1e-9 ? 0 : s, u, S.rp, N) };
+  };
+
   /* ---------- drawing helpers ---------- */
+  const NAME = { base: '1/|r - r′|', el: 'Φ', mag: 'A' };   // the expanded quantity, in the legends
   const map = $('map'), graph = $('graph'), errG = $('errG');
   let geo = null;
 
@@ -208,17 +272,28 @@
   // leave at angles (k − ½)π/n on both sides of the axis, equally spaced all round, across the axis too (equal flux, 2k/(n+1), would crowd them sideways in this cross-section,
   // since a ring far from the axis carries more flux). For a single term ±max|P_(N−1) − μP_N| (r′ k V0)^N, so that its k-th line
   // reaches out to the radius 1/(k V0) like the equipotentials.
-  function contours(w, h, sc, V0, n) {
-    const key = [w, h, sc.toFixed(3), V0.toFixed(5), n, S.rp, S.tp, S.N, S.smode, S.field].join();
+  // The loop (kind 'mag'): contours of A at the levels π r′² (k V0)², and field lines (contours of s A) at π r′² k V0, so that far away,
+  // where the loop is a dipole, the k-th line crosses the loop's plane at the radius 1/(k V0); a single term likewise on its own scale.
+  // ex: the exact loop instead of the series.
+  function contours(w, h, sc, V0, n, ex = false) {
+    const mag = S.kind === 'mag';
+    const key = [ex, S.kind, w, h, sc.toFixed(3), V0.toFixed(5), n, S.rp, S.tp, S.N, S.smode, S.field].join();
     if (contourCache[key]) return contourCache[key];
     if (Object.keys(contourCache).length > 60) for (const k in contourCache) delete contourCache[k];   // drags make many keys
     const cell = 2.5, I = Math.ceil(w / cell), J = Math.ceil(h / cell);
     const X0 = -w / 2 / sc, Z0 = h / 2 / sc, d = cell / sc;
     const G = new Float64Array((I + 1) * (J + 1));
-    for (let i = 0; i <= I; i++) for (let j = 0; j <= J; j++) G[i * (J + 1) + j] = (S.field ? stream : partial)(X0 + i * d, Z0 - j * d, S.rp, S.N, S.tp, S.smode === 'one');
+    for (let i = 0; i <= I; i++) for (let j = 0; j <= J; j++) {
+      const x = X0 + i * d, z = Z0 - j * d;
+      G[i * (J + 1) + j] = mag ? (ex ? magAt(x, z, S.rp, S.tp) : partialMag(x, z, S.rp, S.N, S.tp, S.smode === 'one')) * (S.field ? loopCoords(x, z, S.tp)[0] : 1)
+        : (S.field ? stream : partial)(x, z, S.rp, S.N, S.tp, S.smode === 'one');
+    }
     const out = [], neg = [], tag = [[], []], one = S.smode === 'one';   // tag: each segment's level (for the field lines' arrows)
     const lev = [], m = S.field && one && S.N > 0 ? termMax(S.N) : 0;
-    for (let k = 1; k <= n; k++) {
+    if (mag) {
+      const q = ex || !one ? 1 : S.N, amp = Math.abs(LOOP[q] * LOOP[q] * q * (q + 1) / (2 * PI));   // the term's size in the loop's plane
+      if (amp > 1e-12 && (ex || S.N > 0)) for (let k = 1; k <= n; k++) { const L = amp * (S.field ? S.rp : 1) * (S.rp * k * V0) ** (S.field ? q : q + 1) ; lev.push(L); if (one && !ex) lev.push(-L); }
+    } else for (let k = 1; k <= n; k++) {
       const L = !S.field ? (one ? S.rp ** S.N * (k * V0) ** (S.N + 1) : k * V0)
         : (one && S.N > 0 ? m * (S.rp * k * V0) ** S.N : 1 - Math.cos((k - 0.5) * PI / n));
       lev.push(L); if (one && !(S.field && S.N === 0)) lev.push(-L);
@@ -266,7 +341,7 @@
     ctx.fillStyle = c.accent; ctx.globalAlpha = 0.07; ctx.beginPath(); ctx.arc(X(0), Y(0), S.rp * sc, 0, 2 * PI); ctx.fill(); ctx.globalAlpha = 1;
     ctx.strokeStyle = c.accent; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(X(0), Y(0), S.rp * sc, 0, 2 * PI); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = c.accent; ctx.font = '15px ' + c.font; ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    ctx.fillText('הטור מתבדר', X(-0.55 * S.rp * Math.sin(S.tp)), Y(-0.55 * S.rp * Math.cos(S.tp))); ctx.direction = 'ltr';
+    ctx.fillText('הטור מתבדר', ...(S.kind === 'mag' ? [X(0.62 * S.rp * Math.cos(S.tp)), Y(-0.62 * S.rp * Math.sin(S.tp))] : [X(-0.55 * S.rp * Math.sin(S.tp)), Y(-0.55 * S.rp * Math.cos(S.tp))])); ctx.direction = 'ltr';
     const qx = S.rp * Math.sin(S.tp), qz = S.rp * Math.cos(S.tp);   // r′
 
     // equipotentials: V_k = k V0, the outermost one just beyond the view's corner
@@ -274,13 +349,14 @@
     const showEx = $('showEx').checked, showSum = $('showSum').checked;
     ctx.strokeStyle = c.curve; ctx.lineWidth = 1.5;
     // exact: circles about the charge, or its field lines, straight rays at the angles θ' = ±(k − ½)π/n from the axis, equally spaced all round
-    if (showEx && !S.field) for (let k = 1; k <= S.n; k++) { const R = 1 / (k * V0); ctx.beginPath(); ctx.arc(X(qx), Y(qz), R * sc, 0, 2 * PI); ctx.stroke(); }
+    const mag = S.kind === 'mag';
+    if (showEx && !mag && !S.field) for (let k = 1; k <= S.n; k++) { const R = 1 / (k * V0); ctx.beginPath(); ctx.arc(X(qx), Y(qz), R * sc, 0, 2 * PI); ctx.stroke(); }
     // a small arrowhead at (x, y) pointing along (ex, ey) on the screen: the direction of E on a field line
     const head = (x, y, ex, ey, col) => {
       const m = Math.hypot(ex, ey); if (!(m > 0)) return; const u = ex / m, v = ey / m;
       ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x + 5 * u, y + 5 * v); ctx.lineTo(x - 4 * u - 3.5 * v, y - 4 * v + 3.5 * u); ctx.lineTo(x - 4 * u + 3.5 * v, y - 4 * v - 3.5 * u); ctx.closePath(); ctx.fill();
     };
-    if (showEx && S.field) {
+    if (showEx && !mag && S.field) {
       const ux = Math.sin(S.tp), uz = Math.cos(S.tp), far = 3 * S.view * Math.max(w, h) / Math.min(w, h);
       for (let k = 1; k <= S.n; k++) {
         const ct = Math.cos((k - 0.5) * PI / S.n), st = Math.sqrt(Math.max(0, 1 - ct * ct));
@@ -298,24 +374,45 @@
       ctx.stroke();
     });
     ctx.globalAlpha = 1;
-    // arrows on the red field lines: E = −∇Φ of the sum (or of the term) at points of each line spaced about D apart,
-    // away from the origin, the charge and the edges
+    // arrows on field lines: the direction dir(x, z) at points of each line spaced about D apart, away from the origin, the source and the edges
+    const D = 0.4 * Math.min(w, h), one = S.smode === 'one', hh = 1e-4;
+    const arrows = (sg, lv, dir, col) => {
+      const placed = {};
+      for (let q = 0, i = 0; q < sg.length; q += 4, i++) {
+        const mx = (sg[q] + sg[q + 2]) / 2, my = (sg[q + 1] + sg[q + 3]) / 2;
+        if (mx < 12 || mx > w - 12 || my < 12 || my > h - 12) continue;
+        if (Math.hypot(mx - X(0), my - Y(0)) < 0.25 * D || Math.hypot(mx - X(qx), my - Y(qz)) < 18) continue;
+        const pl = placed[lv[i]] || (placed[lv[i]] = []);
+        if (pl.some(([a, b]) => Math.hypot(a - mx, b - my) < D)) continue;
+        pl.push([mx, my]);
+        const [ex, ez] = dir((mx - cx) / sc, (cy - my) / sc); head(mx, my, ex, -ez, col);
+      }
+    };
+    // E = −∇Φ of the sum (or of the term); B = (1/s) ∇(sA) × φ̂: ∇(sA) turned a quarter turn, counterclockwise on the side of r′
+    const grad = (f, x, z) => [f(x + hh, z) - f(x - hh, z), f(x, z + hh) - f(x, z - hh)];
+    const dirB = A => (x, z) => {
+      const [gx, gz] = grad((a, b) => A(a, b) * loopCoords(a, b, S.tp)[0], x, z), sd = Math.sign(x * Math.sin(S.tp) + z * Math.cos(S.tp)) || 1;
+      return [-sd * gz, sd * gx];
+    };
+    if (mag && showEx) {
+      const [sE, , tE] = contours(w, h, sc, V0, S.n, true);
+      ctx.strokeStyle = c.curve; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let q = 0; q < sE.length; q += 4) { ctx.moveTo(sE[q], sE[q + 1]); ctx.lineTo(sE[q + 2], sE[q + 3]); }
+      ctx.stroke();
+      if (S.field) arrows(sE, tE[0], dirB((x, z) => magAt(x, z, S.rp, S.tp)), c.curve);
+    }
     if (S.field && showSum) {
-      const D = 0.4 * Math.min(w, h), one = S.smode === 'one', hh = 1e-4;
-      const f = (x, z) => partial(x, z, S.rp, S.N, S.tp, one);
-      [[seg, tag[0]], [segNeg, tag[1]]].forEach(([sg, lv]) => {
-        const placed = {};
-        for (let q = 0, i = 0; q < sg.length; q += 4, i++) {
-          const mx = (sg[q] + sg[q + 2]) / 2, my = (sg[q + 1] + sg[q + 3]) / 2;
-          if (mx < 12 || mx > w - 12 || my < 12 || my > h - 12) continue;
-          if (Math.hypot(mx - X(0), my - Y(0)) < 0.25 * D || Math.hypot(mx - X(qx), my - Y(qz)) < 18) continue;
-          const pl = placed[lv[i]] || (placed[lv[i]] = []);
-          if (pl.some(([a, b]) => Math.hypot(a - mx, b - my) < D)) continue;
-          pl.push([mx, my]);
-          const x = (mx - cx) / sc, z = (cy - my) / sc;
-          head(mx, my, -(f(x + hh, z) - f(x - hh, z)), f(x, z + hh) - f(x, z - hh), c.accent);
-        }
-      });
+      const dir = mag ? dirB((x, z) => partialMag(x, z, S.rp, S.N, S.tp, one)) : (x, z) => grad((a, b) => -partial(a, b, S.rp, S.N, S.tp, one), x, z);
+      arrows(seg, tag[0], dir, c.accent); arrows(segNeg, tag[1], dir, c.accent);
+    }
+    // the loop, seen slightly from above its plane: a thin ellipse through ±r′
+    if (mag) {
+      const ang = Math.atan2(-qz, qx), R = S.rp * sc;
+      ctx.strokeStyle = ctx.fillStyle = c.curve3; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(X(0), Y(0), R, 0.2 * R, ang, 0, 2 * PI); ctx.stroke();
+      const tip = v => { const e = R * Math.cos(v), f = 0.2 * R * Math.sin(v); return [X(0) + e * Math.cos(ang) - f * Math.sin(ang), Y(0) + e * Math.sin(ang) + f * Math.cos(ang)]; };
+      // into the page at r′: the far half (drawn on the axis' side, −v) runs from r′ to −r′, the near half back
+      for (const v of [-0.75, PI - 0.75]) { const a = tip(v), b = tip(v - 0.05); head(b[0], b[1], b[0] - a[0], b[1] - a[1], c.curve3); }
+      const L = tip(PI - 0.9); Sim.rich(ctx, 'I', L[0] + 14 * Math.cos(ang + PI / 2), L[1] + 14 * Math.sin(ang + PI / 2), { size: 18, align: 'center', baseline: 'middle' });
     }
 
     // the vectors: r′ (green), r (ink), r − r′ (muted), and the angle α
@@ -333,7 +430,13 @@
     // r′'s name on the side away from P
     ctx.fillStyle = c.curve3; Sim.rich(ctx, 'r′', sx - S.side * 16 * Math.cos(S.tp), sz - S.side * 16 * Math.sin(S.tp), { size: 18, align: 'center', baseline: 'middle' });
     // the charge at r′ and P
-    ctx.fillStyle = c.curve3; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sz, 6, 0, 2 * PI); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = c.curve3; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sz, mag ? 9 : 6, 0, 2 * PI); ctx.fill(); ctx.stroke();
+    if (mag) {   // the current: into the page at r′ (a cross), out of it at −r′ (a dot)
+      const ox = X(-qx), oy = Y(-qz);
+      ctx.beginPath(); ctx.arc(ox, oy, 9, 0, 2 * PI); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(sx - 4, sz - 4); ctx.lineTo(sx + 4, sz + 4); ctx.moveTo(sx + 4, sz - 4); ctx.lineTo(sx - 4, sz + 4); ctx.stroke();
+      ctx.fillStyle = c.plot; ctx.beginPath(); ctx.arc(ox, oy, 2.8, 0, 2 * PI); ctx.fill();
+    }
     ctx.fillStyle = c.accent; ctx.beginPath(); ctx.arc(px, pz, 6, 0, 2 * PI); ctx.fill(); ctx.stroke();
     ctx.fillStyle = c.ink; ctx.font = 'italic 18px ' + c.math; ctx.textAlign = S.side > 0 ? 'left' : 'right'; ctx.textBaseline = 'middle';
     ctx.fillText('P', px + S.side * 10, pz - 12);
@@ -341,7 +444,7 @@
 
     // the legend of the map
     const items = [];
-    if (showEx) items.push(S.field ? { color: c.curve, text: 'השדה המדויק' } : { color: c.curve, math: '1/|r - r′|' });
+    if (showEx) items.push(S.field ? { color: c.curve, text: 'השדה המדויק' } : { color: c.curve, math: NAME[S.kind] });
     if (showSum) items.push({ color: c.accent, text: (S.field ? 'השדה של ' : '') + (S.smode === 'one' ? (S.field ? 'האיבר מסדר N' : 'רק האיבר מסדר N') : (S.field ? 'הסכום עד N' : 'סכום האיברים עד N')) });
     if (items.length) Sim.legend(ctx, { l: 0, r: w, t: 0, b: h }, items, { corner: 'tl' });   // fixed: it does not jump about as things move
   }
@@ -349,11 +452,11 @@
   function drawGraph() {
     const g = Sim.fit(graph); if (!g) return;
     const { ctx, w, h } = g, c = Sim.colors();
-    const x = Math.cos(S.a), E = exact(S.r, x, S.rp), T = terms(S.r, x, S.rp, NMAX);
+    const { E, T } = atP(NMAX);
     const sums = []; T.reduce((s, v, i) => (sums[i] = s + v), 0);
     // y range: the exact value and the terms; partial sums that run away are cut at the edge
     const vals = T.concat(sums).filter(v => Math.abs(v) < 4 * E);
-    const ymax = Math.max(1.3 * E, ...vals) * 1.08, ymin = Math.min(0, ...vals) * 1.1 - 0.05 * E;
+    const ymax = Math.max(1.3 * E, ...vals) * 1.08 || 1, ymin = Math.min(0, ...vals) * 1.1 - 0.05 * E;
     const A = Sim.axes(ctx, w, h, { xmin: -0.6, xmax: NMAX + 0.6, ymin, ymax, xlabel: 'n' }), bx = A.box;
     ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
     ctx.strokeStyle = c.muted; ctx.lineWidth = 1; Sim.poly(ctx, [[bx.l, A.Y(0) + .5], [bx.r, A.Y(0) + .5]]);
@@ -376,7 +479,7 @@
     }
     ctx.globalAlpha = 1;
     ctx.restore();
-    Sim.legend(ctx, bx, [{ color: c.curve, math: '1/|r - r′|' }, { color: c.accent, text: 'סכום חלקי' }, { color: c.curve3, kind: 'area', text: 'איבר' }],
+    Sim.legend(ctx, bx, [{ color: c.curve, math: NAME[S.kind] }, { color: c.accent, text: 'סכום חלקי' }, { color: c.curve3, kind: 'area', text: 'איבר' }],
       { corner: 'br' });
   }
 
@@ -386,15 +489,16 @@
   function drawErr() {
     const g = Sim.fit(errG); if (!g) return;
     const { ctx, w, h } = g, c = Sim.colors();
-    const x = Math.cos(S.a), E = exact(S.r, x, S.rp), T = terms(S.r, x, S.rp, NMAX), t = S.rp / S.r;
+    const { E, T } = atP(NMAX), t = S.rp / S.r, bound = t < 1 && S.kind !== 'mag';   // the bound is the point source's
     let s = 0; const err = T.map(v => (s += v, Math.abs(s - E) / E));
     const A = Sim.axes(ctx, w, h, { xmin: -0.6, xmax: NMAX + 0.6, ymin: EMIN, ymax: EMAX, ylog: true, xlabel: 'n' }), bx = A.box;
     const Yc = v => A.Y(Math.min(EMAX, Math.max(EMIN, v)));
     ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
-    if (t < 1) {   // the bound, as a line through the integers
+    if (bound) {   // the bound, as a line through the integers
       ctx.strokeStyle = c.curve3; ctx.lineWidth = 2;
       Sim.poly(ctx, Array.from({ length: NMAX + 1 }, (_, n) => [A.X(n), Yc(t ** (n + 1) * (1 + t) / (1 - t))]));
     }
+    if (!err.every(isFinite)) { ctx.restore(); return; }   // on the loop's axis A = 0: no relative error
     const pts = err.map((e, n) => [A.X(n), Yc(e)]);
     ctx.strokeStyle = c.accent; ctx.lineWidth = 1; ctx.globalAlpha = 0.35; Sim.poly(ctx, pts);
     pts.forEach(([px, py], n) => {
@@ -404,20 +508,24 @@
     });
     ctx.globalAlpha = 1; ctx.restore();
     const items = [{ color: c.accent, kind: 'dot', text: 'טעות יחסית' }];
-    if (t < 1) items.push({ color: c.curve3, text: 'חסם עליון' });
+    if (bound) items.push({ color: c.curve3, text: 'חסם עליון' });
     Sim.legend(ctx, bx, items, { corner: 'br' });
   }
 
   function readouts() {
-    const x = Math.cos(S.a), E = exact(S.r, x, S.rp), T = terms(S.r, x, S.rp, S.N), sum = T.reduce((s, v) => s + v, 0), t = S.rp / S.r;
+    const { E, T } = atP(S.N), sum = T.reduce((s, v) => s + v, 0), t = S.rp / S.r;
     $('rpVal').textContent = S.rp.toFixed(2); $('rVal').textContent = S.r.toFixed(2); $('aVal').textContent = Math.round(aFull() * 180 / PI) % 360 + '°'; $('tpVal').textContent = Math.round(S.tp * 180 / PI) + '°';
     $('NVal').textContent = S.N; $('viewVal').textContent = '±' + (Math.round(S.view * 10) / 10); $('nVal').textContent = S.field ? 2 * S.n : S.n;   // field lines: n on each side, 2n all round
     $('rT').textContent = Sim.fmt(t, 4); $('rEx').textContent = Sim.fmt(E, 5); $('rS').textContent = Sim.fmt(sum, 5);
-    $('rOne').textContent = Sim.fmt(T[S.N], 5); $('rFrac').textContent = Sim.fmt(T[S.N] / E, 4);
-    const err = Math.abs(sum - E) / E; $('rErr').textContent = err < 1e-15 ? '< 10⁻¹⁵' : Sim.fmt(err, 3);
+    $('rOne').textContent = Sim.fmt(T[S.N], 5); $('rFrac').textContent = E ? Sim.fmt(T[S.N] / E, 4) : '–';
+    const err = Math.abs(sum - E) / E; $('rErr').textContent = !E ? '–' : err < 1e-15 ? '< 10⁻¹⁵' : Sim.fmt(err, 3);
     const bd = $('badge');
     if (t < 1) { bd.className = 'badge ok'; Sim.math(bd, "הטור מתכנס: $r\\gt r'$"); }
     else { bd.className = 'badge'; Sim.math(bd, "הטור מתבדר: $r\\lt r'$"); }
+    if (S.kind !== 'base') {
+      const nm = ['מונופול', 'דיפול', 'קוודרופול', 'אוקטופול'][S.N] || 'מולטיפול', zero = S.kind === 'mag' && S.N % 2 === 0;
+      Sim.math($('name'), `האיבר $n=${S.N}$: ${nm}` + (!zero ? '' : S.N ? ', מתאפס מסימטריה' : ', מתאפס: $\\oint\\mathrm{d}\\mathbf{l}\'=0$'));
+    }
   }
 
   const redraw = Sim.redrawOn(() => { readouts(); drawMap(); drawGraph(); drawErr(); }, [map, graph, errG]);
@@ -432,12 +540,26 @@
   $('N').addEventListener('input', e => { S.N = +e.target.value; redraw(); });
   $('view').addEventListener('input', e => { S.view = +e.target.value; redraw(); });
   $('nLines').addEventListener('input', e => { S.n = +e.target.value; redraw(); });
+  // texts that belong to some of the states only: of each group of classes an element has, one must be the current one
+  const show = () => document.querySelectorAll('.m-pot, .m-fld, .m-sum, .m-one, .k-base, .k-el, .k-mag').forEach(el => {
+    const on = { 'm-pot': !S.field, 'm-fld': S.field, 'm-sum': S.smode !== 'one', 'm-one': S.smode === 'one', 'k-base': S.kind === 'base', 'k-el': S.kind === 'el', 'k-mag': S.kind === 'mag' };
+    el.hidden = [['m-pot', 'm-fld'], ['m-sum', 'm-one'], ['k-base', 'k-el', 'k-mag']].some(g => { const has = g.filter(k => el.classList.contains(k)); return has.length && !has.some(k => on[k]); });
+  });
+  // what is expanded; for the loop r′ is turned to the x axis (the loop lies in the xy plane, its axis is z), and back when leaving it
+  let tpBack = 0;
+  document.querySelectorAll('input[name=kind]').forEach(el => el.addEventListener('change', () => {
+    if (!el.checked || S.kind === el.value) return;
+    if (el.value === 'mag') { tpBack = S.tp; S.tp = PI / 2; } else if (S.kind === 'mag') S.tp = tpBack;
+    S.kind = el.value;
+    $('fieldBtn').textContent = btnText(); fromP(); syncSliders(); show(); redraw();
+  }));
+  const btnText = () => !S.field ? 'קווי השדה' : S.kind === 'mag' ? 'קווי A קבוע' : 'משטחים שווי־פוטנציאל';
   // equipotentials or field lines
   $('fieldBtn').addEventListener('click', () => {
     S.field = !S.field;
-    $('fieldBtn').textContent = S.field ? 'משטחים שווי־פוטנציאל' : 'קווי השדה';
+    $('fieldBtn').textContent = btnText();
     $('fieldBtn').setAttribute('aria-pressed', String(S.field));
-    document.querySelectorAll('.m-pot, .m-fld').forEach(el => { el.hidden = el.classList.contains('m-pot') === S.field; });
+    show();
     redraw();
   });
   ['showEx', 'showSum'].forEach(id => $(id).addEventListener('change', () => {
@@ -445,7 +567,7 @@
   }));
   $('only').addEventListener('change', e => {
     S.smode = e.target.checked ? 'one' : 'sum';
-    document.querySelectorAll('.m-sum, .m-one').forEach(el => { el.hidden = el.classList.contains('m-sum') === (S.smode === 'one'); }); redraw();
+    show(); redraw();
   });
 
   map.addEventListener('wheel', e => {
@@ -489,7 +611,7 @@
     }
   });
 
-  window.legendreSim = { legendre, exact, terms, partial, S, fromP, toP };
+  window.legendreSim = { legendre, exact, terms, partial, S, fromP, toP, exactMag, termsMag, partialMag, magAt, atP };
 })();
 </script>
 </body>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דוגמה: תיקונים קוונטיים ומקדם ג׳ול־תומפסון</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; min-width: 0; padding: 5px 6px; }
+
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 5</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>דוגמה: תיקונים קוונטיים ומקדם ג׳ול־תומפסון</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>הגז</h2>
+      <div class="seg" role="radiogroup" aria-label="סוג הגז">
+        <label><input type="radio" name="kind" value="b" checked>בוזונים</label>
+        <label><input type="radio" name="kind" value="c">קלאסי</label>
+        <label><input type="radio" name="kind" value="f">פרמיונים</label>
+      </div>
+      <label class="ctl"><div class="row"><span>הצפיפות לפני הפקק, $n_1\lambda_1^3/g$</span><span class="val" id="yVal"></span></div>
+        <input id="y" type="range" min="0.05" max="2.6" step="0.05" value="1.5"></label>
+      <label class="ctl"><div class="row"><span>הלחץ אחרי הפקק, $P_2/P_1$</span><span class="val" id="pVal"></span></div>
+        <input id="p" type="range" min="0.05" max="1" step="0.01" value="0.3"></label>
+    </section>
+    <section class="card">
+      <h2>התוצאה</h2>
+      <table class="readout">
+        <tr><td>$T_2/T_1$</td><td id="rT"></td></tr>
+        <tr><td>בקירוב מסדר ראשון</td><td id="r1"></td></tr>
+        <tr><td>$PV/Nk_BT$ לפני הפקק</td><td id="rZ"></td></tr>
+        <tr><td>$H_2/H_1$ (בדיקה)</td><td id="rH"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap">שתי בוכנות דוחפות גז דרך פקק נקבובי. הלחץ בכל צד קבוע, ואין חום. צבע החלקיקים הוא הטמפרטורה: אדום חם, כחול קר.</div>
+    </div>
+    <div class="panel">
+      <canvas id="iso" class="plot"></canvas>
+      <div class="cap">למעלה: הטמפרטורה לאורך קו של אנתלפיה קבועה. ההתפשטות היא תנועה שמאלה, והשיפוע הוא $\mu_{JT}$. למטה: הסטייה מגז אידאלי קלאסי.</div>
+      <canvas id="zed" class="plot"></canvas>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>מקדם ג׳ול־תומפסון הוא שינוי הטמפרטורה עם הלחץ באנתלפיה קבועה,
+  $$\mu_{JT}=\left(\frac{\partial T}{\partial P}\right)_H,\qquad H=U+PV.$$
+  בהרצאה שתי שאלות: מהו המקדם של גז אידאלי קלאסי, ומהו התיקון הקוונטי הראשון לגז פרמי־דיראק ולגז בוז־איינשטיין.</p>
+
+  <h2>הפתרון (תוספת להרצאה)</h2>
+  <p>בזרימה איטית דרך פקק מבודד $H$ נשמרת. לגז אידאלי קלאסי $H=\frac52Nk_BT$ תלויה רק ב־$T$, ולכן $\mu_{JT}=0$. לגז קוונטי אידאלי עדיין $U=\frac32PV$, ולכן $H=\frac52PV$, אבל
+  $$PV\simeq Nk_BT\left(1\mp\frac{n\lambda_T^3}{2^{5/2}g}\right),$$
+  כשהסימן העליון הוא לבוזונים. עם $n\simeq P/k_BT$ מקבלים
+  $$H\simeq\frac52N\left(k_BT\mp\frac{\lambda_T^3}{2^{5/2}g}P\right).$$
+  מדרישת $dH=0$ בסדר הראשון
+  $$\mu_{JT}\simeq\pm\frac{\lambda_T^3}{2^{5/2}\,g\,k_B}.$$
+  גז בוזונים <b>מתקרר</b> בהתפשטות, וגז פרמיונים <b>מתחמם</b>, אף שאין כוחות בין החלקיקים. בוזונים מתנהגים כאילו יש ביניהם משיכה, ופרמיונים כאילו יש דחייה.</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p>הקווים המדויקים מחושבים מהפונקציות המלאות של הגז הקוונטי, בלי הקירוב. היחידות הן של המצב שלפני הפקק. בגזים אמיתיים בטמפרטורת החדר $n\lambda_T^3$ קטן מאוד, והתיקון הזה זניח לעומת ההשפעה של הכוחות בין המולקולות.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>הקטינו את הצפיפות לפני הפקק. באיזה תחום הקירוב מסדר ראשון טוב?</li>
+    <li>גז בוזונים בצפיפות 2.6 נמצא על סף העיבוי. לכמה תרד הטמפרטורה אם הלחץ יורד כמעט לאפס?</li>
+    <li>הסבירו לפי רמות האכלוס למה ללחץ של פרמיונים יש ערך גבוה מהקלאסי.</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+  const slider = (id, set) => $(id).addEventListener('input', e => set(+e.target.value));
+  const radio = (name, set) => document.querySelectorAll('input[name=' + name + ']').forEach(r => r.addEventListener('change', () => set(r.value)));
+  // Fermi integrals f_s(η) = (1/Γ(s)) ∫ x^(s−1) / (e^(x−η) + 1) dx for s = 1/2, 3/2, 5/2. With x = t² the integrand is even and
+  // smooth, so the trapezoid rule converges exponentially.
+  const GAM = { 0.5: Math.sqrt(Math.PI), 1.5: Math.sqrt(Math.PI) / 2, 2.5: 3 * Math.sqrt(Math.PI) / 4 };
+  function fd(s, eta) {
+    const h = Math.min(0.2, 0.3 / Math.sqrt(Math.max(eta, 1))), m = Math.sqrt(Math.max(eta, 0) + 42), p = 2 * s - 1;
+    let a = p === 0 ? 0.5 / (Math.exp(-eta) + 1) : 0; for (let t = h; t < m; t += h) a += t ** p / (Math.exp(t * t - eta) + 1);
+    return 2 * h * a / GAM[s];
+  }
+  // η = μ/k_B T at the temperature t = T/T_F for a fixed number of particles
+  function etaOf(t) {
+    if (t < 0.012) return (1 - Math.PI ** 2 * t * t / 12 - Math.PI ** 4 * t ** 4 / 80) / t;
+    const want = 4 / (3 * Math.sqrt(Math.PI)) * t ** -1.5; let lo = Math.log(want) - 2, hi = Math.max(2, 1.05 / t + 1);
+    for (let i = 0; i < 48; i++) { const m = (lo + hi) / 2; if (fd(1.5, m) < want) lo = m; else hi = m; } return (lo + hi) / 2;
+  }
+  // Bose functions g_s(e^−a) = Σ e^(−ka)/k^s for s = 1/2, 3/2, 5/2: the sum for a ≥ 1, the expansion around a = 0 below it
+  const ZETA = [1.3414872572509, 2.6123753486855, -1.4603545088096, -0.2078862249774, -0.0254852018898, 0.0085169287775, 0.0044410113317, -0.0030916693142, -0.0026714612271, 0.0027466788148, 0.0032677172856, -0.0044530332944];   // ζ(5/2), ζ(3/2), ζ(1/2), …
+  const G1S = { 0.5: Math.sqrt(Math.PI), 1.5: -2 * Math.sqrt(Math.PI), 2.5: 4 * Math.sqrt(Math.PI) / 3 };   // Γ(1 − s)
+  function bose(s, a) {
+    if (a >= 1) { let x = 0; for (let k = 1; k < 45; k++) x += Math.exp(-k * a) / k ** s; return x; }
+    let x = a > 0 ? G1S[s] * a ** (s - 1) : s < 1 ? Infinity : 0, f = 1; const o = 2.5 - s; for (let k = 0; k + o < ZETA.length; k++) { x += ZETA[k + o] * f; f *= -a / (k + 1); } return x;
+  }
+  // a = −μ/k_B T when g_{3/2}(e^−a) = y (0 at and below the critical point)
+  function aOf(y) { if (y >= ZETA[1]) return 0; let lo = -40, hi = Math.log(60); for (let i = 0; i < 70; i++) { const m = (lo + hi) / 2; if (bose(1.5, Math.exp(m)) > y) lo = m; else hi = m; } return Math.exp((lo + hi) / 2); }
+  const S = { kind: 'b', y: 1.5, p: 0.3 }, K2 = 2 ** -2.5;
+  // a state is given by s: η = μ/k_B T for fermions, a = −μ/k_B T for bosons. D = nλ³/g, F = Pλ³/(g k_B T)
+  const D = (s, k) => k === 'f' ? fd(1.5, s) : bose(1.5, s), F = (s, k) => k === 'f' ? fd(2.5, s) : bose(2.5, s);
+  const sOf = (y, k) => { if (k === 'b') return aOf(y); let lo = -12, hi = 12; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (fd(1.5, m) < y) lo = m; else hi = m; } return (lo + hi) / 2; };
+  const Zc = (y, k) => k === 'c' ? 1 : F(sOf(y, k), k) / y;
+  // T/T1 at P/P1 = p on the isenthalp: T·Z = Z1 and p = T^{5/2} F/F1, solved for the diluted state's D
+  function thr(y1, p, k) {
+    if (k === 'c') return 1; const s1 = sOf(y1, k), F1 = F(s1, k), Z1 = F1 / y1; if (p >= 1) return 1; let lo = Math.log(1e-6), hi = Math.log(y1);
+    for (let i = 0; i < 42; i++) { const m = (lo + hi) / 2, y = Math.exp(m), s = sOf(y, k), f = F(s, k), T = Z1 * y / f; if (T ** 2.5 * f / F1 < p) lo = m; else hi = m; } const y = Math.exp((lo + hi) / 2); return Z1 / Zc(y, k);
+  }
+  const PS = [0.002, 0.03, 0.08, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.93, 1];
+  const cache = {}, line = k => { const id = k + S.y; return cache[id] || (cache[id] = PS.map(p => [p, thr(S.y, p, k)])); };
+  const ZC = { b: [], f: [] }; for (let i = 0; i <= 52; i++) { const y = Math.max(1e-3, i * 0.05); ZC.b.push([y, Zc(y, 'b')]); ZC.f.push([y, Zc(y, 'f')]); }
+  const first = () => { const F1 = S.kind === 'c' ? 0 : S.y * Zc(S.y, S.kind); return S.kind === 'c' ? 1 : 1 + (S.kind === 'b' ? 1 : -1) * K2 * F1 * (S.p - 1); };
+  const pic = $('pic'), iso = $('iso'), zed = $('zed'); let T2 = 1;
+  let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, DOT = Array.from({ length: 130 }, () => ({ u: rnd(), y: rnd() })); let flow = 0;
+  function tint(T) { const u = Math.max(-1, Math.min(1, (T - 1) / 0.5)), m = (a, b, t) => Math.round(a + (b - a) * t), n = [140, 90, 130], e = u > 0 ? [205, 45, 25] : [35, 110, 215], t = Math.abs(u); return 'rgb(' + m(n[0], e[0], t) + ',' + m(n[1], e[1], t) + ',' + m(n[2], e[2], t) + ')'; }
+  function drawPic() {
+    const q = Sim.fit(pic); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), H = Math.min(150, h * 0.4), y0 = (h - H) / 2, xc = w / 2, L = w * 0.43, pw = 22, n2 = S.p / T2 * (S.kind === 'c' ? 1 : Z1 / Z2), L1 = L * 0.42, L2 = Math.min(L, L1 / n2);   // equal numbers on both sides
+    const f = flow % 1, l = xc - pw / 2 - L1 * (1 - f), r = xc + pw / 2 + L2 * f;
+    DOT.forEach(d => { const left = d.u >= f, x = left ? xc - pw / 2 - L1 * (d.u - f) - 5 : xc + pw / 2 + L2 * (f - d.u) + 5; if (x < l + 4 || x > r - 4) return; ctx.fillStyle = tint(left ? 1 : T2); ctx.beginPath(); ctx.arc(x, y0 + 8 + d.y * (H - 16), 4, 0, TAU); ctx.fill(); });
+    ctx.fillStyle = c.muted; ctx.globalAlpha = 0.45; ctx.fillRect(xc - pw / 2, y0, pw, H); ctx.globalAlpha = 1; ctx.fillStyle = c.plot; for (let i = 0; i < 18; i++) { ctx.beginPath(); ctx.arc(xc - pw / 2 + 5 + (i % 3) * 6, y0 + 8 + i * (H - 16) / 17, 2, 0, TAU); ctx.fill(); }
+    ctx.strokeStyle = c.ink; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(xc - L - pw / 2, y0); ctx.lineTo(xc + L + pw / 2, y0); ctx.moveTo(xc - L - pw / 2, y0 + H); ctx.lineTo(xc + L + pw / 2, y0 + H); ctx.stroke();
+    ctx.fillStyle = c.ink; ctx.fillRect(l - 8, y0 + 2, 8, H - 4); ctx.fillRect(r, y0 + 2, 8, H - 4);
+    ctx.strokeStyle = ctx.fillStyle = c.accent; ctx.lineWidth = 3; if (l - 60 > 4) Sim.arrow(ctx, l - 60, y0 + H / 2, l - 12, y0 + H / 2, 12); const a2 = 14 + 46 * S.p; if (r + 14 + a2 < w) Sim.arrow(ctx, r + 12 + a2, y0 + H / 2, r + 12, y0 + H / 2, 12);
+    ctx.fillStyle = c.ink; Sim.rich(ctx, 'P_{1}, T_{1}', xc - L / 2, y0 - 16, { size: 21, align: 'center' }); Sim.rich(ctx, 'P_{2} = ' + S.p.toFixed(2) + 'P_{1}', xc + L / 2 + 8, y0 - 16, { size: 21, align: 'center' }); Sim.rich(ctx, 'T_{2} = ' + T2.toFixed(3) + 'T_{1}', xc + L / 2 + 8, y0 + H + 30, { size: 21, align: 'center' });
+  }
+  let Z1 = 1, Z2 = 1;
+  function drawIso() {
+    const q = Sim.fit(iso); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), A = Sim.axes(ctx, w, h, { xmin: 0, xmax: 1, ymin: 0.4, ymax: 1.6, xlabel: 'P/P_{1}', ylabel: 'T/T_{1}' }), col = { b: c.accent, c: c.curve, f: c.curve3 };
+    ['c', 'f', 'b'].forEach(k => { ctx.strokeStyle = col[k]; ctx.lineWidth = k === S.kind ? 3.4 : 1.8; Sim.poly(ctx, line(k).map(p => [A.X(p[0]), A.Y(p[1])])); });
+    if (S.kind !== 'c') { const F1 = S.y * Z1, g = S.kind === 'b' ? 1 : -1; ctx.strokeStyle = c.muted; ctx.lineWidth = 2; Sim.poly(ctx, [[A.X(0), A.Y(1 - g * K2 * F1)], [A.X(1), A.Y(1)]]); }
+    ctx.strokeStyle = c.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(1), A.Y(1), 5.5, 0, TAU); ctx.stroke(); ctx.fillStyle = col[S.kind]; ctx.strokeStyle = c.plot; ctx.beginPath(); ctx.arc(A.X(S.p), A.Y(T2), 7, 0, TAU); ctx.fill(); ctx.stroke();
+    Sim.legend(ctx, A.box, [{ color: c.curve3, text: 'פרמיונים' }, { color: c.curve, text: 'קלאסי' }, { color: c.accent, text: 'בוזונים' }, { color: c.muted, text: 'סדר ראשון' }], { corner: 'br' });
+  }
+  function drawZ() {
+    const q = Sim.fit(zed); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), A = Sim.axes(ctx, w, h, { xmin: 0, xmax: 2.6, ymin: 0.4, ymax: 1.6, xlabel: 'nλ_{T}^{3}/g', ylabel: 'PV/Nk_{B}T' }), b = A.box;
+    ctx.lineWidth = 1.8; ctx.strokeStyle = c.muted; [1, -1].forEach(g => Sim.poly(ctx, [[A.X(0), A.Y(1)], [A.X(2.6), A.Y(1 + g * K2 * 2.6)]])); ctx.strokeStyle = c.curve; Sim.poly(ctx, [[b.l, A.Y(1)], [b.r, A.Y(1)]]);
+    ctx.lineWidth = 2.8; [['b', c.accent], ['f', c.curve3]].forEach(([k, col]) => { ctx.strokeStyle = col; Sim.poly(ctx, ZC[k].map(p => [A.X(p[0]), A.Y(p[1])])); });
+    ctx.fillStyle = { b: c.accent, c: c.curve, f: c.curve3 }[S.kind]; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(S.y), A.Y(Z1), 7, 0, TAU); ctx.fill(); ctx.stroke();
+  }
+  function readouts() {
+    T2 = thr(S.y, S.p, S.kind); Z1 = Zc(S.y, S.kind); let H = 1; Z2 = 1;
+    if (S.kind !== 'c') { const F2 = S.p * S.y * Z1 / T2 ** 2.5; let lo = 1e-7, hi = S.y; for (let i = 0; i < 45; i++) { const m = (lo + hi) / 2; if (m * Zc(m, S.kind) < F2) lo = m; else hi = m; } Z2 = Zc((lo + hi) / 2, S.kind); H = T2 * Z2 / Z1; }   // from P2 and T2 alone
+    $('yVal').textContent = S.y.toFixed(2); $('pVal').textContent = S.p.toFixed(2); $('rT').textContent = T2.toFixed(3); $('r1').textContent = first().toFixed(3); $('rZ').textContent = Z1.toFixed(3); $('rH').textContent = H.toFixed(4);
+    const b = $('badge'); if (S.kind === 'b') { b.className = 'badge ok'; Sim.math(b, 'הגז מתקרר: $\\mu_{JT}\\gt0$'); } else if (S.kind === 'f') { b.className = 'badge'; Sim.math(b, 'הגז מתחמם: $\\mu_{JT}\\lt0$'); } else { b.className = 'badge ok'; Sim.math(b, 'אין שינוי: $\\mu_{JT}=0$'); }
+  }
+  const redraw = Sim.redrawOn(() => { readouts(); drawPic(); drawIso(); drawZ(); }, [pic, iso, zed]);
+  ['y', 'p'].forEach(k => slider(k, v => { S[k] = v; redraw(); })); radio('kind', v => { S.kind = v; redraw(); });
+  let last = null; function tick(now) { if (last != null) { flow += Math.max(0, Math.min(0.05, (now - last) / 1000)) * 0.12; drawPic(); } last = now; requestAnimationFrame(tick); }
+  requestAnimationFrame(tick); redraw(); window.jt = { thr, Zc, first, S };
+})();
+</script>
+</body>
+</html>

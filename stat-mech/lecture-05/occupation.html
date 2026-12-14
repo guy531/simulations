@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>רמות האכלוס: פרמי־דיראק, בוז־איינשטיין והגבול הקלאסי</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; min-width: 0; padding: 5px 6px; }
+  .panel > canvas#curve { flex: 1.5; }
+  #lev { cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 5</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>רמות האכלוס: פרמי־דיראק, בוז־איינשטיין והגבול הקלאסי</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>החלקיקים</h2>
+      <div class="seg" role="radiogroup" aria-label="סוג החלקיקים">
+        <label><input type="radio" name="kind" value="f" checked>פרמיונים</label>
+        <label><input type="radio" name="kind" value="b">בוזונים</label>
+        <label><input type="radio" name="kind" value="c">קלאסיים</label>
+      </div>
+    </section>
+    <section class="card">
+      <h2>האמבט</h2>
+      <label class="ctl"><div class="row"><span>הטמפרטורה $k_BT$</span><span class="val" id="TVal"></span></div>
+        <input id="T" type="range" min="0.1" max="3" step="0.05" value="0.5"></label>
+      <label class="ctl"><div class="row"><span>הפוטנציאל הכימי $\mu$</span><span class="val" id="muVal"></span></div>
+        <input id="mu" type="range" min="-3" max="5" step="0.05" value="2.25"></label>
+    </section>
+    <section class="card">
+      <h2>מדידה</h2>
+      <div class="btns"><button class="btn primary" id="many" type="button">להריץ מהר</button><button class="btn" id="clear" type="button">ניקוי</button></div>
+    </section>
+    <section class="card">
+      <table class="readout">
+        <tr><td class="h" colspan="2">הרמה שנבחרה: נמדד / מהנוסחה</td></tr>
+        <tr><td>$\langle n_j\rangle$</td><td id="rn" style="direction: rtl; text-align: right"></td></tr>
+        <tr><td class="h" colspan="2">כל המערכת: נמדד / מהנוסחה</td></tr>
+        <tr><td>$\langle N\rangle$</td><td id="rN" style="direction: rtl; text-align: right"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="lev" class="plot"></canvas>
+      <div class="cap" id="capL"></div>
+    </div>
+    <div class="panel">
+      <canvas id="curve" class="plot"></canvas>
+      <div class="cap" id="capC"></div>
+      <canvas id="dist" class="plot"></canvas>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>הספירה הישירה של מצבים באנרגיה קבועה קשה, ולכן עוברים לצבר הגרנד־קנוני. בלי אינטראקציה כל רמה היא מערכת בפני עצמה במגע עם האמבט:
+  $$\mathcal Z=\prod_j\mathcal Z_j,\qquad \mathcal Z_j=\sum_{n_j}e^{-\beta n_j(\mathcal E_j-\mu)}.$$
+  לפרמיונים $n_j=0,1$ ולבוזונים $n_j=0,1,2,\dots$, ומכאן
+  $$\langle n_j\rangle^{FD}=\frac1{e^{\beta(\mathcal E_j-\mu)}+1},\qquad \langle n_j\rangle^{BE}=\frac1{e^{\beta(\mathcal E_j-\mu)}-1}.$$
+  לבוזונים הסכום מתכנס רק אם $\mu$ נמוך מכל הרמות.</p>
+  <p>כש־$e^{\beta(\mathcal E_j-\mu)}\gg1$ שתי הנוסחאות נותנות $\langle n_j\rangle\simeq e^{-\beta(\mathcal E_j-\mu)}$, הגבול הקלאסי. כשיש בממוצע הרבה פחות מחלקיק אחד בכל רמה, כמעט אף פעם אין שני חלקיקים באותה רמה, וסוג החלקיקים לא משנה.</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p>11 רמות, $\mathcal E_j=0,\,0.5,\,\dots,\,5$, מחליפות חלקיקים עם אמבט. חלקיק יוצא מרמה בקצב $n_j$, ונכנס אליה בקצב
+  $$e^{-\beta(\mathcal E_j-\mu)}\times\begin{cases}1-n_j&\text{FD}\\1+n_j&\text{BE}\\1&\text{MB}\end{cases}$$
+  (תוספת להרצאה; FD לפרמיונים, BE לבוזונים ו־MB לקלאסיים). פרמיון לא יכול להיכנס לרמה תפוסה, ובוזון נכנס <b>מהר יותר</b> לרמה שכבר יש בה בוזונים. אותו גורם $1+n$ אחראי לפליטה מאולצת בלייזר. מהקצבים האלה לבדם מתקבלות שתי ההתפלגויות שבהרצאה.</p>
+  <p>בגרף התחתון רואים את ההסתברות ל־$n$ חלקיקים ברמה שנבחרה. לבוזונים היא תמיד יורדת (התפלגות גאומטרית): גם כשהממוצע גדול, המספר הסביר ביותר הוא 0.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>פרמיונים: הורידו את $T$. מה קורה לרמות שמתחת ל־$\mu$ ולאלה שמעליו? מה האכלוס של רמה שנמצאת בדיוק ב־$\mu$?</li>
+    <li>בוזונים: קרבו את $\mu$ לאפס. איזו רמה מתמלאת, ולמה דווקא היא?</li>
+    <li>הורידו את $\mu$ ל־$-3$ והחליפו בין סוגי החלקיקים. האם אפשר להבדיל ביניהם?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+  const slider = (id, set) => $(id).addEventListener('input', e => set(+e.target.value));
+  const radio = (name, set) => document.querySelectorAll('input[name=' + name + ']').forEach(r => r.addEventListener('change', () => set(r.value)));
+  const S = { kind: 'f', T: 0.5, mu: 2.25, sel: 4 }, M = 11, EJ = j => j / 2, CAP = 400;
+  const mean = (x, k) => k === 'c' ? Math.exp(-x) : 1 / (Math.exp(x) + (k === 'f' ? 1 : -1)), X = j => (EJ(j) - S.mu) / S.T;
+  // the probability of n particles in a level with w = e^−x
+  const prob = (n, x, k) => { const w = Math.exp(-x); if (k === 'f') return n > 1 ? 0 : (n ? w : 1) / (1 + w); if (k === 'b') return (1 - w) * w ** n; let p = Math.exp(-w); for (let i = 1; i <= n; i++) p *= w / i; return p; };
+  let n = new Array(M).fill(0), sum, time, hist, flash = [];
+  const clear = () => { sum = new Float64Array(M); hist = Array.from({ length: M }, () => new Float64Array(CAP + 1)); time = 0; };
+  function run(total) {                                        // jumps at exponential times; the averages are over time
+    const w = Array.from({ length: M }, (_, j) => Math.exp(-X(j))); let t = 0;
+    for (let guard = 0; guard < 4e5; guard++) {
+      let R = 0; const inn = [], out = [];
+      for (let j = 0; j < M; j++) { inn[j] = n[j] >= CAP ? 0 : w[j] * (S.kind === 'f' ? 1 - n[j] : S.kind === 'b' ? 1 + n[j] : 1); out[j] = n[j]; R += inn[j] + out[j]; }
+      let dt = -Math.log(1 - Math.random()) / R; const stop = t + dt >= total; if (stop) dt = total - t;
+      for (let j = 0; j < M; j++) { sum[j] += n[j] * dt; hist[j][n[j]] += dt; } time += dt; t += dt; if (stop) return;
+      let r = Math.random() * R; for (let j = 0; j < M; j++) { if (r < inn[j]) { n[j]++; flash.push({ j, a: 1, s: 1 }); break; } r -= inn[j]; if (r < out[j]) { n[j]--; flash.push({ j, a: 1, s: -1 }); break; } r -= out[j]; }
+    }
+  }
+  function start() {                                           // from a sample of the equilibrium distribution
+    for (let j = 0; j < M; j++) { let r = Math.random(), k = 0; while (k < CAP && (r -= prob(k, X(j), S.kind)) > 0) { k++; if (S.kind === 'f' && k === 1) break; } n[j] = k; }
+    clear();
+  }
+
+  const lev = $('lev'), curve = $('curve'), dist = $('dist'); let G = null;
+  function drawLev() {
+    const q = Sim.fit(lev); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), y0 = h - 34, dy = (h - 76) / (M - 1), Y = e => y0 - e * 2 * dy, x0 = 92, x1 = w - 62; G = { Y, dy };
+    ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 1.6; Sim.arrow(ctx, 30, h - 14, 30, 14, 9); Sim.rich(ctx, 'ℰ', 46, 20, { size: 19, align: 'center' });
+    ctx.font = '14px ' + c.mono; ctx.textBaseline = 'middle';
+    for (let j = 0; j < M; j++) {
+      const y = Y(EJ(j)), k = n[j], gap = Math.min(15, (x1 - x0 - 16) / Math.max(1, k)), r = Math.min(6.5, dy * 0.36);
+      if (j === S.sel) { ctx.fillStyle = c.accent; ctx.globalAlpha = 0.13; ctx.fillRect(x0 - 6, y - dy * 0.86, x1 - x0 + 56, dy * 0.98); ctx.globalAlpha = 1; }
+      ctx.strokeStyle = c.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+      ctx.fillStyle = c.accent; for (let i = 0; i < Math.min(k, 300); i++) { ctx.beginPath(); ctx.arc(x0 + 10 + i * gap, y - r - 2, r, 0, TAU); ctx.fill(); }
+      ctx.fillStyle = c.muted; ctx.textAlign = 'right'; if (j % 2 === 0) ctx.fillText(EJ(j).toFixed(0), x0 - 12, y); ctx.textAlign = 'left'; ctx.fillStyle = c.ink; ctx.fillText(time ? (sum[j] / time).toFixed(2) : '', x1 + 6, y);
+    }
+    flash.forEach(f => { const y = Y(EJ(f.j)) - dy * 0.4; ctx.globalAlpha = Math.max(0, f.a); ctx.strokeStyle = f.s > 0 ? c.curve3 : c.muted; ctx.lineWidth = 2; if (f.s > 0) Sim.arrow(ctx, x0 - 44, y, x0 - 22, y, 7); else Sim.arrow(ctx, x0 - 22, y, x0 - 44, y, 7); }); ctx.globalAlpha = 1;
+    const ym = Y(S.mu); if (ym > 8 && ym < h - 4) { ctx.strokeStyle = ctx.fillStyle = c.curve3; ctx.lineWidth = 2; ctx.setLineDash([7, 5]); ctx.beginPath(); ctx.moveTo(20, ym); ctx.lineTo(w - 16, ym); ctx.stroke(); ctx.setLineDash([]); Sim.rich(ctx, 'μ', w - 14, ym - 7, { size: 18, align: 'right' }); }
+  }
+  function drawCurve() {
+    const q = Sim.fit(curve); if (!q) return; const { ctx, w, h } = q, c = Sim.colors();
+    const A = Sim.axes(ctx, w, h, { xmin: -5, xmax: 7, ymin: 0, ymax: 2.5, xlabel: '(ℰ − μ)/k_{B}T', ylabel: '⟨n⟩' }), b = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(b.l, b.t, b.r - b.l, b.b - b.t); ctx.clip();
+    const line = (k, col, a) => { ctx.strokeStyle = col; ctx.lineWidth = S.kind === k ? 3.4 : 1.8; Sim.poly(ctx, Array.from({ length: 241 }, (_, i) => { const x = a + (7 - a) * i / 240; return [A.X(x), A.Y(Math.min(9, mean(x, k)))]; })); };
+    line('c', c.curve, -5); line('b', c.accent, 0.08); line('f', c.curve3, -5);
+    if (time) for (let j = 0; j < M; j++) { ctx.fillStyle = c.ink; ctx.strokeStyle = c.plot; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(A.X(X(j)), A.Y(sum[j] / time), j === S.sel ? 7 : 4.5, 0, TAU); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+    Sim.legend(ctx, b, [{ color: c.accent, text: 'בוז־איינשטיין' }, { color: c.curve, text: 'קלאסי' }, { color: c.curve3, text: 'פרמי־דיראק' }, { color: c.ink, kind: 'dot', text: 'נמדד' }], { corner: 'tr' });
+  }
+  function drawDist() {
+    const q = Sim.fit(dist); if (!q) return; const { ctx, w, h } = q, c = Sim.colors();
+    const A = Sim.axes(ctx, w, h, { xmin: -0.5, xmax: 10.5, ymin: 0, ymax: 1, xlabel: 'n', ylabel: 'p(n)' }), b = A.box, bw = A.X(1) - A.X(0), x = X(S.sel);
+    for (let k = 0; k <= 10; k++) { if (time) { const y = A.Y(hist[S.sel][k] / time); ctx.fillStyle = c.accent; ctx.globalAlpha = 0.4; ctx.fillRect(A.X(k) - bw * 0.4, y, bw * 0.8, b.b - y); ctx.globalAlpha = 1; } ctx.fillStyle = c.curve; ctx.beginPath(); ctx.arc(A.X(k), A.Y(prob(k, x, S.kind)), 4, 0, TAU); ctx.fill(); }
+    Sim.legend(ctx, b, [{ color: c.accent, kind: 'area', text: 'נמדד' }, { color: c.curve, kind: 'dot', text: 'מהנוסחה' }], { corner: 'tr' });
+  }
+  function readouts() {
+    $('TVal').textContent = S.T.toFixed(2); $('muVal').textContent = S.mu.toFixed(2); const f = v => v < 100 ? v.toFixed(2) : Sim.fmt(v, 3), tot = Array.from({ length: M }, (_, j) => mean(X(j), S.kind)).reduce((a, b) => a + b);
+    $('rn').textContent = (time ? f(sum[S.sel] / time) : '—') + ' / ' + f(mean(X(S.sel), S.kind)); $('rN').textContent = (time ? f(sum.reduce((a, b) => a + b) / time) : '—') + ' / ' + f(tot);
+    const bd = $('badge'), x = Math.exp(-X(0)), low = x < 0.1; bd.className = low ? 'badge ok' : 'badge';
+    if (low) bd.textContent = 'הגבול הקלאסי: הסוג לא משנה'; else if (S.kind === 'f') bd.textContent = 'לכל היותר חלקיק אחד ברמה'; else if (S.kind === 'b') bd.textContent = 'אין הגבלה על מספר החלקיקים'; else bd.textContent = 'רק קירוב כשהאכלוס גדול';
+    Sim.math($('capL'), 'האכלוס של כל רמה ברגע זה, ומימין הממוצע עד עכשיו. לחצו על רמה כדי לבחור אותה. ' + (S.kind === 'b' ? 'לבוזונים $\\mu$ חייב להיות שלילי.' : 'הקו המקווקו הוא $\\mu$.'));
+    Sim.math($('capC'), 'למעלה: הממוצע של כל הרמות על עקומה אחת, כשהציר הוא $(\\mathcal E-\\mu)/k_BT$. למטה: ההסתברות ל־$n$ חלקיקים ברמה שנבחרה.');
+  }
+  const redraw = Sim.redrawOn(() => { readouts(); drawLev(); drawCurve(); drawDist(); }, [lev, curve, dist]);
+  const lim = () => { const el = $('mu'); el.max = S.kind === 'b' ? -0.1 : S.kind === 'c' ? 1 : 5; S.mu = Math.min(S.mu, +el.max); el.value = S.mu; };
+  slider('T', v => { S.T = v; start(); redraw(); }); slider('mu', v => { S.mu = v; lim(); start(); redraw(); }); radio('kind', v => { S.kind = v; lim(); if (v === 'f' && S.mu <= 0) { S.mu = 2.25; $('mu').value = 2.25; } start(); redraw(); });
+  $('many').addEventListener('click', () => { for (let i = 0; i < 40; i++) run(50); flash = []; redraw(); }); $('clear').addEventListener('click', () => { clear(); redraw(); });
+  lev.addEventListener('pointerdown', e => { if (!G) return; const y = e.clientY - lev.getBoundingClientRect().top; let b = 0; for (let j = 0; j < M; j++) if (Math.abs(G.Y(EJ(j)) - G.dy * 0.4 - y) < Math.abs(G.Y(EJ(b)) - G.dy * 0.4 - y)) b = j; S.sel = b; redraw(); });
+  Sim.arrowKeys(lev, (dx, dy) => { S.sel = Math.max(0, Math.min(M - 1, S.sel + dy + dx)); redraw(); });
+  Sim.onReset(() => { S.sel = 4; S.kind = 'f'; $('mu').max = 5; $('mu').value = 2.25; S.mu = 2.25; start(); flash = []; redraw(); });
+  start();
+  let last = null;
+  function tick(t) { if (last != null) { const dt = Math.max(0, Math.min(0.05, (t - last) / 1000)); flash.forEach(f => { f.a -= dt * 3; }); flash = flash.filter(f => f.a > 0).slice(-40); run(dt * 1.5); redraw(); } last = t; requestAnimationFrame(tick); }
+  requestAnimationFrame(tick);
+  window.occ = { S, run, start, mean, X, stats: () => ({ time, av: Array.from(sum, v => v / time) }), prob, M };
+})();
+</script>
+</body>
+</html>

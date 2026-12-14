@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דוגמה: גז אלקטרונים יחסותי וננס לבן</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; min-width: 0; padding: 5px 6px; }
+  #star { cursor: ns-resize; touch-action: none; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 5</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>דוגמה: גז אלקטרונים יחסותי וננס לבן</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>מרכז הכוכב</h2>
+      <label class="ctl"><div class="row"><span>תנע פרמי $x_F=p_F/mc$</span><span class="val" id="xVal"></span></div>
+        <input id="x" type="range" min="-1" max="2" step="0.01" value="0.2"></label>
+      <table class="readout">
+        <tr><td>צפיפות האלקטרונים $(\mathrm{m^{-3}})$</td><td id="rn"></td></tr>
+        <tr><td>הלחץ $(\mathrm{Pa})$</td><td id="rP"></td></tr>
+        <tr><td>$\mathcal E_F/mc^2$</td><td id="rE"></td></tr>
+        <tr><td>השיפוע $d\ln P/d\ln n$</td><td id="rs"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+    <section class="card">
+      <h2>הכוכב כולו</h2>
+      <label class="ctl"><div class="row"><span>נוקלאונים לאלקטרון $\mu_e$</span><span class="val" id="mVal"></span></div>
+        <input id="m" type="range" min="1.9" max="2.2" step="0.01" value="2"></label>
+      <table class="readout">
+        <tr><td>המסה $M/M_\odot$</td><td id="rM"></td></tr>
+        <tr><td>הרדיוס $(\mathrm{km})$</td><td id="rR"></td></tr>
+        <tr><td>המסה המרבית $M/M_\odot$</td><td id="rC"></td></tr>
+      </table>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="star" class="plot"></canvas>
+      <div class="cap">ננס לבן ליד כדור הארץ, באותו קנה מידה. הגוון הוא הצפיפות. גרירה למעלה דוחסת את המרכז.</div>
+    </div>
+    <div class="panel">
+      <canvas id="eos" class="plot"></canvas>
+      <div class="cap">למעלה: הלחץ מול הצפיפות. למטה: הרדיוס מול המסה. הנקודות הן הכוכב שבתמונה.</div>
+      <canvas id="mr" class="plot"></canvas>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>כשדוחסים גז פרמיונים תנע פרמי גדל, $p_F=\left(\frac{3h^3}{8\pi}n\right)^{1/3}$ לספין חצי. כשהוא מתקרב ל־$mc$ צריך את האנרגיה היחסותית $\mathcal E=\sqrt{p^2c^2+m^2c^4}$. עם $x_F=p_F/mc$ מקבלים ב־$T=0$
+  $$P=\frac{\pi m^4c^5}{3h^3}\left[x_F(2x_F^2-3)\sqrt{1+x_F^2}+3\ln\!\left(x_F+\sqrt{1+x_F^2}\right)\right].$$
+  בגבול הלא יחסותי $P\propto n^{5/3}$, ובגבול האולטרה־יחסותי $P\propto n^{4/3}$ ו־$U=3PV$. הלחץ הזה הוא מה שמחזיק ננס לבן.</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p>חלק הכוכב הוא תוספת להרצאה. בכל עומק הלחץ מאזן את משקל השכבות שמעליו,
+  $$\frac{dP}{dr}=-\frac{GM(r)\rho_m}{r^2},\qquad \rho_m=\mu_em_u\,n,$$
+  כאשר $\mu_e$ הוא מספר הנוקלאונים לכל אלקטרון (2 בפחמן ובחמצן). האלקטרונים נותנים את הלחץ, והגרעינים את המסה. המשוואה נפתרת מהמרכז החוצה עד שהלחץ מתאפס.</p>
+  <p>למה יש מסה מרבית? בכוכב בעל מסה $M$ ורדיוס $R$ הלחץ שהכובד דורש הוא $\sim GM^2/R^4$. הלחץ הלא יחסותי $n^{5/3}\propto M^{5/3}/R^5$ גדל מהר יותר כשהכוכב מתכווץ, ולכן תמיד יש שיווי משקל. הלחץ האולטרה־יחסותי $n^{4/3}\propto M^{4/3}/R^4$ גדל <b>באותו קצב</b>, ואם המסה גדולה מדי שום כיווץ לא יעזור. זהו גבול צ׳נדראסקאר, כ־$1.46M_\odot$ ל־$\mu_e=2$.</p>
+  <p>המודל מזניח את הטמפרטורה, את הכוחות החשמליים ואת היחסות הכללית.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>הוסיפו מסה לכוכב. האם הוא גדל או מתכווץ?</li>
+    <li>באיזה $x_F$ השיפוע $d\ln P/d\ln n$ נמצא באמצע בין $5/3$ ל־$4/3$?</li>
+    <li>סיריוס B מסומן בגרף התחתון. מה $x_F$ במרכזו?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+  const slider = (id, set) => $(id).addEventListener('input', e => set(+e.target.value));
+  const radio = (name, set) => document.querySelectorAll('input[name=' + name + ']').forEach(r => r.addEventListener('change', () => set(r.value)));
+  const S = { x: 10 ** 0.2, m: 2 }, H = 6.62607015e-34, ME = 9.1093837e-31, C = 2.99792458e8, G = 6.6743e-11, MU = 1.66053907e-27, MS = 1.98841e30, RE = 6371;
+  const P0 = Math.PI * ME ** 4 * C ** 5 / (3 * H ** 3), N0 = 8 * Math.PI / 3 * (ME * C / H) ** 3;
+  const br = x => x < 0.05 ? 8 / 5 * x ** 5 * (1 - 5 * x * x / 14) : x * (2 * x * x - 3) * Math.sqrt(1 + x * x) + 3 * Math.asinh(x);
+  const P = x => P0 * br(x), nOf = x => N0 * x ** 3, slope = x => 8 * x ** 5 / Math.sqrt(1 + x * x) / (3 * br(x));
+  // y = √(1 + x²): dy/dr = −A M/r², dM/dr = 4π r² B x³. Lengths in r0 and masses in m0 make both constants 1.
+  function star(xc, me) {
+    const A = G * me * MU / (ME * C * C), B = 4 * Math.PI * N0 * me * MU, r0 = 1 / Math.sqrt(A * B), m0 = r0 / A, yc = Math.sqrt(1 + xc * xc);
+    const x3 = y => y > 1 ? (y * y - 1) ** 1.5 : 0, f = (r, y, m) => [-m / (r * r), r * r * x3(y)], prof = [[0, 1]];
+    let d = 0.012 * Math.min(1 / xc, 1 / Math.sqrt(xc)), r = d, m = xc ** 3 * d ** 3 / 3, y = yc - xc ** 3 * d * d / 6;
+    for (let i = 0; i < 60000; i++) {
+      const a = f(r, y, m), b = f(r + d / 2, y + a[0] * d / 2, m + a[1] * d / 2), c = f(r + d / 2, y + b[0] * d / 2, m + b[1] * d / 2), e = f(r + d, y + c[0] * d, m + c[1] * d), dy = d * (a[0] + 2 * b[0] + 2 * c[0] + e[0]) / 6;
+      if (y + dy <= 1) { r += d * (y - 1) / -dy; break; }
+      y += dy; m += d * (a[1] + 2 * b[1] + 2 * c[1] + e[1]) / 6; r += d; if (i % 8 === 0) prof.push([r, (x3(y) / xc ** 3)]); d = Math.min(d * 1.01, 0.01 * r + 0.004 * Math.min(1, 1 / xc));
+    }
+    prof.push([r, 0]); return { M: m * m0 / MS, R: r * r0 / 1000, prof: prof.map(p => [p[0] / r, p[1]]) };
+  }
+  let seq = null, now = null, key = '';
+  function solve() { if (key !== 'm' + S.m) { key = 'm' + S.m; seq = Array.from({ length: 70 }, (_, i) => { const x = 10 ** (-1.1 + 3.4 * i / 69), s = star(x, S.m); return [s.M, s.R]; }); } now = star(S.x, S.m); }
+  const sc = $('star'), eos = $('eos'), mr = $('mr');
+  function drawStar() {
+    const q = Sim.fit(sc); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), k = Math.min(w * 0.46, h * 0.44) / 21000, cx = w * 0.5, cy = h * 0.43, r = now.R * k, at = u => { const p = now.prof; let i = 1; while (i < p.length - 1 && p[i][0] < u) i++; const t = (u - p[i - 1][0]) / (p[i][0] - p[i - 1][0] || 1); return p[i - 1][1] + t * (p[i][1] - p[i - 1][1]); };
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r); for (let i = 0; i <= 14; i++) { const u = i / 14; g.addColorStop(u, 'rgba(176,65,46,' + (0.12 + 0.85 * Math.sqrt(Math.max(0, at(u)))).toFixed(3) + ')'); }
+    ctx.fillStyle = g; ctx.strokeStyle = c.accent; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill(); ctx.stroke();
+    const re = RE * k, ex = re + 16, ey = h - re - 34; ctx.fillStyle = c.curve3; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(ex, ey, re, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = c.curve3; ctx.stroke();
+    ctx.fillStyle = c.ink; ctx.font = '15px ' + c.font; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.direction = 'rtl'; ctx.fillText('כדור הארץ', Math.max(ex, 44), h - 12); ctx.direction = 'ltr';
+  }
+  function drawEos() {
+    const q = Sim.fit(eos); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), A = Sim.axes(ctx, w, h, { xmin: 1e32, xmax: 1e42, ymin: 1e16, ymax: 1e31, xlog: true, ylog: true, xlabel: 'n (\\mathrm{m}^{-3})', ylabel: 'P (\\mathrm{Pa})' }), b = A.box;
+    const xs = Array.from({ length: 121 }, (_, i) => 10 ** (-2 + 4.4 * i / 120)), line = (f, col, lw) => { ctx.strokeStyle = col; ctx.lineWidth = lw; Sim.poly(ctx, xs.map(x => [A.X(nOf(x)), A.Y(f(x))])); };
+    ctx.save(); ctx.beginPath(); ctx.rect(b.l, b.t, b.r - b.l, b.b - b.t); ctx.clip(); line(x => P0 * 1.6 * x ** 5, c.accent, 2); line(x => P0 * 2 * x ** 4, c.curve3, 2); line(P, c.curve, 3); ctx.restore();
+    ctx.fillStyle = c.curve; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(nOf(S.x)), A.Y(P(S.x)), 7, 0, TAU); ctx.fill(); ctx.stroke();
+    Sim.legend(ctx, b, [{ color: c.curve, text: 'מדויק' }, { color: c.accent, math: 'n^{5/3}' }, { color: c.curve3, math: 'n^{4/3}' }], { corner: 'br' });
+  }
+  function drawMr() {
+    const q = Sim.fit(mr); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), A = Sim.axes(ctx, w, h, { xmin: 0, xmax: 1.8, ymin: 0, ymax: 20, xlabel: 'M/M_{☉}', ylabel: 'R (10^{3} \\mathrm{km})' }), b = A.box, MC = seq[seq.length - 1][0], s0 = star(0.02, S.m), K = s0.R * s0.M ** (1 / 3);
+    ctx.save(); ctx.beginPath(); ctx.rect(b.l, b.t, b.r - b.l, b.b - b.t); ctx.clip();
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 2; Sim.poly(ctx, Array.from({ length: 90 }, (_, i) => { const m = 0.02 + 1.78 * i / 89; return [A.X(m), A.Y(K * m ** (-1 / 3) / 1000)]; }));
+    ctx.strokeStyle = c.curve3; Sim.poly(ctx, [[A.X(MC), b.t], [A.X(MC), b.b]]); ctx.strokeStyle = c.curve; ctx.lineWidth = 3; Sim.poly(ctx, seq.map(p => [A.X(p[0]), A.Y(p[1] / 1000)])); ctx.restore();
+    ctx.strokeStyle = c.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(1.018), A.Y(5.63), 5.5, 0, TAU); ctx.stroke();
+    ctx.fillStyle = c.curve; ctx.strokeStyle = c.plot; ctx.beginPath(); ctx.arc(A.X(now.M), A.Y(now.R / 1000), 7, 0, TAU); ctx.fill(); ctx.stroke();
+    Sim.legend(ctx, b, [{ color: c.curve, text: 'מדויק' }, { color: c.accent, text: 'לא יחסותי' }, { color: c.curve3, text: 'המסה המרבית' }, { color: c.ink, kind: 'ring', text: 'סיריוס B' }], { corner: 'bl' });
+  }
+  function readouts() {
+    const x = S.x; $('xVal').textContent = Sim.fmt(x); $('mVal').textContent = S.m.toFixed(2); $('rn').textContent = Sim.fmt(nOf(x)); $('rP').textContent = Sim.fmt(P(x)); $('rE').textContent = Sim.fmt(Math.sqrt(1 + x * x)); $('rs').textContent = slope(x).toFixed(3);
+    $('rM').textContent = now.M.toFixed(3); $('rR').textContent = Math.round(now.R); $('rC').textContent = seq[seq.length - 1][0].toFixed(3);
+    const b = $('badge'); b.className = x < 0.3 ? 'badge ok' : 'badge'; b.textContent = x < 0.3 ? 'לא יחסותי' : x > 5 ? 'אולטרה־יחסותי' : 'יחסותי חלקית';
+  }
+  const redraw = Sim.redrawOn(() => { solve(); readouts(); drawStar(); drawEos(); drawMr(); }, [sc, eos, mr]);
+  slider('x', v => { S.x = 10 ** v; redraw(); }); slider('m', v => { S.m = v; redraw(); });
+  let grab = null; sc.addEventListener('pointerdown', e => { grab = [e.clientY, +$('x').value]; sc.setPointerCapture(e.pointerId); });
+  sc.addEventListener('pointermove', e => { if (!grab) return; $('x').value = grab[1] + (grab[0] - e.clientY) * 0.006; $('x').dispatchEvent(new Event('input')); }); ['pointerup', 'pointercancel'].forEach(k => sc.addEventListener(k, () => { grab = null; }));
+  Sim.arrowKeys(sc, { x: [$('x'), 1], y: [$('x'), 1] }); redraw();
+  window.wd = { star, P, slope, br, seq: () => seq };
+})();
+</script>
+</body>
+</html>

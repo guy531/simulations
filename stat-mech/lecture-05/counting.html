@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ספירת מצבים: כמה דרכים לחלק חלקיקים בין מצבים</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; min-width: 0; padding: 5px 6px; }
+  #cards { cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 5</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>ספירת מצבים: כמה דרכים לחלק חלקיקים בין מצבים</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>המערכת</h2>
+      <div class="seg" role="radiogroup" aria-label="המערכת">
+        <label><input type="radio" name="mode" value="g" checked>$g$ מצבים שווים</label>
+        <label><input type="radio" name="mode" value="E">אנרגיה קבועה</label>
+      </div>
+      <label class="ctl"><div class="row"><span>מספר החלקיקים $N$</span><span class="val" id="NVal"></span></div>
+        <input id="N" type="range" min="1" max="4" step="1" value="3"></label>
+      <label class="ctl" id="gRow"><div class="row"><span>מצבים לחלקיק $g$</span><span class="val" id="gVal"></span></div>
+        <input id="g" type="range" min="1" max="6" step="1" value="3"></label>
+      <label class="ctl" id="eRow"><div class="row"><span>האנרגיה הכוללת $E/\delta$</span><span class="val" id="eVal"></span></div>
+        <input id="e" type="range" min="4" max="14" step="1" value="9"></label>
+    </section>
+    <section class="card">
+      <h2>מספר המצבים</h2>
+      <table class="readout">
+        <tr><td>ברי הבחנה</td><td id="rD"></td></tr>
+        <tr><td>חלקי $N!$</td><td id="rC"></td></tr>
+        <tr><td>בוזונים, $\Omega_{BE}$</td><td id="rB"></td></tr>
+        <tr><td>פרמיונים, $\Omega_{FD}$</td><td id="rF"></td></tr>
+      </table>
+    </section>
+    <section class="card">
+      <h2>המצב שנבחר</h2>
+      <table class="readout">
+        <tr><td>כוכביות וחוצצים</td><td id="rS"></td></tr>
+        <tr><td>סידורים של חלקיקים ברי הבחנה</td><td id="rM"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="cards" class="plot"></canvas>
+      <div class="cap" id="capC"></div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap" id="capG"></div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>$N$ חלקיקים ו־$g$ מצבים אפשריים לכל חלקיק. אם החלקיקים ברי הבחנה יש $g^N$ מצבים. אם הם זהים, החלוקה הקלאסית ב־$N!$ נכונה רק כשאין שני חלקיקים באותו מצב: החלפה של שני חלקיקים <b>באותו</b> מצב לא נותנת מצב חדש, ואין במה לחלק. הספירה הנכונה תלויה בסוג החלקיק:
+  $$\Omega_{BE}=\frac{(g+N-1)!}{N!\,(g-1)!},\qquad \Omega_{FD}=\frac{g!}{N!\,(g-N)!}.$$
+  את הנוסחה לבוזונים מקבלים מסידור של $N$ כוכביות ו־$g-1$ חוצצים בשורה. תמיד מתקיים
+  $$\Omega_{FD}\le\frac{g^N}{N!}\le\Omega_{BE},$$
+  והשלושה מתלכדים כש־$g\gg N^2$: יש כל כך הרבה מצבים, שכמעט אף פעם אין שני חלקיקים באותו מצב.</p>
+  <p>בדוגמה השנייה הרמות הן $\mathcal E_j=j\delta$ והאנרגיה הכוללת קבועה. ל־$N=3$ ו־$E=9\delta$ יש 28 מצבים לחלקיקים ברי הבחנה, 7 לבוזונים ו־3 לפרמיונים.</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p>כל כרטיס הוא מצב אחד של <b>בוזונים</b>: כמה חלקיקים יש בכל מצב חד־חלקיקי. מתחתיו כתוב בכמה דרכים אפשר לסדר בו חלקיקים ברי הבחנה, $N!/(n_1!\,n_2!\cdots)$. לכן תמונה אחת מכילה את שלוש הספירות:</p>
+  <ul>
+    <li>מספר הכרטיסים הוא $\Omega_{BE}$.</li>
+    <li>מספר הכרטיסים הירוקים, שבהם אין שני חלקיקים יחד, הוא $\Omega_{FD}$.</li>
+    <li>סכום המספרים שמתחת לכרטיסים הוא מספר המצבים של חלקיקים ברי הבחנה.</li>
+  </ul>
+  <p>רק בכרטיסים הירוקים המספר הוא בדיוק $N!$, ולכן החלוקה ב־$N!$ נכונה רק עבורם. באנרגיה קבועה, הציר האופקי של הגרף (תוספת להרצאה) הוא $E$: כשהאנרגיה גדלה יש יותר מצבים זמינים, ושוב הספירות מתלכדות.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>ל־$N=3$ ו־$g=3$: סכמו את המספרים שמתחת לכרטיסים. האם קיבלתם $27$?</li>
+    <li>מה קורה ל־$\Omega_{FD}$ כש־$g\lt N$? ולמה כש־$g=N$ יש בדיוק מצב אחד?</li>
+    <li>לפי הגרף, לאיזה $g$ בערך צריך להגיע כדי שהטעות של $g^N/N!$ תהיה קטנה מאחוז, כש־$N=4$?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+  const slider = (id, set) => $(id).addEventListener('input', e => set(+e.target.value));
+  const radio = (name, set) => document.querySelectorAll('input[name=' + name + ']').forEach(r => r.addEventListener('change', () => set(r.value)));
+  const S = { mode: 'g', N: 3, g: 3, e: 9, sel: 0 };
+  const fact = n => { let x = 1; for (let k = 2; k <= n; k++) x *= k; return x; };
+  const eq = () => S.mode === 'g', cols = () => eq() ? S.g : Math.max(1, S.e - S.N + 1);
+  // all occupations n_1 … n_c with N particles (and Σ j n_j = E in the second mode)
+  function states() {
+    const c = cols(), out = [], n = new Array(c).fill(0);
+    (function put(j, left, e) {
+      if (j === c - 1) { n[j] = left; if (eq() || e === left * c) out.push(n.slice()); n[j] = 0; return; }
+      for (let k = left; k >= 0; k--) { if (!eq() && k * (j + 1) > e) continue; n[j] = k; put(j + 1, left - k, e - k * (j + 1)); n[j] = 0; }
+    })(0, S.N, S.e);
+    return out;
+  }
+  const mult = n => n.reduce((x, k) => x / fact(k), fact(S.N)), isF = n => n.every(k => k < 2);
+  // the closed forms, for any g or E
+  const cls = (N, g) => g ** N / fact(N);
+  const be = (N, g) => { let x = 1; for (let k = 0; k < N; k++) x *= (g + k) / (k + 1); return x; };
+  const fd = (N, g) => { let x = 1; for (let k = 0; k < N; k++) x *= (g - k) / (k + 1); return Math.max(0, x); };
+  const PART = (() => { const M = 320, p = Array.from({ length: 5 }, () => new Float64Array(M + 1)); p[0][0] = 1; for (let k = 1; k < 5; k++) for (let e = k; e <= M; e++) p[k][e] = p[k - 1][e - 1] + p[k][e - k]; return p; })();   // partitions of e into k parts
+  const eD = (N, e) => be(N - 1, e - N + 1) , eB = (N, e) => PART[N][e], eF = (N, e) => PART[N][e - N * (N - 1) / 2] || 0;      // C(e−1, N−1) = be(N−1, e−N+1)
+
+  const cards = $('cards'), graph = $('graph'); let list = [], boxes = [];
+  function drawCards() {
+    const q = Sim.fit(cards); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), C = cols(), M = list.length, pad = 10;
+    let best = null;                                            // the number of columns that gives the largest cards
+    const ratio = Math.max(0.85, Math.min(2.1, C * 0.36));      // width / height of a card
+    for (let nc = 1; nc <= M; nc++) { const nr = Math.ceil(M / nc), cw = Math.min((w - 2 * pad) / nc, (h - 2 * pad) / nr * ratio, 190); if (!best || cw > best.cw) best = { nc, nr, cw }; }
+    const { nc, nr, cw } = best, ch = cw / ratio, x0 = (w - nc * cw) / 2, y0 = (h - nr * ch) / 2; boxes = [];
+    list.forEach((n, i) => {
+      const x = x0 + (i % nc) * cw, y = y0 + Math.floor(i / nc) * ch, m = Math.min(5, cw * 0.05), W = cw - 2 * m, txt = Math.min(17, ch * 0.24), H = ch - 2 * m - txt - 2, f = isF(n), col = f ? c.curve3 : c.ink;
+      boxes.push([x, y, cw, ch]); ctx.save(); ctx.translate(x + m, y + m);
+      if (i === S.sel) { ctx.fillStyle = c.accent; ctx.globalAlpha = 0.14; ctx.fillRect(-m + 1, -m + 1, cw - 2, ch - 2); ctx.globalAlpha = 1; }
+      ctx.strokeStyle = col; ctx.lineWidth = i === S.sel ? 2.4 : 1.3;
+      const bw = W / C, r = Math.min(bw * 0.36, H / S.N / 2 - 0.6, 11);
+      ctx.beginPath(); for (let j = 0; j < C; j++) { ctx.moveTo(j * bw + bw * 0.08, H * 0.15); ctx.lineTo(j * bw + bw * 0.08, H); ctx.lineTo(j * bw + bw * 0.92, H); ctx.lineTo(j * bw + bw * 0.92, H * 0.15); } ctx.stroke();
+      ctx.fillStyle = f ? c.curve3 : c.accent;
+      n.forEach((k, j) => { for (let a = 0; a < k; a++) { ctx.beginPath(); ctx.arc((j + 0.5) * bw, H - r - 1.5 - a * 2 * r, Math.max(1, r - 0.5), 0, TAU); ctx.fill(); } });
+      if (txt > 7) { ctx.fillStyle = col; ctx.font = Math.round(txt) + 'px ' + c.mono; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('×' + mult(n), W / 2, H + 2); }
+      ctx.restore();
+    });
+  }
+  function drawGraph() {
+    const q = Sim.fit(graph); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), N = S.N, e = eq(), x1 = e ? 1000 : 300;
+    const A = Sim.axes(ctx, w, h, { xmin: 1, xmax: x1, xlog: true, ymin: 0, ymax: 3, xlabel: e ? 'g' : 'E/δ', ylabel: e ? 'Ω/(g^{N}/N!)' : 'Ω/(Ω_{0}/N!)' }), b = A.box;
+    const fB = x => e ? be(N, x) / cls(N, x) : eB(N, x) * fact(N) / eD(N, x), fF = x => e ? fd(N, x) / cls(N, x) : eF(N, x) * fact(N) / eD(N, x);
+    const xs = []; for (let x = e ? 1 : N; x <= x1; x = x < 60 ? x + 1 : Math.round(x * 1.06)) xs.push(x);
+    ctx.save(); ctx.beginPath(); ctx.rect(b.l, b.t, b.r - b.l, b.b - b.t); ctx.clip();
+    ctx.strokeStyle = c.curve; ctx.lineWidth = 2; Sim.poly(ctx, [[b.l, A.Y(1)], [b.r, A.Y(1)]]);
+    [[fB, c.accent], [fF, c.curve3]].forEach(([f, col]) => {
+      ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 2; Sim.poly(ctx, xs.map(x => [A.X(x), A.Y(f(x))])); xs.filter(x => x < 40).forEach(x => { ctx.beginPath(); ctx.arc(A.X(x), A.Y(f(x)), 2.6, 0, TAU); ctx.fill(); });
+      const x = e ? S.g : S.e; ctx.beginPath(); ctx.arc(A.X(x), A.Y(Math.min(2.97, f(x))), 7, 0, TAU); ctx.fill(); ctx.strokeStyle = c.plot; ctx.stroke();
+    });
+    ctx.restore();
+    Sim.legend(ctx, b, [{ color: c.accent, text: 'בוזונים' }, { color: c.curve, text: 'ברי הבחנה, חלקי N!' }, { color: c.curve3, text: 'פרמיונים' }], { corner: 'tr' });
+  }
+  function readouts() {
+    const e = eq(), f = fact(S.N), D = list.reduce((s, n) => s + mult(n), 0), n = list[S.sel];
+    $('gRow').hidden = !e; $('eRow').hidden = e; $('NVal').textContent = S.N; $('gVal').textContent = S.g; $('eVal').textContent = S.e;
+    $('rD').textContent = D; $('rC').textContent = Number.isInteger(D / f) ? D / f : (D / f).toFixed(2); $('rB').textContent = list.length; $('rF').textContent = list.filter(isF).length;
+    $('rS').textContent = n.map(k => '*'.repeat(k)).join('|'); $('rM').textContent = mult(n);
+    const bd = $('badge'); if (isF(n)) { bd.className = 'badge ok'; bd.textContent = 'מותר גם לפרמיונים'; } else { bd.className = 'badge'; bd.textContent = 'אסור לפרמיונים (פאולי)'; }
+    Sim.math($('capC'), 'כל כרטיס הוא חלוקה אחת של $N$ חלקיקים זהים ' + (e ? 'בין $g$ מצבים.' : 'בין הרמות $\\delta,2\\delta,\\dots$ משמאל לימין.') + ' ירוק: אין שני חלקיקים יחד. מתחת: מספר הסידורים של חלקיקים ברי הבחנה. לחצו על כרטיס.');
+    Sim.math($('capG'), e ? 'מספר המצבים יחסית לספירה הקלאסית $g^N/N!$. ככל ש־$g$ גדל שתי העקומות מתקרבות ל־1.' : 'מספר המצבים יחסית ל־$\\Omega_0/N!$, כאשר $\\Omega_0$ הוא המספר לחלקיקים ברי הבחנה.');
+  }
+  const redraw = Sim.redrawOn(() => { readouts(); drawCards(); drawGraph(); }, [cards, graph]);
+  const fresh = () => { list = states(); S.sel = Math.min(Math.floor(list.length / 2), list.length - 1); };
+  ['N', 'g', 'e'].forEach(k => slider(k, v => { S[k] = v; fresh(); redraw(); })); radio('mode', v => { S.mode = v; fresh(); redraw(); });
+  cards.addEventListener('pointerdown', e => { const r = cards.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, i = boxes.findIndex(b => x >= b[0] && x < b[0] + b[2] && y >= b[1] && y < b[1] + b[3]); if (i >= 0) { S.sel = i; redraw(); } });
+  Sim.arrowKeys(cards, (dx, dy) => { S.sel = (S.sel + (dx || -dy) + list.length) % list.length; redraw(); });
+  Sim.onReset(() => { fresh(); redraw(); });
+  fresh(); redraw();
+  window.count = { S, states, mult, isF, be, fd, cls, eD, eB, eF, fact };
+})();
+</script>
+</body>
+</html>

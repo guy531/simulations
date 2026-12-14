@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>עיבוי בוז־איינשטיין: לאן נעלמו החלקיקים</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; min-width: 0; padding: 5px 6px; }
+
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 5</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>עיבוי בוז־איינשטיין: לאן נעלמו החלקיקים</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>הגז</h2>
+      <label class="ctl"><div class="row"><span>הטמפרטורה $T/T_c$</span><span class="val" id="tVal"></span></div>
+        <input id="t" type="range" min="0.05" max="2" step="0.01" value="1.3"></label>
+      <label class="ctl"><div class="row"><span>מספר החלקיקים $N$</span><span class="val" id="NVal"></span></div>
+        <input id="N" type="range" min="2" max="5" step="1" value="4"></label>
+      <div class="btns"><button class="btn primary" id="cool" type="button">לקרר</button></div>
+    </section>
+    <section class="card">
+      <h2>ספירת החלקיקים</h2>
+      <table class="readout">
+        <tr><td>מהאינטגרל, עם ה־$\mu$ הנכון</td><td id="rI"></td></tr>
+        <tr><td>חסרים</td><td id="rD"></td></tr>
+        <tr><td>במצב היסוד, $\langle n_0\rangle$</td><td id="r0"></td></tr>
+        <tr><td>במצב המעורר הראשון</td><td id="r1"></td></tr>
+        <tr><td>$-\mu/k_BT$</td><td id="ra"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+    <section class="card">
+      <h2>$T_c$ מהנוסחה</h2>
+      <table class="readout">
+        <tr><td>הליום־4 נוזלי $(\mathrm K)$</td><td id="rH"></td></tr>
+        <tr><td>אדי רובידיום $(\mathrm{nK})$</td><td id="rR"></td></tr>
+      </table>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap" id="capP"></div>
+    </div>
+    <div class="panel">
+      <canvas id="frac" class="plot"></canvas>
+      <div class="cap">למעלה: חלק החלקיקים במצב היסוד. למטה: הפוטנציאל הכימי. העקומות המדויקות הן סכום על כל המצבים.</div>
+      <canvas id="muc" class="plot"></canvas>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>לבוזונים $\mu$ חייב להיות נמוך מרמת היסוד, שנבחרה כ־0. כשמקררים גז במספר חלקיקים קבוע (או מוסיפים חלקיקים בטמפרטורה קבועה) $\mu$ עולה לעבר 0, והאינטגרל
+  $$N=2\pi g\left(\frac{2m}{h^2}\right)^{3/2}V\int_0^\infty\frac{\sqrt{\mathcal E}\,d\mathcal E}{e^{\beta(\mathcal E-\mu)}-1}$$
+  מגיע לערך מרבי <b>סופי</b>. זה קורה כש־$n\lambda_T^3=g\,\zeta(\tfrac32)\simeq2.612\,g$, כלומר ב־
+  $$T_c\simeq\frac1{11.92\,g^{2/3}}\,\frac{h^2}{mk_B}\,n^{2/3}.$$
+  מתחת ל־$T_c$ נראה שחסרים חלקיקים. הטעות היא במעבר מסכום לאינטגרל: $\rho(0)=0$, ולכן האינטגרל לא סופר את מצב היסוד. החלקיקים החסרים נמצאים שם:
+  $$\frac{N_0}N=1-\left(\frac T{T_c}\right)^{3/2}.$$</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p>כאן לא מחליפים את הסכום באינטגרל. לכל טמפרטורה $\mu$ נמצא כך שסכום האכלוסים של <b>כל</b> המצבים, כולל מצב היסוד, שווה ל־$N$. תוספות להרצאה:</p>
+  <ul>
+    <li>מספר חלקיקים סופי: המעבר מטושטש, ונעשה חד כש־$N$ גדל. מעבר פאזה של ממש קיים רק בגבול $N\to\infty$.</li>
+    <li>האכלוס של המצב המעורר הראשון. הוא גדול, אבל החלק שלו מתוך $N$ הולך וקטן כש־$N$ גדל. רק מצב אחד נעשה מקרוסקופי.</li>
+  </ul>
+  <p>לפשטות הקופסה כאן היא עם תנאי שפה מחזוריים: המצבים הם $\mathbf k=\frac{2\pi}L(n_x,n_y,n_z)$ עם $n$ שלם מכל סימן, ורמת היסוד היא בדיוק $\mathcal E=0$. עבור $N$ גדול התוצאה זהה לזו של הקופסה עם הקירות, והספין הוא 0 ($g=1$).</p>
+  <p>הליום־4 הנוזלי עובר לעל־נוזל ב־$2.17\,\mathrm K$, נמוך מהערך של הגז האידאלי, כי האטומים בנוזל מפעילים כוחות זה על זה. צפיפות אדי הרובידיום כאן היא $10^{19}\,\mathrm{m^{-3}}$.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>קררו מ־$T=2T_c$ עד $T_c$. האם מצב היסוד מתמלא בהדרגה לאורך כל הדרך?</li>
+    <li>השוו בין "חסרים" ל־$\langle n_0\rangle$ מתחת ל־$T_c$. למה הם כמעט שווים אבל לא בדיוק?</li>
+    <li>החליפו בין $N=100$ ל־$N=10^5$. מה קורה לשבירה בגרף העליון?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+  const slider = (id, set) => $(id).addEventListener('input', e => set(+e.target.value));
+  const radio = (name, set) => document.querySelectorAll('input[name=' + name + ']').forEach(r => r.addEventListener('change', () => set(r.value)));
+  // Bose functions g_s(e^−a) = Σ e^(−ka)/k^s for s = 1/2, 3/2, 5/2: the sum for a ≥ 1, the expansion around a = 0 below it
+  const ZETA = [1.3414872572509, 2.6123753486855, -1.4603545088096, -0.2078862249774, -0.0254852018898, 0.0085169287775, 0.0044410113317, -0.0030916693142, -0.0026714612271, 0.0027466788148, 0.0032677172856, -0.0044530332944];   // ζ(5/2), ζ(3/2), ζ(1/2), …
+  const G1S = { 0.5: Math.sqrt(Math.PI), 1.5: -2 * Math.sqrt(Math.PI), 2.5: 4 * Math.sqrt(Math.PI) / 3 };   // Γ(1 − s)
+  function bose(s, a) {
+    if (a >= 1) { let x = 0; for (let k = 1; k < 45; k++) x += Math.exp(-k * a) / k ** s; return x; }
+    let x = a > 0 ? G1S[s] * a ** (s - 1) : s < 1 ? Infinity : 0, f = 1; const o = 2.5 - s; for (let k = 0; k + o < ZETA.length; k++) { x += ZETA[k + o] * f; f *= -a / (k + 1); } return x;
+  }
+  // a = −μ/k_B T when g_{3/2}(e^−a) = y (0 at and below the critical point)
+  function aOf(y) { if (y >= ZETA[1]) return 0; let lo = -40, hi = Math.log(60); for (let i = 0; i < 70; i++) { const m = (lo + hi) / 2; if (bose(1.5, Math.exp(m)) > y) lo = m; else hi = m; } return Math.exp((lo + hi) / 2); }
+  const S = { t: 1.3, N: 1e4 }, ND = 400, tauC = N => (N / ZETA[1]) ** (2 / 3) / Math.PI;
+  // how many plane waves have n² = m (three integers of any sign), for every m that matters at 2 T_c and N = 10⁵
+  const LM = Math.ceil(2 * tauC(1e5) * 26), R3 = (() => { const q = Math.floor(Math.sqrt(LM)); let a = new Float64Array(LM + 1); a[0] = 1; for (let d = 0; d < 3; d++) { const b = a.slice(); for (let x = 1; x <= q; x++) for (let m = x * x; m <= LM; m++) b[m] += 2 * a[m - x * x]; a = b; } return a; })();
+  const Q = new Float64Array(LM + 1);
+  function solve(N, t) {                                        // a = −μ/k_B T from Σ 1/(e^{a + m/τ} − 1) = N
+    const tau = t * tauC(N), M = Math.min(LM, Math.ceil(30 * tau) + 3); for (let m = 0; m <= M; m++) Q[m] = Math.exp(-m / tau);
+    const tot = a => { const l = Math.exp(-a); let s = 1 / Math.expm1(a); for (let m = 1; m <= M; m++) { const w = l * Q[m]; s += R3[m] * w / (1 - w); } return s; };
+    let lo = Math.log(0.5 / N), hi = Math.log(20); for (let i = 0; i < 40; i++) { const x = (lo + hi) / 2; if (tot(Math.exp(x)) > N) lo = x; else hi = x; }
+    const a = Math.exp((lo + hi) / 2); return { a, tau, M, n0: 1 / Math.expm1(a), n1: 1 / Math.expm1(a + 1 / tau), int: bose(1.5, a) * (Math.PI * tau) ** 1.5 };
+  }
+  const cache = {}, curve = N => cache[N] || (cache[N] = Array.from({ length: 79 }, (_, i) => { const t = 0.05 + 1.95 * i / 78, s = solve(N, t); return [t, s.n0 / N, s.n1 / N, -s.a * t]; }));
+  const LIM = Array.from({ length: 101 }, (_, i) => { const t = 0.02 * i; return [t, Math.max(0, 1 - t ** 1.5), t > 1 ? -aOf(ZETA[1] / t ** 1.5) * t : 0]; });
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, XR = Array.from({ length: ND }, rnd);
+  const pic = $('pic'), fc = $('frac'), mc = $('muc'); let cur = null, dots = [];
+  function update() {
+    cur = solve(S.N, S.t); dots = []; const l = Math.exp(-cur.a); let acc = cur.n0, i = 0;
+    while (i < ND && (i + 0.5) / ND * S.N < acc) { dots.push(0); i++; }
+    for (let m = 1; m <= cur.M && i < ND; m++) { if (!R3[m]) continue; const w = l * Math.exp(-m / cur.tau); acc += R3[m] * w / (1 - w); while (i < ND && (i + 0.5) / ND * S.N < acc) { dots.push(m); i++; } }
+    while (dots.length < ND) dots.push(cur.M);
+  }
+  function drawPic() {
+    const q = Sim.fit(pic); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), EM = 5, tc = tauC(S.N), x0 = 62, x1 = w - 18, col = 40, cw = (x1 - x0) / col, rowH = Math.min(cw, 12), tray = rowH * 10 + 8, y0 = h - tray - 22, Y = e => y0 - e / EM * (y0 - 34), r = Math.min(4.2, cw * 0.38);
+    ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 1.6; Sim.arrow(ctx, x0 - 14, y0, x0 - 14, 10, 9); Sim.rich(ctx, 'ℰ/k_{B}T_{c}', x0 - 2, 22, { size: 19 });
+    ctx.font = '16px ' + c.mono; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = c.muted; for (let e = 0; e < EM; e++) ctx.fillText(e, x0 - 24, Y(e));
+    if (tc < 12) { ctx.strokeStyle = c.grid; ctx.lineWidth = 1; for (let m = 1; m < EM * tc; m++) if (R3[m]) { ctx.beginPath(); ctx.moveTo(x0, Y(m / tc)); ctx.lineTo(x1, Y(m / tc)); ctx.stroke(); } }
+    ctx.fillStyle = c.accent; ctx.globalAlpha = 0.09; ctx.fillRect(x0, y0 + 8, x1 - x0, tray); ctx.globalAlpha = 1; ctx.strokeStyle = c.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, y0 + 8); ctx.lineTo(x0, y0 + 8 + tray); ctx.lineTo(x1, y0 + 8 + tray); ctx.lineTo(x1, y0 + 8); ctx.stroke();
+    dots.forEach((m, i) => { let x, y; if (m === 0) { x = x0 + (i % col + 0.5) * cw; y = y0 + 4 + tray - (Math.floor(i / col) + 0.5) * rowH; ctx.fillStyle = c.accent; } else { x = x0 + 5 + XR[i] * (x1 - x0 - 10); y = Y(m / tc); ctx.fillStyle = c.curve; if (y < 30) return; } ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); });
+  }
+  const mark = (ctx, c, x, y, col) => { ctx.fillStyle = col; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 7, 0, TAU); ctx.fill(); ctx.stroke(); };
+  function drawFrac() {
+    const q = Sim.fit(fc); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), A = Sim.axes(ctx, w, h, { xmin: 0, xmax: 2, ymin: 0, ymax: 1, xlabel: 'T/T_{c}', ylabel: '⟨n⟩/N' }), C = curve(S.N);
+    const line = (a, k, col, lw) => { ctx.strokeStyle = col; ctx.lineWidth = lw; Sim.poly(ctx, a.map(p => [A.X(p[0]), A.Y(p[k])])); };
+    line(LIM, 1, c.accent, 2); line(C, 2, c.curve3, 2); line(C, 1, c.curve, 3); mark(ctx, c, A.X(S.t), A.Y(cur.n0 / S.N), c.curve);
+    Sim.legend(ctx, A.box, [{ color: c.curve, text: 'מצב היסוד' }, { color: c.curve3, text: 'מעורר ראשון (מצב אחד)' }, { color: c.accent, math: 'N → ∞' }], { corner: 'tr' });
+  }
+  function drawMu() {
+    const q = Sim.fit(mc); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), A = Sim.axes(ctx, w, h, { xmin: 0, xmax: 2, ymin: -2, ymax: 0.4, xlabel: 'T/T_{c}', ylabel: 'μ/k_{B}T_{c}' });
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 2; Sim.poly(ctx, LIM.map(p => [A.X(p[0]), A.Y(p[2])])); ctx.strokeStyle = c.curve; ctx.lineWidth = 3; Sim.poly(ctx, curve(S.N).map(p => [A.X(p[0]), A.Y(p[3])])); mark(ctx, c, A.X(S.t), A.Y(-cur.a * S.t), c.curve);
+    Sim.legend(ctx, A.box, [{ color: c.curve, text: 'סכום על המצבים' }, { color: c.accent, math: 'N → ∞' }], { corner: 'bl' });
+  }
+  function readouts() {
+    const f = v => v >= 100 ? String(Math.round(v)) : v.toFixed(1), Tc = (n, m) => 6.62607015e-34 ** 2 / (2 * Math.PI * m * 1.380649e-23) * (n / ZETA[1]) ** (2 / 3);
+    $('tVal').textContent = S.t.toFixed(2); $('NVal').textContent = S.N; $('rI').textContent = f(cur.int); $('rD').textContent = f(S.N - cur.int); $('r0').textContent = f(cur.n0); $('r1').textContent = f(cur.n1); $('ra').textContent = Sim.fmt(cur.a);
+    $('rH').textContent = Tc(2.18e28, 6.6465e-27).toFixed(2); $('rR').textContent = Math.round(Tc(1e19, 1.44316e-25) * 1e9);
+    const b = $('badge'), on = cur.n0 / S.N > 0.1; b.className = on ? 'badge ok' : 'badge'; b.textContent = on ? 'יש עיבוי: מצב אחד מכיל ' + Math.round(100 * cur.n0 / S.N) + '% מהגז' : 'אין עיבוי';
+    Sim.math($('capP'), 'כל עיגול מייצג $N/400$ חלקיקים. למעלה: חלקיקים במצבים מעוררים, לפי האנרגיה. בתיבה שלמטה: חלקיקים במצב היסוד, $\\mathcal E=0$.');
+  }
+  const redraw = Sim.redrawOn(() => { update(); readouts(); drawPic(); drawFrac(); drawMu(); }, [pic, fc, mc]);
+  slider('t', v => { S.t = v; redraw(); }); slider('N', v => { S.N = 10 ** v; redraw(); });
+  let anim = 0; $('t').addEventListener('pointerdown', () => { anim = 0; });
+  $('cool').addEventListener('click', () => { const id = anim = Date.now(); let last = null, t = S.t <= 0.12 ? 2 : S.t; (function step(now) { if (anim !== id) return; if (last != null) t -= Math.min(0.05, (now - last) / 1000) * 0.3; last = now; if (t <= 0.1) { t = 0.1; anim = 0; } $('t').value = t; S.t = +$('t').value; redraw(); if (anim) requestAnimationFrame(step); })(performance.now()); });
+  Sim.onReset(() => { anim = 0; redraw(); }); redraw();
+  window.bec = { solve, curve, R3, LIM, bose, aOf, tauC, LM };
+})();
+</script>
+</body>
+</html>

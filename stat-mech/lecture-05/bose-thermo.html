@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>התרמודינמיקה של העיבוי: קיבול החום והלחץ</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; min-width: 0; padding: 5px 6px; }
+
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 5</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>התרמודינמיקה של העיבוי: קיבול החום והלחץ</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>מצב הגז</h2>
+      <label class="ctl"><div class="row"><span>מספר החלקיקים $N/N_0$</span><span class="val" id="nVal"></span></div>
+        <input id="n" type="range" min="0.05" max="3" step="0.05" value="0.6"></label>
+      <label class="ctl"><div class="row"><span>הטמפרטורה $T/T_0$</span><span class="val" id="tVal"></span></div>
+        <input id="t" type="range" min="0.3" max="2" step="0.01" value="1"></label>
+    </section>
+    <section class="card">
+      <h2>גז הבוזונים</h2>
+      <table class="readout">
+        <tr><td>$T/T_c$</td><td id="rt"></td></tr>
+        <tr><td>החלק במצב היסוד</td><td id="r0"></td></tr>
+        <tr><td>הלחץ $P/P_0$</td><td id="rP"></td></tr>
+        <tr><td>$PV/Nk_BT$</td><td id="rZ"></td></tr>
+        <tr><td>$C_V/Nk_B$</td><td id="rC"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap">למעלה: גז בוזונים. למטה: חנקן שמתעבה, להשוואה, באותו יחס בין מספר החלקיקים לערך הקריטי. אדום: החלקיקים העודפים.</div>
+    </div>
+    <div class="panel">
+      <canvas id="pn" class="plot"></canvas>
+      <div class="cap">למעלה: הלחץ כשמוסיפים חלקיקים בנפח ובטמפרטורה קבועים. הקווים הדקים הם טמפרטורות אחרות. למטה: קיבול החום ב־$N$ קבוע.</div>
+      <canvas id="cv" class="plot"></canvas>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>מתחת ל־$T_c$ רק החלקיקים שמחוץ למצב היסוד, $N^*=N(T/T_c)^{3/2}$, נושאים אנרגיה. לכן
+  $$\langle E\rangle\simeq0.77\,Nk_BT\left(\frac T{T_c}\right)^{3/2},\qquad C_V\simeq1.93\,Nk_B\left(\frac T{T_c}\right)^{3/2}.$$
+  בטמפרטורה גבוהה $C_V\to\frac32Nk_B$. ב־$T_c$ קיבול החום רציף אבל השיפוע שלו קופץ. הלחץ הוא
+  $$P=g\,\frac{k_BT}{\lambda_T^3}\sum_{k=1}^\infty\frac{e^{\beta\mu k}}{k^{5/2}},$$
+  ומתחת ל־$T_c$, כש־$\mu=0$, הוא $g\,\zeta(\frac52)k_BT/\lambda_T^3\propto T^{5/2}$: הוא לא תלוי במספר החלקיקים או בנפח.</p>
+  <p>ההרצאה משווה זאת לחנקן: כשמוסיפים מולקולות לקופסה בטמפרטורה קבועה הלחץ עולה, עד שהוא מגיע ללחץ האדים. מכאן כל מולקולה נוספת מתעבה, והלחץ נשאר קבוע.</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p>$N_0$ הוא המספר הקריטי בטמפרטורת הייחוס $T_0$, ו־$P_0$ הוא הלחץ הקריטי שם. העקומות מחושבות מהפונקציות המדויקות בגבול התרמודינמי. מעל $T_c$ (תוספת להרצאה), עם $g_s=\sum_k e^{\beta\mu k}/k^s$,
+  $$\frac{C_V}{Nk_B}=\frac{15}4\frac{g_{5/2}}{g_{3/2}}-\frac94\frac{g_{3/2}}{g_{1/2}}.$$</p>
+  <p>יש הבדל חשוב בין שני המעברים. החנקן המעובה נפרד מהגז <b>במקום</b>: הוא יורד לתחתית. הבוזונים מתעבים <b>בתנע</b>: התנע שלהם הוא אפס, ופונקציית הגל שלהם פרוסה על כל הקופסה. לכן הם מצוירים מפוזרים ועומדים במקום. הם לא פוגעים בקירות ולא תורמים ללחץ.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>הגדילו את $N$ בטמפרטורה קבועה. מה קורה ללחץ אחרי $N_c$? איך זה נראה בקופסה?</li>
+    <li>באיזו טמפרטורה קיבול החום מרבי? האם הוא גדול או קטן מהערך הקלאסי?</li>
+    <li>למה $PV/Nk_BT$ קטן מ־1 גם מעל $T_c$, אף שאין כוחות בין החלקיקים?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+  const slider = (id, set) => $(id).addEventListener('input', e => set(+e.target.value));
+  const radio = (name, set) => document.querySelectorAll('input[name=' + name + ']').forEach(r => r.addEventListener('change', () => set(r.value)));
+  // Bose functions g_s(e^−a) = Σ e^(−ka)/k^s for s = 1/2, 3/2, 5/2: the sum for a ≥ 1, the expansion around a = 0 below it
+  const ZETA = [1.3414872572509, 2.6123753486855, -1.4603545088096, -0.2078862249774, -0.0254852018898, 0.0085169287775, 0.0044410113317, -0.0030916693142, -0.0026714612271, 0.0027466788148, 0.0032677172856, -0.0044530332944];   // ζ(5/2), ζ(3/2), ζ(1/2), …
+  const G1S = { 0.5: Math.sqrt(Math.PI), 1.5: -2 * Math.sqrt(Math.PI), 2.5: 4 * Math.sqrt(Math.PI) / 3 };   // Γ(1 − s)
+  function bose(s, a) {
+    if (a >= 1) { let x = 0; for (let k = 1; k < 45; k++) x += Math.exp(-k * a) / k ** s; return x; }
+    let x = a > 0 ? G1S[s] * a ** (s - 1) : s < 1 ? Infinity : 0, f = 1; const o = 2.5 - s; for (let k = 0; k + o < ZETA.length; k++) { x += ZETA[k + o] * f; f *= -a / (k + 1); } return x;
+  }
+  // a = −μ/k_B T when g_{3/2}(e^−a) = y (0 at and below the critical point)
+  function aOf(y) { if (y >= ZETA[1]) return 0; let lo = -40, hi = Math.log(60); for (let i = 0; i < 70; i++) { const m = (lo + hi) / 2; if (bose(1.5, Math.exp(m)) > y) lo = m; else hi = m; } return Math.exp((lo + hi) / 2); }
+  const S = { n: 0.6, t: 1 }, Z52 = ZETA[0], Z32 = ZETA[1];
+  // N in units of N_0, P in units of P_0: below N_c(t) = t^{3/2} the gas, above it the condensate
+  const aAt = (n, t) => aOf(n * Z32 / t ** 1.5), P = (n, t) => t ** 2.5 * bose(2.5, aAt(n, t)) / Z52;
+  const CV = x => { if (x <= 1) return 15 / 4 * Z52 / Z32 * x ** 1.5; const a = aOf(Z32 / x ** 1.5); return a === 0 ? 15 / 4 * Z52 / Z32 : 15 / 4 * bose(2.5, a) / bose(1.5, a) - 9 / 4 * bose(1.5, a) / bose(0.5, a); };
+  const CVC = Array.from({ length: 151 }, (_, i) => { const x = i * 0.02; return [x, CV(x)]; }), NS = Array.from({ length: 121 }, (_, i) => Math.max(1e-4, i / 40));
+  const ISO = [0.6, 0.8, 1.2, 1.4].map(t => NS.map(n => [n, P(n, t)])); let iso = null, isoT = null;
+  let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const mk = () => Array.from({ length: 240 }, () => { const a = rnd() * TAU, v = 0.5 + rnd(); return { x: rnd(), y: rnd(), vx: v * Math.cos(a), vy: v * Math.sin(a) }; }), A1 = mk(), A2 = mk();
+  const pic = $('pic'), pn = $('pn'), cv = $('cv');
+  function drawPic() {
+    const q = Sim.fit(pic); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), M = Math.round(S.n * 80), gas = Math.min(M, Math.round(80 * S.t ** 1.5)), H = (h - 50) / 2, W = Math.min(w - 40, H * 1.9), x0 = (w - W) / 2, r = Math.max(2.4, Math.min(4.5, W / 90));
+    [[A1, 16, true], [A2, 34 + H, false]].forEach(([a, y0, bose_]) => {
+      if (bose_ && M > gas) { ctx.fillStyle = c.accent; ctx.globalAlpha = 0.3 * (M - gas) / M; ctx.fillRect(x0, y0, W, H); ctx.globalAlpha = 1; }
+      for (let i = 0; i < M; i++) { const p = a[i], cond = i >= gas; let x = x0 + r + p.x * (W - 2 * r), y = y0 + r + p.y * (H - 2 * r); if (cond && !bose_) { const k = i - gas, per = Math.floor(W / (2 * r)), row = Math.floor(k / per); x = x0 + r + (k % per) * 2 * r + (row % 2 ? r : 0); y = y0 + H - r - row * 1.8 * r; } ctx.fillStyle = cond ? c.accent : c.curve; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+      ctx.strokeStyle = c.ink; ctx.lineWidth = 2.4; ctx.strokeRect(x0, y0, W, H);
+    });
+  }
+  const mark = (ctx, c, x, y) => { ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 7, 0, TAU); ctx.fill(); ctx.stroke(); };
+  function drawPn() {
+    const q = Sim.fit(pn); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), A = Sim.axes(ctx, w, h, { xmin: 0, xmax: 3, ymin: 0, ymax: 4, xlabel: 'N/N_{0}', ylabel: 'P/P_{0}' }), b = A.box; if (isoT !== S.t) { isoT = S.t; iso = NS.map(n => [n, P(n, S.t)]); }
+    const px = l => l.map(p => [A.X(p[0]), A.Y(p[1])]); ctx.save(); ctx.beginPath(); ctx.rect(b.l, b.t, b.r - b.l, b.b - b.t); ctx.clip();
+    ctx.strokeStyle = c.muted; ctx.globalAlpha = 0.6; ctx.lineWidth = 1.3; ISO.forEach(l => Sim.poly(ctx, px(l))); ctx.globalAlpha = 1;
+    ctx.strokeStyle = c.curve3; ctx.lineWidth = 2; Sim.poly(ctx, [[A.X(0), A.Y(0)], [A.X(3), A.Y(3 * S.t * Z32 / Z52)]]);
+    ctx.strokeStyle = c.accent; Sim.poly(ctx, Array.from({ length: 80 }, (_, i) => { const n = 3 * i / 79; return [A.X(n), A.Y(n ** (5 / 3))]; }));
+    ctx.strokeStyle = c.curve; ctx.lineWidth = 3; Sim.poly(ctx, px(iso)); ctx.restore(); mark(ctx, c, A.X(S.n), A.Y(Math.min(4, P(S.n, S.t))));
+    Sim.legend(ctx, b, [{ color: c.curve, text: 'גז בוזונים' }, { color: c.curve3, text: 'גז קלאסי' }, { color: c.accent, text: 'תחילת העיבוי' }], { corner: 'br' });
+  }
+  function drawCv() {
+    const q = Sim.fit(cv); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), A = Sim.axes(ctx, w, h, { xmin: 0, xmax: 3, ymin: 0, ymax: 2.2, xlabel: 'T/T_{c}', ylabel: 'C_{V}/Nk_{B}' }), b = A.box, x = S.t / S.n ** (2 / 3);
+    ctx.strokeStyle = c.curve3; ctx.lineWidth = 2; Sim.poly(ctx, [[b.l, A.Y(1.5)], [b.r, A.Y(1.5)]]); ctx.strokeStyle = c.curve; ctx.lineWidth = 3; Sim.poly(ctx, CVC.map(p => [A.X(p[0]), A.Y(p[1])]));
+    if (x <= 3) mark(ctx, c, A.X(x), A.Y(CV(x)));
+    Sim.legend(ctx, b, [{ color: c.curve, text: 'גז בוזונים' }, { color: c.curve3, text: 'גז קלאסי' }], { corner: 'br' });
+  }
+  function readouts() {
+    const x = S.t / S.n ** (2 / 3), p = P(S.n, S.t), f = Math.max(0, 1 - x ** 1.5); $('nVal').textContent = S.n.toFixed(2); $('tVal').textContent = S.t.toFixed(2);
+    $('rt').textContent = x.toFixed(2); $('r0').textContent = f.toFixed(2); $('rP').textContent = p.toFixed(3); $('rZ').textContent = (p * Z52 / (S.n * S.t * Z32)).toFixed(3); $('rC').textContent = CV(x).toFixed(3);
+    const b = $('badge'); b.className = f > 0 ? 'badge ok' : 'badge'; Sim.math(b, f > 0 ? 'יש עיבוי: הלחץ לא תלוי ב־$N$' : 'גז רגיל: הלחץ עולה עם $N$');
+  }
+  const redraw = Sim.redrawOn(() => { readouts(); drawPic(); drawPn(); drawCv(); }, [pic, pn, cv]);
+  ['n', 't'].forEach(k => slider(k, v => { S[k] = v; redraw(); }));
+  let last = null; function tick(now) { if (last != null) { const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)) * 0.35 * Math.sqrt(S.t), gas = Math.round(80 * S.t ** 1.5); [A1, A2].forEach(a => a.forEach((p, i) => { if (i >= gas) return; p.x += p.vx * dt; p.y += p.vy * dt * 1.9; if (p.x < 0 || p.x > 1) { p.vx = Math.abs(p.vx) * (p.x < 0 ? 1 : -1); p.x = Math.max(0, Math.min(1, p.x)); } if (p.y < 0 || p.y > 1) { p.vy = Math.abs(p.vy) * (p.y < 0 ? 1 : -1); p.y = Math.max(0, Math.min(1, p.y)); } })); drawPic(); } last = now; requestAnimationFrame(tick); }
+  requestAnimationFrame(tick); redraw(); window.bt = { P, CV, aAt, bose };
+})();
+</script>
+</body>
+</html>

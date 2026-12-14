@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>צפיפות המצבים: סופרים נקודות במרחב k</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; min-width: 0; padding: 5px 6px; }
+  #oct { cursor: grab; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 5</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>צפיפות המצבים: סופרים נקודות במרחב k</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>החלקיק בקופסה</h2>
+      <div class="seg" role="radiogroup" aria-label="הממד">
+        <label><input type="radio" name="d" value="1">$1$ ממד</label>
+        <label><input type="radio" name="d" value="2">$2$ ממדים</label>
+        <label><input type="radio" name="d" value="3" checked>$3$ ממדים</label>
+      </div>
+      <label class="ctl"><div class="row"><span>רדיוס הכדור $kL/\pi$</span><span class="val" id="RVal"></span></div>
+        <input id="R" type="range" min="1" max="12" step="0.1" value="6"></label>
+    </section>
+    <section class="card">
+      <h2>הגרף העליון</h2>
+      <label class="ctl"><div class="row"><span>רוחב העמודה $\Delta\mathcal E/\mathcal E_1$</span><span class="val" id="bVal"></span></div>
+        <input id="b" type="range" min="1" max="60" step="1" value="20"></label>
+    </section>
+    <section class="card">
+      <h2>המצבים בתוך הכדור</h2>
+      <table class="readout">
+        <tr><td>ספירה מדויקת</td><td id="rN"></td></tr>
+        <tr><td>מהאינטגרל</td><td id="rI"></td></tr>
+        <tr><td>היחס ביניהם</td><td id="rQ"></td></tr>
+        <tr><td class="h" colspan="2">האנרגיה על פני הכדור</td></tr>
+        <tr><td>$\mathcal E/\mathcal E_1$</td><td id="rE"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="oct" class="plot"></canvas>
+      <div class="cap" id="capO"></div>
+    </div>
+    <div class="panel">
+      <canvas id="rho" class="plot"></canvas>
+      <div class="cap" id="capR"></div>
+      <canvas id="ratio" class="plot"></canvas>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>לחלקיק בקופסה שאורך הצלע שלה $L$ וקטורי הגל המותרים הם $\mathbf k=\frac\pi L(n_x,n_y,n_z)$, עם $n_x,n_y,n_z=1,2,\dots$, והאנרגיה היא
+  $$\mathcal E=\frac{h^2k^2}{8\pi^2m}=\mathcal E_1\left(n_x^2+n_y^2+n_z^2\right),\qquad \mathcal E_1=\frac{h^2}{8mL^2}.$$
+  כל נקודה תופסת במרחב $\mathbf k$ נפח $\pi^3/V$. מספר הנקודות עד רדיוס $k$ הוא בקירוב הנפח של שמינית כדור חלקי הנפח הזה, ומכאן, עם $g$ מצבי ספין לכל נקודה,
+  $$\rho(\mathcal E)=2\pi g\left(\frac{2m}{h^2}\right)^{3/2}V\sqrt{\mathcal E}=\frac{\pi g}4\,\frac{\sqrt{\mathcal E/\mathcal E_1}}{\mathcal E_1}.$$</p>
+  <p>החלפת הסכום באינטגרל היא קירוב. הוא טוב כשיש הרבה נקודות בתוך הכדור.</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p>בתמונה: כל המצבים המותרים. האדומים נמצאים בתוך הכדור. בגרף העליון העמודות הן ספירה מדויקת של מצבים בכל תחום אנרגיה, והקו הוא הנוסחה. הספין לא נספר כאן ($g=1$).</p>
+  <p>הגרף התחתון מראה כמה טוב האינטגרל: היחס בין הספירה לאינטגרל שואף ל־1, אבל לאט. הסיבה היא הנקודות עם $n_x=0$, שאינן מותרות, אבל האינטגרל כולל את הנפח שלידן. התיקון יחסי לשטח הפנים (תוספת):
+  $$N(R)\simeq\frac{\pi R^3}6-\frac{3\pi R^2}8,\qquad R=\frac{kL}\pi.$$
+  לקופסה מקרוסקופית $R\sim10^8$, והתיקון זניח.</p>
+  <p>הממדים האחרים (תוספת): בשני ממדים צפיפות המצבים קבועה, $\rho=\frac\pi4/\mathcal E_1$, ובממד אחד היא <b>יורדת</b>, $\rho=\frac1{2\sqrt{\mathcal E\mathcal E_1}}$.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>הקטינו את רוחב העמודה ל־1. למה יש אנרגיות בלי אף מצב?</li>
+    <li>מהי הרמה הנמוכה ביותר בשלושה ממדים? מה אומר עליה האינטגרל? (זה יהיה חשוב בעיבוי בוז־איינשטיין.)</li>
+    <li>למה $\rho$ גדלה עם האנרגיה בשלושה ממדים ויורדת בממד אחד?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+  const slider = (id, set) => $(id).addEventListener('input', e => set(+e.target.value));
+  const radio = (name, set) => document.querySelectorAll('input[name=' + name + ']').forEach(r => r.addEventListener('change', () => set(r.value)));
+  const S = { d: 3, R: 6, b: 20 }, V0 = { az: 0.62, el: 0.42 }, V = { ...V0 }, RM = 40, EM = RM * RM;
+  // how many states have n² = e, for every e up to 1600, in 1, 2 and 3 dimensions (n = 1, 2, …)
+  const CNT = (() => { const a = [null, new Float64Array(EM + 1), new Float64Array(EM + 1), new Float64Array(EM + 1)]; for (let x = 1; x <= RM; x++) a[1][x * x] = 1; for (let d = 2; d < 4; d++) for (let e = 1; e <= EM; e++) if (a[d - 1][e]) for (let x = 1; e + x * x <= EM; x++) a[d][e + x * x] += a[d - 1][e]; return a; })();
+  const CUM = CNT.map(a => { if (!a) return null; let s = 0; return a.map(v => s += v); });
+  const count = (d, R) => CUM[d][Math.min(EM, Math.floor(R * R + 1e-9))], weyl = (d, R) => [0, R, Math.PI * R * R / 4, Math.PI * R ** 3 / 6][d];
+  const corr = (d, R) => [0, R - 0.5, Math.PI * R * R / 4 - R, Math.PI * R ** 3 / 6 - 3 * Math.PI * R * R / 8][d];
+  const rho = (d, e) => [0, 0.5 / Math.sqrt(e), Math.PI / 4, Math.PI / 4 * Math.sqrt(e)][d];
+
+  const oct = $('oct'), rc = $('rho'), qc = $('ratio');
+  function drawOct() {
+    const q = Sim.fit(oct); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), L = S.d === 3 ? Math.min(13, Math.max(5, Math.ceil(S.R) + 1)) : 13;
+    const dot = (x, y, r, on, a) => { ctx.globalAlpha = a; ctx.fillStyle = on ? c.accent : c.muted; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; };
+    if (S.d < 3) {
+      const k = Math.min((w - 70) / L, (h - 70) / (S.d === 2 ? L : 3)), x0 = (w - k * L) / 2 + 8, y0 = S.d === 2 ? (h + k * L) / 2 - 8 : h / 2;
+      ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 1.6; Sim.arrow(ctx, x0, y0, x0 + k * L, y0, 9); Sim.rich(ctx, 'k_{x}', x0 + k * L - 4, y0 + 26, { size: 19, align: 'center' });
+      if (S.d === 2) { Sim.arrow(ctx, x0, y0, x0, y0 - k * L, 9); Sim.rich(ctx, 'k_{y}', x0 - 22, y0 - k * L + 12, { size: 19, align: 'center' }); ctx.fillStyle = c.accent; ctx.globalAlpha = 0.12; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.arc(x0, y0, k * S.R, -Math.PI / 2, 0); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = c.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x0, y0, k * S.R, -Math.PI / 2, 0); ctx.stroke(); }
+      else { ctx.strokeStyle = c.accent; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + k * S.R, y0); ctx.stroke(); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0 + k * S.R, y0 - 16); ctx.lineTo(x0 + k * S.R, y0 + 16); ctx.stroke(); }
+      for (let a = 1; a < L; a++) for (let b = S.d === 2 ? 1 : 0; b < (S.d === 2 ? L : 1); b++) dot(x0 + a * k, y0 - b * k, Math.min(5, k * 0.17), a * a + b * b <= S.R ** 2 + 1e-9, 1);
+      return;
+    }
+    const ca = Math.cos(V.az), sa = Math.sin(V.az), ce = Math.cos(V.el), se = Math.sin(V.el), k = Math.min(w, h) * 0.6 / L, mid = L * 0.42;
+    const P = (x, y, z) => { x -= mid; y -= mid; z -= mid; const u = -x * sa + y * ca, v = x * ca + y * sa; return [w / 2 + k * u, h / 2 - k * (z * ce - v * se), v * ce + z * se]; };   // seen from the corner between +x and +y
+    const O = P(0, 0, 0); ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 1.6;
+    [['x', [L, 0, 0]], ['y', [0, L, 0]], ['z', [0, 0, L]]].forEach(([t, v]) => { const e = P(...v); if (Math.hypot(e[0] - O[0], e[1] - O[1]) > 12) Sim.arrow(ctx, O[0], O[1], e[0], e[1], 9); const n = Math.hypot(e[0] - O[0], e[1] - O[1]) || 1; Sim.rich(ctx, 'k_{' + t + '}', e[0] + (e[0] - O[0]) / n * 16, e[1] + (e[1] - O[1]) / n * 16, { size: 19, align: 'center', baseline: 'middle' }); });
+    const pts = []; for (let x = 1; x < L; x++) for (let y = 1; y < L; y++) for (let z = 1; z < L; z++) { const on = x * x + y * y + z * z <= S.R ** 2 + 1e-9; if (on || L < 8) pts.push([...P(x, y, z), on]); }
+    pts.sort((a, b) => a[2] - b[2]); const r = Math.max(1.8, Math.min(7, k * 0.17)), D = L * 0.9;
+    pts.forEach(([x, y, d, on]) => dot(x, y, r, on, on ? Math.max(0.25, Math.min(1, 0.62 + 0.45 * d / D)) : 0.16));
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 2; [[1, 0, 0, 0, 1, 0], [0, 1, 0, 0, 0, 1], [0, 0, 1, 1, 0, 0]].forEach(a => Sim.poly(ctx, Array.from({ length: 41 }, (_, i) => { const t = i / 40 * Math.PI / 2, C = S.R * Math.cos(t), s = S.R * Math.sin(t); return P(a[0] * C + a[3] * s, a[1] * C + a[4] * s, a[2] * C + a[5] * s); })));
+  }
+  function drawRho() {
+    const q = Sim.fit(rc); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), d = S.d, B = S.b, xm = 300, a = []; let top = 0;
+    for (let e0 = 0; e0 < xm; e0 += B) { let s = 0; for (let e = e0 + 1; e <= e0 + B; e++) s += CNT[d][e]; a.push(s / B); }
+    const ymax = [0, 0.5, 1.6, 24][d], A = Sim.axes(ctx, w, h, { xmin: 0, xmax: xm, ymin: 0, ymax, xlabel: 'ℰ/ℰ_{1}', ylabel: 'ρ(ℰ) ℰ_{1}' }), b = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(b.l, b.t, b.r - b.l, b.b - b.t); ctx.clip();
+    a.forEach((v, i) => { const x = A.X(i * B), y = A.Y(v), inn = (i + 1) * B <= S.R ** 2 + 1e-9; ctx.fillStyle = c.accent; ctx.globalAlpha = inn ? 0.6 : 0.25; ctx.fillRect(x, y, Math.max(1, A.X(B) - A.X(0) - (B > 3 ? 1.5 : 0.3)), b.b - y); }); ctx.globalAlpha = 1;
+    ctx.strokeStyle = c.curve; ctx.lineWidth = 2.8; Sim.poly(ctx, Array.from({ length: 301 }, (_, i) => { const e = Math.max(0.2, xm * i / 300); return [A.X(e), A.Y(Math.min(ymax * 2, rho(d, e)))]; }));
+    const xe = A.X(Math.min(xm, S.R ** 2)); ctx.strokeStyle = c.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xe, b.t); ctx.lineTo(xe, b.b); ctx.stroke(); ctx.restore();
+    Sim.legend(ctx, b, [{ color: c.accent, kind: 'area', text: 'ספירה' }, { color: c.curve, text: 'מהנוסחה' }], { corner: d === 3 ? 'tl' : 'tr' });
+  }
+  function drawRatio() {
+    const q = Sim.fit(qc); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), d = S.d;
+    const A = Sim.axes(ctx, w, h, { xmin: 1, xmax: RM, ymin: 0, ymax: 1.2, xlabel: 'kL/π', ylabel: 'N/N_{int}' }), b = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(b.l, b.t, b.r - b.l, b.b - b.t); ctx.clip();
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1.4; Sim.poly(ctx, [[b.l, A.Y(1)], [b.r, A.Y(1)]]);
+    const line = (f, col, lw) => { ctx.strokeStyle = col; ctx.lineWidth = lw; Sim.poly(ctx, Array.from({ length: 781 }, (_, i) => { const R = 1 + (RM - 1) * i / 780; return [A.X(R), A.Y(f(d, R) / weyl(d, R))]; })); };
+    line(count, c.accent, 1.8); line(corr, c.curve3, 2);
+    ctx.fillStyle = c.accent; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(S.R), A.Y(count(d, S.R) / weyl(d, S.R)), 6.5, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+    Sim.legend(ctx, b, [{ color: c.accent, text: 'ספירה חלקי האינטגרל' }, { color: c.curve3, text: 'עם תיקון השפה' }], { corner: 'br' });
+  }
+  function readouts() {
+    const n = count(S.d, S.R), i = weyl(S.d, S.R), q = n / i; $('RVal').textContent = S.R.toFixed(1); $('bVal').textContent = S.b;
+    $('rN').textContent = n; $('rI').textContent = i.toFixed(1); $('rQ').textContent = q.toFixed(3); $('rE').textContent = (S.R ** 2).toFixed(1);
+    const bd = $('badge'), ok = q > 0.8; bd.className = ok ? 'badge ok' : 'badge'; bd.textContent = ok ? 'האינטגרל קירוב סביר' : 'מעט נקודות: האינטגרל מגזים';
+    Sim.math($('capO'), S.d === 3 ? 'המצבים המותרים במרחב $\\mathbf k$, שמינית המרחב שבה כל הרכיבים חיוביים. אדום: בתוך הכדור. גרירה מסובבת.' : 'המצבים המותרים במרחב $\\mathbf k$. אדום: עד הרדיוס שנבחר.');
+    Sim.math($('capR'), 'למעלה: מספר המצבים ליחידת אנרגיה. הקו האדום הוא האנרגיה על פני הכדור. למטה: הספירה חלקי האינטגרל, מול הרדיוס.');
+  }
+  const redraw = Sim.redrawOn(() => { readouts(); drawOct(); drawRho(); drawRatio(); }, [oct, rc, qc]);
+  ['R', 'b'].forEach(k => slider(k, v => { S[k] = v; redraw(); })); radio('d', v => { S.d = +v; redraw(); });
+  let grab = null;
+  oct.addEventListener('pointerdown', e => { grab = [e.clientX, e.clientY]; oct.setPointerCapture(e.pointerId); });
+  oct.addEventListener('pointermove', e => { if (!grab) return; V.az -= (e.clientX - grab[0]) * 0.008; V.el = Math.max(-1.5, Math.min(1.5, V.el + (e.clientY - grab[1]) * 0.008)); grab = [e.clientX, e.clientY]; redraw(); });
+  ['pointerup', 'pointercancel'].forEach(k => oct.addEventListener(k, () => { grab = null; }));
+  Sim.onReset(() => { Object.assign(V, V0); redraw(); }); redraw();
+  window.dos = { S, count, weyl, corr, CNT, rho };
+})();
+</script>
+</body>
+</html>

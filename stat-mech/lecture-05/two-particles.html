@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דוגמה: שני חלקיקים בשלוש רמות</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; min-width: 0; padding: 5px 6px; }
+
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 5</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>דוגמה: שני חלקיקים בשלוש רמות</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>החלקיקים</h2>
+      <div class="seg" role="radiogroup" aria-label="סוג החלקיקים">
+        <label><input type="radio" name="kind" value="c" checked>ברי הבחנה</label>
+        <label><input type="radio" name="kind" value="b">בוזונים</label>
+        <label><input type="radio" name="kind" value="f">פרמיונים</label>
+      </div>
+      <label class="ctl"><div class="row"><span>הטמפרטורה $k_BT/\varepsilon$</span><span class="val" id="TVal"></span></div>
+        <input id="T" type="range" min="0.1" max="8" step="0.05" value="1.5"></label>
+    </section>
+    <section class="card">
+      <h2>התוצאות</h2>
+      <table class="readout">
+        <tr><td>מספר המצבים</td><td id="rn"></td></tr>
+        <tr><td>פונקציית החלוקה $Z$</td><td id="rZ"></td></tr>
+        <tr><td>האנרגיה $U/\varepsilon$</td><td id="rU"></td></tr>
+        <tr><td>שני החלקיקים באותה רמה</td><td id="rS"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="cards" class="plot"></canvas>
+      <div class="cap" id="capC"></div>
+    </div>
+    <div class="panel">
+      <canvas id="ug" class="plot"></canvas>
+      <div class="cap">למעלה: האנרגיה הממוצעת. למטה: ההסתברות ששני החלקיקים באותה רמה.</div>
+      <canvas id="sg" class="plot"></canvas>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>שני חלקיקים, וכל אחד מהם יכול להיות ברמה $0$, $\varepsilon$ או $3\varepsilon$ (ריף, 9.1). כותבים את כל המצבים של המערכת וסוכמים:
+  $$Z_{BE}=1+e^{-\beta\varepsilon}+e^{-2\beta\varepsilon}+e^{-3\beta\varepsilon}+e^{-4\beta\varepsilon}+e^{-6\beta\varepsilon},$$
+  $$Z_{FD}=e^{-\beta\varepsilon}+e^{-3\beta\varepsilon}+e^{-4\beta\varepsilon}.$$
+  לחלקיקים ברי הבחנה כל מצב שבו החלקיקים ברמות שונות נספר פעמיים, ולכן $Z_{CLA}=Z_{BE}+Z_{FD}$. האנרגיה היא $U=-\partial\ln Z/\partial\beta$.</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p>כל כרטיס הוא מצב אחד של המערכת, וגובה העמודה שלידו הוא ההסתברות שלו, $e^{-\beta E}/Z$. הגרף התחתון הוא תוספת להרצאה. בוזונים נמצאים יחד <b>יותר</b> מחלקיקים ברי הבחנה, ופרמיונים אף פעם לא, אף שאין ביניהם שום כוח. בטמפרטורה גבוהה כל המצבים שווי הסתברות, וההסתברות להיות יחד היא $\frac13$ לברי הבחנה ו־$\frac12$ לבוזונים.</p>
+  <p>כאן הספירות לא מתלכדות גם בטמפרטורה גבוהה, כי יש רק שלוש רמות. הגבול הקלאסי דורש הרבה יותר מצבים מחלקיקים.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>מה האנרגיה של פרמיונים ב־$T\to0$? למה היא לא אפס?</li>
+    <li>למי האנרגיה הנמוכה ביותר ב־$k_BT=\varepsilon$? הסבירו לפי הכרטיסים.</li>
+    <li>למה בטמפרטורה גבוהה מאוד האנרגיה של שלושת הסוגים זהה, $\frac83\varepsilon$?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+  const slider = (id, set) => $(id).addEventListener('input', e => set(+e.target.value));
+  const radio = (name, set) => document.querySelectorAll('input[name=' + name + ']').forEach(r => r.addEventListener('change', () => set(r.value)));
+  const S = { kind: 'c', T: 1.5 }, EL = [0, 1, 3], NAME = { c: 'ברי הבחנה', b: 'בוזונים', f: 'פרמיונים' };
+  const ST = { c: [], b: [], f: [] }; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { ST.c.push([i, j]); if (i <= j) ST.b.push([i, j]); if (i < j) ST.f.push([i, j]); }
+  Object.values(ST).forEach(l => l.sort((a, b) => EL[a[0]] + EL[a[1]] - EL[b[0]] - EL[b[1]]));
+  function calc(k, T) { const l = ST[k], w = l.map(s => Math.exp(-(EL[s[0]] + EL[s[1]]) / T)), Z = w.reduce((a, b) => a + b), sum = f => l.reduce((a, s, i) => a + f(s) * w[i], 0) / Z; return { Z, p: w.map(x => x / Z), U: sum(s => EL[s[0]] + EL[s[1]]), same: sum(s => s[0] === s[1] ? 1 : 0) }; }
+  const TS = Array.from({ length: 160 }, (_, i) => 0.05 + 7.95 * i / 159), CUR = {}; ['c', 'b', 'f'].forEach(k => { CUR[k] = TS.map(T => calc(k, T)); });
+  const cards = $('cards'), ug = $('ug'), sg = $('sg');
+  function drawCards() {
+    const q = Sim.fit(cards); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), l = ST[S.kind], R = calc(S.kind, S.T), nc = 3, nr = Math.ceil(l.length / 3), cw = (w - 16) / nc, ch = Math.min((h - 16) / nr, 230), y0 = (h - nr * ch) / 2;
+    l.forEach((s, i) => {
+      const x = 8 + (i % nc) * cw + 7, y = y0 + Math.floor(i / nc) * ch + 7, W = cw - 14, H = ch - 14, base = y + H - 32, Y = e => base - e / 3 * (H - 66), lx = x + 12, lw = W * 0.52, r = Math.min(10, W * 0.07);
+      ctx.strokeStyle = c.line; ctx.lineWidth = 1.2; ctx.strokeRect(x, y, W, H); ctx.strokeStyle = c.ink; ctx.lineWidth = 2; EL.forEach(e => { ctx.beginPath(); ctx.moveTo(lx, Y(e)); ctx.lineTo(lx + lw, Y(e)); ctx.stroke(); });
+      s.forEach((e, k) => { const px = lx + lw * (k ? 0.7 : 0.3), py = Y(EL[e]) - r - 1.5; ctx.fillStyle = S.kind === 'c' && k ? c.curve3 : c.accent; ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.fill(); if (S.kind === 'c') { ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.round(r * 1.3) + 'px ' + c.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('AB'[k], px, py + 1); } });
+      const bh = H - 66, bx = x + W - 24, p = R.p[i]; ctx.fillStyle = c.grid; ctx.fillRect(bx, base - bh, 13, bh); ctx.fillStyle = c.accent; ctx.fillRect(bx, base - bh * p, 13, bh * p);
+      ctx.fillStyle = c.ink; const E = EL[s[0]] + EL[s[1]]; Sim.rich(ctx, E === 0 ? '0' : E === 1 ? 'ε' : E + 'ε', lx, y + H - 10, { size: 18 }); ctx.font = '15px ' + c.mono; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic'; ctx.fillText(p.toFixed(3), x + W - 8, y + H - 10);
+    });
+  }
+  function graph(cvs, key, ymax, yl, corner) {
+    const q = Sim.fit(cvs); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), A = Sim.axes(ctx, w, h, { xmin: 0, xmax: 8, ymin: 0, ymax, xlabel: 'k_{B}T/ε', ylabel: yl }), col = { c: c.curve, b: c.accent, f: c.curve3 };
+    ['c', 'b', 'f'].forEach(k => { ctx.strokeStyle = col[k]; ctx.lineWidth = k === S.kind ? 3.4 : 1.8; Sim.poly(ctx, CUR[k].map((r, i) => [A.X(TS[i]), A.Y(r[key])])); });
+    ctx.fillStyle = col[S.kind]; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(S.T), A.Y(calc(S.kind, S.T)[key]), 7, 0, TAU); ctx.fill(); ctx.stroke();
+    Sim.legend(ctx, A.box, ['c', 'b', 'f'].map(k => ({ color: col[k], text: NAME[k] })), { corner });
+  }
+  function readouts() {
+    const R = calc(S.kind, S.T); $('TVal').textContent = S.T.toFixed(2); $('rn').textContent = ST[S.kind].length; $('rZ').textContent = R.Z.toFixed(3); $('rU').textContent = R.U.toFixed(3); $('rS').textContent = R.same.toFixed(3);
+    const b = $('badge'); b.className = S.kind === 'f' ? 'badge' : 'badge ok'; b.textContent = { c: 'החלפה בין A ל־B נותנת מצב חדש', b: 'מותר להיות יחד, וההחלפה לא נספרת', f: 'אסור להיות באותה רמה' }[S.kind];
+    Sim.math($('capC'), 'כל המצבים של שני החלקיקים ברמות $0,\\varepsilon,3\\varepsilon$. מתחת לכל מצב: האנרגיה שלו וההסתברות שלו.');
+  }
+  const redraw = Sim.redrawOn(() => { readouts(); drawCards(); graph(ug, 'U', 3, 'U/ε', 'br'); graph(sg, 'same', 1, 'p', 'tr'); }, [cards, ug, sg]);
+  slider('T', v => { S.T = v; redraw(); }); radio('kind', v => { S.kind = v; redraw(); }); redraw(); window.tp = { calc };
+})();
+</script>
+</body>
+</html>

@@ -226,3 +226,9 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
    Q = ∫Σ(E−μN)dp = ∫T dS), max-entropy (the notes have only the title; Lagrange multipliers give each ensemble),
    microcanonical-gas (extra; one particle's momentum from a point on the 3N-sphere → Maxwell–Boltzmann).
    Chemical reactions were left out: lecture 4 has them. Hebrew inside a KaTeX formula comes out reversed: use symbols there.
+6. Stat mech lecture 5 (quantum statistics; Guy, 2026-12-14: "כן, את כולן"), folder `lecture-05`, in the lecture's order, waiting for his
+   comments: counting (one card per boson state: green cards = fermions, the numbers below sum to g^N), occupation (jump rates 1−n, 1+n, 1),
+   density-of-states (exact count vs integral in 1/2/3D, edge correction), fermi-gas (exact Fermi integrals, μ(T), U), metal-heat (exact C_V;
+   γ and Θ_D of six metals from Kittel, drawn as lines, not data points), relativistic-fermi (example; the white dwarf is an extra, M_max = 1.456 for μ_e = 2),
+   bec (exact sum over plane waves with periodic walls, N = 10²…10⁵), bose-thermo (C_V cusp, P–N isotherms beside condensing nitrogen),
+   joule-thomson (example; the notes have no solution, ours: μ_JT = ±λ_T³/(2^{5/2} g k_B)), two-particles (example, Reif 9.1).

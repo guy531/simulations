@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דוגמה 1: סולנואיד עם זרם משתנה, והקירוב הקוואזיסטטי</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; min-width: 0; padding: 5px 6px; }
+
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#em">אלקטרומגנטיות אנליטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 5</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>דוגמה 1: סולנואיד עם זרם משתנה, והקירוב הקוואזיסטטי</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>הזרם $I(t)=I_0(1-e^{-\gamma t})$</h2>
+      <label class="ctl"><div class="row"><span>קצב השינוי $\gamma R/c$</span><span class="val" id="eVal"></span></div>
+        <input id="le" type="range" min="-1.3" max="0.5" step="0.02" value="-0.1"></label>
+      <label class="ctl"><div class="row"><span>הזמן $\gamma t$</span><span class="val" id="tVal"></span></div>
+        <input id="t" type="range" min="0" max="4" step="0.01" value="1"></label>
+      <div class="btns"><button class="btn primary" id="play">הפעלה</button></div>
+    </section>
+    <section class="card">
+      <h2>החצים בציור</h2>
+      <div class="seg" role="radiogroup" aria-label="החצים בציור">
+        <label><input type="radio" name="arr" value="E" checked>$\mathbf{E}$</label>
+        <label><input type="radio" name="arr" value="S">$\mathbf{S}$</label>
+      </div>
+    </section>
+    <section class="card">
+      <h2>המספרים של ההרצאה</h2>
+      <table class="readout">
+        <tr><td>$B=\mu_0nI$</td><td id="rB"></td></tr>
+        <tr><td>$|E|$ בשפה</td><td id="rE"></td></tr>
+        <tr><td>$|S|$ בשפה</td><td id="rS"></td></tr>
+        <tr><td>$\gamma R/c$</td><td id="rr"></td></tr>
+      </table>
+      <div style="font-size:13px;color:var(--muted)">$n=100\,\mathrm{m^{-1}}$, $I_0=30\,\mathrm{A}$, $\gamma=1.6\,\mathrm{s^{-1}}$, ורדיוס $R=5\,\mathrm{cm}$ שבחרנו.</div>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap" id="cap"></div>
+    </div>
+    <div class="panel">
+      <canvas id="gb" class="plot"></canvas>
+      <div class="cap">למעלה: השדה המגנטי. למטה: השדה החשמלי. $r/R=1$ הוא הסולנואיד.</div>
+      <canvas id="ge" class="plot"></canvas>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>הבעיה (דוגמה 1 בהקלדה)</h2>
+  <p>בסולנואיד אינסופי ברדיוס $R$ עם $n$ כריכות ליחידת אורך זורם זרם $I(t)=I_0(1-e^{-\gamma t})$. מהם השדות, ומהו וקטור פויינטינג, עם הקירוב הקוואזיסטטי ובלעדיו?</p>
+
+  <h2>הקירוב הקוואזיסטטי</h2>
+  <p>מתעלמים מ־$\mu_0\varepsilon_0\,\partial\mathbf{E}/\partial t$. השדה המגנטי הוא זה של זרם קבוע, $\mathbf{B}=\mu_0nI(t)\,\hat{\mathbf{z}}$ בפנים ואפס בחוץ, וחוק פרדיי נותן
+  $$\mathbf{E}=-\frac{\mu_0nI_0\gamma}{2}e^{-\gamma t}\,r\,\hat{\boldsymbol\varphi}\quad(r\lt R),\qquad \mathbf{E}=-\frac{\mu_0nI_0\gamma}{2}e^{-\gamma t}\,\frac{R^2}{r}\,\hat{\boldsymbol\varphi}\quad(r\gt R).$$
+  וקטור פויינטינג בפנים הוא
+  $$\mathbf{S}=\frac1{\mu_0}\mathbf{E}\times\mathbf{B}=-\frac{r}{2}\mu_0n^2\gamma I_0^2\,e^{-\gamma t}(1-e^{-\gamma t})\,\hat{\mathbf{r}}.$$
+  הוא מכוון <b>פנימה</b>, כי $\hat{\boldsymbol\varphi}\times\hat{\mathbf{z}}=\hat{\mathbf{r}}$ ו־$E_\varphi\lt0$. האנרגיה נכנסת מהכריכות וממלאת את הסולנואיד בשדה מגנטי: $$2\pi R\,|S(R)|=\pi R^2\,\frac{d}{dt}\frac{B^2}{2\mu_0}.$$</p>
+
+  <h2>הפתרון המדויק</h2>
+  <p>בלי הקירוב, שתי המשוואות מצומדות:
+  $$\frac1r\frac{\partial(rE)}{\partial r}=-\frac{\partial B}{\partial t},\qquad -\frac{\partial B}{\partial r}=\mu_0nI(t)\,\delta(r-R)+\frac1{c^2}\frac{\partial E}{\partial t}.$$
+  הסימולציה פותרת אותן מספרית מהרגע שבו הזרם נדלק. השינוי יוצא מהכריכות כגל במהירות $c$, פנימה והחוצה. אי אפשר להניח ש־$E$ ו־$B$ הם מכפלה של פונקציה של $r$ בפונקציה של $t$: ההפרדה הזאת נותנת $k$ שתלוי בזמן, בסתירה להנחה. זמן רב אחרי ההדלקה החלק שדועך כמו $e^{-\gamma t}$ כן נפרד, ותלוי ב־$r$ כמו $I_1(\gamma r/c)$.</p>
+  <p>הקירוב טוב כשהאור חוצה את הסולנואיד הרבה יותר מהר מקצב השינוי, $\gamma R/c\ll1$. במספרים של ההרצאה $\gamma R/c\approx3\times10^{-10}$, ואין שום הבדל שאפשר למדוד.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>הגדילו את $\gamma R/c$ ל־3 והפעילו. מתי השדה מגיע למרכז הסולנואיד? ומתי ל־$r=3R$?</li>
+    <li>בפתרון המדויק יש שדה מגנטי גם מחוץ לסולנואיד. לאן מכוון שם $\mathbf{S}$?</li>
+    <li>מאיזה ערך של $\gamma R/c$ אי אפשר להבדיל בעין בין שני הפתרונות?</li>
+    <li>למה $\mathbf{S}$ הקוואזיסטטי מתאפס גם ב־$t=0$ וגם ב־$t\to\infty$?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+  const slider = (id, set) => $(id).addEventListener('input', e => set(+e.target.value));
+  const radio = (name, set) => document.querySelectorAll('input[name=' + name + ']').forEach(r => r.addEventListener('change', () => set(r.value)));
+  // the play/stop button: tick(seconds since the last frame) runs once per frame while playing
+  function player(tick) {
+    const b = $('play'); let on = false, last = 0;
+    const step = t => { if (!on) return; const d = Math.min(0.05, (t - last) / 1000); last = t; tick(d); requestAnimationFrame(step); };
+    const set = v => { if (v === on) return; on = v; b.textContent = v ? 'עצירה' : 'הפעלה'; if (v) { last = performance.now(); requestAnimationFrame(step); } };
+    b.addEventListener('click', () => set(!on));
+    return { play: () => set(true), stop: () => set(false), get on() { return on; } };
+  }
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Units: R = c = 1, B in μ0 n I0, E in μ0 n I0 γR/2, S in their product over μ0. τ = γt, e = γR/c.
+  const S = { e: 0.8, t: 1, arr: 'E' }, RV = 3, NT = 200, NR = 150;
+  // B_z at the half points and E_φ at the points of a radial grid (leapfrog); the outer wall is too far for an echo to come back
+  let F = null;
+  function solve(e) {
+    if (F && F.e === e) return F;
+    const T = 4 / e, N = T < 8 ? 200 : T < 30 ? 100 : 50, dr = 1 / N, M = Math.ceil(Math.max(T / 2 + 2.1, RV + 0.1) * N), steps = Math.ceil(T / (0.7 * dr)), dt = T / steps;
+    const B = new Float64Array(M + 1), E = new Float64Array(M + 1), fb = [], fe = [], sub = N * RV / NR;
+    const snap = () => { const b = new Float32Array(NR + 1), q = new Float32Array(NR + 1); for (let k = 0; k <= NR; k++) { const i = k * sub, a = Math.floor(i), f = i - a; q[k] = (E[a] + f * (E[a + 1] - E[a])) * 2 / e; const h = Math.max(0, i - 0.5), m = Math.floor(h), g = h - m; b[k] = m === N - 1 || m === N ? B[Math.round(h)] : B[m] + g * (B[m + 1] - B[m]); } fb.push(b); fe.push(q); };
+    snap(); let next = 1;
+    for (let n = 1; n <= steps; n++) {
+      for (let i = 0; i < M; i++) B[i] -= dt * ((i + 1) * E[i + 1] - i * E[i]) / ((i + 0.5) * dr);
+      const K = 1 - Math.exp(-e * n * dt);
+      for (let i = 1; i < M; i++) E[i] -= dt / dr * (B[i] - B[i - 1]);
+      E[N] -= dt / dr * K;
+      while (next <= NT && n >= next * steps / NT - 1e-9) { snap(); next++; }
+    }
+    return F = { e, fb, fe };
+  }
+  const qB = (r, t) => r < 1 ? 1 - Math.exp(-t) : 0, qE = (r, t) => -(r < 1 ? r : 1 / r) * Math.exp(-t);
+  function at(r, t) { const f = solve(S.e), x = t / 4 * NT, j = Math.min(NT - 1, Math.floor(x)), u = x - j, k = Math.min(NR, Math.round(r / RV * NR)); return [f.fb[j][k] * (1 - u) + f.fb[j + 1][k] * u, f.fe[j][k] * (1 - u) + f.fe[j + 1][k] * u]; }
+  const pic = $('pic'), gb = $('gb'), ge = $('ge');
+  function drawPic() {
+    const q = Sim.fit(pic); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), sc = Math.min(w, h) / 2 / 2.35, x0 = w / 2, y0 = h / 2;
+    // B: the shade of rings
+    for (let k = 120; k >= 1; k--) { const r = 2.3 * k / 120, b = at(r - 0.0096, S.t)[0]; ctx.beginPath(); ctx.arc(x0, y0, r * sc, 0, TAU); ctx.fillStyle = c.plot; ctx.fill(); ctx.globalAlpha = Math.min(0.75, 0.55 * Math.abs(b)); ctx.fillStyle = b > 0 ? c.accent : c.curve; ctx.fill(); ctx.globalAlpha = 1; }
+    ctx.strokeStyle = c.ink; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x0, y0, sc, 0, TAU); ctx.stroke();
+    ctx.fillStyle = ctx.strokeStyle = S.arr === 'E' ? c.ink : c.curve3; ctx.lineWidth = 2.2;
+    for (const r of [0.35, 0.7, 1.35, 1.8, 2.2]) {
+      const n = Math.round(r * 8) + 2, [b, e] = at(r, S.t), v = S.arr === 'E' ? e : e * b * 2.5, L = Math.max(-1, Math.min(1, v)) * 0.42 * sc; if (Math.abs(L) < 2) continue;
+      for (let k = 0; k < n; k++) { const f = TAU * (k + 0.5) / n, X = x0 + r * sc * Math.cos(f), Y = y0 - r * sc * Math.sin(f), d = S.arr === 'E' ? [-Math.sin(f), -Math.cos(f)] : [Math.cos(f), -Math.sin(f)]; Sim.arrow(ctx, X - d[0] * L / 2, Y - d[1] * L / 2, X + d[0] * L / 2, Y + d[1] * L / 2, 10); }
+    }
+    ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(26, 26, 9, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.arc(26, 26, 2.6, 0, TAU); ctx.fill(); Sim.rich(ctx, 'z', 42, 32, { size: 20 });
+    // the current: arrowheads on the circle (B points out of the page) and its name on a small patch
+    ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 4; for (let k = 0; k < 4; k++) { const f = TAU * k / 4 + 0.35, X = x0 + sc * Math.cos(f), Y = y0 - sc * Math.sin(f); Sim.arrow(ctx, X + 9 * Math.sin(f), Y + 9 * Math.cos(f), X - 11 * Math.sin(f), Y - 11 * Math.cos(f), 20); }
+    ctx.fillStyle = c.plot; ctx.beginPath(); ctx.roundRect(x0 - 24, y0 - sc * 1.0 - 36, 48, 28, 5); ctx.fill(); ctx.fillStyle = c.ink; Sim.rich(ctx, 'I(t)', x0, y0 - sc - 15, { size: 20, align: 'center' });
+  }
+  function graph(cv, k, quasi, o) {
+    const q = Sim.fit(cv); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), A = Sim.axes(ctx, w, h, Object.assign({ xmin: 0, xmax: RV, xlabel: 'r/R' }, o)), b = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(b.l, b.t, b.r - b.l, b.b - b.t); ctx.clip();
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(A.X(1), b.t); ctx.lineTo(A.X(1), b.b); ctx.moveTo(b.l, A.Y(0)); ctx.lineTo(b.r, A.Y(0)); ctx.stroke();
+    const line = (f, col) => { ctx.strokeStyle = col; ctx.lineWidth = 2.6; const p = []; for (let i = 0; i <= NR; i++) { const r = i * RV / NR; if (k === 0 && i === NR / RV) p.push([A.X(1), A.Y(f(0.99))], [A.X(1), A.Y(f(1.02))]); else p.push([A.X(r), A.Y(f(r))]); } Sim.poly(ctx, p); };
+    line(r => quasi(r, S.t), c.accent); line(r => at(r, S.t)[k], c.curve); ctx.restore();
+    Sim.legend(ctx, b, [{ color: c.curve, text: 'מדויק' }, { color: c.accent, text: 'קוואזיסטטי' }], { corner: k ? 'br' : 'tr' });
+  }
+  function readouts() {
+    $('eVal').textContent = Sim.fmt(S.e, 2); $('tVal').textContent = S.t.toFixed(2);
+    const mu = 4e-7 * Math.PI, B = mu * 100 * 30 * (1 - Math.exp(-S.t)), E = mu * 100 * 30 * 1.6 / 2 * Math.exp(-S.t) * 0.05, set = (id, v, u) => { $(id).textContent = Sim.fmt(v, 3) + ' ' + u; };
+    set('rB', B, 'T'); set('rE', E, 'V/m'); set('rS', E * B / mu, 'W/m²'); $('rr').textContent = Sim.fmt(1.6 * 0.05 / 299792458, 2);
+    let d = 0; for (let r = 0; r <= 0.98; r += 0.02) d = Math.max(d, Math.abs(at(r, S.t)[0] - qB(r, S.t))); const b = $('badge'); b.className = d < 0.03 ? 'badge ok' : 'badge';
+    Sim.math(b, d < 0.03 ? 'הקירוב הקוואזיסטטי טוב' : 'הסטייה ב־$B$ בפנים: עד $' + d.toFixed(2) + '\\,\\mu_0nI_0$');
+    Sim.math($('cap'), 'חתך הסולנואיד. הצבע: $B_z$ המדויק (אדום החוצה מהדף, כהה פנימה). החצים: ' + (S.arr === 'E' ? '$\\mathbf{E}$, נגד כיוון הזרם.' : '$\\mathbf{S}$, זרימת האנרגיה.'));
+  }
+  const draw = () => { readouts(); drawPic(); graph(gb, 0, qB, { ymin: -0.5, ymax: 1.5, ylabel: 'B/μ_{0}nI_{0}' }); graph(ge, 1, qE, { ymin: -1.5, ymax: 0.5, ylabel: 'E/(μ_{0}nI_{0}γR/2)' }); };
+  const redraw = Sim.redrawOn(draw, [pic, gb, ge]);
+  const P = player(d => { S.t = S.t + d * 0.5; if (S.t >= 4) S.t = 0; $('t').value = S.t; draw(); });
+  slider('le', v => { S.e = +(10 ** v).toPrecision(2); redraw(); }); slider('t', v => { S.t = v; redraw(); }); radio('arr', v => { S.arr = v; redraw(); });
+  $('t').addEventListener('pointerdown', P.stop); Sim.onReset(P.stop); window.sq = { S, solve, at, qB, qE };
+})();
+</script>
+</body>
+</html>

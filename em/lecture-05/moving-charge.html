@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תרגיל: השדה של מטען שנע במהירות קבועה</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; min-width: 0; padding: 5px 6px; }
+
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#em">אלקטרומגנטיות אנליטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 5</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>תרגיל: השדה של מטען שנע במהירות קבועה</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>המטען הנע</h2>
+      <label class="ctl"><div class="row"><span>המהירות $\beta=v/c$</span><span class="val" id="bVal"></span></div>
+        <input id="b" type="range" min="0.05" max="0.98" step="0.01" value="0.85"></label>
+      <label class="ctl"><div class="row"><span>המיקום $vt/a$</span><span class="val" id="sVal"></span></div>
+        <input id="s" type="range" min="-3" max="3" step="0.01" value="-1.2"></label>
+      <label class="ctl"><div class="row"><span>מספר הקווים</span><span class="val" id="NVal"></span></div>
+        <input id="N" type="range" min="8" max="40" step="4" value="24"></label>
+      <div class="btns"><button class="btn primary" id="play">הפעלה</button></div>
+    </section>
+    <section class="card">
+      <h2>הכוח על $Q$</h2>
+      <table class="readout">
+        <tr><td>$F_x$</td><td id="rx"></td></tr>
+        <tr><td>$F_z$</td><td id="rz"></td></tr>
+        <tr><td>$F_x$ בשיא, $\gamma$</td><td id="rg"></td></tr>
+        <tr><td>משך הדחיפה, $a/\gamma v$</td><td id="rt"></td></tr>
+      </table>
+      <div style="font-size:13px;color:var(--muted)">הכוחות ביחידות של $kqQ/a^2$, והזמן ביחידות של $a/c$.</div>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap">קווי השדה של $q$ ברגע הנוכחי. המטען $Q$ נח ב־$x=a$, והחץ הירוק הוא הכוח עליו. גררו את $q$ לאורך הציר.</div>
+    </div>
+    <div class="panel">
+      <canvas id="gf" class="plot"></canvas>
+      <div class="cap">למעלה: הכוח על $Q$ מול הזמן. למטה: עוצמת השדה במרחק קבוע מ־$q$ מול הזווית מכיוון התנועה.</div>
+      <canvas id="ga" class="plot"></canvas>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>הבעיה (התרגיל בהרצאה)</h2>
+  <p>מטען $q$ נע לאורך ציר $z$ במהירות קבועה $v$, ומטען $Q$ נח בנקודה $(a,0,0)$. מהו הכוח על $Q$ כפונקציה של הזמן?</p>
+
+  <h2>הפתרון</h2>
+  <p>במערכת המנוחה של $q$ יש רק שדה קולון. מעבירים את הנקודה ואת השדות למעבדה, ומקבלים
+  $$\mathbf{E}=kq\gamma\,\frac{x\,\hat{\mathbf{x}}+y\,\hat{\mathbf{y}}+(z-vt)\,\hat{\mathbf{z}}}{\left[x^2+y^2+\gamma^2(z-vt)^2\right]^{3/2}}
+  =\frac{kq}{R^2}\,\frac{1-\beta^2}{(1-\beta^2\sin^2\theta)^{3/2}}\,\hat{\mathbf{R}},\qquad \mathbf{B}=\frac{\mathbf{v}\times\mathbf{E}}{c^2}.$$
+  כאן $\mathbf{R}$ הוא הווקטור מהמיקום <b>הנוכחי</b> של $q$, ו־$\theta$ היא הזווית מכיוון התנועה. $Q$ נח, ולכן רק השדה החשמלי פועל עליו:
+  $$\mathbf{F}=kqQ\gamma\,\frac{a\,\hat{\mathbf{x}}-vt\,\hat{\mathbf{z}}}{(a^2+\gamma^2v^2t^2)^{3/2}}.$$</p>
+
+  <h2>מה רואים</h2>
+  <p>הקווים ישרים ויוצאים מהמיקום הנוכחי של המטען, אף שהמידע על המיקום מגיע באיחור. הם נמעכים אל המישור הניצב לתנועה: השדה לפני המטען ומאחוריו קטן פי $\gamma^2$ מקולון, ובצדדים הוא גדול פי $\gamma$. הקווים בציור מחולקים בזוויות שוות במערכת המנוחה, ומשם מכווצים פי $\gamma$ בכיוון $z$.</p>
+  <p>כש־$v\to c$ הכוח על $Q$ הופך לדחיפה קצרה וחזקה, $\gamma$ בגובה ו־$a/\gamma v$ במשך. המתקף שלה לא תלוי ב־$\gamma$ (תוספת):
+  $$\int_{-\infty}^{\infty}F_x\,dt=\frac{2kqQ}{av}.$$
+  הרכיב $F_z$ מחליף סימן ומתבטל בסכום.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>בחרו $\beta=0.1$ והשוו בין העקומות בגרף העליון. למה הן כמעט מתלכדות?</li>
+    <li>באיזה רגע $F_z$ הגדול ביותר? האם זה גם הרגע שבו $F_x$ מקסימלי?</li>
+    <li>הגדילו את $\beta$ ל־0.98. מה עושה הכוח של $q$ על $Q$ הרבה לפני שהוא מגיע?</li>
+    <li>האם החוק השלישי של ניוטון מתקיים כאן? מהו הכוח של $Q$ על $q$ כש־$vt=0$?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+  const slider = (id, set) => $(id).addEventListener('input', e => set(+e.target.value));
+  const radio = (name, set) => document.querySelectorAll('input[name=' + name + ']').forEach(r => r.addEventListener('change', () => set(r.value)));
+  // the play/stop button: tick(seconds since the last frame) runs once per frame while playing
+  function player(tick) {
+    const b = $('play'); let on = false, last = 0;
+    const step = t => { if (!on) return; const d = Math.min(0.05, (t - last) / 1000); last = t; tick(d); requestAnimationFrame(step); };
+    const set = v => { if (v === on) return; on = v; b.textContent = v ? 'עצירה' : 'הפעלה'; if (v) { last = performance.now(); requestAnimationFrame(step); } };
+    b.addEventListener('click', () => set(!on));
+    return { play: () => set(true), stop: () => set(false), get on() { return on; } };
+  }
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // dragging in a picture: fn(x, y, dx, dy, first) in pixels of the canvas
+  function drag(cv, fn) {
+    let p = null;
+    const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    cv.addEventListener('pointerdown', e => { p = at(e); cv.setPointerCapture(e.pointerId); fn(p[0], p[1], 0, 0, true); });
+    cv.addEventListener('pointermove', e => { if (!p) return; const q = at(e); fn(q[0], q[1], q[0] - p[0], q[1] - p[1], false); p = q; });
+    ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, () => { p = null; }));
+  }
+  const S = { b: 0.85, s: -1.2, N: 24 }, pic = $('pic'), gf = $('gf'), ga = $('ga'), gam = b => 1 / Math.sqrt(1 - b * b), XM = 3;
+  // the force on Q at (a, 0, 0) when q is at z = s; a = 1, in kqQ/a²
+  const force = (b, s) => { const g = gam(b), D = (1 + g * g * s * s) ** 1.5; return [g / D, -g * s / D]; };
+  const coul = s => { const D = (1 + s * s) ** 1.5; return [1 / D, -s / D]; };
+  const ang = (b, th) => (1 - b * b) / (1 - (b * Math.sin(th)) ** 2) ** 1.5;
+  let sc = 60;
+  function drawPic() {
+    const q = Sim.fit(pic); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), g = gam(S.b); sc = w / (2 * XM + 0.6); const x0 = w / 2, y0 = h * 0.56, X = z => x0 + z * sc, Y = x => y0 - x * sc;
+    ctx.strokeStyle = ctx.fillStyle = c.muted; ctx.lineWidth = 1.2; Sim.arrow(ctx, 6, y0, w - 8, y0, 10); ctx.beginPath(); ctx.moveTo(x0, 8); ctx.lineTo(x0, h - 8); ctx.stroke(); ctx.fillStyle = c.ink; Sim.rich(ctx, 'z', w - 20, y0 - 10, { size: 20 }); Sim.rich(ctx, 'x', x0 + 8, 24, { size: 20 });
+    const px = X(S.s), far = 2 * (w + h); ctx.strokeStyle = ctx.fillStyle = c.curve; ctx.lineWidth = 1.6;
+    for (let k = 0; k < S.N; k++) { const f = TAU * (k + 0.5) / S.N, d = [Math.cos(f) / g, Math.sin(f)], n = Math.hypot(...d), ux = d[0] / n, uy = -d[1] / n; ctx.beginPath(); ctx.moveTo(px, y0); ctx.lineTo(px + ux * far, y0 + uy * far); ctx.stroke(); const L = sc * 0.75; Sim.arrow(ctx, px + ux * (L - 8), y0 + uy * (L - 8), px + ux * (L + 6), y0 + uy * (L + 6), 11); }
+    const F = force(S.b, S.s), m = Math.hypot(...F), len = Math.min(1.35, 0.62 * Math.sqrt(m)) * sc, qx = X(0), qy = Y(1); ctx.strokeStyle = ctx.fillStyle = c.curve3; ctx.lineWidth = 4; if (len > 3) Sim.arrow(ctx, qx, qy, qx + F[1] / m * len, qy - F[0] / m * len, 15);
+    const ball = (x, y, col, t) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 13, 0, TAU); ctx.fill(); ctx.fillStyle = c.plot; Sim.rich(ctx, t, x, y, { size: 17, align: 'center', baseline: 'middle' }); }; ball(qx, qy, c.curve3, 'Q'); ball(px, y0, c.accent, 'q');
+    ctx.strokeStyle = ctx.fillStyle = c.accent; ctx.lineWidth = 2.6; Sim.arrow(ctx, px + 16, y0 + 24, px + 16 + 60 * S.b, y0 + 24, 11); Sim.rich(ctx, 'v', px + 24 + 60 * S.b, y0 + 30, { size: 19 });
+  }
+  function graphs() {
+    const c = Sim.colors(), q = Sim.fit(gf), U = Array.from({ length: 601 }, (_, i) => -3 + i / 100);
+    if (q) {
+      const { ctx, w, h } = q, A = Sim.axes(ctx, w, h, { xmin: -3, xmax: 3, ymin: -1, ymax: gam(S.b) > 3 ? 5.5 : 3, xlabel: 'vt/a', ylabel: 'F/(kqQ/a^{2})' }), ln = (f, col, lw) => { ctx.strokeStyle = col; ctx.lineWidth = lw; Sim.poly(ctx, U.map(s => [A.X(s), A.Y(f(s))])); };
+      ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(A.box.l, A.Y(0)); ctx.lineTo(A.box.r, A.Y(0)); ctx.moveTo(A.X(S.s), A.box.t); ctx.lineTo(A.X(S.s), A.box.b); ctx.stroke();
+      ln(s => coul(s)[0], c.accent, 1.8); ln(s => force(S.b, s)[1], c.curve3, 2.4); ln(s => force(S.b, s)[0], c.curve, 2.8); const F = force(S.b, S.s); [[F[0], c.curve], [F[1], c.curve3]].forEach(([v, k]) => { ctx.fillStyle = k; ctx.beginPath(); ctx.arc(A.X(S.s), A.Y(v), 6, 0, TAU); ctx.fill(); });
+      Sim.legend(ctx, A.box, [{ color: c.curve, math: 'F_{x}' }, { color: c.curve3, math: 'F_{z}' }, { color: c.accent, text: 'קולון בלבד' }], { corner: 'tr' });
+    }
+    const g = Sim.fit(ga); if (!g) return; const { ctx, w, h } = g, A = Sim.axes(ctx, w, h, { xmin: 0, xmax: 180, ymin: 0, ymax: gam(S.b) > 3 ? 5.5 : 3, xlabel: 'θ (\\mathrm{deg})', ylabel: 'E/(kq/R^{2})' });
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(A.box.l, A.Y(1)); ctx.lineTo(A.box.r, A.Y(1)); ctx.stroke(); ctx.strokeStyle = c.curve; ctx.lineWidth = 2.8; Sim.poly(ctx, Array.from({ length: 181 }, (_, d) => [A.X(d), A.Y(ang(S.b, d * TAU / 360))]));
+    const th = Math.atan2(1, -S.s) * 360 / TAU; ctx.fillStyle = c.curve; ctx.beginPath(); ctx.arc(A.X(th), A.Y(ang(S.b, th * TAU / 360)), 6, 0, TAU); ctx.fill(); Sim.rich(ctx, 'Q', A.X(th) + 10, A.Y(ang(S.b, th * TAU / 360)) - 8, { size: 17 });
+  }
+  function readouts() {
+    const F = force(S.b, S.s), g = gam(S.b); $('bVal').textContent = S.b.toFixed(2); $('sVal').textContent = S.s.toFixed(2); $('NVal').textContent = S.N; $('rx').textContent = F[0].toFixed(3); $('rz').textContent = F[1].toFixed(3); $('rg').textContent = g.toFixed(3); $('rt').textContent = (1 / (g * S.b)).toFixed(3);
+    const b = $('badge'); b.className = S.b < 0.2 ? 'badge ok' : 'badge'; Sim.math(b, S.b < 0.2 ? 'כמעט שדה קולון' : 'לפני המטען השדה חלש פי $\\gamma^2=' + (g * g).toFixed(1) + '$');
+  }
+  const draw = () => { readouts(); drawPic(); graphs(); }, redraw = Sim.redrawOn(draw, [pic, gf, ga]), P = player(d => { S.s += d * 1.1 * S.b; if (S.s > 3) S.s = -3; $('s').value = S.s; draw(); });
+  slider('b', v => { S.b = v; redraw(); }); slider('s', v => { S.s = v; redraw(); }); slider('N', v => { S.N = v; redraw(); }); $('s').addEventListener('pointerdown', P.stop);
+  drag(pic, x => { P.stop(); $('s').value = (x - pic.clientWidth / 2) / sc; $('s').dispatchEvent(new Event('input')); }); Sim.arrowKeys(pic, { x: [$('s'), 1], y: [$('b'), 1] }); Sim.onReset(P.stop); window.mc = { S, force, ang, gam };
+})();
+</script>
+</body>
+</html>

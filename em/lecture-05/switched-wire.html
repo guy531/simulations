@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תרגיל: תיל שהזרם בו נדלק</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; min-width: 0; padding: 5px 6px; }
+
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#em">אלקטרומגנטיות אנליטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 5</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>תרגיל: תיל שהזרם בו נדלק</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>הזרם בתיל</h2>
+      <div class="seg" role="radiogroup" aria-label="הזרם בתיל">
+        <label><input type="radio" name="kind" value="r" checked>$I=\alpha t$</label>
+        <label><input type="radio" name="kind" value="s">$I=I_0$</label>
+      </div>
+      <label class="ctl"><div class="row"><span>הזמן $ct/L$</span><span class="val" id="tVal"></span></div>
+        <input id="t" type="range" min="0" max="4" step="0.01" value="2.5"></label>
+      <label class="ctl"><div class="row"><span>המרחק של $P$ מהתיל, $x/L$</span><span class="val" id="xVal"></span></div>
+        <input id="x" type="range" min="0.1" max="3" step="0.01" value="1.5"></label>
+      <div class="btns"><button class="btn primary" id="play">הפעלה</button></div>
+    </section>
+    <section class="card">
+      <h2>בנקודה $P$</h2>
+      <table class="readout">
+        <tr><td>חצי הקטע שרואים, $z_{\max}/L$</td><td id="rz"></td></tr>
+        <tr><td>$A_z$</td><td id="ra"></td></tr>
+        <tr><td>$E_z$</td><td id="re"></td></tr>
+        <tr><td>$B_\varphi$</td><td id="rb"></td></tr>
+        <tr><td>$B_\varphi$ לפי אמפר</td><td id="rq"></td></tr>
+      </table>
+      <div style="font-size:13px;color:var(--muted)" id="units"></div>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap">הצבע: $|B_\varphi|$. על התיל: הזרם כפי שהנקודה $P$ "רואה" אותו עכשיו, באיחור. גררו את $P$.</div>
+    </div>
+    <div class="panel">
+      <canvas id="gb" class="plot"></canvas>
+      <div class="cap">השדות מול המרחק מהתיל ברגע הנוכחי: למעלה $B_\varphi$, למטה $-E_z$. החזית נמצאת ב־$x=ct$.</div>
+      <canvas id="ge" class="plot"></canvas>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>הבעיה (התרגיל בהרצאה)</h2>
+  <p>בתיל ישר אינסופי לא זורם זרם עד $t=0$, ומאז זורם בו $I(t)=\alpha t$. מהם הפוטנציאלים והשדות בכל מקום?</p>
+
+  <h2>הפתרון</h2>
+  <p>התיל ניטרלי ולכן $V=0$. הפוטנציאל הווקטורי המאוחר הוא
+  $$A_z(x,t)=\frac{\mu_0}{4\pi}\int_{-\infty}^{\infty}\frac{I(t-\mathcal{R}/c)}{\mathcal{R}}\,dz,\qquad \mathcal{R}=\sqrt{x^2+z^2}.$$
+  ברגע $t$ הנקודה $P$ מקבלת מידע רק מהקטע $|z|\lt\sqrt{c^2t^2-x^2}$, כי מהשאר האור עוד לא הגיע. לכן השדה הוא אפס כל עוד $ct\lt x$, ואחר כך
+  $$A_z=\frac{\mu_0\alpha}{2\pi c}\left[ct\,\ln\frac{ct+\sqrt{c^2t^2-x^2}}{x}-\sqrt{c^2t^2-x^2}\right],$$
+  $$E_z=-\frac{\partial A_z}{\partial t}=-\frac{\mu_0\alpha}{2\pi}\ln\frac{ct+\sqrt{c^2t^2-x^2}}{x},\qquad B_\varphi=-\frac{\partial A_z}{\partial x}=\frac{\mu_0\alpha}{2\pi c}\,\frac{\sqrt{c^2t^2-x^2}}{x}.$$
+  אפשר לכתוב גם $\mu_0/4\pi=k/c^2$.</p>
+
+  <h2>מה רואים</h2>
+  <p>כש־$ct\gg x$ מתקבל חוק אמפר הרגיל, $B_\varphi\to\mu_0I(t)/2\pi x$: כך נראה הקירוב הקוואזיסטטי מבפנים. ליד החזית הוא נכשל. השדה החשמלי מכוון נגד הזרם, כמו בחוק לנץ, ו־$\mathbf{E}\times\mathbf{B}$ מכוון החוצה: התיל שולח אנרגיה כדי למלא את המרחב בשדה מגנטי.</p>
+  <p><b>תוספת:</b> זרם שקופץ מיד ל־$I_0$. אז
+  $$E_z=-\frac{\mu_0I_0c}{2\pi\sqrt{c^2t^2-x^2}},\qquad B_\varphi=\frac{\mu_0I_0}{2\pi x}\,\frac{ct}{\sqrt{c^2t^2-x^2}}.$$
+  קפיצה חדה בזרם נותנת חזית אינסופית. אלה גם הנגזרות לפי הזמן של הפתרון הקודם, כי $I_0$ קבוע הוא הנגזרת של $\alpha t$.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>הפעילו מ־$t=0$ ועקבו אחרי הזרם שרואים על התיל. איזה חלק של התיל מתחיל להשפיע ראשון?</li>
+    <li>למה $P$ רואה תמיד זרם קטן מ־$I(t)$, גם בנקודה הקרובה ביותר אליו?</li>
+    <li>הרחיקו את $P$ עד החזית. מה היחס בין $E$ ל־$cB$ שם?</li>
+    <li>עברו לזרם קבוע. האם השדה החשמלי מתאפס אחרי זמן רב?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+  const slider = (id, set) => $(id).addEventListener('input', e => set(+e.target.value));
+  const radio = (name, set) => document.querySelectorAll('input[name=' + name + ']').forEach(r => r.addEventListener('change', () => set(r.value)));
+  // the play/stop button: tick(seconds since the last frame) runs once per frame while playing
+  function player(tick) {
+    const b = $('play'); let on = false, last = 0;
+    const step = t => { if (!on) return; const d = Math.min(0.05, (t - last) / 1000); last = t; tick(d); requestAnimationFrame(step); };
+    const set = v => { if (v === on) return; on = v; b.textContent = v ? 'עצירה' : 'הפעלה'; if (v) { last = performance.now(); requestAnimationFrame(step); } };
+    b.addEventListener('click', () => set(!on));
+    return { play: () => set(true), stop: () => set(false), get on() { return on; } };
+  }
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // a signed quantity as a picture: val(i, j) in −1…1, red for positive and the ink colour for negative; j = 0 is the top row
+  const rgb = s => { const m = s.match(/^#(..)(..)(..)/); return m ? [1, 2, 3].map(k => parseInt(m[k], 16)) : [128, 128, 128]; };
+  const off = document.createElement('canvas');
+  function paint(ctx, x, y, w, h, nx, ny, val, max) {
+    const c = Sim.colors(), P = rgb(c.accent), N = rgb(c.curve), o = off.getContext('2d'); off.width = nx; off.height = ny;
+    const im = o.createImageData(nx, ny), d = im.data;
+    for (let j = 0, k = 0; j < ny; j++) for (let i = 0; i < nx; i++, k += 4) { const v = Math.max(-1, Math.min(1, val(i, j))), q = v > 0 ? P : N; d[k] = q[0]; d[k + 1] = q[1]; d[k + 2] = q[2]; d[k + 3] = 255 * (max || 0.75) * Math.abs(v); }
+    o.putImageData(im, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(off, x, y, w, h);
+  }
+  // dragging in a picture: fn(x, y, dx, dy, first) in pixels of the canvas
+  function drag(cv, fn) {
+    let p = null;
+    const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    cv.addEventListener('pointerdown', e => { p = at(e); cv.setPointerCapture(e.pointerId); fn(p[0], p[1], 0, 0, true); });
+    cv.addEventListener('pointermove', e => { if (!p) return; const q = at(e); fn(q[0], q[1], q[0] - p[0], q[1] - p[1], false); p = q; });
+    ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, () => { p = null; }));
+  }
+  const S = { kind: 'r', t: 2.5, x: 1.5 }, pic = $('pic'), gb = $('gb'), ge = $('ge'), XM = 3.3;   // L = c = 1; ramp: fields in μ0α/2π, step: in μ0 I0/2πL
+  // [A_z, −E_z, B_φ] at the distance x and the time t
+  function field(kind, x, t) { if (t <= x) return [0, 0, 0]; const s = Math.sqrt(t * t - x * x), l = Math.log((t + s) / x); return kind === 'r' ? [t * l - s, l, s / x] : [l, 1 / s, t / (x * s)]; }
+  const cur = (kind, t) => t <= 0 ? 0 : kind === 'r' ? t : 1, amp = (kind, x, t) => cur(kind, t) / x;
+  let sc = 60, xw = 60;
+  function drawPic() {
+    const q = Sim.fit(pic); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(); xw = w / 2; sc = (w / 2 - 8) / XM; const y0 = h / 2, nx = 360;
+    const row = new Float32Array(nx); for (let i = 0; i < nx; i++) { const x = Math.abs((i + 0.5) / nx * w - xw) / sc, b = field(S.kind, Math.max(x, 0.03), S.t)[2]; row[i] = b / (b + 1.6) * 0.95; } paint(ctx, 0, 0, w, h, nx, 2, i => row[i], 0.75);
+    if (S.t > 0) { ctx.strokeStyle = c.ink; ctx.lineWidth = 2; [-1, 1].forEach(s => { const X = xw + s * S.t * sc; ctx.beginPath(); ctx.moveTo(X, 0); ctx.lineTo(X, h); ctx.stroke(); }); Sim.arrow(ctx, xw + S.t * sc, 40, xw + S.t * sc + 34, 40, 11); if (xw + S.t * sc + 60 < w) { ctx.fillStyle = c.ink; Sim.rich(ctx, 'c', xw + S.t * sc + 40, 46, { size: 20 }); } }
+    // the wire: the current that P sees now, at the retarded time of each piece
+    const px = xw + S.x * sc, I0 = Math.max(0.5, S.kind === 'r' ? 4 : 1); ctx.strokeStyle = c.muted; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(xw, 0); ctx.lineTo(xw, h); ctx.stroke(); ctx.fillStyle = c.curve3;
+    ctx.beginPath(); ctx.moveTo(xw, 0); for (let y = 0; y <= h; y += 2) ctx.lineTo(xw - 4 - 30 * cur(S.kind, S.t - Math.hypot(S.x, (y - y0) / sc)) / I0 * (cur(S.kind, S.t - Math.hypot(S.x, (y - y0) / sc)) > 0 ? 1 : 0), y); ctx.lineTo(xw, h); ctx.fill();
+    const zm = S.t > S.x ? Math.sqrt(S.t ** 2 - S.x ** 2) : 0; if (zm > 0) { ctx.strokeStyle = c.curve3; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(xw, y0 - zm * sc); ctx.lineTo(xw, y0 + zm * sc); ctx.stroke(); ctx.lineWidth = 1.6; [-1, 1].forEach(s => { ctx.beginPath(); ctx.moveTo(xw, y0 + s * zm * sc); ctx.lineTo(px, y0); ctx.stroke(); }); }
+    const F = field(S.kind, S.x, S.t), L = Math.min(95, 40 * F[1]); ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 3; if (L > 2) { Sim.arrow(ctx, px, y0, px, y0 + L, 12); Sim.rich(ctx, 'E', px + 9, y0 + L + 4, { size: 19 }); }
+    if (F[2] > 0) { const r = 6 + 5 * Math.min(1, F[2] / 3), X = px + 24, Y = y0 - 20; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X, Y, r, 0, TAU); ctx.stroke(); const k = r * 0.7; ctx.beginPath(); ctx.moveTo(X - k, Y - k); ctx.lineTo(X + k, Y + k); ctx.moveTo(X + k, Y - k); ctx.lineTo(X - k, Y + k); ctx.stroke(); Sim.rich(ctx, 'B', X + r + 5, Y + 7, { size: 19 }); }
+    ctx.fillStyle = c.accent; ctx.beginPath(); ctx.arc(px, y0, 8, 0, TAU); ctx.fill(); ctx.fillStyle = c.ink; Sim.rich(ctx, 'P', px - 22, y0 + 20, { size: 20 }); ctx.strokeStyle = c.ink; ctx.lineWidth = 2; if (S.t > 0) Sim.arrow(ctx, xw + 14, 62, xw + 14, 24, 11); Sim.rich(ctx, 'I', xw + 22, 48, { size: 21 });
+  }
+  function graph(cv, k, o, quasi) {
+    const q = Sim.fit(cv); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), A = Sim.axes(ctx, w, h, Object.assign({ xmin: 0, xmax: 3, ymin: 0, xlabel: 'x/L' }, o)), b = A.box, X = []; for (let i = 1; i <= 600; i++) X.push(i / 200); if (S.t > 0 && S.t < 3) { X.push(S.t - 1e-4, S.t + 1e-6); X.sort((a, d) => a - d); } ctx.save(); ctx.beginPath(); ctx.rect(b.l, b.t, b.r - b.l, b.b - b.t); ctx.clip();
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(A.X(S.x), b.t); ctx.lineTo(A.X(S.x), b.b); ctx.stroke(); const clip = v => Math.min(v, 1e3); if (quasi) { ctx.strokeStyle = c.accent; ctx.lineWidth = 2; Sim.poly(ctx, X.map(x => [A.X(x), A.Y(clip(amp(S.kind, x, S.t)))])); } ctx.strokeStyle = c.curve; ctx.lineWidth = 2.8; Sim.poly(ctx, X.map(x => [A.X(x), A.Y(clip(field(S.kind, x, S.t)[k]))])); ctx.fillStyle = c.curve; ctx.beginPath(); ctx.arc(A.X(S.x), A.Y(field(S.kind, S.x, S.t)[k]), 6, 0, TAU); ctx.fill(); ctx.restore();
+    if (quasi) Sim.legend(ctx, b, [{ color: c.curve, text: 'מדויק' }, { color: c.accent, text: 'חוק אמפר' }], { corner: 'tr' });
+  }
+  function readouts() {
+    const F = field(S.kind, S.x, S.t), r = S.kind === 'r'; $('tVal').textContent = S.t.toFixed(2); $('xVal').textContent = S.x.toFixed(2); $('rz').textContent = S.t > S.x ? Math.sqrt(S.t ** 2 - S.x ** 2).toFixed(3) : '—'; $('ra').textContent = F[0].toFixed(3); $('re').textContent = (F[1] ? '−' : '') + F[1].toFixed(3); $('rb').textContent = F[2].toFixed(3); $('rq').textContent = amp(S.kind, S.x, S.t).toFixed(3);
+    Sim.math($('units'), r ? '$A$ ביחידות של $\\mu_0\\alpha L/2\\pi c$, $E$ של $\\mu_0\\alpha/2\\pi$, $B$ של $\\mu_0\\alpha/2\\pi c$. $L$ הוא אורך שנבחר ליחידה.' : '$A$ ביחידות של $\\mu_0I_0/2\\pi$, $E$ של $\\mu_0I_0c/2\\pi L$, $B$ של $\\mu_0I_0/2\\pi L$. $L$ הוא אורך שנבחר ליחידה.');
+    const b = $('badge'), q = F[2] / amp(S.kind, S.x, S.t); b.className = S.t > S.x && Math.abs(q - 1) < 0.05 ? 'badge ok' : 'badge';
+    Sim.math(b, S.t <= S.x ? 'ב־$P$ עוד לא יודעים שהזרם נדלק' : Math.abs(q - 1) < 0.05 ? 'חוק אמפר כמעט מדויק' : 'השדה $B$ הוא $' + Math.round(100 * q) + '\\%$ מחוק אמפר');
+  }
+  const draw = () => { readouts(); drawPic(); const r = S.kind === 'r'; graph(gb, 2, { ymax: 6, ylabel: r ? 'B/(μ_{0}α/2πc)' : 'B/(μ_{0}I_{0}/2πL)' }, true); graph(ge, 1, { ymax: 4, ylabel: r ? '−E/(μ_{0}α/2π)' : '−E/(μ_{0}I_{0}c/2πL)' }, false); };
+  const redraw = Sim.redrawOn(draw, [pic, gb, ge]), P = player(d => { S.t += d * 0.6; if (S.t > 4) S.t = 0; $('t').value = S.t; draw(); });
+  slider('t', v => { S.t = v; redraw(); }); slider('x', v => { S.x = v; redraw(); }); radio('kind', v => { S.kind = v; redraw(); }); $('t').addEventListener('pointerdown', P.stop); Sim.onReset(P.stop);
+  drag(pic, x => { $('x').value = Math.abs(x - xw) / sc; $('x').dispatchEvent(new Event('input')); }); Sim.arrowKeys(pic, { x: [$('x'), 1], y: [$('t'), 1] }); window.sw = { S, field };
+})();
+</script>
+</body>
+</html>

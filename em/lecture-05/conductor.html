@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דוגמה: גל שפוגע במוליך אידאלי</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; min-width: 0; padding: 5px 6px; }
+
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#em">אלקטרומגנטיות אנליטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 5</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>דוגמה: גל שפוגע במוליך אידאלי</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>הגל</h2>
+      <label class="ctl"><div class="row"><span>הזווית $\theta$ עם האנך</span><span class="val" id="thVal"></span></div>
+        <input id="th" type="range" min="0" max="85" step="1" value="35"></label>
+      <div class="seg" role="radiogroup" aria-label="איזה גל לצייר">
+        <label><input type="radio" name="w" value="i">פוגע</label>
+        <label><input type="radio" name="w" value="r">מוחזר</label>
+        <label><input type="radio" name="w" value="t" checked>הסכום</label>
+      </div>
+      <div class="btns"><button class="btn primary" id="play">הפעלה</button></div>
+    </section>
+    <section class="card">
+      <h2>על פני המוליך</h2>
+      <table class="readout">
+        <tr><td>משרעת $\sigma/\varepsilon_0E_0$</td><td id="rs"></td></tr>
+        <tr><td>משרעת $K/c\varepsilon_0E_0$</td><td id="rk"></td></tr>
+        <tr><td>מהירות הדגם, $v/c$</td><td id="rv"></td></tr>
+        <tr><td>בין מישורי הצומת, $d/\lambda$</td><td id="rd"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap">הצבע: $B_y$ (אדום חיובי). החצים הירוקים: $\mathbf{E}$. בתחתית: המטען $\sigma$ והזרם $\mathbf{K}$ על המוליך. גררו את הקרן הפוגעת.</div>
+    </div>
+    <div class="panel">
+      <canvas id="gs" class="plot"></canvas>
+      <div class="cap">למעלה: המטען והזרם לאורך המשטח ברגע הנוכחי. למטה: משרעות השדה הכולל מול הגובה מעל המוליך.</div>
+      <canvas id="gz" class="plot"></canvas>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>הבעיה (הדוגמה בהרצאה)</h2>
+  <p>מוליך אידאלי ממלא את $z\lt0$. גל מישורי עם $\mathbf{k}=k(\sin\theta,0,-\cos\theta)$, מקוטב במישור $xz$ ובעל משרעת $E_0$, פוגע בו. מהם השדות של הגל הפוגע והמוחזר, ומהם המטען והזרם על פני המוליך?</p>
+
+  <h2>השדות</h2>
+  <p>$\mathbf{E}$ ניצב ל־$\mathbf{k}$, והרכיב המקביל למשטח חייב להתאפס ב־$z=0$:
+  $$\mathbf{E}=E_0(\cos\theta,0,\sin\theta)\,e^{i(kx\sin\theta-kz\cos\theta-\omega t)},\qquad \mathbf{E}_R=E_0(-\cos\theta,0,\sin\theta)\,e^{i(kx\sin\theta+kz\cos\theta-\omega t)}.$$
+  השדות המגנטיים הם $\frac1c\hat{\mathbf{k}}\times\mathbf{E}$, ושניהם יוצאים <b>באותו כיוון</b>,
+  $$\mathbf{B}=-\frac{E_0}{c}\hat{\mathbf{y}}\,e^{i(kx\sin\theta-kz\cos\theta-\omega t)},\qquad \mathbf{B}_R=-\frac{E_0}{c}\hat{\mathbf{y}}\,e^{i(kx\sin\theta+kz\cos\theta-\omega t)}.$$</p>
+
+  <h2>המטען והזרם</h2>
+  <p>בתוך המוליך אין שדות, ולכן $\sigma=\varepsilon_0E_z$ ו־$\mathbf{K}=\hat{\mathbf{z}}\times\mathbf{B}/\mu_0$ ב־$z=0$:
+  $$\sigma=2\varepsilon_0E_0\sin\theta\,\cos(kx\sin\theta-\omega t),\qquad \mathbf{K}=2c\varepsilon_0E_0\cos(kx\sin\theta-\omega t)\,\hat{\mathbf{x}}.$$
+  הזרם לא מתאפס, כי $\mathbf{B}$ הפוגע והמוחזר מתחברים על המשטח. אפשר לבדוק את זה עם שימור המטען: $\partial K/\partial x+\partial\sigma/\partial t=0$ מתקיים בדיוק בשני הביטויים. בלי זרם, המטען לא היה יכול לנוע לאורך המשטח.</p>
+  <p>הדגם של $\sigma$ ו־$K$ רץ לאורך המשטח במהירות $c/\sin\theta$, גדולה מ־$c$. אין בזה סתירה ליחסות: זו מהירות של מופע, ושום מטען לא נע במהירות הזאת.</p>
+
+  <h2>השדה הכולל</h2>
+  <p>$$E_x=2E_0\cos\theta\sin(kz\cos\theta)\sin(kx\sin\theta-\omega t),\qquad E_z=2E_0\sin\theta\cos(kz\cos\theta)\cos(kx\sin\theta-\omega t).$$
+  בכיוון $z$ זה גל עומד, ובכיוון $x$ גל שמתקדם. במישורים $kz\cos\theta=m\pi$ מתקיים $E_x=0$, כך שאפשר לשים שם מוליך שני בלי לשנות כלום. כך בנוי גלבו.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>בחרו $\theta=0$. למה אין מטען על המשטח, ולמה יש זרם?</li>
+    <li>עברו בין הגל הפוגע, המוחזר והסכום. באיזה מהם $\mathbf{E}$ ניצב למשטח ב־$z=0$?</li>
+    <li>איפה הזרם חזק ביותר ביחס למטען? לאן זורם המטען רגע אחר כך?</li>
+    <li>הגדילו את $\theta$ ל־$85^\circ$. למה השדה ליד המוליך כמעט כולו ניצב?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+  const slider = (id, set) => $(id).addEventListener('input', e => set(+e.target.value));
+  const radio = (name, set) => document.querySelectorAll('input[name=' + name + ']').forEach(r => r.addEventListener('change', () => set(r.value)));
+  // the play/stop button: tick(seconds since the last frame) runs once per frame while playing
+  function player(tick) {
+    const b = $('play'); let on = false, last = 0;
+    const step = t => { if (!on) return; const d = Math.min(0.05, (t - last) / 1000); last = t; tick(d); requestAnimationFrame(step); };
+    const set = v => { if (v === on) return; on = v; b.textContent = v ? 'עצירה' : 'הפעלה'; if (v) { last = performance.now(); requestAnimationFrame(step); } };
+    b.addEventListener('click', () => set(!on));
+    return { play: () => set(true), stop: () => set(false), get on() { return on; } };
+  }
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // a signed quantity as a picture: val(i, j) in −1…1, red for positive and the ink colour for negative; j = 0 is the top row
+  const rgb = s => { const m = s.match(/^#(..)(..)(..)/); return m ? [1, 2, 3].map(k => parseInt(m[k], 16)) : [128, 128, 128]; };
+  const off = document.createElement('canvas');
+  function paint(ctx, x, y, w, h, nx, ny, val, max) {
+    const c = Sim.colors(), P = rgb(c.accent), N = rgb(c.curve), o = off.getContext('2d'); off.width = nx; off.height = ny;
+    const im = o.createImageData(nx, ny), d = im.data;
+    for (let j = 0, k = 0; j < ny; j++) for (let i = 0; i < nx; i++, k += 4) { const v = Math.max(-1, Math.min(1, val(i, j))), q = v > 0 ? P : N; d[k] = q[0]; d[k + 1] = q[1]; d[k + 2] = q[2]; d[k + 3] = 255 * (max || 0.75) * Math.abs(v); }
+    o.putImageData(im, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(off, x, y, w, h);
+  }
+  // dragging in a picture: fn(x, y, dx, dy, first) in pixels of the canvas
+  function drag(cv, fn) {
+    let p = null;
+    const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    cv.addEventListener('pointerdown', e => { p = at(e); cv.setPointerCapture(e.pointerId); fn(p[0], p[1], 0, 0, true); });
+    cv.addEventListener('pointermove', e => { if (!p) return; const q = at(e); fn(q[0], q[1], q[0] - p[0], q[1] - p[1], false); p = q; });
+    ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, () => { p = null; }));
+  }
+  const S = { th: 35, w: 't', t: 0 }, RAD = TAU / 360, pic = $('pic'), gs = $('gs'), gz = $('gz'), H = 2.6, N = 150;   // λ = 1, E0 = c = 1, t in periods
+  // [E_x, E_z, B_y] of the incident, the reflected or the total wave
+  function field(x, z, t, w) {
+    const s = Math.sin(S.th * RAD), c = Math.cos(S.th * RAD), a = Math.cos(TAU * (x * s - z * c - t)), b = Math.cos(TAU * (x * s + z * c - t)), i = w === 'r' ? 0 : a, r = w === 'i' ? 0 : b;
+    return [c * (i - r), s * (i + r), -(i + r)];
+  }
+  const sigma = x => 2 * Math.sin(S.th * RAD) * Math.cos(TAU * (x * Math.sin(S.th * RAD) - S.t)), cur = x => 2 * Math.cos(TAU * (x * Math.sin(S.th * RAD) - S.t));
+  function drawPic() {
+    const q = Sim.fit(pic); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), cond = 62, y0 = h - cond, sc = y0 / H, x0 = w / 2, ny = Math.round(N * y0 / w), m = S.w === 't' ? 2 : 1, th = S.th * RAD;
+    const s = Math.sin(th), co = Math.cos(th), CX = new Float32Array(N), SX = new Float32Array(N); for (let i = 0; i < N; i++) { const f = TAU * (((i + 0.5) / N * w - x0) / sc * s - S.t); CX[i] = Math.cos(f); SX[i] = Math.sin(f); }
+    const CZ = [], SZ = []; for (let j = 0; j < ny; j++) { const f = TAU * co * H * (1 - (j + 0.5) / ny); CZ.push(Math.cos(f)); SZ.push(Math.sin(f)); }
+    paint(ctx, 0, 0, w, y0, N, ny, (i, j) => { const a = CX[i] * CZ[j] + SX[i] * SZ[j], b = CX[i] * CZ[j] - SX[i] * SZ[j]; return -((S.w === 'r' ? 0 : a) + (S.w === 'i' ? 0 : b)) / m; }, 0.6);
+    ctx.strokeStyle = ctx.fillStyle = c.curve3; ctx.lineWidth = 2; const st = Math.max(26, w / 17), nx = Math.floor(w / st), nz = Math.floor(y0 / st);
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const X = (i + 0.5) * w / nx, Y = y0 - (j + 0.12) * y0 / nz - 2, F = field((X - x0) / sc, (y0 - Y) / sc, S.t, S.w), L = st * 0.95 / m; Sim.arrow(ctx, X - F[0] * L / 2, Y + F[1] * L / 2, X + F[0] * L / 2, Y - F[1] * L / 2, 8); }
+    ctx.fillStyle = c.grid; ctx.fillRect(0, y0, w, cond); ctx.strokeStyle = c.ink; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(w, y0); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let X = 12; X < w; X += 20) { const v = sigma((X - x0) / sc); if (Math.abs(v) > 0.15) { ctx.fillStyle = v > 0 ? c.accent : c.ink; ctx.font = 'bold ' + Math.round(11 + 7 * Math.abs(v)) + 'px ' + c.font; ctx.fillText(v > 0 ? '+' : '−', X, y0 + 14); } }
+    ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 2.4; for (let X = 30; X < w - 10; X += 44) { const L = cur((X - x0) / sc) * 9; Sim.arrow(ctx, X - L, y0 + 40, X + L, y0 + 40, 9); }
+    const L = Math.min(w / 2, y0) * 0.82, ray = (a, b, e, f) => { ctx.lineWidth = 3; ctx.strokeStyle = ctx.fillStyle = c.ink; Sim.arrow(ctx, a, b, e, f, 15); }; if (S.w !== 'r') ray(x0 - L * s, y0 - L * co, x0 - 4 * s, y0 - 4 * co - 2); if (S.w !== 'i') ray(x0, y0 - 2, x0 + L * s, y0 - L * co);
+    ctx.lineWidth = 1.2; ctx.strokeStyle = c.muted; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y0 - L); ctx.stroke();
+    ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 1.8; Sim.arrow(ctx, 16, 66, 60, 66, 10); Sim.arrow(ctx, 16, 66, 16, 22, 10); Sim.rich(ctx, 'x', 64, 72, { size: 18 }); Sim.rich(ctx, 'z', 22, 28, { size: 18 });
+  }
+  function graphs() {
+    const c = Sim.colors(), q = Sim.fit(gs); if (q) { const { ctx, w, h } = q, A = Sim.axes(ctx, w, h, { xmin: -2, xmax: 2, ymin: -4, ymax: 2.4, xlabel: 'x/λ' }), X = Array.from({ length: 201 }, (_, i) => -2 + i / 50); ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(A.box.l, A.Y(0)); ctx.lineTo(A.box.r, A.Y(0)); ctx.stroke(); [[cur, c.curve], [sigma, c.accent]].forEach(([f, k]) => { ctx.strokeStyle = k; ctx.lineWidth = 2.6; Sim.poly(ctx, X.map(x => [A.X(x), A.Y(f(x))])); }); Sim.legend(ctx, A.box, [{ color: c.curve, math: 'K/cε_{0}E_{0}' }, { color: c.accent, math: 'σ/ε_{0}E_{0}' }], { corner: 'br' }); }
+    const g = Sim.fit(gz); if (!g) return; const { ctx, w, h } = g, A = Sim.axes(ctx, w, h, { xmin: 0, xmax: H, ymin: 0, ymax: 3.2, xlabel: 'z/λ' }), s = Math.sin(S.th * RAD), co = Math.cos(S.th * RAD), Z = Array.from({ length: 261 }, (_, i) => i * H / 260);
+    [[z => 2 * Math.abs(Math.cos(TAU * z * co)), c.curve], [z => 2 * co * Math.abs(Math.sin(TAU * z * co)), c.curve3], [z => 2 * s * Math.abs(Math.cos(TAU * z * co)), c.accent]].forEach(([f, k]) => { ctx.strokeStyle = k; ctx.lineWidth = 2.4; Sim.poly(ctx, Z.map(z => [A.X(z), A.Y(f(z))])); });
+    Sim.legend(ctx, A.box, [{ color: c.curve, math: 'cB_{y}/E_{0}' }, { color: c.curve3, math: 'E_{x}/E_{0}' }, { color: c.accent, math: 'E_{z}/E_{0}' }], { corner: 'tr' });
+  }
+  function readouts() {
+    const s = Math.sin(S.th * RAD), co = Math.cos(S.th * RAD); $('thVal').textContent = S.th + '°'; $('rs').textContent = (2 * s).toFixed(3); $('rk').textContent = '2'; $('rv').textContent = s < 1e-9 ? '∞' : (1 / s).toFixed(3); $('rd').textContent = (0.5 / co).toFixed(3);
+    const b = $('badge'); b.className = 'badge ok'; Sim.math(b, S.th === 0 ? 'גל עומד: יש זרם, ואין מטען' : 'על המשטח $E_x=0$, ו־$E_z$ מוכפל');
+  }
+  const draw = () => { readouts(); drawPic(); graphs(); }, redraw = Sim.redrawOn(draw, [pic, gs, gz]), P = player(d => { S.t = (S.t + d * 0.5) % 1; draw(); });
+  slider('th', v => { S.th = v; redraw(); }); radio('w', v => { S.w = v; redraw(); });
+  drag(pic, (x, y) => { const X = Math.abs(pic.clientWidth / 2 - x), Y = pic.clientHeight - 62 - y; if (Math.hypot(X, Y) > 12) { $('th').value = Math.max(0, Math.min(85, Math.atan2(X, Math.max(0, Y)) / RAD)); $('th').dispatchEvent(new Event('input')); } }); Sim.arrowKeys(pic, { x: [$('th'), -1], y: [$('th'), -1] });
+  Sim.onReset(() => { S.t = 0; if (!calm) P.play(); redraw(); }); if (!calm) P.play(); window.cd = { S, field, sigma, cur };
+})();
+</script>
+</body>
+</html>

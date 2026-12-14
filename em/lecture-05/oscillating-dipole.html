@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דוגמה: קרינה של דיפול מתנודד</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; min-width: 0; padding: 5px 6px; }
+
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#em">אלקטרומגנטיות אנליטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 5</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>דוגמה: קרינה של דיפול מתנודד</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>התצוגה</h2>
+      <label class="ctl"><div class="row"><span>גודל התמונה, באורכי גל</span><span class="val" id="WVal"></span></div>
+        <input id="W" type="range" min="0.5" max="8" step="0.1" value="3"></label>
+      <label class="ctl"><div class="row"><span>צפיפות הקווים</span><span class="val" id="NVal"></span></div>
+        <input id="N" type="range" min="2" max="10" step="1" value="5"></label>
+      <label class="ctl"><div class="row"><span>רדיוס הכדור $r/\lambda$</span><span class="val" id="rVal"></span></div>
+        <input id="r" type="range" min="0.08" max="2" step="0.01" value="0.6"></label>
+      <label class="check"><input type="checkbox" id="col" checked> <span>צבע לפי $B_\varphi$</span></label>
+      <div class="btns"><button class="btn primary" id="play">הפעלה</button></div>
+    </section>
+    <section class="card">
+      <h2>ההספק של מולקולה אחת</h2>
+      <label class="ctl"><div class="row"><span>אורך הגל</span><span class="val" id="lVal"></span></div>
+        <input id="l" type="range" min="400" max="700" step="10" value="550"></label>
+      <table class="readout">
+        <tr><td>$\langle P\rangle$ לפי לרמור</td><td id="rP"></td></tr>
+        <tr><td>ביחס לאור אדום, $700\,\mathrm{nm}$</td><td id="rR"></td></tr>
+      </table>
+      <div style="font-size:13px;color:var(--muted)">$q=e$, $\ell=0.1\,\mathrm{nm}$.</div>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap">קווי השדה החשמלי של דיפול קטן שמתנודד לאורך $z$. הצבע: $rB_\varphi$. גררו את הכדור, וגלגלו כדי לשנות את גודל התמונה.</div>
+    </div>
+    <div class="panel">
+      <canvas id="gp" class="plot"></canvas>
+      <div class="cap">למעלה: פילוג הקרינה, $\sin^2\theta$. למטה: ההספק שעובר דרך הכדור שבציור.</div>
+      <canvas id="gt" class="plot"></canvas>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>הבעיה (הדוגמה בהרצאה)</h2>
+  <p>מטען $q$ מתנודד בתדירות $\omega$ ובמשרעת $\ell$ סביב נקודה קבועה, כך ש־$\mathbf{p}(t)=q(R_0+\ell\cos\omega t)\,\hat{\mathbf{z}}$. מהם שדה הקרינה, וקטור פויינטינג וההספק הכולל?</p>
+
+  <h2>הפתרון, רחוק מהדיפול</h2>
+  <p>$$\mathbf{E}_{\mathrm{rad}}=\frac{\mu_0}{4\pi r}\,\hat{\mathbf{r}}\times\left[\hat{\mathbf{r}}\times\ddot{\mathbf{p}}(t-r/c)\right],\qquad \mathbf{B}_{\mathrm{rad}}=\frac1c\hat{\mathbf{r}}\times\mathbf{E}_{\mathrm{rad}},$$
+  $$\mathbf{S}=\frac{\mu_0q^2\ell^2\omega^4}{16\pi^2c}\,\frac{\sin^2\theta}{r^2}\,\cos^2(\omega t-kr)\,\hat{\mathbf{r}}.$$
+  סוכמים על כדור, $\oint\sin^2\theta\,d\Omega=8\pi/3$, ומקבלים את נוסחת לרמור:
+  $$P=\frac{\mu_0|\ddot{\mathbf{p}}|^2}{6\pi c},\qquad \langle P\rangle=\frac{\mu_0q^2\ell^2\omega^4}{12\pi c}.$$
+  החלק הקבוע $qR_0$ לא מופיע, כי רק $\ddot{\mathbf{p}}$ קורן.</p>
+
+  <h2>קרוב לדיפול (תוספת)</h2>
+  <p>הסימולציה משתמשת בשדה המדויק של דיפול נקודתי, שכולל גם את האיברים $1/r^2$ ו־$1/r^3$. קווי השדה הם קווי הגובה של
+  $$\Psi=\sin^2\theta\left[\frac{\cos(kr-\omega t)}{kr}+\sin(kr-\omega t)\right].$$
+  קרוב, $kr\ll1$, רואים דיפול סטטי שגדל וקטן. בערך במרחק $\lambda/2\pi$ הקווים ניתקים ונסגרים על עצמם, והלולאות הסגורות מתרחקות במהירות האור.</p>
+  <p>ההספק שעובר דרך כדור קטן מתנדנד, ובחלק מהזמן הוא שלילי: האנרגיה של השדה הקרוב יוצאת וחוזרת. אבל הממוצע שלו לא תלוי ברדיוס הכדור, והוא תמיד $\langle P\rangle$ של לרמור.</p>
+
+  <h2>התלות ב־$\omega^4$ (תוספת)</h2>
+  <p>דיפול שמתנודד בתדירות כפולה קורן פי 16. מולקולות האוויר שאור השמש מנדנד קורנות לכן הרבה יותר כחול מאדום, וזה ההסבר לצבע השמים.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>הקטינו את התמונה לחצי אורך גל. איך נראים הקווים? ומתי הם ניתקים מהדיפול?</li>
+    <li>למה אין קרינה לאורך הציר $z$?</li>
+    <li>הקטינו את הכדור ל־$r=0.1\lambda$. מה קורה להספק, ומה נשאר קבוע?</li>
+    <li>פי כמה קורן אור כחול ($450\,\mathrm{nm}$) יותר מאור אדום ($700\,\mathrm{nm}$)?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+  const slider = (id, set) => $(id).addEventListener('input', e => set(+e.target.value));
+  const radio = (name, set) => document.querySelectorAll('input[name=' + name + ']').forEach(r => r.addEventListener('change', () => set(r.value)));
+  // the play/stop button: tick(seconds since the last frame) runs once per frame while playing
+  function player(tick) {
+    const b = $('play'); let on = false, last = 0;
+    const step = t => { if (!on) return; const d = Math.min(0.05, (t - last) / 1000); last = t; tick(d); requestAnimationFrame(step); };
+    const set = v => { if (v === on) return; on = v; b.textContent = v ? 'עצירה' : 'הפעלה'; if (v) { last = performance.now(); requestAnimationFrame(step); } };
+    b.addEventListener('click', () => set(!on));
+    return { play: () => set(true), stop: () => set(false), get on() { return on; } };
+  }
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // a signed quantity as a picture: val(i, j) in −1…1, red for positive and the ink colour for negative; j = 0 is the top row
+  const rgb = s => { const m = s.match(/^#(..)(..)(..)/); return m ? [1, 2, 3].map(k => parseInt(m[k], 16)) : [128, 128, 128]; };
+  const off = document.createElement('canvas');
+  function paint(ctx, x, y, w, h, nx, ny, val, max) {
+    const c = Sim.colors(), P = rgb(c.accent), N = rgb(c.curve), o = off.getContext('2d'); off.width = nx; off.height = ny;
+    const im = o.createImageData(nx, ny), d = im.data;
+    for (let j = 0, k = 0; j < ny; j++) for (let i = 0; i < nx; i++, k += 4) { const v = Math.max(-1, Math.min(1, val(i, j))), q = v > 0 ? P : N; d[k] = q[0]; d[k + 1] = q[1]; d[k + 2] = q[2]; d[k + 3] = 255 * (max || 0.75) * Math.abs(v); }
+    o.putImageData(im, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(off, x, y, w, h);
+  }
+  // dragging in a picture: fn(x, y, dx, dy, first) in pixels of the canvas
+  function drag(cv, fn) {
+    let p = null;
+    const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    cv.addEventListener('pointerdown', e => { p = at(e); cv.setPointerCapture(e.pointerId); fn(p[0], p[1], 0, 0, true); });
+    cv.addEventListener('pointermove', e => { if (!p) return; const q = at(e); fn(q[0], q[1], q[0] - p[0], q[1] - p[1], false); p = q; });
+    ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, () => { p = null; }));
+  }
+  const S = { W: 3, N: 5, r: 0.6, l: 550, col: true, t: 0.1 }, pic = $('pic'), gp = $('gp'), gt = $('gt');   // λ = 1, t in periods, p = cos(2πt)
+  const psi = (r, s2, t) => { const a = TAU * (r - t), x = TAU * r; return s2 * (Math.cos(a) / x + Math.sin(a)); };
+  // the power through a sphere of radius r over Larmor's average: E_θ B_φ with all the terms (k = ω = c = 1 inside)
+  const power = (r, t) => { const x = TAU * r, f = TAU * t - x, p = Math.cos(f), d = -Math.sin(f), a = -p; return 2 * x * x * (p / x ** 3 + d / (x * x) + a / x) * (d / (x * x) + a / x); };
+  let sc = 60;
+  // marching squares: contours of the grid Z (nx+1 by ny+1 points) at the level v, one path
+  function contour(ctx, Z, nx, ny, dx, dy, v) {
+    ctx.beginPath(); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const k = j * (nx + 1) + i, a = Z[k] - v, b = Z[k + 1] - v, c = Z[k + nx + 2] - v, d = Z[k + nx + 1] - v, P = []; if (a > 0 !== b > 0) P.push([i + a / (a - b), j]); if (b > 0 !== c > 0) P.push([i + 1, j + b / (b - c)]); if (c > 0 !== d > 0) P.push([i + 1 - c / (c - d), j + 1]); if (d > 0 !== a > 0) P.push([i, j + 1 - d / (d - a)]); for (let m = 0; m + 1 < P.length; m += 2) { ctx.moveTo(P[m][0] * dx, P[m][1] * dy); ctx.lineTo(P[m + 1][0] * dx, P[m + 1][1] * dy); } } ctx.stroke();
+  }
+  function drawPic() {
+    const q = Sim.fit(pic); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(); sc = Math.min(w, h) / S.W; const x0 = w / 2, y0 = h / 2;
+    if (S.col) { const nx = 170, ny = Math.round(nx * h / w); paint(ctx, 0, 0, w, h, nx, ny, (i, j) => { const x = ((i + 0.5) / nx * w - x0) / sc, z = (y0 - (j + 0.5) / ny * h) / sc, r = Math.hypot(x, z), f = TAU * (S.t - r), v = -(x / r) * (Math.cos(f) + Math.sin(f) / (TAU * r)); return 0.8 * v / (1 + 0.25 * Math.abs(v)); }, 0.6); }
+    const st = Math.max(2.6, w / 230), nx = Math.ceil(w / st), ny = Math.ceil(h / st), Z = new Float32Array((nx + 1) * (ny + 1)); for (let j = 0, k = 0; j <= ny; j++) for (let i = 0; i <= nx; i++, k++) { const x = (i * st - x0) / sc, z = (y0 - j * st) / sc, r2 = x * x + z * z + 1e-9; Z[k] = psi(Math.sqrt(r2), x * x / r2, S.t); }
+    // equal steps of Ψ: the same flux between neighbouring lines; more levels when the near field fills the picture
+    ctx.strokeStyle = c.curve; ctx.lineWidth = 1.5; const near = 1 / (TAU * Math.max(0.02, S.W / 10)), step = Math.max(1, near / 2) / S.N; for (let k = 0; k < S.N * 2.5; k++) [1, -1].forEach(s => contour(ctx, Z, nx, ny, st, st, s * (k + 0.5) * step));
+    const R = S.r * sc; ctx.strokeStyle = c.curve3; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x0, y0, R, 0, TAU); ctx.stroke(); ctx.fillStyle = c.curve3; ctx.beginPath(); ctx.arc(x0 + R * 0.7071, y0 - R * 0.7071, 7, 0, TAU); ctx.fill();
+    ctx.fillStyle = c.plot; ctx.beginPath(); ctx.arc(x0, y0, 7, 0, TAU); ctx.fill(); const L = 26 * Math.cos(TAU * S.t); ctx.strokeStyle = ctx.fillStyle = c.accent; ctx.lineWidth = 4; Sim.arrow(ctx, x0, y0 + L, x0, y0 - L, 13); ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 1.8; Sim.arrow(ctx, 20, 66, 20, 20, 10); Sim.rich(ctx, 'z', 28, 30, { size: 20 });
+    ctx.lineWidth = 2.5; const u = S.W > 2 ? 1 : S.W > 0.9 ? 0.5 : 0.1; ctx.beginPath(); ctx.moveTo(16, h - 18); ctx.lineTo(16 + u * sc, h - 18); ctx.stroke(); Sim.rich(ctx, (u === 1 ? '' : u) + 'λ', 16 + u * sc / 2, h - 27, { size: 19, align: 'center' });
+  }
+  function graphs() {
+    const c = Sim.colors(), q = Sim.fit(gp); if (q) {
+      const { ctx, w, h } = q, m = Math.min(w / 2 - 20, h * 0.9), x0 = w / 2, y0 = h / 2, rr = Math.min(m, w / 2 - 34), line = f => Sim.poly(ctx, Array.from({ length: 181 }, (_, i) => { const a = TAU * i / 180, v = f(a) * rr; return [x0 + v * Math.sin(a), y0 - v * Math.cos(a)]; })); ctx.strokeStyle = ctx.fillStyle = c.muted; ctx.lineWidth = 1.2; Sim.arrow(ctx, x0, h - 8, x0, 8, 10); ctx.beginPath(); ctx.moveTo(x0 - rr, y0); ctx.lineTo(x0 + rr, y0); ctx.stroke(); ctx.fillStyle = c.ink; Sim.rich(ctx, 'z', x0 + 10, 22, { size: 19 });
+      ctx.strokeStyle = c.curve; ctx.lineWidth = 2.8; line(a => Math.sin(a) ** 2 / 2); const now = Math.cos(TAU * (S.t - S.r)) ** 2; ctx.strokeStyle = ctx.fillStyle = c.curve3; ctx.lineWidth = 2; ctx.globalAlpha = 0.14; ctx.beginPath(); for (let i = 0; i <= 180; i++) { const a = TAU * i / 180, v = Math.sin(a) ** 2 * now * rr; ctx.lineTo(x0 + v * Math.sin(a), y0 - v * Math.cos(a)); } ctx.fill(); ctx.globalAlpha = 1; line(a => Math.sin(a) ** 2 * now);
+      Sim.legend(ctx, { l: 0, r: w, t: 0, b: h }, [{ color: c.curve, text: 'הממוצע בזמן' }, { color: c.curve3, text: 'ברגע הנוכחי' }], { corner: 'br' });
+    }
+    const g = Sim.fit(gt); if (!g) return; const { ctx, w, h } = g, A = Sim.axes(ctx, w, h, { xmin: 0, xmax: 1, ymin: -2, ymax: 4, xlabel: 'ωt/2π', ylabel: 'P/⟨P⟩' }), T = Array.from({ length: 241 }, (_, i) => i / 240); ctx.save(); ctx.beginPath(); ctx.rect(A.box.l, A.box.t, A.box.r - A.box.l, A.box.b - A.box.t); ctx.clip();
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(A.box.l, A.Y(0)); ctx.lineTo(A.box.r, A.Y(0)); ctx.stroke(); ctx.strokeStyle = c.accent; ctx.lineWidth = 2; Sim.poly(ctx, T.map(t => [A.X(t), A.Y(2 * Math.cos(TAU * (t - S.r)) ** 2)])); ctx.strokeStyle = c.curve; ctx.lineWidth = 2.8; Sim.poly(ctx, T.map(t => [A.X(t), A.Y(power(S.r, t))])); ctx.fillStyle = c.curve; ctx.beginPath(); ctx.arc(A.X(S.t), A.Y(power(S.r, S.t)), 6, 0, TAU); ctx.fill(); ctx.restore();
+    Sim.legend(ctx, A.box, [{ color: c.curve, text: 'מדויק, דרך הכדור' }, { color: c.accent, text: 'רק שדה הקרינה' }], { corner: 'br' });
+  }
+  function readouts() {
+    $('WVal').textContent = S.W.toFixed(1); $('NVal').textContent = S.N; $('rVal').textContent = S.r.toFixed(2); $('lVal').textContent = S.l + ' nm'; const w = TAU * 299792458 / (S.l * 1e-9), p = 1.602177e-19 * 1e-10; $('rP').textContent = Sim.fmt(4e-7 * Math.PI * p * p * w ** 4 / (12 * Math.PI * 299792458), 3) + ' W'; $('rR').textContent = '×' + ((700 / S.l) ** 4).toFixed(2);
+    const b = $('badge'), n = TAU * S.r; b.className = n > 3 ? 'badge ok' : 'badge'; Sim.math(b, n > 3 ? 'הכדור באזור הקרינה, $kr=' + n.toFixed(1) + '$' : n < 1 ? 'הכדור בשדה הקרוב, $kr=' + n.toFixed(2) + '$' : 'הכדור באזור הביניים, $kr=' + n.toFixed(1) + '$');
+  }
+  const draw = () => { readouts(); drawPic(); graphs(); }, redraw = Sim.redrawOn(draw, [pic, gp, gt]), P = player(d => { S.t = (S.t + d * 0.35) % 1; draw(); });
+  ['W', 'N', 'r', 'l'].forEach(k => slider(k, v => { S[k] = v; redraw(); })); $('col').addEventListener('change', e => { S.col = e.target.checked; redraw(); });
+  drag(pic, (x, y) => { $('r').value = Math.hypot(x - pic.clientWidth / 2, y - pic.clientHeight / 2) / sc; $('r').dispatchEvent(new Event('input')); }); Sim.arrowKeys(pic, { x: [$('r'), 1], y: [$('r'), 1] });
+  pic.addEventListener('wheel', e => { e.preventDefault(); $('W').value = S.W * (e.deltaY > 0 ? 1.1 : 0.9); $('W').dispatchEvent(new Event('input')); }, { passive: false });
+  Sim.onReset(() => { S.t = 0.1; if (!calm) P.play(); redraw(); }); if (!calm) P.play(); window.od = { S, psi, power };
+})();
+</script>
+</body>
+</html>

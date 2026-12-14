@@ -189,6 +189,16 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
    solenoid by Derby–Olbert, checked on the axis to 2e-16 and by a ring sum; H lines from the top base, N_d), solenoid-material
    (ex. 3; Griffiths Table 6.1 χ_m bars, clickable), linear-sphere (extra: sphere / thick shell of linear material in B0,
    4×4 boundary conditions checked against Jackson's cavity formula to 1e-15; far-field lines evenly spaced).
+1c. EM site lecture 5 = light, relativity and radiation (typed notes "הרצאה שדות תלויים בזמן"; Guy, 2026-12-14: "את כל העשר"), folder
+   `lecture-05`, in the notes' order, waiting for his comments: solenoid-quasistatic (example 1; the "exact" curve is our own numerical solution
+   of the coupled equations, checked on the axis against the retarded integral), plane-wave (3D; polarization is an addition), fresnel (TE/TM,
+   Brewster, total reflection; beams of finite width only for the eye), conductor (example), moving-wire (exercise; the test charge is an
+   addition), moving-charge (exercise; force on Q), relativistic-particle (extra; RK4 beside Newton), switched-wire (exercise I = αt; the step
+   current is an addition), lienard-wiechert (circle exercise with A on the axis; oscillation and stopping are additions; field lines drawn from
+   emission directions, constant in the charge's Fermi–Walker frame, parallel to E), oscillating-dipole (example; exact near field is an addition).
+   The pages use the corrected physics where the typed notes slip (told Guy): the conductor does carry a current, K = 2cε₀E₀ cos(kx sinθ − ωt) x̂;
+   TM reflection is (n₂cosθ₁ − n₁cosθ₂)/(n₂cosθ₁ + n₁cosθ₂); the separable "exact" solenoid solution is inconsistent; missing 1/c² factors.
+   Pulses of a fast charge: sample in the emission time, not the arrival time, or the peaks are missed.
 2. QM II lecture 3 (proposed list, one at a time, Guy: "do one, we will fix and then do the rest"):
    done: fine-structure (all four levels n = 1…4 in one picture, each in three steps and on its own scale, as Guy asked;
    clicking a level chooses it for the readouts and the graph, the other levels are NOT greyed out (Guy tried it and removed it);

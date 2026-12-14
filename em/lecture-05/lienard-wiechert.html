@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תרגיל: ליינר־ויכרט, השדה של מטען מואץ</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; min-width: 0; padding: 5px 6px; }
+
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#em">אלקטרומגנטיות אנליטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 5</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>תרגיל: ליינר־ויכרט, השדה של מטען מואץ</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>התנועה של המטען</h2>
+      <div class="seg" role="radiogroup" aria-label="התנועה של המטען">
+        <label><input type="radio" name="kind" value="c" checked>מעגל</label>
+        <label><input type="radio" name="kind" value="l">תנודה</label>
+        <label><input type="radio" name="kind" value="s">עצירה</label>
+      </div>
+      <label class="ctl"><div class="row"><span>המהירות המרבית $\beta$</span><span class="val" id="bVal"></span></div>
+        <input id="b" type="range" min="0.05" max="0.9" step="0.01" value="0.5"></label>
+      <label class="ctl"><div class="row"><span>מספר הקווים</span><span class="val" id="NVal"></span></div>
+        <input id="N" type="range" min="4" max="32" step="4" value="16"></label>
+      <label class="ctl"><div class="row"><span>גודל התמונה</span><span class="val" id="WVal"></span></div>
+        <input id="W" type="range" min="3" max="40" step="1" value="14"></label>
+      <label class="check"><input type="checkbox" id="col" checked> <span>צבע לפי $B_z$</span></label>
+      <div class="btns"><button class="btn primary" id="play">הפעלה</button></div>
+    </section>
+    <section class="card">
+      <h2>בנקודה $P$</h2>
+      <table class="readout">
+        <tr><td>האיחור $c(t-t_R)/a$</td><td id="rd"></td></tr>
+        <tr><td>שדה המהירות</td><td id="rv"></td></tr>
+        <tr><td>שדה הקרינה</td><td id="rr"></td></tr>
+      </table>
+      <div id="axis">
+      <label class="ctl" style="margin-top:4px"><div class="row"><span>התרגיל: על הציר, $z/a$</span><span class="val" id="zVal"></span></div>
+        <input id="z" type="range" min="0" max="5" step="0.1" value="1"></label>
+      <table class="readout">
+        <tr><td>$V/(kq/a)$</td><td id="rV"></td></tr>
+        <tr><td>$c|\mathbf{A}|/(kq/a)$</td><td id="rA"></td></tr>
+      </table>
+      </div>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap" id="cap"></div>
+    </div>
+    <div class="panel">
+      <canvas id="gt" class="plot"></canvas>
+      <div class="cap">למעלה: שני חלקי השדה ב־$P$ מול הזמן. למטה: השיא שלהם מול המרחק, בכיוון של $P$. שדות ביחידות של $kq/a^2$.</div>
+      <canvas id="gr" class="plot"></canvas>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>הפוטנציאלים של מטען נקודתי בתנועה כלשהי תלויים במקום ובמהירות שלו ברגע <b>המאוחר</b> $t_R$, הרגע שבו יצא האות שמגיע עכשיו: $|\mathbf{r}-\mathbf{w}(t_R)|=c(t-t_R)$. עם $\mathbf{R}=\mathbf{r}-\mathbf{w}(t_R)$,
+  $$V=\frac{kq}{R-\mathbf{R}\cdot\boldsymbol\beta}\bigg|_{t_R},\qquad \mathbf{A}=\frac{\mathbf{v}(t_R)}{c^2}\,V.$$
+  מהם מקבלים את השדות, עם $\mathbf{u}=c\hat{\mathbf{R}}-\mathbf{v}$:
+  $$\mathbf{E}=kq\,\frac{R}{(\mathbf{R}\cdot\mathbf{u})^3}\left[(c^2-v^2)\mathbf{u}+\mathbf{R}\times(\mathbf{u}\times\mathbf{a})\right],\qquad \mathbf{B}=\frac1c\hat{\mathbf{R}}\times\mathbf{E}.$$
+  האיבר הראשון הוא <b>שדה המהירות</b>, ודועך כמו $1/R^2$. השני הוא <b>שדה הקרינה</b>: הוא קיים רק כשיש תאוצה, ודועך כמו $1/R$. לכן רחוק מהמטען נשאר רק הוא, והאנרגיה שהוא נושא מגיעה עד אינסוף.</p>
+
+  <h2>התרגיל: מטען על מעגל</h2>
+  <p>מטען נע על מעגל ברדיוס $a$ במהירות זוויתית $\omega$. על הציר, בנקודה $(0,0,z)$, המרחק $R=\sqrt{a^2+z^2}$ קבוע ו־$\mathbf{R}\perp\mathbf{v}$, ולכן
+  $$V=\frac{kq}{\sqrt{a^2+z^2}},\qquad \mathbf{A}=\frac{kqa\omega}{c^2\sqrt{a^2+z^2}}\left(-\sin\omega t_R,\ \cos\omega t_R,\ 0\right),\qquad t_R=t-\frac{\sqrt{a^2+z^2}}{c}.$$
+  $V$ לא תלוי בזמן. $\mathbf{A}$ מסתובב בפיגור אחרי המטען, והפיגור גדל עם $z$. בציור, החץ הירוק במרכז הוא $\mathbf{A}$ בנקודה הזאת, והעיגול הירוק על המסלול הוא המיקום המאוחר של המטען.</p>
+
+  <h2>מה רואים (תוספת)</h2>
+  <p>כל נקודה על קו שדה "נפלטה" מהמטען ברגע כלשהו ונעה מאז בקו ישר במהירות $c$. כשהמהירות קבועה הקווים ישרים. כל שינוי במהירות יוצר קפל שמתרחק במהירות האור, והקפל הוא הקרינה. במעגל הקפלים מסתדרים בספירלה. ב"עצירה", מחוץ לקפל השדה עדיין מצביע אל המקום שבו המטען <b>היה נמצא</b> אילו המשיך.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>הגדילו את $\beta$ במעגל ל־0.9. לאן מרוכזת הקרינה ביחס לכיוון התנועה?</li>
+    <li>גררו את $P$ החוצה. מאיזה מרחק שדה הקרינה גדול משדה המהירות, ואיך המרחק הזה תלוי ב־$\beta$?</li>
+    <li>בחרו "תנודה". באיזה כיוון אין קרינה בכלל?</li>
+    <li>בחרו "עצירה" והציבו את $P$ רחוק. מה מרגישים שם לפני הקפל, בתוכו ואחריו?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+  const slider = (id, set) => $(id).addEventListener('input', e => set(+e.target.value));
+  const radio = (name, set) => document.querySelectorAll('input[name=' + name + ']').forEach(r => r.addEventListener('change', () => set(r.value)));
+  // the play/stop button: tick(seconds since the last frame) runs once per frame while playing
+  function player(tick) {
+    const b = $('play'); let on = false, last = 0;
+    const step = t => { if (!on) return; const d = Math.min(0.05, (t - last) / 1000); last = t; tick(d); requestAnimationFrame(step); };
+    const set = v => { if (v === on) return; on = v; b.textContent = v ? 'עצירה' : 'הפעלה'; if (v) { last = performance.now(); requestAnimationFrame(step); } };
+    b.addEventListener('click', () => set(!on));
+    return { play: () => set(true), stop: () => set(false), get on() { return on; } };
+  }
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // a signed quantity as a picture: val(i, j) in −1…1, red for positive and the ink colour for negative; j = 0 is the top row
+  const rgb = s => { const m = s.match(/^#(..)(..)(..)/); return m ? [1, 2, 3].map(k => parseInt(m[k], 16)) : [128, 128, 128]; };
+  const off = document.createElement('canvas');
+  function paint(ctx, x, y, w, h, nx, ny, val, max) {
+    const c = Sim.colors(), P = rgb(c.accent), N = rgb(c.curve), o = off.getContext('2d'); off.width = nx; off.height = ny;
+    const im = o.createImageData(nx, ny), d = im.data;
+    for (let j = 0, k = 0; j < ny; j++) for (let i = 0; i < nx; i++, k += 4) { const v = Math.max(-1, Math.min(1, val(i, j))), q = v > 0 ? P : N; d[k] = q[0]; d[k + 1] = q[1]; d[k + 2] = q[2]; d[k + 3] = 255 * (max || 0.75) * Math.abs(v); }
+    o.putImageData(im, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(off, x, y, w, h);
+  }
+  // dragging in a picture: fn(x, y, dx, dy, first) in pixels of the canvas
+  function drag(cv, fn) {
+    let p = null;
+    const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    cv.addEventListener('pointerdown', e => { p = at(e); cv.setPointerCapture(e.pointerId); fn(p[0], p[1], 0, 0, true); });
+    cv.addEventListener('pointermove', e => { if (!p) return; const q = at(e); fn(q[0], q[1], q[0] - p[0], q[1] - p[1], false); p = q; });
+    ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, () => { p = null; }));
+  }
+  const S = { kind: 'c', b: 0.5, N: 16, W: 14, col: true, t: 0, P: [5, 3], z: 1 }, pic = $('pic'), gt = $('gt'), gr = $('gr'), T1 = 0.6, TS = [-3, 16];   // a = c = kq = 1
+  // position, velocity and acceleration of the charge (motion in the plane z = 0)
+  function charge(t) {
+    const b = S.b; if (S.kind === 'c') { const f = b * t, C = Math.cos(f), D = Math.sin(f); return [C, D, -b * D, b * C, -b * b * C, -b * b * D]; }
+    if (S.kind === 'l') { const C = Math.cos(b * t), D = Math.sin(b * t); return [D, 0, b * C, 0, -b * b * D, 0]; }
+    if (t <= 0) return [b * t, 0, b, 0, 0, 0]; if (t >= T1) return [b * T1 / 2, 0, 0, 0, 0, 0]; const s = t / T1, v = b * (1 - s * s * (3 - 2 * s)); return [b * T1 * (s - s ** 3 + s ** 4 / 2), 0, v, 0, -b * 6 * s * (1 - s) / T1, 0];
+  }
+  // the retarded time: t − tr = |r − w(tr)|; the left side minus the right one falls with tr, so bisect after a bracket
+  function retarded(x, y, t) { const g = q => { const w = charge(q); return t - q - Math.hypot(x - w[0], y - w[1]); }; let hi = t, lo = t - 1; while (g(lo) < 0) lo = t - 2 * (t - lo); let q = lo; for (let i = 0; i < 60; i++) { const w = charge(q), X = x - w[0], Y = y - w[1], R = Math.hypot(X, Y), f = t - q - R; if (Math.abs(f) < 1e-12 * (1 + R)) break; if (f > 0) lo = q; else hi = q; const n = q + f / (1 - (X * w[2] + Y * w[3]) / (R || 1)); q = n > lo && n < hi ? n : (lo + hi) / 2; } return q; }
+  // both parts of E, and B_z (R̂ × E)
+  function field(x, y, t) {
+    const q = retarded(x, y, t), [wx, wy, vx, vy, ax, ay] = charge(q), X = x - wx, Y = y - wy, R = Math.hypot(X, Y) || 1e-9, ux = X / R - vx, uy = Y / R - vy, k = R / (X * ux + Y * uy) ** 3, g = 1 - vx * vx - vy * vy, n = ux * ay - uy * ax, Ev = [k * g * ux, k * g * uy], Er = [k * Y * n, -k * X * n]; return { q, R, wx, wy, Ev, Er, B: (X * (Ev[1] + Er[1]) - Y * (Ev[0] + Er[0])) / R };
+  }
+  // a field line at the time t: the points sent out at the times q ≤ t, at the direction which is fixed in the charge's own
+  // (Fermi–Walker) frame. Relative to v that direction turns by −γω in a circle (Thomas) and is constant on a straight line.
+  function line(j, t, len) {
+    const b = S.b, pts = [], g = 1 / Math.sqrt(1 - b * b), ps0 = TAU * (j + 0.5) / S.N, big = S.W / 70;
+    const at = q => {
+      const w = charge(q); let v = Math.hypot(w[2], w[3]), dir = 0, ps = ps0; if (S.kind === 'c') { dir = b * q + TAU / 4; ps = ps0 - g * b * q; } else v = w[2];
+      const s = Math.sqrt((1 - v) / (1 + v)), a = dir + 2 * Math.atan2(s * Math.sin(ps / 2), Math.cos(ps / 2)), d = t - q; return [w[0] + d * Math.cos(a), w[1] + d * Math.sin(a)];
+    };
+    // the step in q follows the curve: small where the line sweeps fast (the folds), large on its straight parts
+    let q = t, h = 0.05, p = at(t); pts.push(p); while (q > t - len && pts.length < 4000) { const n = at(q - h), l = Math.hypot(n[0] - p[0], n[1] - p[1]); if (l > big && h > 1e-4) { h /= 2; continue; } q -= h; p = n; pts.push(p); if (l < big / 3 && h < 0.1) h *= 1.6; }
+    return pts;
+  }
+  const period = () => TAU / S.b;
+  function drawPic() {
+    const q = Sim.fit(pic); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), sc = Math.min(w, h) / S.W, x0 = w / 2, y0 = h / 2, X = x => x0 + x * sc, Y = y => y0 - y * sc;
+    if (S.col) { const nx = 84, ny = Math.round(nx * h / w), k = 0.5 / (S.b * S.b + 0.02); paint(ctx, 0, 0, w, h, nx, ny, (i, j) => { const x = ((i + 0.5) / nx * w - x0) / sc, y = (y0 - (j + 0.5) / ny * h) / sc, v = field(x, y, S.t).B * Math.hypot(x, y) * k; return v / (1 + Math.abs(v)); }, 0.6); }
+    const len = Math.hypot(w, h) / sc / 2 + 2.2; ctx.strokeStyle = c.curve; ctx.lineWidth = 1.5; for (let j = 0; j < S.N; j++) Sim.poly(ctx, line(j, S.t, len / (S.kind === 's' ? Math.max(0.1, 1 - S.b) : 1)).map(p => [X(p[0]), Y(p[1])]));
+    ctx.strokeStyle = c.muted; ctx.lineWidth = 1.4; if (S.kind === 'c') { ctx.beginPath(); ctx.arc(x0, y0, sc, 0, TAU); ctx.stroke(); } else { ctx.beginPath(); ctx.moveTo(S.kind === 'l' ? X(-1) : 0, y0); ctx.lineTo(S.kind === 'l' ? X(1) : X(S.b * T1 / 2), y0); ctx.stroke(); }
+    const F = field(...S.P, S.t), px = X(S.P[0]), py = Y(S.P[1]), m = charge(S.t);
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(X(F.wx), Y(F.wy)); ctx.lineTo(px, py); ctx.stroke(); ctx.fillStyle = c.plot; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(X(F.wx), Y(F.wy), 7, 0, TAU); ctx.fill(); ctx.stroke();
+    if (S.kind === 'c') { const R = Math.sqrt(1 + S.z * S.z), f = S.b * (S.t - R), a = 55 * S.b / R + 8; ctx.strokeStyle = ctx.fillStyle = c.curve3; ctx.lineWidth = 3; Sim.arrow(ctx, x0, y0, x0 - a * Math.sin(f), y0 - a * Math.cos(f), 11); ctx.fillStyle = c.plot; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(X(Math.cos(f)), Y(Math.sin(f)), 5, 0, TAU); ctx.fill(); ctx.stroke(); }
+    ctx.fillStyle = c.accent; ctx.beginPath(); ctx.arc(X(m[0]), Y(m[1]), 8, 0, TAU); ctx.fill();
+    const ar = (E, col) => { const n = Math.hypot(...E); if (n < 1e-9) return; const L = 26 * Math.log1p(n * 120); ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 3; Sim.arrow(ctx, px, py, px + E[0] / n * L, py - E[1] / n * L, 12); }; ar(F.Ev, c.accent); ar(F.Er, c.curve3);
+    ctx.fillStyle = c.ink; ctx.beginPath(); ctx.arc(px, py, 6.5, 0, TAU); ctx.fill(); Sim.rich(ctx, 'P', px - 22, py + 20, { size: 20 });
+  }
+  // times at which to look from (x, y): the arrival times of signals sent evenly in the charge's motion, so short pulses are not missed
+  const samples = (x, y, n) => Array.from({ length: n }, (_, i) => { const q = S.kind === 's' ? (i % 2 ? T1 * i / n : -20 + 40 * i / n) : period() * i / n, w = charge(q); return q + Math.hypot(x - w[0], y - w[1]); });
+  let far = null, fkey = '';
+  function graphs() {
+    const c = Sim.colors(), per = S.kind === 's' ? null : period(), q = Sim.fit(gt), mag = E => Math.hypot(...E);
+    if (q) {
+      const { ctx, w, h } = q, t0 = per ? 0 : TS[0], t1 = per ? 1 : TS[1], n = 240, D = samples(...S.P, n).map(t => [per ? t / per - Math.floor(t / per) : t, field(...S.P, t)]).filter(d => d[0] >= t0 && d[0] <= t1).sort((x, y) => x[0] - y[0]), mx = Math.max(...D.map(d => Math.max(mag(d[1].Ev), mag(d[1].Er)))), p = 10 ** Math.floor(Math.log10(mx)), top = [1, 2, 5, 10].find(k => k * p >= mx * 1.02) * p;
+      const A = Sim.axes(ctx, w, h, { xmin: t0, xmax: t1, ymin: 0, ymax: top, xlabel: per ? 'ωt/2π' : 'ct/a', ylabel: 'E' }), now = per ? ((S.t / per) % 1 + 1) % 1 : S.t; ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(A.X(now), A.box.t); ctx.lineTo(A.X(now), A.box.b); ctx.stroke();
+      [['Ev', c.accent], ['Er', c.curve3]].forEach(([k, col]) => { ctx.strokeStyle = col; ctx.lineWidth = 2.5; Sim.poly(ctx, D.map(d => [A.X(d[0]), A.Y(mag(d[1][k]))])); }); Sim.legend(ctx, A.box, [{ color: c.accent, text: 'שדה המהירות' }, { color: c.curve3, text: 'שדה הקרינה' }], { corner: 'tr' });
+    }
+    const g = Sim.fit(gr); if (!g) return; const { ctx, w, h } = g, r0 = Math.hypot(...S.P), dx = S.P[0] / r0, dy = S.P[1] / r0, key = [S.kind, S.b, dx.toFixed(4), dy.toFixed(4)].join();
+    if (key !== fkey) { fkey = key; far = Array.from({ length: 25 }, (_, i) => { const r = 2 * 50 ** (i / 24); let a = 0, b = 0; for (const t of samples(r * dx, r * dy, 96)) { const F = field(r * dx, r * dy, t); a = Math.max(a, mag(F.Ev)); b = Math.max(b, mag(F.Er)); } return [r, a, b]; }); }
+    const A = Sim.axes(ctx, w, h, { xmin: 1, xmax: 100, ymin: 1e-5, ymax: 10, xlog: true, ylog: true, xlabel: 'r/a', ylabel: 'E_{max}' }); ctx.save(); ctx.beginPath(); ctx.rect(A.box.l, A.box.t, A.box.r - A.box.l, A.box.b - A.box.t); ctx.clip(); ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(A.X(r0), A.box.t); ctx.lineTo(A.X(r0), A.box.b); ctx.stroke();
+    [[1, c.accent], [2, c.curve3]].forEach(([k, col]) => { ctx.strokeStyle = col; ctx.lineWidth = 2.5; Sim.poly(ctx, far.map(d => d[k] > 1e-12 ? [A.X(d[0]), A.Y(d[k])] : [NaN, NaN])); }); ctx.restore(); Sim.legend(ctx, A.box, [{ color: c.accent, math: '1/R^{2}' }, { color: c.curve3, math: '1/R' }], { corner: 'tr' });
+  }
+  function readouts() {
+    const F = field(...S.P, S.t), v = Math.hypot(...F.Ev), r = Math.hypot(...F.Er), R = Math.sqrt(1 + S.z ** 2); $('bVal').textContent = S.b.toFixed(2); $('NVal').textContent = S.N; $('WVal').textContent = S.W; $('zVal').textContent = S.z.toFixed(1); $('rd').textContent = F.R.toFixed(3); $('rv').textContent = Sim.fmt(v, 3); $('rr').textContent = Sim.fmt(r, 3); $('rV').textContent = (1 / R).toFixed(3); $('rA').textContent = (S.b / R).toFixed(3); $('axis').hidden = S.kind !== 'c';
+    const b = $('badge'); b.className = r > v ? 'badge ok' : 'badge'; Sim.math(b, r > v ? 'ב־$P$ הקרינה שולטת' : 'ב־$P$ שדה המהירות שולט');
+    Sim.math($('cap'), 'קווי השדה ברגע הנוכחי. העיגול האדום הריק: המקום שבו $P$ רואה את המטען. החצים ב־$P$: שדה המהירות (אדום) ושדה הקרינה (ירוק), באורך לוגריתמי. גררו את $P$.');
+  }
+  const draw = () => { readouts(); drawPic(); graphs(); }, redraw = Sim.redrawOn(draw, [pic, gt, gr]), start = () => { S.t = S.kind === 's' ? TS[0] : 0; };
+  const P = player(d => { if (S.kind === 's') { S.t += d * 2; if (S.t > TS[1]) S.t = TS[0]; } else { const p = period(); S.t = (S.t + d * Math.max(p / 9, 1.2)) % p; } draw(); });
+  ['N', 'W', 'z'].forEach(k => slider(k, v => { S[k] = v; redraw(); })); slider('b', v => { const f = S.kind === 's' ? S.t : S.t * S.b / v; S.b = v; S.t = f; redraw(); }); radio('kind', v => { S.kind = v; start(); if (v === 's') S.t = 4; redraw(); }); $('col').addEventListener('change', e => { S.col = e.target.checked; redraw(); });
+  const setP = (x, y) => { const r = Math.hypot(x, y), m = S.W * 0.7; const k = r < 1.6 ? 1.6 / (r || 1) : r > m ? m / r : 1; S.P = r ? [x * k, y * k] : [1.6, 0]; redraw(); };
+  drag(pic, (x, y) => { const s = Math.min(pic.clientWidth, pic.clientHeight) / S.W; setP((x - pic.clientWidth / 2) / s, (pic.clientHeight / 2 - y) / s); });
+  Sim.arrowKeys(pic, (dx, dy, n) => { const r = Math.hypot(...S.P) + dy * 0.05 * n, f = Math.atan2(S.P[1], S.P[0]) - dx * 0.02 * n; setP(r * Math.cos(f), r * Math.sin(f)); });
+  pic.addEventListener('wheel', e => { e.preventDefault(); $('W').value = S.W * (e.deltaY > 0 ? 1.12 : 0.88) + (e.deltaY > 0 ? 0.5 : -0.5); $('W').dispatchEvent(new Event('input')); }, { passive: false });
+  Sim.onReset(() => { S.P = [5, 3]; S.t = 0; if (!calm) P.play(); redraw(); }); if (!calm) P.play(); window.lw = { S, field, line, charge, retarded, draw, P };
+})();
+</script>
+</body>
+</html>

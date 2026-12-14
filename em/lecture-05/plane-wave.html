@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>גל מישורי: השדות, הקיטוב וזרימת האנרגיה</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; min-width: 0; padding: 5px 6px; }
+
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#em">אלקטרומגנטיות אנליטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 5</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>גל מישורי: השדות, הקיטוב וזרימת האנרגיה</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>הקיטוב</h2>
+      <div class="btns" style="margin:0 0 6px"><button class="btn" id="lin">קווי</button><button class="btn" id="cir">מעגלי</button><button class="btn" id="ell">אליפטי</button></div>
+      <label class="ctl"><div class="row"><span>הזווית $\alpha$ מציר $x$</span><span class="val" id="aVal"></span></div>
+        <input id="al" type="range" min="0" max="90" step="1" value="0"></label>
+      <label class="ctl"><div class="row"><span>הפרש המופע $\delta$</span><span class="val" id="dVal"></span></div>
+        <input id="de" type="range" min="-180" max="180" step="5" value="0"></label>
+    </section>
+    <section class="card">
+      <h2>החומר והתצוגה</h2>
+      <label class="ctl"><div class="row"><span>מקדם השבירה $n$</span><span class="val" id="nVal"></span></div>
+        <input id="n" type="range" min="1" max="2.5" step="0.05" value="1"></label>
+      <label class="check"><input type="checkbox" id="showB" checked> <span>השדה $\mathbf{B}$</span></label>
+      <div class="btns"><button class="btn primary" id="play">הפעלה</button></div>
+    </section>
+    <section class="card">
+      <h2>הגל</h2>
+      <table class="readout">
+        <tr><td>$\lambda/\lambda_0$</td><td id="rl"></td></tr>
+        <tr><td>$cB/E$</td><td id="rb"></td></tr>
+        <tr><td>$\langle S\rangle/c\varepsilon_0E_0^2$</td><td id="rs"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap">$\mathbf{E}$ באדום, $\mathbf{B}$ בירוק, ו־$\mathbf{k}$ לאורך ציר $z$. גרירה מסובבת את המבט.</div>
+    </div>
+    <div class="panel">
+      <canvas id="tip" class="plot"></canvas>
+      <div class="cap">למעלה: קצה הווקטור $\mathbf{E}$ בנקודה $z=0$, כשהגל בא אלינו. למטה: האנרגיה שעוברת שם ליחידת שטח וזמן.</div>
+      <canvas id="sg" class="plot"></canvas>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>באזור בלי מטענים וזרמים השדות מקיימים את משוואת הגלים, והפתרון הבסיסי הוא גל מישורי,
+  $$\mathbf{E}=E_0\,e^{i(\mathbf{k}\cdot\mathbf{r}-\omega t)}\,\hat{\mathbf{n}},\qquad \omega=\frac{ck}{n}.$$
+  מ־$\nabla\cdot\mathbf{E}=0$ מקבלים $\mathbf{k}\cdot\hat{\mathbf{n}}=0$, ומחוק פרדיי
+  $$\mathbf{B}=\frac{k}{\omega}\,\hat{\mathbf{k}}\times\mathbf{E}.$$
+  שלושת הווקטורים $\mathbf{E}$, $\mathbf{B}$, $\mathbf{k}$ ניצבים זה לזה, ו־$\mathbf{E}$ ו־$\mathbf{B}$ מתנודדים יחד, בלי הפרש מופע. זה הציור שחסר בהקלדה.</p>
+
+  <h2>הקיטוב (תוספת)</h2>
+  <p>הכיוון $\hat{\mathbf{n}}$ יכול להיות גם מרוכב. אז לשני הרכיבים יש הפרש מופע,
+  $$E_x=E_0\cos\alpha\,\cos(kz-\omega t),\qquad E_y=E_0\sin\alpha\,\cos(kz-\omega t+\delta).$$
+  כש־$\delta=0$ הקיטוב קווי. כש־$\alpha=45^\circ$ ו־$\delta=\pm90^\circ$ הווקטור $\mathbf{E}$ מסתובב באורך קבוע, וזה קיטוב מעגלי.</p>
+
+  <h2>האנרגיה</h2>
+  <p>וקטור פויינטינג הוא $\mathbf{S}=\frac1{\mu_0}\mathbf{E}\times\mathbf{B}=nc\varepsilon_0E^2\,\hat{\mathbf{k}}$ (כש־$\mu=\mu_0$). בקיטוב קווי הוא פועם בתדירות $2\omega$ בין אפס למקסימום, ובקיטוב מעגלי הוא קבוע. הממוצע בזמן הוא $\frac12nc\varepsilon_0E_0^2$ בשניהם.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>הגדילו את $n$. מה משתנה: התדירות, אורך הגל או שניהם? ומה קורה ליחס $cB/E$?</li>
+    <li>בחרו $\alpha=45^\circ$ ושנו את $\delta$ מ־0 עד $180^\circ$. באילו ערכים הקיטוב קווי?</li>
+    <li>מה ההבדל בין $\delta=90^\circ$ ל־$\delta=-90^\circ$?</li>
+    <li>סובבו את המבט כך שהגל בא ישר אליכם. מה רואים בקיטוב מעגלי?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+  const slider = (id, set) => $(id).addEventListener('input', e => set(+e.target.value));
+  const radio = (name, set) => document.querySelectorAll('input[name=' + name + ']').forEach(r => r.addEventListener('change', () => set(r.value)));
+  // the play/stop button: tick(seconds since the last frame) runs once per frame while playing
+  function player(tick) {
+    const b = $('play'); let on = false, last = 0;
+    const step = t => { if (!on) return; const d = Math.min(0.05, (t - last) / 1000); last = t; tick(d); requestAnimationFrame(step); };
+    const set = v => { if (v === on) return; on = v; b.textContent = v ? 'עצירה' : 'הפעלה'; if (v) { last = performance.now(); requestAnimationFrame(step); } };
+    b.addEventListener('click', () => set(!on));
+    return { play: () => set(true), stop: () => set(false), get on() { return on; } };
+  }
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // dragging in a picture: fn(x, y, dx, dy, first) in pixels of the canvas
+  function drag(cv, fn) {
+    let p = null;
+    const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    cv.addEventListener('pointerdown', e => { p = at(e); cv.setPointerCapture(e.pointerId); fn(p[0], p[1], 0, 0, true); });
+    cv.addEventListener('pointermove', e => { if (!p) return; const q = at(e); fn(q[0], q[1], q[0] - p[0], q[1] - p[1], false); p = q; });
+    ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, () => { p = null; }));
+  }
+  // orthographic view of space, Z up: [right, up, towards the viewer]. turn() follows the mouse, as if grabbing the near side
+  const VIEW0 = [0.6, 0.3], VIEW = { a: VIEW0[0], p: VIEW0[1] };
+  function proj(x, y, z) { const A = Math.cos(VIEW.a), B = Math.sin(VIEW.a), C = Math.cos(VIEW.p), D = Math.sin(VIEW.p), f = x * A + y * B; return [y * A - x * B, z * C - f * D, f * C + z * D]; }
+  function turn(dx, dy) { VIEW.a -= dx * 0.008; VIEW.p = Math.max(-1.5, Math.min(1.5, VIEW.p + dy * 0.008)); }
+  Sim.onReset(() => { VIEW.a = VIEW0[0]; VIEW.p = VIEW0[1]; });
+  const S = { al: 0, de: 0, n: 1, t: 0, B: true }, pic = $('pic'), tip = $('tip'), sg = $('sg'), LEN = 3;   // lengths in λ0, t in periods, E0 = 1
+  // (E_x, E_y) at z, t
+  const field = (z, t) => { const f = TAU * (S.n * z - t); return [Math.cos(S.al) * Math.cos(f), Math.sin(S.al) * Math.cos(f + S.de)]; };
+  function drawPic() {
+    const q = Sim.fit(pic); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), sc = Math.min(w / (LEN + 0.7), h / 2.6), amp = 0.62;
+    // space: k along Y, E_x up (Z), E_y = k × x towards the viewer (X)
+    const P = (z, x, y) => { const p = proj(y * amp, z - LEN / 2, x * amp); return [w / 2 + p[0] * sc, h / 2 - p[1] * sc]; };
+    const seg = (a, b) => { ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); };
+    ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 1.6; Sim.arrow(ctx, ...P(-0.15, 0, 0), ...P(LEN + 0.28, 0, 0), 12); const e = P(LEN + 0.36, 0, 0); Sim.rich(ctx, 'z', e[0], e[1] + 5, { size: 20, align: 'center' });
+    ctx.strokeStyle = ctx.fillStyle = c.muted; ctx.lineWidth = 1.3; [['x', 1.35, 0], ['y', 0, 1.35]].forEach(([n, x, y]) => { Sim.arrow(ctx, ...P(0, 0, 0), ...P(0, x, y), 9); const p = P(0, x * 1.14, y * 1.14); Sim.rich(ctx, n, p[0], p[1] + 5, { size: 18, align: 'center' }); });
+    const curve = (f, col) => {
+      ctx.strokeStyle = ctx.fillStyle = col; const p = []; for (let i = 0; i <= 240; i++) { const z = LEN * i / 240, v = f(z); p.push(P(z, v[0], v[1])); } ctx.lineWidth = 2.4; Sim.poly(ctx, p);
+      ctx.globalAlpha = 0.6; ctx.lineWidth = 1.3; for (let i = 0; i <= 48; i++) { const z = LEN * i / 48, v = f(z); Sim.arrow(ctx, ...P(z, 0, 0), ...P(z, v[0], v[1]), 7); } ctx.globalAlpha = 1;
+    };
+    if (S.B) curve(z => { const E = field(z, S.t); return [-E[1] * 0.75, E[0] * 0.75]; }, c.curve3);   // ẑ × E = (−E_y, E_x); drawn at 3/4 length
+    curve(z => field(z, S.t), c.accent);
+  }
+  function drawTip() {
+    const q = Sim.fit(tip); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), sc = Math.min(w, h) / 2 / 1.35, X = v => w / 2 - v * sc, Y = v => h / 2 - v * sc;   // looking against k: x up, y to the left
+    ctx.strokeStyle = c.muted; ctx.fillStyle = c.muted; ctx.lineWidth = 1; Sim.arrow(ctx, X(-1.2), Y(0), X(1.25), Y(0), 9); Sim.arrow(ctx, X(0), Y(-1.2), X(0), Y(1.25), 9); ctx.fillStyle = c.ink; Sim.rich(ctx, 'E_{x}', X(0) + 10, Y(1.18) + 4, { size: 18 }); Sim.rich(ctx, 'E_{y}', X(1.25) - 4, Y(0) - 10, { size: 18 });
+    ctx.strokeStyle = c.accent; ctx.globalAlpha = 0.45; ctx.lineWidth = 2; Sim.poly(ctx, Array.from({ length: 121 }, (_, i) => { const E = field(0, i / 120); return [X(E[1]), Y(E[0])]; })); ctx.globalAlpha = 1;
+    const E = field(0, S.t); ctx.strokeStyle = ctx.fillStyle = c.accent; ctx.lineWidth = 3; Sim.arrow(ctx, X(0), Y(0), X(E[1]), Y(E[0]), 13);
+    if (S.B) { ctx.strokeStyle = ctx.fillStyle = c.curve3; ctx.lineWidth = 2.2; Sim.arrow(ctx, X(0), Y(0), X(E[0] * 0.75), Y(-E[1] * 0.75), 11); }
+  }
+  function drawS() {
+    const q = Sim.fit(sg); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), A = Sim.axes(ctx, w, h, { xmin: 0, xmax: 2, ymin: 0, ymax: 2.5, xlabel: 'ωt/2π', ylabel: 'S/cε_{0}E_{0}^{2}' }), s = t => { const E = field(0, t); return S.n * (E[0] ** 2 + E[1] ** 2); };
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(A.box.l, A.Y(S.n / 2)); ctx.lineTo(A.box.r, A.Y(S.n / 2)); ctx.stroke();
+    ctx.strokeStyle = c.curve; ctx.lineWidth = 2.6; Sim.poly(ctx, Array.from({ length: 201 }, (_, i) => [A.X(i / 100), A.Y(s(i / 100))]));
+    const t = S.t % 2; ctx.fillStyle = c.curve; ctx.beginPath(); ctx.arc(A.X(t), A.Y(s(t)), 6, 0, TAU); ctx.fill();
+    Sim.legend(ctx, A.box, [{ color: c.curve, math: 'S(t)' }, { color: c.accent, text: 'הממוצע' }], { corner: 'tr' });
+  }
+  function readouts() {
+    const D = Math.round(S.al * 360 / TAU), d = Math.round(S.de * 360 / TAU); $('aVal').textContent = D + '°'; $('dVal').textContent = d + '°'; $('nVal').textContent = S.n.toFixed(2); $('rl').textContent = (1 / S.n).toFixed(3); $('rb').textContent = S.n.toFixed(2); $('rs').textContent = (S.n / 2).toFixed(3);
+    const lin = D === 0 || D === 90 || d % 180 === 0, cir = D === 45 && Math.abs(d) === 90, b = $('badge'); b.className = 'badge ok'; b.textContent = lin ? 'קיטוב קווי: האנרגיה פועמת' : cir ? 'מעגלי: האנרגיה זורמת בקצב קבוע' : 'קיטוב אליפטי';
+  }
+  const draw = () => { readouts(); drawPic(); drawTip(); drawS(); }, redraw = Sim.redrawOn(draw, [pic, tip, sg]);
+  const P = player(d => { S.t = (S.t + d * 0.35) % 2; draw(); });
+  slider('al', v => { S.al = v * TAU / 360; redraw(); }); slider('de', v => { S.de = v * TAU / 360; redraw(); }); slider('n', v => { S.n = v; redraw(); }); $('showB').addEventListener('change', e => { S.B = e.target.checked; redraw(); });
+  const put = (a, d) => [['al', a], ['de', d]].forEach(([id, v]) => { $(id).value = v; $(id).dispatchEvent(new Event('input')); });
+  $('lin').addEventListener('click', () => put(0, 0)); $('cir').addEventListener('click', () => put(45, 90)); $('ell').addEventListener('click', () => put(30, 60));
+  drag(pic, (x, y, dx, dy) => { turn(dx, dy); redraw(); }); Sim.onReset(() => { S.t = 0; if (!calm) P.play(); redraw(); }); if (!calm) P.play(); window.pw = { S, field };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תרגיל: תיל טעון נע, וטרנספורמציית לורנץ של השדות</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; min-width: 0; padding: 5px 6px; }
+
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#em">אלקטרומגנטיות אנליטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 5</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>תרגיל: תיל טעון נע, וטרנספורמציית לורנץ של השדות</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>התיל ומטען הבוחן</h2>
+      <label class="ctl"><div class="row"><span>מהירות התיל $\beta=V/c$</span><span class="val" id="bVal"></span></div>
+        <input id="b" type="range" min="0" max="0.95" step="0.01" value="0.8"></label>
+      <label class="ctl"><div class="row"><span>מהירות מטען הבוחן $u/c$</span><span class="val" id="uVal"></span></div>
+        <input id="u" type="range" min="-0.95" max="0.95" step="0.01" value="0.5"></label>
+      <label class="ctl"><div class="row"><span>המרחק $r/r_0$</span><span class="val" id="rVal"></span></div>
+        <input id="r" type="range" min="0.4" max="1.8" step="0.01" value="1"></label>
+      <div class="btns"><button class="btn primary" id="play">הפעלה</button></div>
+    </section>
+    <section class="card">
+      <h2>במיקום של מטען הבוחן</h2>
+      <table class="readout">
+        <tr><td class="h" colspan="2">במערכת התיל $\mathcal{S}'$</td></tr>
+        <tr><td>$E'$</td><td id="e1"></td></tr>
+        <tr><td>$u'/c$</td><td id="u1"></td></tr>
+        <tr><td class="h" colspan="2">במעבדה $\mathcal{S}$</td></tr>
+        <tr><td>$E=\gamma E'$</td><td id="e0"></td></tr>
+        <tr><td>$cB=\beta\gamma E'$</td><td id="b0"></td></tr>
+        <tr><td>הכוח $F/q$</td><td id="f0"></td></tr>
+      </table>
+      <div style="font-size:13px;color:var(--muted)">השדות ביחידות של $\lambda_0/2\pi\varepsilon_0r_0$.</div>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap">אותו תיל בשתי מערכות. אדום: הכוח החשמלי, ירוק: המגנטי, כהה: הסכום. $\odot$ ו־$\otimes$: כיוון $\mathbf{B}$. גררו את מטען הבוחן למעלה ולמטה.</div>
+    </div>
+    <div class="panel">
+      <canvas id="gv" class="plot"></canvas>
+      <div class="cap">למעלה: הפוטנציאלים במעבדה מול המרחק. למטה: השדות והכוח מול מהירות התיל, במרחק שנבחר.</div>
+      <canvas id="gb" class="plot"></canvas>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>הבעיה (התרגיל בהרצאה)</h2>
+  <p>תיל ישר וארוך טעון בצפיפות $\lambda_0$ במערכת המנוחה שלו $\mathcal{S}'$, ונע במהירות $V$ לאורך ציר $z$. מהם הפוטנציאלים והשדות במעבדה $\mathcal{S}$?</p>
+
+  <h2>הפתרון</h2>
+  <p>במערכת התיל אין זרם, ולכן $\mathbf{A}'=0$ ו־$V'=-\dfrac{\lambda_0}{2\pi\varepsilon_0}\ln\dfrac{r}{r_0}$. ה־4־וקטור $A^\mu=(V/c,\mathbf{A})$ עובר טרנספורמציית לורנץ, והמרחק $r$ מהתיל לא משתנה:
+  $$V=\gamma V'=-\frac{\gamma\lambda_0}{2\pi\varepsilon_0}\ln\frac{r}{r_0},\qquad A_z=\beta\gamma\frac{V'}{c}.$$
+  מכאן השדות
+  $$\mathbf{E}=\frac{\gamma\lambda_0}{2\pi\varepsilon_0r}\,\hat{\mathbf{r}},\qquad \mathbf{B}=\frac{\beta\gamma\lambda_0}{2\pi\varepsilon_0c\,r}\,\hat{\boldsymbol\varphi}.$$</p>
+
+  <h2>מה רואים בציור</h2>
+  <p>ההתקצרות של לורנץ מקרבת את המטענים זה לזה, והצפיפות במעבדה היא $\lambda=\gamma\lambda_0$. לכן $E=\gamma E'$. המטענים הנעים הם זרם $I=\gamma\lambda_0V$, והוא יוצר בדיוק את $B$ שקיבלנו מהטרנספורמציה.</p>
+
+  <h2>מטען הבוחן (תוספת)</h2>
+  <p>על מטען $q$ שנע לאורך התיל במהירות $u$ פועל במעבדה הכוח
+  $$F=q(E-uB)=qE\left(1-\frac{uV}{c^2}\right).$$
+  כשהוא נע עם התיל, $u=V$, הכוח קטן פי $\gamma$ מהכוח במערכת המנוחה: $F=qE'/\gamma$. המגנטיות מבטלת כמעט את כל הדחייה החשמלית כש־$V\to c$. זה גם החוק לכוח ניצב ביחסות, ולכן שתי המערכות מסכימות. מה שהוא כוח מגנטי במערכת אחת הוא חלק מהכוח החשמלי באחרת.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>הגדילו את $\beta$ וספרו את המטענים בציור של המעבדה. פי כמה הם צפופים יותר?</li>
+    <li>בחרו $u=0$. האם התיל הנע מפעיל כוח מגנטי? ומה הכוח הכולל ביחס לתיל נח?</li>
+    <li>בחרו $u$ שווה ל־$\beta$. מה קורה לכוח כש־$\beta$ מתקרב ל־1?</li>
+    <li>מתי הכוח המגנטי מצטרף לכוח החשמלי במקום להתנגד לו?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+  const slider = (id, set) => $(id).addEventListener('input', e => set(+e.target.value));
+  const radio = (name, set) => document.querySelectorAll('input[name=' + name + ']').forEach(r => r.addEventListener('change', () => set(r.value)));
+  // the play/stop button: tick(seconds since the last frame) runs once per frame while playing
+  function player(tick) {
+    const b = $('play'); let on = false, last = 0;
+    const step = t => { if (!on) return; const d = Math.min(0.05, (t - last) / 1000); last = t; tick(d); requestAnimationFrame(step); };
+    const set = v => { if (v === on) return; on = v; b.textContent = v ? 'עצירה' : 'הפעלה'; if (v) { last = performance.now(); requestAnimationFrame(step); } };
+    b.addEventListener('click', () => set(!on));
+    return { play: () => set(true), stop: () => set(false), get on() { return on; } };
+  }
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // dragging in a picture: fn(x, y, dx, dy, first) in pixels of the canvas
+  function drag(cv, fn) {
+    let p = null;
+    const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    cv.addEventListener('pointerdown', e => { p = at(e); cv.setPointerCapture(e.pointerId); fn(p[0], p[1], 0, 0, true); });
+    cv.addEventListener('pointermove', e => { if (!p) return; const q = at(e); fn(q[0], q[1], q[0] - p[0], q[1] - p[1], false); p = q; });
+    ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, () => { p = null; }));
+  }
+  const S = { b: 0.8, u: 0.5, r: 1, t: 0 }, pic = $('pic'), gv = $('gv'), gb = $('gb'), gam = b => 1 / Math.sqrt(1 - b * b);
+  // at distance r, in λ0/(2π ε0 r0): the fields in the lab, the test charge's velocity and the forces in both frames
+  function calc(b, u, r) { const g = gam(b), E1 = 1 / r, E = g * E1, B = b * g * E1, u1 = (u - b) / (1 - u * b); return { g, E1, E, B, u1, Fe: E, Fm: -u * B, F: E - u * B, F1: E1 }; }
+  let half = 100, mid = 0;
+  function drawPic() {
+    const q = Sim.fit(pic); if (!q) return; const { ctx, w, h } = q, c = Sim.colors(), R = calc(S.b, S.u, S.r), H = h / 2, un = (H / 2 - 12) / 1.95, d0 = 44; half = un; mid = H * 1.5;
+    const frame = (y, top, lab) => {
+      const b = lab ? S.b : 0, g = lab ? R.g : 1, d = d0 / g, u = lab ? S.u : R.u1, yw = y;
+      ctx.strokeStyle = c.muted; ctx.lineWidth = 9; ctx.globalAlpha = 0.3; ctx.beginPath(); ctx.moveTo(0, yw); ctx.lineTo(w, yw); ctx.stroke(); ctx.globalAlpha = 1;
+      const s = ((S.t * 110 * b) % d + d) % d; ctx.fillStyle = c.accent; for (let x = s - d; x < w + d; x += d) { ctx.beginPath(); ctx.ellipse(x, yw, 7 / g, 7, 0, 0, TAU); ctx.fill(); }
+      // B out of the page above the wire and into it below, for a positive current to the right
+      if (lab && S.b > 0.02) for (const r of [0.45, 0.95, 1.5]) for (const sg of [-1, 1]) for (let x = 34; x < w; x += 78) { const Y = yw + sg * r * un, a = Math.min(1, S.b * R.g / r / 1.6); ctx.globalAlpha = 0.25 + 0.6 * a; ctx.strokeStyle = ctx.fillStyle = c.curve3; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, Y, 4 + 4 * a, 0, TAU); ctx.stroke(); ctx.beginPath(); if (sg < 0) { ctx.arc(x, Y, 2, 0, TAU); ctx.fill(); } else { const k = (4 + 4 * a) * 0.7; ctx.moveTo(x - k, Y - k); ctx.lineTo(x + k, Y + k); ctx.moveTo(x + k, Y - k); ctx.lineTo(x - k, Y + k); ctx.stroke(); } ctx.globalAlpha = 1; }
+      const X = ((w * 0.5 + S.t * 110 * u) % w + w) % w, Y = yw - S.r * un, f = 30, F = lab ? [[R.Fe, c.accent, -13], [R.Fm, c.curve3, 13], [R.F, c.ink, 0]] : [[R.F1, c.ink, 0]];
+      F.forEach(([v, col, dx]) => { if (Math.abs(v) < 0.02) return; ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 3; const L = Math.sign(v) * Math.min(Math.abs(v) * f, v > 0 ? Math.max(24, Y - top - 8) : 70); Sim.arrow(ctx, X + dx, Y, X + dx, Y - L, 11); });
+      ctx.fillStyle = c.plot; ctx.strokeStyle = c.ink; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(X, Y, 9, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = c.ink; Sim.rich(ctx, 'q', X, Y, { size: 15, align: 'center', baseline: 'middle' });
+      if (Math.abs(u) > 0.01) { ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 2; Sim.arrow(ctx, X + Math.sign(u) * 22, Y, X + Math.sign(u) * 22 + u * 46, Y, 9); }
+      if (b > 0.01) { ctx.strokeStyle = ctx.fillStyle = c.accent; ctx.lineWidth = 2.4; Sim.arrow(ctx, 16, yw - 20, 16 + 70 * b, yw - 20, 11); Sim.rich(ctx, 'V', 22 + 70 * b, yw - 14, { size: 18 }); }
+      ctx.fillStyle = c.ink; Sim.rich(ctx, lab ? 'S' : "S'", w - 30, top + 28, { size: 24 });
+    };
+    frame(H / 2, 0, false); ctx.strokeStyle = c.line; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(w, H); ctx.stroke(); frame(mid, H, true);
+  }
+  function graphs() {
+    const c = Sim.colors(), q = Sim.fit(gv), R = calc(S.b, S.u, S.r); if (q) { const { ctx, w, h } = q, A = Sim.axes(ctx, w, h, { xmin: 0, xmax: 2, ymin: -2, ymax: 4, xlabel: 'r/r_{0}', ylabel: '2πε_{0}V/λ_{0}' }); ctx.save(); ctx.beginPath(); ctx.rect(A.box.l, A.box.t, A.box.r - A.box.l, A.box.b - A.box.t); ctx.clip(); ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(A.X(S.r), A.box.t); ctx.lineTo(A.X(S.r), A.box.b); ctx.stroke(); const X = Array.from({ length: 200 }, (_, i) => 0.01 + i / 100); [[1, c.accent], [R.g, c.curve], [R.g * S.b, c.curve3]].forEach(([k, col]) => { ctx.strokeStyle = col; ctx.lineWidth = 2.5; Sim.poly(ctx, X.map(x => [A.X(x), A.Y(-k * Math.log(x))])); }); ctx.restore(); Sim.legend(ctx, A.box, [{ color: c.accent, math: "V'" }, { color: c.curve, math: "V = γV'" }, { color: c.curve3, math: "cA_{z} = βγV'" }], { corner: 'tr' }); }
+    const g = Sim.fit(gb); if (!g) return; const { ctx, w, h } = g, A = Sim.axes(ctx, w, h, { xmin: 0, xmax: 1, ymin: 0, ymax: 4, xlabel: 'β', ylabel: "E/E'" }), X = Array.from({ length: 199 }, (_, i) => i / 200); ctx.save(); ctx.beginPath(); ctx.rect(A.box.l, A.box.t, A.box.r - A.box.l, A.box.b - A.box.t); ctx.clip();
+    [[b => gam(b), c.accent], [b => b * gam(b), c.curve3], [b => gam(b) * (1 - b * S.u), c.curve]].forEach(([f, col]) => { ctx.strokeStyle = col; ctx.lineWidth = 2.5; Sim.poly(ctx, X.map(b => [A.X(b), A.Y(f(b))])); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(A.X(S.b), A.Y(f(S.b)), 6, 0, TAU); ctx.fill(); }); ctx.restore();
+    Sim.legend(ctx, A.box, [{ color: c.accent, math: "E/E'" }, { color: c.curve3, math: "cB/E'" }, { color: c.curve, math: "F/qE'" }], { corner: 'tl' });
+  }
+  function readouts() {
+    const R = calc(S.b, S.u, S.r); $('bVal').textContent = S.b.toFixed(2); $('uVal').textContent = S.u.toFixed(2); $('rVal').textContent = S.r.toFixed(2); $('e1').textContent = R.E1.toFixed(3); $('u1').textContent = R.u1.toFixed(3); $('e0').textContent = R.E.toFixed(3); $('b0').textContent = R.B.toFixed(3); $('f0').textContent = R.F.toFixed(3);
+    const b = $('badge'); b.className = R.Fm > 1e-9 ? 'badge' : 'badge ok'; Sim.math(b, S.b === 0 ? 'תיל נח: אין שדה מגנטי' : Math.abs(S.u - S.b) < 0.006 ? 'נע עם התיל: $F=qE\'/\\gamma$' : S.u === 0 ? 'מטען נח: רק כוח חשמלי' : R.Fm < 0 ? 'הכוח המגנטי מושך אל התיל' : 'הכוח המגנטי דוחה מהתיל');
+  }
+  const draw = () => { readouts(); drawPic(); graphs(); }, redraw = Sim.redrawOn(draw, [pic, gv, gb]), P = player(d => { S.t += d; drawPic(); });
+  slider('b', v => { S.b = v; redraw(); }); slider('u', v => { S.u = v; redraw(); }); slider('r', v => { S.r = v; redraw(); });
+  drag(pic, (x, y) => { const m = y > pic.clientHeight / 2 ? mid : mid / 3; $('r').value = (m - y) / half; $('r').dispatchEvent(new Event('input')); }); Sim.arrowKeys(pic, { x: [$('u'), 1], y: [$('r'), 1] });
+  Sim.onReset(() => { S.t = 0; if (!calm) P.play(); redraw(); }); if (!calm) P.play(); window.mw = { S, calc };
+})();
+</script>
+</body>
+</html>

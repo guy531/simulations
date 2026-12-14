@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הגז האידאלי המיקרו־קנוני: נקודה על ספירה</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; min-width: 0; padding: 5px 6px; }
+  #ball { cursor: grab; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 4.5</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>הגז האידאלי המיקרו־קנוני: נקודה על ספירה</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>הגז המבודד</h2>
+      <label class="ctl"><div class="row"><span>מספר החלקיקים $N$</span><span class="val" id="NVal"></span></div>
+        <input id="N" type="range" min="1" max="40" step="1" value="2"></label>
+    </section>
+    <section class="card">
+      <h2>הגרף</h2>
+      <div class="seg" role="radiogroup" aria-label="הגרף">
+        <label><input type="radio" name="q" value="x" checked>הרכיב $p_x$</label>
+        <label><input type="radio" name="q" value="p">הגודל $|\mathbf p|$</label>
+      </div>
+    </section>
+    <section class="card">
+      <h2>מדידה</h2>
+      <div class="btns"><button class="btn primary" id="many" type="button">עוד 5000 מצבים</button><button class="btn" id="clear" type="button">ניקוי</button></div>
+    </section>
+    <section class="card">
+      <table class="readout">
+        <tr><td>הממד של מרחב התנע, $3N$</td><td id="rD"></td></tr>
+        <tr><td>הרדיוס $\sqrt{2mE}$</td><td id="rR"></td></tr>
+        <tr><td class="h" colspan="2">נמדד / מהנוסחה</td></tr>
+        <tr><td>$\langle p_x^2\rangle$</td><td id="r2" style="direction: rtl; text-align: right"></td></tr>
+        <tr><td>$\langle p_x^4\rangle$ (בגבול: 3)</td><td id="r4" style="direction: rtl; text-align: right"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="ball" class="plot"></canvas>
+      <div class="cap" id="capB"></div>
+    </div>
+    <div class="panel">
+      <canvas id="hist" class="plot"></canvas>
+      <div class="cap">ההתפלגות של חלקיק אחד מתוך $N$. כש־$N$ גדל העקומה המדויקת מתלכדת עם מקסוול־בולצמן.</div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>גז אידאלי מבודד מקיים $\sum_i|\mathbf p_i|^2/2m=E$. זו משוואה של ספירה במרחב התנע ה־$3N$־ממדי, שהרדיוס שלה $\sqrt{2mE}$. כל הנקודות עליה שקולות, ולכן מספר המצבים יחסי לשטח שלה:
+  $$\Gamma(E,N,V)=\frac{V^N}{h^{3N}N!}\,\delta E\int\mathrm d^{3N}p\ \delta\Big(\sum_i\frac{|\mathbf p_i|^2}{2m}-E\Big)
+   =\frac{V^N}{N!}\,\frac{(2\pi mE/h^2)^{3N/2}}{\Gamma(3N/2)}\,\frac{\delta E}E.$$
+  (ה־$\Gamma$ שבמכנה היא פונקציית גמא. השלב האחרון, שטח הספירה, הושלם כאן ואינו מופיע בהרצאה.)</p>
+
+  <h2>מאיפה בא גורם בולצמן? (תוספת)</h2>
+  <p>בוחרים נקודה אקראית על הספירה ומסתכלים רק על חלקיק אחד. אם רכיב אחד של התנע שלו הוא $p_x$, לשאר הרכיבים נשארת ספירה קטנה יותר, ברדיוס $\sqrt{2mE-p_x^2}$. מהשטח שלה מקבלים
+  $$f(p_x)\propto\left(1-\frac{p_x^2}{2mE}\right)^{(3N-3)/2}\ \xrightarrow{\ N\to\infty\ }\ e^{-p_x^2/2mk_BT},\qquad E=\tfrac32Nk_BT.$$
+  לא הנחנו אמבט חום ולא טמפרטורה. שאר החלקיקים הם האמבט, והגורם של בולצמן הוא פשוט הגאומטריה של ספירה בממד גבוה.</p>
+  <p>כש־$N=1$ החלקיק חייב להישאר על הספירה עצמה, ו־$p_x$ מתפלג באופן אחיד (תוצאה של ארכימדס: השטח של פרוסה מספירה תלוי רק בעובי שלה).</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p>כל נקודה היא מצב אחד של כל הגז, שהוגרל באופן אחיד על הספירה ה־$3N$־ממדית. בתמונה מופיע רק התנע של חלקיק מספר 1, שהוא תלת־ממדי. היחידות: $m=k_BT=1$, והאנרגיה לחלקיק קבועה, $E=\frac32N$, ולכן הרדיוס הוא $\sqrt{3N}$.
+  המומנטים המדויקים הם $\langle p_x^2\rangle=1$ ו־$\langle p_x^4\rangle=3\cdot\frac{3N}{3N+2}$.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>עברו מ־$N=1$ ל־$N=2$. למה הכדור מתמלא פתאום?</li>
+    <li>מאיזה $N$ כבר קשה להבדיל בעין בין העקומה המדויקת למקסוול־בולצמן?</li>
+    <li>מה התנע הגדול ביותר האפשרי לחלקיק אחד? למה במקסוול־בולצמן אין גבול כזה?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+  const slider = (id, set) => $(id).addEventListener('input', e => set(+e.target.value));
+  const radio = (name, set) => document.querySelectorAll('input[name=' + name + ']').forEach(r => r.addEventListener('change', () => set(r.value)));
+  const S = { N: 2, q: 'x' }, V0 = { az: 0.6, el: 0.35 }, V = { ...V0 }, SHOW = 2500, LIM = 4.5, NB = 45;
+  let pts = [], H, n = 0, s2 = 0, s4 = 0;
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(TAU * Math.random());
+  const clear = () => { pts = []; H = { x: new Float64Array(NB * 2), p: new Float64Array(NB) }; n = s2 = s4 = 0; };
+  function add(k) {                                            // a uniform point on the sphere of radius √(3N): Gaussians, scaled
+    const D = 3 * S.N;
+    for (let i = 0; i < k; i++) {
+      const a = [gauss(), gauss(), gauss()]; let q = a[0] ** 2 + a[1] ** 2 + a[2] ** 2; for (let j = 3; j < D; j++) q += gauss() ** 2;
+      const f = Math.sqrt(D / q), v = a.map(x => x * f), m = Math.hypot(...v); pts.push(v); if (pts.length > SHOW) pts.shift();
+      n++; s2 += (v[0] ** 2 + v[1] ** 2 + v[2] ** 2) / 3; s4 += (v[0] ** 4 + v[1] ** 4 + v[2] ** 4) / 3;      // the three components are alike
+      v.forEach(x => { const b = Math.floor((x + LIM) / LIM * NB); if (b >= 0 && b < 2 * NB) H.x[b]++; }); const b = Math.floor(m / LIM * NB); if (b < NB) H.p[b]++;
+    }
+  }
+  const lnG = x => { let s = 0; while (x < 12) { s -= Math.log(x); x++; } return s + (x - 0.5) * Math.log(x) - x + 0.5 * Math.log(TAU) + 1 / (12 * x) - 1 / (360 * x ** 3) + 1 / (1260 * x ** 5); };
+  function fx(x) { const D = 3 * S.N, u = 1 - x * x / D; return u < 0 ? 0 : Math.exp(lnG(D / 2) - lnG((D - 1) / 2) - 0.5 * Math.log(Math.PI * D) + (D === 3 ? 0 : (D - 3) / 2 * Math.log(u))); }
+  function fp(r) { const D = 3 * S.N, u = 1 - r * r / D; return D === 3 || u <= 0 ? 0 : 4 * Math.PI * r * r * Math.exp(lnG(D / 2) - lnG((D - 3) / 2) - 1.5 * Math.log(Math.PI * D) + (D - 5) / 2 * Math.log(u)); }
+  const mb = { x: x => Math.exp(-x * x / 2) / Math.sqrt(TAU), p: r => Math.sqrt(2 / Math.PI) * r * r * Math.exp(-r * r / 2) };
+
+  const ball = $('ball'), hist = $('hist');
+  function drawBall() {
+    const g = Sim.fit(ball); if (!g) return; const { ctx, w, h } = g, c = Sim.colors(), R = Math.sqrt(3 * S.N), k = Math.min(w, h) * 0.42 / LIM;
+    const ca = Math.cos(V.az), sa = Math.sin(V.az), ce = Math.cos(V.el), se = Math.sin(V.el);
+    const P = v => { const a = v[0] * ca - v[1] * sa, d = v[0] * sa + v[1] * ca; return [w / 2 + k * a, h / 2 - k * (v[2] * ce + d * se), d * ce - v[2] * se]; };
+    const ring = (f, back) => { ctx.strokeStyle = c.muted; ctx.lineWidth = 1.3; let open = false; ctx.beginPath(); for (let i = 0; i <= 120; i++) { const q = P(f(i / 120 * TAU)); if (q[2] > 0 === back) { if (open) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); open = true; } else open = false; } ctx.globalAlpha = back ? 0.35 : 1; ctx.stroke(); ctx.globalAlpha = 1; };
+    const rings = back => { ring(t => [R * Math.cos(t), R * Math.sin(t), 0], back); ring(t => [R * Math.cos(t), 0, R * Math.sin(t)], back); };
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
+    rings(true); ctx.beginPath(); ctx.arc(w / 2, h / 2, R * k, 0, TAU); ctx.strokeStyle = c.ink; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = ctx.strokeStyle = c.muted; ctx.lineWidth = 1.6; const L = 4.2;
+    [['x', [L, 0, 0]], ['y', [0, L, 0]], ['z', [0, 0, L]]].forEach(([t, v]) => { const q = P(v); if (Math.hypot(q[0] - w / 2, q[1] - h / 2) < 14) return; Sim.arrow(ctx, w / 2, h / 2, q[0], q[1], 8); Sim.rich(ctx, 'p_{' + t + '}', q[0] + 12, q[1] - 6, { size: 17 }); });
+    pts.forEach(v => { const q = P(v), d = q[2] / LIM; ctx.globalAlpha = Math.max(0.15, 0.55 - 0.4 * d); ctx.fillStyle = c.curve; ctx.fillRect(q[0] - 1.2, q[1] - 1.2, 2.4, 2.4); });
+    ctx.globalAlpha = 1; rings(false);
+    if (pts.length) { const q = P(pts[pts.length - 1]); ctx.fillStyle = c.accent; ctx.beginPath(); ctx.arc(q[0], q[1], 5, 0, TAU); ctx.fill(); }
+    ctx.restore();
+  }
+  function drawHist() {
+    const g = Sim.fit(hist); if (!g) return; const { ctx, w, h } = g, c = Sim.colors(), x = S.q === 'x', N1 = S.N === 1;
+    const A = Sim.axes(ctx, w, h, { xmin: x ? -LIM : 0, xmax: LIM, ymin: 0, ymax: x ? 0.55 : 0.9, xlabel: x ? 'p_{x}' : '|p|', ylabel: x ? 'f(p_{x})' : 'f(|p|)' }), b = A.box, a = H[S.q], dw = LIM / NB, x0 = x ? -LIM : 0, tot = x ? 3 * n : n;
+    ctx.save(); ctx.beginPath(); ctx.rect(b.l, b.t, b.r - b.l, b.b - b.t); ctx.clip();
+    ctx.fillStyle = c.curve3; ctx.globalAlpha = 0.35; a.forEach((m, i) => { const y = A.Y(m / Math.max(1, tot) / dw); ctx.fillRect(A.X(x0 + i * dw) + 0.4, y, A.X(dw) - A.X(0) - 0.8, b.b - y); }); ctx.globalAlpha = 1;
+    const line = (f, col) => { ctx.strokeStyle = col; ctx.lineWidth = 2.6; Sim.poly(ctx, Array.from({ length: 901 }, (_, i) => { const v = x0 + (LIM - x0) * i / 900; return [A.X(v), A.Y(f(v))]; })); };
+    line(mb[S.q], c.accent);
+    if (!x && N1) { ctx.strokeStyle = c.curve; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(A.X(Math.sqrt(3)), b.b); ctx.lineTo(A.X(Math.sqrt(3)), b.t); ctx.stroke(); } else line(x ? fx : fp, c.curve);
+    ctx.restore();
+    Sim.legend(ctx, b, [{ color: c.curve3, kind: 'area', text: 'נמדד' }, { color: c.curve, text: 'מיקרו־קנוני' }, { color: c.accent, text: 'מקסוול־בולצמן' }], { corner: 'tr' });
+  }
+  function readouts() {
+    const D = 3 * S.N, e4 = 3 * D / (D + 2), z = v => n ? v.toFixed(2) : '—';
+    $('NVal').textContent = S.N; $('rD').textContent = D; $('rR').textContent = Math.sqrt(D).toFixed(2);
+    $('r2').textContent = z(s2 / n) + ' / 1.00'; $('r4').textContent = z(s4 / n) + ' / ' + e4.toFixed(2);
+    const bd = $('badge'), ok = S.N >= 20; bd.className = ok ? 'badge ok' : 'badge'; bd.textContent = ok ? 'כמעט מקסוול־בולצמן' : S.N === 1 ? 'התנע נשאר על הספירה' : 'רואים את הגבול של האנרגיה';
+    Sim.math($('capB'), S.N === 1 ? 'התנע של החלקיק היחיד: תמיד על הספירה $|\\mathbf p|=\\sqrt{2mE}$. גרירה מסובבת.' : 'התנע של חלקיק מספר 1, בכל אחד מהמצבים שהוגרלו. העיגול הוא הגבול $\\sqrt{2mE}$' + (Math.sqrt(D) > 5.2 ? ', וכאן הוא כבר מחוץ לתמונה' : '') + '. גרירה מסובבת.');
+  }
+  const redraw = Sim.redrawOn(() => { readouts(); drawBall(); drawHist(); }, [ball, hist]);
+  slider('N', v => { S.N = v; clear(); add(3000); redraw(); }); radio('q', v => { S.q = v; redraw(); });
+  $('many').addEventListener('click', () => { add(5000); redraw(); }); $('clear').addEventListener('click', () => { clear(); redraw(); });
+  let grab = null;
+  ball.addEventListener('pointerdown', e => { grab = [e.clientX, e.clientY]; ball.setPointerCapture(e.pointerId); });
+  ball.addEventListener('pointermove', e => { if (!grab) return; V.az += (e.clientX - grab[0]) * 0.008; V.el = Math.max(-1.5, Math.min(1.5, V.el + (e.clientY - grab[1]) * 0.008)); grab = [e.clientX, e.clientY]; redraw(); });
+  ['pointerup', 'pointercancel'].forEach(k => ball.addEventListener(k, () => { grab = null; }));
+  Sim.onReset(() => { Object.assign(V, V0); clear(); add(3000); redraw(); });
+  clear(); add(3000);
+  function tick() { if (n < 200000) { add(8); redraw(); } requestAnimationFrame(tick); }
+  requestAnimationFrame(tick);
+  window.micro = { S, add, clear, fx, fp, mb, stats: () => [n, s2 / n, s4 / n], H: () => H };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שוויון הצברים בגבול התרמודינמי</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; min-width: 0; padding: 5px 6px; }
+
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 4.5</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>שוויון הצברים בגבול התרמודינמי</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>אותו גז, שלושה צברים</h2>
+      <label class="ctl"><div class="row"><span>מספר החלקיקים $N$</span><span class="val" id="NVal"></span></div>
+        <input id="N" type="range" min="0" max="6" step="0.05" value="1"></label>
+      <div class="btns"><button class="btn primary" id="grow" type="button">להגדיל את N בהדרגה</button></div>
+    </section>
+    <section class="card">
+      <h2>הגרף</h2>
+      <div class="seg" role="radiogroup" aria-label="הגרף">
+        <label><input type="radio" name="graph" value="fl" checked>התנודות</label>
+        <label><input type="radio" name="graph" value="S">האנטרופיה</label>
+      </div>
+    </section>
+    <section class="card">
+      <table class="readout">
+        <tr><td class="h" colspan="2">תנודות יחסיות באנרגיה, $\sigma_E/\langle E\rangle$</td></tr>
+        <tr><td>מיקרו־קנוני</td><td>0</td></tr>
+        <tr><td>קנוני</td><td id="r1"></td></tr>
+        <tr><td>גרנד־קנוני</td><td id="r2"></td></tr>
+        <tr><td class="h" colspan="2">אנטרופיה לחלקיק, $S/Nk_B$</td></tr>
+        <tr><td>מיקרו־קנוני</td><td id="s0"></td></tr>
+        <tr><td>קנוני</td><td id="s1"></td></tr>
+        <tr><td>גרנד־קנוני</td><td id="s2"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="pic" class="plot"></canvas>
+      <div class="cap">אותו גז בשלושה מצבים: מבודד, במגע עם אמבט חום, ופתוח גם לחלקיקים. הקו מראה את האנרגיה שנמדדת שוב ושוב, יחסית לממוצע.</div>
+    </div>
+    <div class="panel">
+      <canvas id="graph" class="plot"></canvas>
+      <div class="cap" id="capG"></div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>בכל צבר מחזיקים גדלים אחרים קבועים, ולכן התנודות שונות. אבל בגבול התרמודינמי כל הצברים נותנים אותה תוצאה, והבחירה ביניהם היא רק עניין של נוחות מתמטית. כאן רואים את זה על גז אידאלי חד־אטומי, שעבורו הכול ניתן לחישוב מדויק.</p>
+
+  <h2>התנודות</h2>
+  <p>בצבר המיקרו־קנוני $E$ קבועה. בצבר הקנוני $\sigma_E^2=k_BT^2C_V$, ובצבר הגרנד־קנוני מתווספות התנודות של $N$ (הסימון: $\mathrm c$ לקנוני, $\mathrm{gc}$ לגרנד־קנוני):
+  $$\left(\frac{\sigma_E}{\langle E\rangle}\right)_{\mathrm c}=\sqrt{\frac2{3N}},\qquad
+    \left(\frac{\sigma_E}{\langle E\rangle}\right)_{\mathrm{gc}}=\sqrt{\frac5{3N}},\qquad
+    \frac{\sigma_N}{\langle N\rangle}=\frac1{\sqrt N}.$$
+  כולן דועכות כמו $1/\sqrt N$. ל־$N=10^{22}$ התנודה היחסית היא בערך $10^{-11}$, ואי אפשר להבחין בין הצברים במדידה.</p>
+
+  <h2>האנטרופיה</h2>
+  <p>כל צבר נותן נוסחה אחרת לאנטרופיה. באותה צפיפות ובאותה טמפרטורה:
+  $$\frac{S_{\mathrm{mc}}}{k_B}=\ln\left[\frac{V^N}{N!}\,\frac{(2\pi mE/h^2)^{3N/2}}{\Gamma(3N/2+1)}\right],\qquad
+    \frac{S_{\mathrm c}}{k_B}=\ln\left[\frac1{N!}\left(\frac V{\lambda_T^3}\right)^N\right]+\frac{3N}2,\qquad
+    \frac{S_{\mathrm{gc}}}{k_B}=\langle N\rangle\left[\ln\frac V{\langle N\rangle\lambda_T^3}+\frac52\right].$$
+  בנוסחה המיקרו־קנונית $E=\frac32Nk_BT$, ורוחב האנרגיה נבחר $\delta E=k_BT$. ההפרשים ביניהן גדלים רק כמו $\ln N$, ולכן לחלקיק הם נעלמים כמו $\ln N/N$. הסדר קבוע: ככל שפחות גדלים קבועים, יש יותר אי־ודאות, והאנטרופיה גדולה יותר.</p>
+  <p>בגרף $V/N\lambda_T^3=100$. הדגימות בתמונה נלקחות מההתפלגויות המדויקות: $E$ קנונית היא סכום של $3N$ ריבועים של משתנים גאוסיים, ו־$N$ גרנד־קנוני מתפלג לפי פואסון (מעל $N=200$ בקירוב גאוסי).</p>
+
+  <h2>מתי זה נכשל?</h2>
+  <p>השוויון מתקיים כשהאינטראקציות קצרות טווח. במערכות עם כבידה, או בנקודה של מעבר פאזה, צברים שונים עלולים לתת תוצאות שונות.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>כמה חלקיקים דרושים כדי שהתנודות באנרגיה יהיו קטנות מאחוז, בכל אחד מהצברים?</li>
+    <li>למה התנודות באנרגיה בצבר הגרנד־קנוני גדולות יותר מאשר בקנוני?</li>
+    <li>עברו לגרף האנטרופיה. למה העקומה המיקרו־קנונית היא הנמוכה ביותר?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+  const slider = (id, set) => $(id).addEventListener('input', e => set(+e.target.value));
+  const radio = (name, set) => document.querySelectorAll('input[name=' + name + ']').forEach(r => r.addEventListener('change', () => set(r.value)));
+  const S = { lN: 1, g: 'fl' }, lnx = Math.log(100);
+  const N = () => Math.max(1, Math.round(10 ** S.lN));
+  const lnG = x => { let s = 0; while (x < 12) { s -= Math.log(x); x++; } return s + (x - 0.5) * Math.log(x) - x + 0.5 * Math.log(TAU) + 1 / (12 * x) - 1 / (360 * x ** 3) + 1 / (1260 * x ** 5); };
+  // entropy per particle at V/(N λ_T³) = 100, E = 3N/2
+  const ent = [n => lnx + Math.log(n) + 1.5 * Math.log(1.5 * n) - (lnG(n + 1) + lnG(1.5 * n + 1)) / n, n => lnx + Math.log(n) - lnG(n + 1) / n + 1.5, () => lnx + 2.5];
+  const fluct = [() => 0, n => Math.sqrt(2 / 3 / n), n => Math.sqrt(5 / 3 / n)];
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(TAU * Math.random());
+  function gamma(k) {                                                       // a sum of 2k squared Gaussians, halved (Marsaglia–Tsang)
+    if (k < 1) return gamma(k + 1) * Math.random() ** (1 / k);
+    const d = k - 1 / 3, c = 1 / Math.sqrt(9 * d);
+    for (;;) { const x = gauss(), v = (1 + c * x) ** 3; if (v > 0 && Math.log(1 - Math.random()) < x * x / 2 + d - d * v + d * Math.log(v)) return d * v; }
+  }
+  function poisson(m) { if (m > 200) return Math.max(0, Math.round(m + Math.sqrt(m) * gauss())); let l = Math.exp(-m), k = 0, p = Math.random(); while (p > l) { k++; p *= Math.random(); } return k; }
+  const draw = [n => [1, n], n => [gamma(1.5 * n) / (1.5 * n), n], n => { const m = poisson(n); return [m ? gamma(1.5 * m) / (1.5 * n) : 0, m]; }];
+  const LEN = 130; let tr = [[], [], []], nGC = 10, dots = [];
+  for (let i = 0; i < 160; i++) dots.push({ x: Math.random(), y: Math.random(), vx: gauss() * 0.22, vy: gauss() * 0.22 });
+
+  const pic = $('pic'), graph = $('graph');
+  const NAMES = ['מיקרו־קנוני', 'קנוני', 'גרנד־קנוני'], FIX = ['E, N, V', 'T, N, V', 'T, μ, V'];
+  const cols = c => [c.curve3, c.curve, c.accent];
+  const heb = (ctx, s, x, y, size, align, c) => { ctx.save(); ctx.direction = 'rtl'; ctx.font = '500 ' + size + 'px ' + c.font; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); ctx.restore(); };
+  function drawPic() {
+    const g = Sim.fit(pic); if (!g) return; const { ctx, w, h } = g, c = Sim.colors(), rh = h / 3, B = Math.min(rh - 48, w * 0.27), col = cols(c), n = N();
+    for (let k = 0; k < 3; k++) {
+      const y0 = k * rh, bx = 24, by = y0 + 36, cy = by + B / 2;
+      if (k) { ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(12, y0); ctx.lineTo(w - 12, y0); ctx.stroke(); }
+      ctx.fillStyle = col[k]; heb(ctx, NAMES[k], w - 16, y0 + 19, 17, 'right', c);
+      ctx.fillStyle = c.muted; Sim.rich(ctx, FIX[k], bx + B / 2, y0 + 22, { size: 17, align: 'center', baseline: 'middle' });
+      // the wall: thick = isolated, red = heat passes, dashed = particles pass too
+      if (k) { ctx.fillStyle = c.accent; ctx.globalAlpha = 0.12; ctx.fillRect(bx - 11, by - 11, B + 22, B + 22); ctx.globalAlpha = 1; ctx.fillStyle = c.plot; ctx.fillRect(bx, by, B, B); }
+      ctx.strokeStyle = k ? c.accent : c.ink; ctx.lineWidth = k ? 2.4 : 6; if (k === 2) ctx.setLineDash([7, 6]); ctx.strokeRect(bx, by, B, B); ctx.setLineDash([]);
+      const show = Math.min(160, k === 2 ? nGC : n); ctx.fillStyle = col[k];
+      for (let i = 0; i < show; i++) { const d = dots[i]; ctx.beginPath(); ctx.arc(bx + 6 + d.x * (B - 12), by + 6 + (k === 1 ? d.y : k === 2 ? 1 - d.x * 0.5 - d.y * 0.5 : d.x * 0.3 + d.y * 0.7) * (B - 12), 2.6, 0, TAU); ctx.fill(); }
+      // the trace E/⟨E⟩, from 0 to 2
+      const tx = bx + B + 46, tw = w - tx - 16, Y = v => cy + B / 2 - v / 2 * B;
+      ctx.strokeStyle = c.line; ctx.lineWidth = 1; ctx.strokeRect(tx, by, tw, B);
+      ctx.setLineDash([4, 4]); ctx.strokeStyle = c.muted; ctx.beginPath(); ctx.moveTo(tx, cy); ctx.lineTo(tx + tw, cy); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = c.muted; ctx.font = '14px ' + c.mono; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; [0, 1, 2].forEach(v => ctx.fillText(v, tx - 6, Y(v)));
+      ctx.save(); ctx.beginPath(); ctx.rect(tx, by, tw, B); ctx.clip(); ctx.strokeStyle = col[k]; ctx.lineWidth = 2; Sim.poly(ctx, tr[k].map((v, i) => [tx + tw * i / (LEN - 1), Y(v)])); ctx.restore();
+      ctx.fillStyle = c.ink; Sim.rich(ctx, 'E/⟨E⟩', tx + 8, by - 9, { size: 15 });
+    }
+  }
+  let G = null;
+  function drawGraph() {
+    const g = Sim.fit(graph); if (!g) return; const { ctx, w, h } = g, c = Sim.colors(), col = cols(c), fl = S.g === 'fl', n = N();
+    const A = G = Sim.axes(ctx, w, h, fl ? { xmin: 1, xmax: 1e6, xlog: true, ymin: 1e-4, ymax: 10, ylog: true, xlabel: 'N', ylabel: 'σ_{E}/⟨E⟩' } : { xmin: 1, xmax: 1e6, xlog: true, ymin: 5.4, ymax: 7.4, xlabel: 'N', ylabel: 'S/Nk_{B}' }), b = A.box;
+    ctx.save(); ctx.beginPath(); ctx.rect(b.l, b.t, b.r - b.l, b.b - b.t); ctx.clip();
+    const f = fl ? fluct : ent;
+    for (let k = fl ? 1 : 0; k < 3; k++) { ctx.strokeStyle = col[k]; ctx.lineWidth = 2.6; Sim.poly(ctx, Array.from({ length: 241 }, (_, i) => { const m = 10 ** (6 * i / 240); return [A.X(m), A.Y(f[k](m))]; })); }
+    ctx.restore();
+    for (let k = fl ? 1 : 0; k < 3; k++) { ctx.fillStyle = col[k]; ctx.strokeStyle = c.plot; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(A.X(n), A.Y(f[k](n)), 6.5, 0, TAU); ctx.fill(); ctx.stroke(); }
+    Sim.legend(ctx, b, [2, 1, 0].slice(0, fl ? 2 : 3).map(k => ({ color: col[k], text: NAMES[k] })), { corner: fl ? 'tr' : 'br' });
+  }
+  function readouts() {
+    const n = N(); $('NVal').textContent = n; $('r1').textContent = Sim.fmt(fluct[1](n), 2); $('r2').textContent = Sim.fmt(fluct[2](n), 2);
+    ent.forEach((f, k) => { $('s' + k).textContent = f(n).toFixed(4); });
+    const bd = $('badge'), ok = fluct[2](n) < 0.01; bd.className = ok ? 'badge ok' : 'badge'; bd.textContent = ok ? 'הצברים כמעט זהים' : 'רואים הבדל בין הצברים';
+    Sim.math($('capG'), S.g === 'fl' ? 'התנודות היחסיות באנרגיה דועכות כמו $1/\\sqrt N$. במיקרו־קנוני הן אפס. גררו את הנקודה לאורך הגרף.' : 'האנטרופיה לחלקיק משלוש הנוסחאות המדויקות, באותן $T$ וצפיפות. גררו את הנקודה לאורך הגרף.');
+  }
+  const refill = () => { const n = N(); tr = draw.map(d => Array.from({ length: LEN }, () => d(n)[0])); nGC = draw[2](n)[1]; };
+  const redraw = Sim.redrawOn(() => { readouts(); drawPic(); drawGraph(); }, [pic, graph]);
+  let grow = false;
+  const setN = v => { v = Math.max(0, Math.min(6, v)); $('N').value = v; const o = N(); S.lN = v; if (N() !== o) refill(); redraw(); };
+  const stop = () => { grow = false; };
+  slider('N', v => { stop(); setN(v); }); radio('graph', v => { S.g = v; redraw(); });
+  $('grow').addEventListener('click', () => { if (grow) { stop(); return; } if (S.lN > 5.9) setN(0); grow = true; });
+  Sim.onReset(() => { stop(); refill(); redraw(); });
+  let drag = false; const at = e => { if (!G) return; const r = graph.getBoundingClientRect(), b = G.box; setN((e.clientX - r.left - b.l) / (b.r - b.l) * 6); };
+  graph.addEventListener('pointerdown', e => { drag = true; stop(); graph.setPointerCapture(e.pointerId); at(e); }); graph.addEventListener('pointermove', e => { if (drag) at(e); });
+  ['pointerup', 'pointercancel'].forEach(k => graph.addEventListener(k, () => { drag = false; })); Sim.arrowKeys(graph, { x: [$('N'), 1] });
+  refill();
+  let last = null, wait = 0;
+  function tick(t) {
+    if (last != null) {
+      const dt = Math.min(0.05, (t - last) / 1000);
+      dots.forEach(d => { d.x += d.vx * dt; d.y += d.vy * dt; if (d.x < 0 || d.x > 1) { d.vx = -d.vx; d.x = Math.max(0, Math.min(1, d.x)); } if (d.y < 0 || d.y > 1) { d.vy = -d.vy; d.y = Math.max(0, Math.min(1, d.y)); } });
+      if (grow) { S.lN = Math.min(6, S.lN + dt * 0.6); $('N').value = S.lN; if (S.lN >= 6) stop(); }
+      wait += dt; if (wait > 0.07) { wait = 0; const n = N(); draw.forEach((d, k) => { const [e, m] = d(n); tr[k].push(e); tr[k].shift(); if (k === 2) nGC = m; }); }
+      redraw();
+    }
+    last = t; requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  window.ens = { S, ent, fluct, draw, N };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>צבר גיבס: בוכנה בלחץ קבוע</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; min-width: 0; padding: 5px 6px; }
+
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 4.5</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>צבר גיבס: בוכנה בלחץ קבוע</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>האמבט והגז</h2>
+      <label class="ctl"><div class="row"><span>מספר החלקיקים $N$</span><span class="val" id="NVal"></span></div>
+        <input id="N" type="range" min="1" max="60" step="1" value="12"></label>
+      <label class="ctl"><div class="row"><span>הלחץ $P$</span><span class="val" id="PVal"></span></div>
+        <input id="P" type="range" min="0.8" max="3" step="0.1" value="1"></label>
+      <label class="ctl"><div class="row"><span>הטמפרטורה $T$</span><span class="val" id="TVal"></span></div>
+        <input id="T" type="range" min="0.5" max="1.5" step="0.05" value="1"></label>
+    </section>
+    <section class="card">
+      <h2>מדידה</h2>
+      <div class="btns"><button class="btn primary" id="many" type="button">עוד 2000 מדידות</button><button class="btn" id="clear" type="button">ניקוי</button></div>
+    </section>
+    <section class="card">
+      <table class="readout">
+        <tr><td>הנפח עכשיו</td><td id="rV"></td></tr>
+        <tr><td class="h" colspan="2">נמדד / מהנוסחה</td></tr>
+        <tr><td>$\langle V\rangle$</td><td id="rm" style="direction: rtl; text-align: right"></td></tr>
+        <tr><td>סטיית התקן של $V$</td><td id="rs" style="direction: rtl; text-align: right"></td></tr>
+        <tr><td class="h" colspan="2">משוואת המצב</td></tr>
+        <tr><td>$P\langle V\rangle/Nk_BT$</td><td id="rr" style="direction: rtl; text-align: right"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="box" class="plot"></canvas>
+      <div class="cap">הבוכנה נדחפת למטה בכוח קבוע, והחלקיקים דוחפים אותה למעלה. הרצפה האדומה היא אמבט החום. הקו המקווקו הוא $\langle V\rangle$.</div>
+    </div>
+    <div class="panel">
+      <canvas id="hist" class="plot"></canvas>
+      <div class="cap">התפלגות הנפח $p(V)$: העמודות נמדדו לאורך התנועה, והקו מהנוסחה.</div>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>בצבר גיבס $N$, $P$ ו־$T$ קבועים, והנפח משתנה. ההסתברות של מיקרו־מצב היא
+  $$p_i=\frac1{Z_G}e^{-\beta(E_i+PV_i)},\qquad Z_G(N,P,T)=\int_0^\infty\mathrm dV\,e^{-\beta PV}Z(N,V,T).$$
+  לגז אידאלי $Z\propto V^N$, ולכן ההתפלגות של הנפח היא
+  $$p(V)=\frac{(\beta P)^{N+1}}{N!}\,V^N e^{-\beta PV}.$$
+  הגורם $V^N$ מעדיף נפח גדול (יותר מקום לחלקיקים), והגורם $e^{-\beta PV}$ מעדיף נפח קטן (פחות עבודה נגד הלחץ).</p>
+  <p>מהנוסחה של $Z_G$ שבהרצאה מקבלים, בלי קירוב,
+  $$P\langle V\rangle=(N+1)k_BT,\qquad \frac{\sigma_V}{\langle V\rangle}=\frac1{\sqrt{N+1}}.$$
+  משוואת הגז האידאלי $P\langle V\rangle=Nk_BT$ מתקבלת כש־$N$ גדול. אפשר לראות את ה־$+1$ רק כשיש מעט חלקיקים.</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p>זו תנועה אמיתית לפי חוקי ניוטון, לא הגרלה של נפחים: החלקיקים נעים בקו ישר ומתנגשים אלסטית בבוכנה, שיש לה מסה וכוח קבוע $P$ שפועל עליה (שטח הבוכנה הוא 1). חלקיק שפוגע ברצפה חוזר ממנה במהירות אקראית לפי הטמפרטורה, וכך הרצפה משמשת אמבט חום.
+  זמני ההתנגשויות מחושבים במדויק. הבוכנה לא יודעת דבר על צבר גיבס, ובכל זאת הנפח שלה מתפלג לפי $p(V)$. היחידות נבחרו כך ש־$k_B=1$.</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>בחרו $N=1$. מה ערכו של $P\langle V\rangle/Nk_BT$? מה הוא ב־$N=60$?</li>
+    <li>הכפילו את $P$. מה קורה לממוצע, ומה קורה לרוחב היחסי?</li>
+    <li>איפה המקסימום של $p(V)$? הראו שהוא ב־$V=Nk_BT/P$, ולא בממוצע.</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+  const slider = (id, set) => $(id).addEventListener('input', e => set(+e.target.value));
+  const radio = (name, set) => document.querySelectorAll('input[name=' + name + ']').forEach(r => r.addEventListener('change', () => set(r.value)));
+  const S = { N: 12, P: 1, T: 1 }, M = 6;                       // M: the mass of the piston (a particle has mass 1)
+  let L = 13, W = 0, A = [], t = 0, H = null, cnt = 0, s1 = 0, s2 = 0;
+  const meanV = () => (S.N + 1) * S.T / S.P, sig = () => Math.sqrt(S.N + 1) * S.T / S.P;
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(TAU * Math.random()), emit = () => Math.sqrt(-2 * S.T * Math.log(1 - Math.random()));
+  function fresh() {
+    L = meanV(); W = gauss() * Math.sqrt(S.T / M); A = [];
+    for (let i = 0; i < S.N; i++) A.push({ y: Math.random() * L, v: gauss() * Math.sqrt(S.T), x: Math.random(), u: gauss() * 0.25 });
+    clear();
+  }
+  // hits: the floor (a thermal wall) or the piston, which moves with the constant acceleration −g
+  function advance(dt) {
+    const g = S.P / M;
+    for (let guard = 0; guard < 1e6; guard++) {
+      let tm = dt, who = null, kind = 0;
+      for (const a of A) {
+        if (a.v < 0) { const s = -a.y / a.v; if (s < tm) { tm = s; who = a; kind = 1; } }
+        const r = a.v - W, d = Math.max(0, L - a.y), q = Math.sqrt(r * r + 2 * g * d), s = r > 0 ? 2 * d / (r + q) : (q - r) / g;
+        if (s < tm) { tm = s; who = a; kind = 2; }
+      }
+      for (const a of A) a.y += a.v * tm;
+      L += W * tm - g * tm * tm / 2; W -= g * tm; dt -= tm; t += tm;
+      if (!who) return;
+      if (kind === 1) { who.y = 0; who.v = emit(); }
+      else { const v = who.v, w = W; who.y = L; who.v = ((1 - M) * v + 2 * M * w) / (1 + M); W = ((M - 1) * w + 2 * v) / (1 + M); }
+    }
+  }
+  const NB = 44;
+  const range = () => [Math.max(0, meanV() - 4.2 * sig()), meanV() + 5 * sig()];
+  function clear() { H = new Float64Array(NB); cnt = s1 = s2 = 0; }
+  function add() { const [a, b] = range(), k = Math.floor((L - a) / (b - a) * NB); if (k >= 0 && k < NB) H[k]++; cnt++; s1 += L; s2 += L * L; }
+  const gap = () => 0.35 * Math.sqrt(meanV() / 4) * 1.5;          // the time between two measurements
+  const many = n => { for (let i = 0; i < n; i++) { advance(gap()); add(); } };
+  const lnF = n => { let s = 0; for (let k = 2; k <= n; k++) s += Math.log(k); return s; };
+  const pV = V => V <= 0 ? 0 : Math.exp((S.N + 1) * Math.log(S.P / S.T) - lnF(S.N) + S.N * Math.log(V) - S.P * V / S.T);
+
+  const box = $('box'), hist = $('hist');
+  function drawBox() {
+    const g = Sim.fit(box); if (!g) return; const { ctx, w, h } = g, c = Sim.colors();
+    const view = 1.6 * (S.N + 1) + 4 * Math.sqrt(S.N + 1), W0 = Math.min(w * 0.56, 300), x0 = (w - W0) / 2, yb = h - 34, k = (yb - 60) / view, Y = V => yb - V * k;
+    const yp = Math.max(34, Y(L));
+    ctx.fillStyle = c.accent; ctx.globalAlpha = 0.07; ctx.fillRect(x0, yp, W0, yb - yp); ctx.globalAlpha = 1;
+    ctx.strokeStyle = c.ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0, 20); ctx.lineTo(x0, yb); ctx.moveTo(x0 + W0, 20); ctx.lineTo(x0 + W0, yb); ctx.stroke();
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x0 - 2, yb + 3); ctx.lineTo(x0 + W0 + 2, yb + 3); ctx.stroke();
+    ctx.fillStyle = c.accent; Sim.rich(ctx, 'T', x0 + W0 / 2, yb + 26, { size: 19, align: 'center' });
+    A.forEach(a => { const y = Y(a.y); if (y < yp - 3) return; ctx.fillStyle = c.curve; ctx.beginPath(); ctx.arc(x0 + 8 + a.x * (W0 - 16), Math.min(yb - 5, Math.max(yp + 5, y)), 4.5, 0, TAU); ctx.fill(); });
+    ctx.setLineDash([6, 5]); ctx.strokeStyle = c.muted; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x0 - 26, Y(meanV())); ctx.lineTo(x0 + W0 + 26, Y(meanV())); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = c.muted; Sim.rich(ctx, '⟨V⟩', x0 + W0 + 48, Y(meanV()), { size: 18, align: 'center', baseline: 'middle' });
+    ctx.fillStyle = c.ink; ctx.fillRect(x0 + 2, yp - 12, W0 - 4, 12);                      // the piston and its force
+    ctx.strokeStyle = c.ink; ctx.lineWidth = 3; [0.25, 0.5, 0.75].forEach(f => { const l = 10 + 13 * S.P; Sim.arrow(ctx, x0 + W0 * f, yp - 14 - l, x0 + W0 * f, yp - 14, 10); });
+    Sim.rich(ctx, 'P', x0 + W0 * 0.5 + 16, yp - 20 - 5 * S.P, { size: 19, align: 'center', baseline: 'middle' });
+  }
+  function drawHist() {
+    const g = Sim.fit(hist); if (!g) return; const { ctx, w, h } = g, c = Sim.colors(), [a, b] = range();
+    const top = pV(S.N * S.T / S.P) * 1.35, X = Sim.axes(ctx, w, h, { xmin: a, xmax: b, ymin: 0, ymax: top, xlabel: 'V', ylabel: 'p(V)' }), bx = X.box, dv = (b - a) / NB;
+    ctx.save(); ctx.beginPath(); ctx.rect(bx.l, bx.t, bx.r - bx.l, bx.b - bx.t); ctx.clip();
+    ctx.fillStyle = c.accent; ctx.globalAlpha = 0.35; H.forEach((n, i) => { const y = X.Y(n / Math.max(1, cnt) / dv), x = X.X(a + i * dv); ctx.fillRect(x + 0.5, y, X.X(a + dv) - X.X(a) - 1, bx.b - y); }); ctx.globalAlpha = 1;
+    ctx.strokeStyle = c.curve; ctx.lineWidth = 2.6; Sim.poly(ctx, Array.from({ length: 301 }, (_, i) => { const V = a + (b - a) * i / 300; return [X.X(V), X.Y(pV(V))]; }));
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X.X(L), bx.b); ctx.lineTo(X.X(L), bx.b - 16); ctx.stroke();
+    ctx.restore();
+    Sim.legend(ctx, bx, [{ color: c.accent, kind: 'area', text: 'נמדד' }, { color: c.curve, text: 'צבר גיבס' }], { corner: 'tr' });
+  }
+  function readouts() {
+    const m = s1 / cnt, s = Math.sqrt(Math.max(0, s2 / cnt - m * m)), ok = cnt > 5;
+    $('NVal').textContent = S.N; $('PVal').textContent = S.P.toFixed(1); $('TVal').textContent = S.T.toFixed(2);
+    $('rV').textContent = L.toFixed(1); $('rm').textContent = (ok ? m.toFixed(2) : '—') + ' / ' + meanV().toFixed(2); $('rs').textContent = (ok ? s.toFixed(2) : '—') + ' / ' + sig().toFixed(2);
+    $('rr').textContent = (ok ? (S.P * m / S.N / S.T).toFixed(2) : '—') + ' / ' + ((S.N + 1) / S.N).toFixed(2);
+    const bd = $('badge'), big = S.N >= 30; bd.className = big ? 'badge ok' : 'badge';
+    Sim.math(bd, big ? 'קרוב ל־$PV=Nk_BT$' : 'מעט חלקיקים: $N+1$ ולא $N$');
+  }
+  const redraw = Sim.redrawOn(() => { readouts(); drawBox(); drawHist(); }, [box, hist]);
+  ['N', 'P', 'T'].forEach(k => slider(k, x => { S[k] = x; if (k === 'N') fresh(); else clear(); redraw(); }));
+  $('many').addEventListener('click', () => { many(2000); redraw(); });
+  $('clear').addEventListener('click', () => { clear(); redraw(); });
+  Sim.onReset(() => { fresh(); redraw(); });
+  fresh();
+  let last = null, wait = 0;
+  function tick(now) {
+    if (last != null) {
+      const dt = Math.min(0.05, (now - last) / 1000) * 4 * Math.sqrt(meanV() / 13); advance(dt);
+      A.forEach(a => { a.x += a.u * dt * 0.25; if (a.x < 0) { a.x = -a.x; a.u = -a.u; } if (a.x > 1) { a.x = 2 - a.x; a.u = -a.u; } });
+      wait += dt; if (wait > gap()) { wait = 0; add(); } redraw();
+    }
+    last = now; requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  window.gibbsE = { S, many, fresh, clear, meanV, sig, pV, stats: () => [cnt, s1 / cnt, Math.sqrt(s2 / cnt - (s1 / cnt) ** 2)], H: () => H, range, state: () => [L, W, A] };
+})();
+</script>
+</body>
+</html>

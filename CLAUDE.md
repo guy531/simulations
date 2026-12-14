@@ -218,3 +218,11 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
    vs Debye/Einstein), planck (extra; exact cube mode count vs Weyl, stars/CMB), blackbody-box (example; CT0 = CT + aVT⁴),
    fibre (example; the notes drop the 2 polarizations, the page offers g_p = 1 or 2).
    Open question for Guy: the in-graph legend (`Sim.legend`) is used so far only on the spinning shell and the ball.
+5. Stat mech lecture 4.5 (chemical potential, grand canonical, non-ideal gases; Guy, 2026-12-14: "תבנה את כל השמונה"), folder
+   `lecture-04-5`, in the lecture's order, waiting for his comments: chemical-potential (two ideal gases, u in box B is an addition;
+   random walk on Γ^A Γ^B), grand-ideal-gas (example; counts N in an open region against Poisson), gibbs-ensemble (event-driven piston;
+   P⟨V⟩ = (N+1)kT exactly), ensemble-equivalence (σ_E and S/N of the three ensembles, exact), virial (B2 from U(r), van der Waals,
+   Metropolis pressure of 100 spheres; checked against Carnahan–Starling), heat-in-ensembles (extra; two sites, four states,
+   Q = ∫Σ(E−μN)dp = ∫T dS), max-entropy (the notes have only the title; Lagrange multipliers give each ensemble),
+   microcanonical-gas (extra; one particle's momentum from a point on the 3N-sphere → Maxwell–Boltzmann).
+   Chemical reactions were left out: lecture 4 has them. Hebrew inside a KaTeX formula comes out reversed: use symbols there.

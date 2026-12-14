@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חום בצברים שונים: אנרגיה שנכנסת עם חלקיקים אינה חום</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../shared/site.css">
+<script src="../../shared/sim.js"></script>
+<script src="../../shared/catalog.js"></script>
+<script src="../../shared/pages.js"></script>
+<style>
+  .readout td:last-child { white-space: nowrap; }
+  .btns { display: flex; gap: 6px; margin-top: 6px; }
+  .btns .btn { flex: 1; min-width: 0; padding: 5px 6px; }
+  .btns.col { flex-direction: column; }
+</style>
+</head>
+<body>
+<div class="screen">
+<header class="top">
+  <div>
+    <div class="crumb"><a href="../../index.html">סימולציות</a> › <a data-course-link href="../../index.html#stat-mech">מכניקה סטטיסטית</a></div>
+    <div class="title-row">
+      <h1 data-lecture-title>הרצאה 4.5</h1>
+      <select class="picker" data-sim-picker aria-label="בחירת סימולציה"><option>חום בצברים שונים: אנרגיה שנכנסת עם חלקיקים אינה חום</option></select>
+    </div>
+  </div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+
+<div class="sim">
+  <aside class="side" data-math>
+    <section class="card">
+      <h2>הצבר</h2>
+      <div class="seg" role="radiogroup" aria-label="הצבר">
+        <label><input type="radio" name="ens" value="c">קנוני, $N=1$</label>
+        <label><input type="radio" name="ens" value="g" checked>גרנד־קנוני</label>
+      </div>
+      <label class="ctl"><div class="row"><span>הטמפרטורה $T$</span><span class="val" id="TVal"></span></div>
+        <input id="T" type="range" min="0.2" max="2" step="0.02" value="0.6"></label>
+      <label class="ctl" id="muRow"><div class="row"><span>הפוטנציאל הכימי $\mu$</span><span class="val" id="muVal"></span></div>
+        <input id="mu" type="range" min="-1" max="3" step="0.02" value="0"></label>
+      <label class="ctl"><div class="row"><span>הרמה העליונה $\varepsilon_b$</span><span class="val" id="ebVal"></span></div>
+        <input id="eb" type="range" min="1" max="2.2" step="0.02" value="1.4"></label>
+    </section>
+    <section class="card">
+      <h2>תהליכים מוכנים</h2>
+      <div class="btns"><button class="btn" id="pT" type="button">חימום</button><button class="btn" id="pmu" type="button">חלקיקים</button><button class="btn" id="peb" type="button">עבודה</button></div>
+      <div class="btns"><button class="btn primary" id="zero" type="button">להתחיל חשבון חדש</button></div>
+    </section>
+    <section class="card">
+      <table class="readout">
+        <tr><td>$\Delta\langle E\rangle$</td><td id="rE"></td></tr>
+        <tr><td>החום $Q$</td><td id="rQ"></td></tr>
+        <tr><td>$\int T\,\mathrm dS_G$</td><td id="rTS"></td></tr>
+        <tr><td>$\Delta\langle N\rangle$</td><td id="rN"></td></tr>
+      </table>
+      <div class="badge" id="badge"></div>
+    </section>
+  </aside>
+
+  <main class="stage" data-math>
+    <div class="panel">
+      <canvas id="lev" class="plot"></canvas>
+      <div class="cap">המיקרו־מצבים: הגובה הוא $E_i$, ואורך העמודה הוא $p_i$. המסגרת הריקה היא ההתפלגות בתחילת החשבון.</div>
+    </div>
+    <div class="panel">
+      <canvas id="led" class="plot"></canvas>
+      <div class="cap" id="capL"></div>
+      <canvas id="ts" class="plot"></canvas>
+    </div>
+  </main>
+</div>
+</div>
+
+<article class="text" data-math>
+  <h2>מה בהרצאה</h2>
+  <p>לכל מיקרו־מצב $i$ יש אנרגיה $E_i$ ומספר חלקיקים $N_i$. האנרגיה $E_i$ תלויה בפרמטרים חיצוניים (כמו $V$), אבל $N_i$ לא תלוי בשום דבר: מצב עם מספר חלקיקים אחר הוא מצב אחר. לכן
+  $$\mathrm d\langle E\rangle=\underbrace{\sum_ip_i\,\mathrm dE_i}_{-\delta W}+\sum_iE_i\,\mathrm dp_i,\qquad \mathrm d\langle N\rangle=\sum_iN_i\,\mathrm dp_i.$$
+  משווים לחוק הראשון, $\mathrm d\langle E\rangle=\delta Q-\delta W+\mu\,\mathrm d\langle N\rangle$, ומקבלים את ההגדרה של חום:
+  $$\delta Q=\sum_i\left(E_i-\mu N_i\right)\mathrm dp_i.$$</p>
+  <p>בצבר הקנוני $N_i=N$ לכל המצבים, וכיוון ש־$\sum\mathrm dp_i=0$ נשאר $\delta Q=\sum E_i\,\mathrm dp_i$. בצבר הגרנד־קנוני צריך להחסיר את $\mu\,\mathrm d\langle N\rangle$, האנרגיה שהגיעה עם החלקיקים. בשני המקרים $\delta Q=T\,\mathrm dS_G$, כאשר $S_G=-k_B\sum p_i\ln p_i$.
+  בצבר המיקרו־קנוני כל ה־$E_i$ שווים וכל ה־$N_i$ שווים, ולכן $\delta Q=0$.</p>
+
+  <h2>מה רואים בסימולציה</h2>
+  <p>המערכת (תוספת להרצאה) היא קטנה ככל האפשר: שני מקומות לחלקיקים, עם אנרגיות $\varepsilon_a=0.5$ ו־$\varepsilon_b$. יש לה ארבעה מצבים: ריקה, חלקיק ב־$a$, חלקיק ב־$b$, או שניהם, ואז מתווספת אנרגיית דחייה $0.5$. בצבר הקנוני עם $N=1$ נשארים רק שני המצבים האמצעיים.</p>
+  <p>כל הזזה של מחוון היא תהליך קווזי־סטטי. הדף סוכם לאורכו את החום, את העבודה ואת $\mu\,\mathrm d\langle N\rangle$, בצעדים קטנים. הסכום של שלושתם שווה תמיד לשינוי באנרגיה, והחום שווה ל־$\int T\,\mathrm dS_G$, שמחושב בנפרד.
+  בגרף התחתון החום הוא השטח מתחת למסלול ($k_B=1$).</p>
+
+  <h2>נסו בעצמכם</h2>
+  <ol>
+    <li>לחצו על "חלקיקים". האנרגיה עלתה. כמה ממנה היא חום? המשיכו להגדיל את $\mu$ ביד: מתי החום מתחיל לרדת, אף שהאנרגיה עדיין עולה?</li>
+    <li>לחצו על "עבודה" בצבר הקנוני, ב־$T$ קבועה. למה יש גם חום, אם רק הזזנו רמה?</li>
+    <li>עשו מסלול סגור: שנו את $T$ ואת $\varepsilon_b$ וחזרו לנקודת ההתחלה בדרך אחרת. מה מתאפס ומה לא?</li>
+  </ol>
+</article>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), TAU = 2 * Math.PI;
+  const slider = (id, set) => $(id).addEventListener('input', e => set(+e.target.value));
+  const radio = (name, set) => document.querySelectorAll('input[name=' + name + ']').forEach(r => r.addEventListener('change', () => set(r.value)));
+  const S = { ens: 'g', T: 0.6, mu: 0, eb: 1.4 }, EA = 0.5, U = 0.5, NN = [0, 1, 1, 2];
+  const en = s => [0, EA, s.eb, EA + s.eb + U];
+  function probs(s) {
+    const e = en(s), a = e.map((x, i) => s.ens === 'c' && NN[i] !== 1 ? -Infinity : -(x - (s.ens === 'c' ? 0 : s.mu * NN[i])) / s.T), m = Math.max(...a), w = a.map(x => Math.exp(x - m)), z = w.reduce((x, y) => x + y);
+    return w.map(x => x / z);
+  }
+  const sum = f => [0, 1, 2, 3].reduce((x, i) => x + f(i), 0);
+  const Ent = p => -sum(i => p[i] > 0 ? p[i] * Math.log(p[i]) : 0), Em = s => { const p = probs(s), e = en(s); return sum(i => p[i] * e[i]); }, Nm = s => { const p = probs(s); return sum(i => p[i] * NN[i]); };
+  let led, path, p0, s0;
+  function zero() { led = { Q: 0, W: 0, N: 0, TS: 0 }; s0 = { ...S }; p0 = probs(S); path = [[Ent(p0), S.T]]; }
+  function move(k, v) {                                        // from the old value to the new one, in small steps
+    const from = S[k], n = Math.max(1, Math.ceil(Math.abs(v - from) / 0.004));
+    for (let i = 1; i <= n; i++) {
+      const a = { ...S }; S[k] = from + (v - from) * i / n;
+      const pa = probs(a), pb = probs(S), ea = en(a), eb = en(S), m = (a.mu + S.mu) / 2;
+      led.Q += sum(j => ((ea[j] + eb[j]) / 2 - m * NN[j]) * (pb[j] - pa[j])); led.W -= sum(j => (pa[j] + pb[j]) / 2 * (eb[j] - ea[j]));
+      led.N += m * sum(j => NN[j] * (pb[j] - pa[j])); led.TS += (a.T + S.T) / 2 * (Ent(pb) - Ent(pa));
+    }
+    path.push([Ent(probs(S)), S.T]); if (path.length > 4000) path.splice(1, 1);
+  }
+
+  const lev = $('lev'), ledc = $('led'), ts = $('ts');
+  const colN = c => [c.muted, c.curve, c.accent];
+  function drawLev() {
+    const g = Sim.fit(lev); if (!g) return; const { ctx, w, h } = g, c = Sim.colors(), e = en(S), e0 = en(s0), p = probs(S);
+    const Y = v => h - 46 - v / 3.4 * (h - 90), x0 = 118, x1 = w - 72, bh = 22;
+    ctx.strokeStyle = ctx.fillStyle = c.ink; ctx.lineWidth = 1.6; Sim.arrow(ctx, 22, h - 30, 22, 22, 10); Sim.rich(ctx, 'E', 40, 30, { size: 19, align: 'center' });
+    if (S.ens === 'g') {                                       // the chemical potential on the same scale
+      const y = Y(S.mu); ctx.setLineDash([6, 5]); ctx.strokeStyle = c.curve3; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(14, y); ctx.lineTo(w - 12, y); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = c.curve3; Sim.rich(ctx, 'μ', w - 20, y - 8, { size: 18, align: 'center' });
+    }
+    for (let i = 0; i < 4; i++) {
+      const off = S.ens === 'c' && NN[i] !== 1, y = Y(e[i]), col = colN(c)[NN[i]]; ctx.globalAlpha = off ? 0.25 : 1;
+      ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(38, y); ctx.lineTo(x0, y); ctx.stroke();
+      [0, 1].forEach(k => { const full = i === 3 || i === k + 1, x = 58 + 28 * k; ctx.beginPath(); ctx.arc(x, y - 12, 7, 0, TAU); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.fillStyle = c.plot; ctx.fill(); if (full) { ctx.fillStyle = col; ctx.fill(); } ctx.stroke(); });
+      const L = p[i] * (x1 - x0 - 8);
+      ctx.fillStyle = col; ctx.globalAlpha *= 0.75; ctx.fillRect(x0 + 8, y - bh / 2, L, bh); ctx.globalAlpha = off ? 0.25 : 1;
+      if (!off) { ctx.strokeStyle = c.ink; ctx.lineWidth = 1.3; ctx.strokeRect(x0 + 8, y - bh / 2, p0[i] * (x1 - x0 - 8), bh); }
+      ctx.font = '15px ' + c.mono; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      if (!off) { const x = x0 + 16 + Math.max(L, p0[i] * (x1 - x0 - 8)); ctx.fillStyle = c.plot; ctx.fillRect(x - 3, y - 9, 42, 18); ctx.fillStyle = c.ink; ctx.fillText(p[i].toFixed(2), x, y); }
+    }
+    ctx.globalAlpha = 1; ctx.fillStyle = c.muted; ['a', 'b'].forEach((t, k) => Sim.rich(ctx, t, 58 + 28 * k, Y(0) + 20, { size: 17, align: 'center' }));
+  }
+  function drawLed() {
+    const g = Sim.fit(ledc); if (!g) return; const { ctx, w, h } = g, c = Sim.colors();
+    const dE = Em(S) - Em(s0), A = { t: 16, b: h - 34 }, Y = v => (A.t + A.b) / 2 - v / 5.2 * (A.b - A.t);
+    const items = [[led.Q, c.accent, 'Q'], [-led.W, c.curve, '−W'], [led.N, c.curve3, '∫μ d⟨N⟩'], [dE, c.muted, 'Δ⟨E⟩']], cw = (w - 60) / 4, bw = Math.min(64, cw * 0.6);
+    ctx.font = '14px ' + c.mono; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    [-2, -1, 0, 1, 2].forEach(v => { ctx.strokeStyle = v ? c.grid : c.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(44, Y(v)); ctx.lineTo(w - 10, Y(v)); ctx.stroke(); ctx.fillStyle = c.muted; ctx.fillText(v, 36, Y(v)); });
+    let base = 0;                                              // each bar starts where the one before it ended
+    items.forEach(([v, col, t], i) => {
+      const from = i === 3 ? 0 : base, to = from + v, x = 50 + cw * (i + 0.5); ctx.fillStyle = col; ctx.globalAlpha = 0.8; ctx.fillRect(x - bw / 2, Math.min(Y(from), Y(to)), bw, Math.max(2, Math.abs(Y(to) - Y(from)))); ctx.globalAlpha = 1;
+      if (i < 3) { ctx.strokeStyle = c.muted; ctx.setLineDash([3, 4]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x + bw / 2, Y(to)); ctx.lineTo(x + cw - bw / 2, Y(to)); ctx.stroke(); ctx.setLineDash([]); }
+      ctx.fillStyle = c.ink; Sim.rich(ctx, t, x, h - 12, { size: 17, align: 'center' }); ctx.textAlign = 'center'; const up = to >= from; ctx.fillText(v.toFixed(2), x, (up ? Y(to) - 11 : Y(to) + 12)); base = to;
+    });
+  }
+  function drawTS() {
+    const g = Sim.fit(ts); if (!g) return; const { ctx, w, h } = g, c = Sim.colors();
+    const A = Sim.axes(ctx, w, h, { xmin: 0, xmax: 1.5, ymin: 0, ymax: 2.1, xlabel: 'S_{G}/k_{B}', ylabel: 'k_{B}T' }), q = A.box, P = path.map(p => [A.X(p[0]), A.Y(p[1])]);
+    ctx.save(); ctx.beginPath(); ctx.rect(q.l, q.t, q.r - q.l, q.b - q.t); ctx.clip();
+    if (P.length > 1) { ctx.fillStyle = c.accent; ctx.globalAlpha = 0.22; ctx.beginPath(); ctx.moveTo(P[0][0], q.b); P.forEach(p => ctx.lineTo(...p)); ctx.lineTo(P[P.length - 1][0], q.b); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; }
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 2.6; Sim.poly(ctx, P);
+    ctx.strokeStyle = c.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(P[0][0], P[0][1], 6, 0, TAU); ctx.stroke(); ctx.fillStyle = c.accent; ctx.beginPath(); ctx.arc(...P[P.length - 1], 6, 0, TAU); ctx.fill(); ctx.restore();
+  }
+  function readouts() {
+    $('TVal').textContent = S.T.toFixed(2); $('muVal').textContent = S.mu.toFixed(2); $('ebVal').textContent = S.eb.toFixed(2); $('muRow').hidden = S.ens === 'c'; $('pmu').disabled = S.ens === 'c';
+    const z = v => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(3), dE = Em(S) - Em(s0);
+    $('rE').textContent = z(dE); $('rQ').textContent = z(led.Q); $('rTS').textContent = z(led.TS); $('rN').textContent = z(Nm(S) - Nm(s0));
+    const bd = $('badge'); if (path.length < 2) { bd.className = 'badge'; bd.textContent = 'הזיזו מחוון או בחרו תהליך'; }
+    else if (Math.abs(led.N) > 0.02) { bd.className = 'badge'; Sim.math(bd, 'חלק מהאנרגיה הגיע עם חלקיקים'); }
+    else { bd.className = 'badge ok'; Sim.math(bd, '$\\Delta\\langle E\\rangle=Q-W$'); }
+    Sim.math($('capL'), 'למעלה: חשבון האנרגיה מתחילת התהליך. למטה: החום הוא השטח מתחת למסלול במישור $T,S_G$.');
+  }
+  const redraw = Sim.redrawOn(() => { readouts(); drawLev(); drawLed(); drawTS(); }, [lev, ledc, ts]);
+  let anim = null;
+  ['T', 'mu', 'eb'].forEach(k => {
+    slider(k, v => { anim = null; move(k, v); redraw(); });
+    const R = { T: [0.4, 1.8], mu: [0, 1.2], eb: [1, 2.2] }[k];
+    $('p' + k).addEventListener('click', () => { const to = Math.abs(S[k] - R[0]) < Math.abs(S[k] - R[1]) ? R[1] : R[0]; zero(); anim = { k, to, v: (to - S[k]) / 2.2 }; });
+  });
+  radio('ens', v => { anim = null; S.ens = v; zero(); redraw(); });
+  $('zero').addEventListener('click', () => { anim = null; zero(); redraw(); });
+  Sim.onReset(() => { anim = null; ['T', 'mu', 'eb'].forEach(k => { $(k).value = $(k).defaultValue; S[k] = +$(k).value; }); zero(); redraw(); });
+  zero();
+  let last = null;
+  function tick(t) {
+    if (last != null && anim) {
+      const dt = Math.max(0, Math.min(0.05, (t - last) / 1000)); let v = S[anim.k] + anim.v * dt; const end = (v - anim.to) * anim.v >= 0; if (end) v = anim.to;
+      move(anim.k, v); $(anim.k).value = v; if (end) anim = null; redraw();
+    }
+    last = t; requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  window.heat = { S, move, zero, probs, Em, Nm, led: () => led, s0: () => s0 };
+})();
+</script>
+</body>
+</html>

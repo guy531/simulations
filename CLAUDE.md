@@ -218,8 +218,8 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
    H⁻ to Be²⁺, the charge an electron sees), ritz (extra: N oscillator functions, bounds on four levels against N).
 3. Stat mech lecture 3 (Guy asked for all five at once, 2026-12-06; waiting for his comments):
    heat-work (particle in a box: δQ = Σ E dp, δW = −Σ p dE along the path; extra), second-law (D(p‖p_eq) under a
-   Metropolis master equation + an ensemble of copies; extra), ising-entropy (example 1; exact chain sampling, the entropy
-   as the binary entropy of domain walls), covariance (example 2, Callen; open Ising chain in a field, exact sampling by
+   Metropolis master equation + an ensemble of copies; extra), ising-entropy (example 1; a ring, no domain walls (Guy, 2026-12-15: N adds spins and the radius grows with N, the old spins stay; N up to 200); exact sampling; Z of the ring checked by direct count
+   ), covariance (example 2, Callen; open Ising chain in a field, exact sampling by
    transfer matrices), einstein (oscillators re-thermalizing, histogram vs p(n), c(T) with the lecture's 298 K table).
 4. Stat mech lecture 4 (classical stat mech, solids, black body; Guy, 2026-12-07: "תעשה כל מה שאתה חושב"; all ten built,
    waiting for his comments): gibbs-paradox (extra), relativistic-gas (example; K_ν scaled), nonideal-box (example, AJP;

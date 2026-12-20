@@ -1,7 +1,21 @@
-# Course simulations site
+# Guy Amit's site: personal pages + course simulations
 
 Interactive physics simulations for Open University courses.
 Served by GitHub Pages from `main` / root: https://guy531.github.io/simulations/ .
+
+## The merged site (Guy, 2026-12-20; a draft on branch `merged-site`, not on `main`)
+The personal Google Site and the simulations become one site in this repo, under a domain of Guy's own (not bought yet).
+Old links may break (Guy resends them to the students).
+- Pages: `/` (bio + contact), `/publications/` (papers, talks, interviews and media), `/teaching/` (courses with their materials,
+  supervision), `/simulations/` (everything that was at the root: `em/`, `qm2/`, `stat-mech/`, `shared/`), `/extras/`.
+  Personal pages are in English, plain HTML edited by hand; Hebrew pages show the menu in Hebrew.
+- Below, every simulations path (`em/`, `shared/`, `index.html#em-lecture-03`) is relative to `simulations/`.
+- `pages.js` adds the menu (`addMenu`) and the footer to every page; on a simulation page the menu is inside `.screen`.
+  The visit counter runs on any https address, so it needs no change for the domain.
+- Merge to `main` only together with the domain: without it the simulations would sit at `/simulations/simulations/`.
+- Open: the domain; one name per course (Quantum Physics II / Quantum Mechanics II, Statistical Physics / Mechanics);
+  whether CV, formula sheet, lecture notes, thermodynamic derivatives and Word template move from Google Drive into the repo (links for now).
+  The Shostakovich sheet music was left out (probably still in copyright). After the move: one page on the Google Site linking here.
 Chat with the user in Hebrew. Keep project decisions in this file (it travels with the repo).
 This repo is public: never put personal details, local paths, emails or private notes here;
 those go in `CLAUDE.local.md` (git-ignored).
@@ -34,12 +48,12 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
   Frank Ruhl Libre and decorative Hebrew fonts), IBM Plex Mono (numbers). Not the old site's look. Dark mode: night-blue paper, cream ink.
 - Old-site simulations are ported later, in the new pattern.
 - Footer on every page (Guy, 2026-12-07), added by `shared/pages.js` (`addFooter`): "גיא עמית" / "Guy Amit",
-  the email guyam@openu.ac.il a link "Homepage" (in English on every page) to https://sites.google.com/view/guy-amit and a link "Google Scholar"
+  the email guyam@openu.ac.il a link "Homepage" (in English on every page) to the site's home page and a link "Google Scholar"
   to https://scholar.google.com/citations?user=gQhPmvoAAAAJ&hl=en . Guy asked for these
   public details on the site; they are the exception to the no-personal-details rule above.
 
 - Visit counter (Guy, 2026-12-13): GoatCounter, the same account as study-planner (guy531.goatcounter.com), added by
-  `addCounter` in `shared/pages.js` on guy531.github.io only; no cookies, nothing shown on the page. `?nocount` skips the
+  `addCounter` in `shared/pages.js` on https only (never on a local copy); no cookies, nothing shown on the page. `?nocount` skips the
   visit, on every page opened in that tab until it is closed: use it when checking the live site in a browser.
 
 ## Courses (planned folders)

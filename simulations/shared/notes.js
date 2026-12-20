@@ -7,7 +7,7 @@
 (function () {
   if (window.Notes) return;
   const KEY = 'siteNotes';
-  const ROOT = new URL('..', document.currentScript.src).pathname;         // the site's root folder
+  const ROOT = new URL('../..', document.currentScript.src).pathname;         // the site's root folder
   const page = decodeURIComponent(location.pathname.startsWith(ROOT) ? location.pathname.slice(ROOT.length) : location.pathname) || 'index.html';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
   const store = list => localStorage.setItem(KEY, JSON.stringify(list));

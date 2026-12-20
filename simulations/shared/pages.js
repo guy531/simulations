@@ -103,6 +103,21 @@
     });
     pick.after(reset);
   }
+  // The menu of the whole site, at the top of every page. This script sits in <site>/simulations/shared/.
+  const SITE = new URL('../../', BASE).href;
+  const inSite = path => SITE + path + (location.protocol === 'file:' ? 'index.html' : '');
+  function addMenu() {
+    const he = document.documentElement.lang === 'he';
+    const items = [['', 'Guy Amit', 'גיא עמית'], ['publications/', 'Publications', 'פרסומים'], ['teaching/', 'Teaching', 'הוראה'],
+      ['simulations/', 'Simulations', 'סימולציות'], ['extras/', 'Extras', 'תוספות']];
+    const here = location.href.slice(SITE.length).split(/[?#]/)[0].replace(/index\.html$/, '');
+    const nav = document.createElement('nav');
+    nav.className = 'site-nav';
+    nav.setAttribute('aria-label', he ? 'תפריט האתר' : 'Site menu');
+    nav.innerHTML = items.map(([path, en, heb]) => '<a href="' + inSite(path) + '"' +
+      ((path ? here.startsWith(path) : here === '') ? ' aria-current="' + (here === path ? 'page' : 'true') + '"' : '') + '>' + (he ? heb : en) + '</a>').join('');
+    (document.querySelector('.screen') || document.body).prepend(nav);   // inside .screen: menu + simulation fill one screen
+  }
   // Footer on every page: whose site it is, the email and the home page (Guy asked for it, 2026-12-07)
   function addFooter() {
     if (document.querySelector('.site-foot')) return;
@@ -111,7 +126,7 @@
     f.className = 'site-foot';
     f.innerHTML = (en ? 'Guy Amit' : 'גיא עמית') +
       ' · <a href="mailto:guyam@openu.ac.il" dir="ltr">guyam@openu.ac.il</a>' +
-      ' · <a href="https://sites.google.com/view/guy-amit" target="_blank" rel="noopener" dir="ltr">Homepage</a>' +
+      ' · <a href="' + inSite('') + '" dir="ltr">Homepage</a>' +
       ' · <a href="https://scholar.google.com/citations?user=gQhPmvoAAAAJ&amp;hl=en" target="_blank" rel="noopener" dir="ltr">Google Scholar</a>';
     document.body.appendChild(f);
   }
@@ -125,12 +140,12 @@
   // Visit counter for Guy (guy531.goatcounter.com, 2026-12-13): no cookies, and nothing is shown on the page.
   // Only on the public site, so local work is not counted; and not after ?nocount (above).
   function addCounter() {
-    if (location.hostname !== 'guy531.github.io' || noCount) return;
+    if (location.protocol !== 'https:' || noCount) return;   // https = the public site, under any domain
     const s = document.createElement('script');
     s.async = true; s.src = 'https://gc.zgo.at/count.js';
     s.dataset.goatcounter = 'https://guy531.goatcounter.com/count';
     document.body.appendChild(s);
   }
-  function init() { initSimHeader(); addFooter(); addNotes(); addCounter(); }
+  function init() { addMenu(); initSimHeader(); addFooter(); addNotes(); addCounter(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

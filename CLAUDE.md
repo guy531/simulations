@@ -15,7 +15,7 @@ Old links may break (Guy resends them to the students).
 - Merge to `main` only together with the domain: without it the simulations would sit at `/simulations/simulations/`.
 - Open: the domain; one name per course (Quantum Physics II / Quantum Mechanics II, Statistical Physics / Mechanics);
   whether CV, formula sheet, lecture notes, thermodynamic derivatives and Word template move from Google Drive into the repo (links for now).
-  The Shostakovich sheet music was left out (probably still in copyright). After the move: one page on the Google Site linking here.
+  The Shostakovich Romance (sheet music Guy prepared himself) stays a Drive link; the composition itself is probably still in copyright, so the file is not in the repo. After the move: one page on the Google Site linking here.
 Chat with the user in Hebrew. Keep project decisions in this file (it travels with the repo).
 This repo is public: never put personal details, local paths, emails or private notes here;
 those go in `CLAUDE.local.md` (git-ignored).

@@ -107,15 +107,22 @@
   const SITE = new URL('../../', BASE).href;
   const inSite = path => SITE + path + (location.protocol === 'file:' ? 'index.html' : '');
   function addMenu() {
-    const he = document.documentElement.lang === 'he';
-    const items = [['', 'Guy Amit', 'גיא עמית'], ['publications/', 'Publications', 'פרסומים'], ['teaching/', 'Teaching', 'הוראה'],
-      ['simulations/', 'Simulations', 'סימולציות'], ['extras/', 'Extras', 'תוספות']];
+    // in English and left to right on every page, also the Hebrew ones, so it stays put when moving between pages
+    const items = [['', 'Bio'], ['publications/', 'Publications'], ['teaching/', 'Teaching'], ['simulations/', 'Simulations'], ['extras/', 'Extras']];
     const here = location.href.slice(SITE.length).split(/[?#]/)[0].replace(/index\.html$/, '');
     const nav = document.createElement('nav');
-    nav.className = 'site-nav';
-    nav.setAttribute('aria-label', he ? 'תפריט האתר' : 'Site menu');
-    nav.innerHTML = items.map(([path, en, heb]) => '<a href="' + inSite(path) + '"' +
-      ((path ? here.startsWith(path) : here === '') ? ' aria-current="' + (here === path ? 'page' : 'true') + '"' : '') + '>' + (he ? heb : en) + '</a>').join('');
+    nav.className = 'site-nav'; nav.dir = 'ltr'; nav.lang = 'en';
+    nav.setAttribute('aria-label', 'Site menu');
+    const links = items.map(([path, name]) => '<a href="' + inSite(path) + '"' +
+      ((path ? here.startsWith(path) : here === '') ? ' aria-current="' + (here === path ? 'page' : 'true') + '"' : '') + '>' + name + '</a>');
+    nav.innerHTML = links.join('');
+    const sw = document.querySelector('.theme-switch');   // the page's light/dark switch becomes a moon / sun icon that closes the menu
+    if (sw) {
+      const svg = (cls, d) => '<svg class="' + cls + '" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+      sw.innerHTML = svg('moon', '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>') +
+        svg('sun', '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>');
+      nav.append(sw);
+    }
     (document.querySelector('.screen') || document.body).prepend(nav);   // inside .screen: menu + simulation fill one screen
   }
   // Footer on every page: whose site it is, the email and the home page (Guy asked for it, 2026-12-07)

@@ -1,9 +1,10 @@
 /* Shared look: "lab notebook". Colours are tokens; canvases read them through Sim.colors(). */
-@import url("https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Inter+Tight:wght@700&family=Heebo:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap");
 
 :root {
-  --font: Heebo, "Segoe UI", Arial, sans-serif;
-  --head: Heebo, "Segoe UI", Arial, sans-serif;
+  --site-font: Inter, Heebo, "Segoe UI", Arial, sans-serif;
+  --font: var(--site-font);
+  --head: "Inter Tight", var(--font);
   --math: KaTeX_Math, "Times New Roman", serif; /* Latin variables on canvases, like the KaTeX formulas */
   --mono: "IBM Plex Mono", Consolas, monospace;
   --bg: #f6f1e6; --card: #fbf8f1; --plot: #fdfbf6; --line: #d9cfbb; --grid: #ebe3d2;
@@ -12,6 +13,8 @@
   --curve: #1f2a44; --curve2: #b0412e; --curve3: #3d7a5c;
   --r: 4px;
 }
+/* the simulation pages keep their own font, whatever the site uses (Guy) */
+html:has(.screen) { --font: Heebo, "Segoe UI", Arial, sans-serif; --head: var(--font); }
 :root[data-theme="dark"] {
   --bg: #171c27; --card: #1f2533; --plot: #1b2130; --line: #384258; --grid: #262e3f;
   --ink: #ece4d2; --title: #f6efde; --muted: #a8a191;
@@ -168,7 +171,7 @@ canvas.plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 1p
 .site-foot a:hover { color: var(--accent); }
 
 /* ---------- the site's menu (pages.js), one thin row on every page ---------- */
-.site-nav { display: flex; align-items: center; gap: 2px 18px; padding: 4px 20px; font-size: 15px; white-space: nowrap;
+.site-nav { font-family: var(--site-font); display: flex; align-items: center; gap: 2px 18px; padding: 4px 20px; font-size: 15px; white-space: nowrap;
             overflow-x: auto; background: var(--card); border-bottom: 1px solid var(--line); }
 .screen > .site-nav { flex: none; padding-top: 1px; padding-bottom: 1px; }   /* the menu's height is taken back from the header */
 .screen > .top { padding-top: 4px; padding-bottom: 4px; }
@@ -176,7 +179,12 @@ canvas.plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 1p
 .site-nav a { color: var(--muted); text-decoration: none; padding: 1px 0; border-bottom: 2px solid transparent; }
 .site-nav a:hover { color: var(--accent); }
 .site-nav a[aria-current] { color: var(--title); border-bottom-color: var(--accent); }
-.site-nav a:first-child { font-weight: 700; color: var(--title); margin-inline-end: auto; }
+.site-nav .theme-switch { margin-inline-start: auto; width: 28px; height: 24px; border: 0; border-radius: var(--r); background: none;
+                          display: grid; place-items: center; color: var(--muted); }
+.site-nav .theme-switch::before, .site-nav .theme-switch::after { content: none; }
+.site-nav .theme-switch:hover { color: var(--accent); }
+.site-nav .theme-switch .sun, .site-nav .theme-switch[aria-checked="true"] .moon { display: none; }
+.site-nav .theme-switch[aria-checked="true"] .sun { display: block; }
 
 /* ---------- personal pages: home, publications, teaching, extras ---------- */
 .top .sub { font-size: 16px; }
@@ -185,20 +193,31 @@ canvas.plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 1p
 .page ul { padding-inline-start: 22px; margin: 8px 0; }
 .page li { margin-bottom: 6px; overflow-wrap: anywhere; }
 .page .meta { color: var(--muted); font-size: 15px; }
-.page a.btn { display: inline-block; text-decoration: none; color: var(--accent); }
+/* links are ink with a quiet line; red only under the mouse */
+.page a { color: var(--ink); text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent); text-underline-offset: 3px; }
+.page a:hover { color: var(--accent); text-decoration-color: currentColor; }
+/* the menu, the title and the text share one column (simulation pages keep the full width) */
+body > .site-nav, body > .top { padding-inline: max(20px, calc(50% - 430px)); }
+body > .top { padding-top: 26px; border-bottom: 0; }
+body > .top h1 { font-size: 34px; }
+/* home: the opening */
+.hero { padding: 44px 0 26px; }
+.hero h1 { font-size: clamp(44px, 8vw, 68px); line-height: 1.05; letter-spacing: -.02em; margin: 0 0 14px; }
+.hero .lede { font-size: 21px; line-height: 1.5; max-width: 34em; margin: 0 0 18px; }
+.hero .links { margin: 0; }
 .dated { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 6px 16px; margin: 8px 0; }
 .dated dt { color: var(--muted); }
 .dated dd { margin: 0; }
-.page .pubs, .page .courses { list-style: none; padding: 0; }
+.page .pubs { list-style: none; padding: 0; }
 .page .pubs li { margin-bottom: 14px; }
 .page .pubs a { font-weight: 500; }
-.page .courses li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px;
-                    padding: 8px 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); }
-.page .btns { display: flex; flex-wrap: wrap; gap: 6px; }
 .page kbd { font: 14px var(--mono); background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 0 5px; }
 @media (max-width: 760px) {
-  .site-nav { padding: 4px 10px; gap: 2px 7px; font-size: 13.5px; }
+  .site-nav { padding: 4px 12px; gap: 2px 6px; font-size: 13.5px; justify-content: space-between; }
   .wrap { padding: 0 12px 32px; }
+  body > .site-nav, body > .top { padding-inline: 12px; }
+  .hero { padding: 26px 0 20px; }
+  .hero .lede { font-size: 18px; }
   .dated { grid-template-columns: 1fr; gap: 0; }
   .dated dd { margin-bottom: 8px; }
 }

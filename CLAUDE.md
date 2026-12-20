@@ -12,8 +12,9 @@ Old links may break (Guy resends them to the students).
 - Below, every simulations path (`em/`, `shared/`, `index.html#em-lecture-03`) is relative to `simulations/`.
 - Font changes are for the site only (`--site-font`); the simulation pages always keep Heebo + IBM Plex Mono (Guy, 2026-12-20).
 - Design of the site pages (Guy, 2026-12-20): text in Inter, headings in Inter Tight (free stand-ins for Neue Haas Grotesk, which needs a paid
-  web licence), Hebrew in Heebo; cream background (he tried white and went back). Menu in English on every page: Bio first, no name in it, a moon/sun icon at the right end.
-  Menu, title and text share one 860 px column. Links are ink, red only under the mouse. Plain links and plain lists, nothing that looks like buttons or boxes.
+  web licence), Hebrew in Heebo; black and white (white background, black ink, grey lines, no accent colour);
+  the simulation pages themselves keep the cream notebook colours. Menu in English on every page: Bio first, no name in it, a moon/sun icon at the right end.
+  Menu, title and text share one 1100 px column (he did not want wide margins). Links are ink. Plain links and plain lists, nothing that looks like buttons or boxes.
   He turned down: simulation pictures on the home page, his photo there.
 - `pages.js` adds the menu (`addMenu`) and the footer to every page; on a simulation page the menu is inside `.screen`.
   The visit counter runs on any https address, so it needs no change for the domain.

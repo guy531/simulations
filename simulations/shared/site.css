@@ -22,6 +22,16 @@ html:has(.screen) { --font: Heebo, "Segoe UI", Arial, sans-serif; --head: var(--
   --curve: #ece4d2; --curve2: #e88568; --curve3: #7cc29c;
 }
 
+/* the site pages are black and white; the simulation pages (.screen) keep the colours above */
+html:not(:has(.screen)) {
+  --bg: #ffffff; --card: #ffffff; --line: #d6d6d6; --grid: #eeeeee; --ink: #111111; --title: #000000; --muted: #666666;
+  --accent: #000000; --accent-soft: #eeeeee;
+}
+html[data-theme="dark"]:not(:has(.screen)) {
+  --bg: #0d0d0d; --card: #0d0d0d; --line: #3a3a3a; --grid: #222222; --ink: #e8e8e8; --title: #ffffff; --muted: #a0a0a0;
+  --accent: #ffffff; --onaccent: #000000; --accent-soft: #2a2a2a;
+}
+
 * { box-sizing: border-box; }
 [hidden] { display: none !important; } /* also for elements whose class sets display */
 html { -webkit-text-size-adjust: 100%; }
@@ -116,7 +126,7 @@ canvas.grid-bg { background-color: var(--plot); }
 .katex { direction: ltr; unicode-bidi: isolate; } /* formulas read left to right inside Hebrew text */
 
 /* ---------- catalog pages ---------- */
-.wrap { max-width: 900px; margin: 0 auto; padding: 0 20px 40px; box-sizing: border-box;
+.wrap { max-width: 1140px; margin: 0 auto; padding: 0 20px 40px; box-sizing: border-box;
         min-height: calc(100vh - 130px); min-height: calc(100dvh - 130px); }   /* keeps the footer at the bottom of the window */
 .intro { color: var(--muted); margin: 18px 0 22px; }
 /* home: list of courses, each with its lectures/units */
@@ -197,7 +207,7 @@ canvas.plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 1p
 .page a { color: var(--ink); text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent); text-underline-offset: 3px; }
 .page a:hover { color: var(--accent); text-decoration-color: currentColor; }
 /* the menu, the title and the text share one column (simulation pages keep the full width) */
-body > .site-nav, body > .top { padding-inline: max(20px, calc(50% - 430px)); }
+body > .site-nav, body > .top { padding-inline: max(20px, calc(50% - 550px)); }
 body > .top { padding-top: 26px; border-bottom: 0; }
 body > .top h1 { font-size: 34px; }
 /* home: the opening */

@@ -187,6 +187,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
   after editing shared JS, reload with the cache bypassed. A hidden pane throttles animation frames (timings lie).
 
 ## Next steps
+0. Design of the merged site (Guy, 2026-12-20: "תזכיר לי לעבוד איתך על העיצוב"): remind him at the start of the next session; remove this item once done.
 1. Remaining magnetostatics example: Ampère thick wire.
    Done: the cube (Biot–Savart; Guy, 2026-12-13: show the voltage source and the leads: the circuit in 3D, a side-view inset in the cross-section), the rotating shell with a tilted axis (A on the z axis), the shell spinning about z (A everywhere, B), boundary conditions (an extra, asked by Guy; a flat sheet in a field was not clear enough, so it is a magnifying glass on the spinning shell, with a Gauss box and an Ampère loop that hug the surface and shrink; Guy, 2026-12-13: the lecture's own surface (section 2.11) was added beside the shell and opens first: a wavy sheet in 3D with K along the wave, field exactly ±μ0K/2 for any profile, plus a uniform B0/B1), the rotating solid ball (rings and slices, building the ball up to m = ωQR²/5; extra: its field lines,
    closed around the null ring s = √(5/6)R), the Legendre expansion of 1/|r−r′| (eq. 2.151; asked by Guy, "be creative": a displaced point charge,

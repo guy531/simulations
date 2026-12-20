@@ -3,7 +3,7 @@
 Interactive physics simulations for Open University courses.
 Served by GitHub Pages from `main` / root: https://guyamit.com/ (file `CNAME`; domain bought 2026-12-20; DNS points to GitHub Pages).
 
-## The merged site (Guy, 2026-12-20; a draft on branch `merged-site`, not on `main`)
+## The merged site (Guy, 2026-12-20)
 The personal Google Site and the simulations become one site in this repo, under Guy's domain, guyamit.com.
 Old links may break (Guy resends them to the students).
 - Pages: `/` (bio + contact), `/publications/` (papers, talks, interviews and media), `/teaching/` (courses with their materials,
@@ -12,7 +12,6 @@ Old links may break (Guy resends them to the students).
 - Below, every simulations path (`em/`, `shared/`, `index.html#em-lecture-03`) is relative to `simulations/`.
 - `pages.js` adds the menu (`addMenu`) and the footer to every page; on a simulation page the menu is inside `.screen`.
   The visit counter runs on any https address, so it needs no change for the domain.
-- Merge to `main` only together with the domain: without it the simulations would sit at `/simulations/simulations/`.
 - Open: one name per course (Quantum Physics II / Quantum Mechanics II, Statistical Physics / Mechanics);
   whether CV, formula sheet, lecture notes, thermodynamic derivatives and Word template move from Google Drive into the repo (links for now).
   The Shostakovich Romance (sheet music Guy prepared himself) stays a Drive link; the composition itself is probably still in copyright, so the file is not in the repo. After the move: one page on the Google Site linking here.

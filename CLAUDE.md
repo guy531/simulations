@@ -10,9 +10,10 @@ Old links may break (Guy resends them to the students).
   supervision), `/simulations/` (everything that was at the root: `em/`, `qm2/`, `stat-mech/`, `shared/`), `/extras/`.
   Personal pages are in English, plain HTML edited by hand; the menu is in English everywhere.
 - Below, every simulations path (`em/`, `shared/`, `index.html#em-lecture-03`) is relative to `simulations/`.
-- Font changes are for the site only (`--site-font`); the simulation pages always keep Heebo + IBM Plex Mono (Guy, 2026-12-20).
-- Design of the site pages (Guy, 2026-12-20): text in Inter, headings in Inter Tight (free stand-ins for Neue Haas Grotesk, which needs a paid
-  web licence), Hebrew in Heebo; black and white (white background, black ink, grey lines, no accent colour);
+- Font changes are for the site only (`--site-font`); the simulation pages always keep Heebo + IBM Plex Mono (Guy, 2026-12-20;
+  he saw Plex inside them too and kept the original: in the English ones it is too wide and breaks sidebar lines).
+- Design of the site pages (Guy, 2026-12-20): IBM Plex Mono for everything (he wanted a "computer" look and chose it over JetBrains Mono,
+  Space Mono, Cousine, Space Grotesk), Hebrew in IBM Plex Sans Hebrew; black and white (white background, black ink, grey lines, no accent colour);
   the simulation pages themselves keep the cream notebook colours. Menu in English on every page: Bio first, no name in it, a moon/sun icon at the right end.
   Menu, title and text share one 1100 px column (he did not want wide margins). Links are ink. Plain links and plain lists, nothing that looks like buttons or boxes.
   He turned down: simulation pictures on the home page, his photo there.

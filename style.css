@@ -13,6 +13,7 @@
 [data-theme="dark"] { --bg: #0d0d0d; --ink: #e8e8e8; --title: #fff; --muted: #a0a0a0; --line: #3a3a3a; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+html { background: var(--bg); }   /* the page colour from the first frame */
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 "IBM Plex Mono", "IBM Plex Sans Hebrew", Consolas, monospace; }
 [lang="he"] { font-family: "IBM Plex Sans Hebrew", "IBM Plex Mono", Consolas, monospace; }   /* Hebrew text: its own font's narrow spaces */
 h1, h2, h3 { color: var(--title); line-height: 1.25; }
@@ -68,6 +69,3 @@ footer a { color: var(--muted); white-space: nowrap; }
   .site-nav a { justify-self: start; padding: 6px 0; }
   .site-nav button, .site-nav .theme-switch { justify-self: end; margin: 0; }
 }
-/* a click swaps the page at once, with no blank screen and no fade: the old page stays until the new one is ready (Chrome, Edge, Safari) */
-@view-transition { navigation: auto; }
-::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }

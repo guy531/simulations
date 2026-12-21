@@ -7,7 +7,7 @@ Served by GitHub Pages from `main` / root: https://guyamit.com/ (file `CNAME`; d
 The personal Google Site and the simulations become one site in this repo, under Guy's domain, guyamit.com.
 Old links may break (Guy resends them to the students).
 - Pages: `/` (bio + contact), `/publications/` (papers, talks, interviews and media), `/teaching/` (courses with their materials,
-  supervision), `/simulations/` (everything that was at the root: `em/`, `qm2/`, `stat-mech/`, `shared/`), `/extras/`.
+  supervision), `/simulations/` (everything that was at the root: `em/`, `qm2/`, `stat-mech/`, `shared/`), `/extras/`, `/contact/`.
   Personal pages are in English, plain HTML edited by hand; the menu is in English everywhere. Hebrew text on them is marked
   `lang="he"`: it is set in IBM Plex Sans Hebrew with that font's narrow spaces (digits and punctuation stay Plex Mono).
 - Below, every simulations path (`em/`, `shared/`, `index.html#em-lecture-03`) is relative to `simulations/`.
@@ -15,10 +15,10 @@ Old links may break (Guy resends them to the students).
   he saw Plex inside them too and kept the original: in the English ones it is too wide and breaks sidebar lines).
 - Design of the site pages (Guy, 2026-12-20): IBM Plex Mono for everything (he wanted a "computer" look and chose it over JetBrains Mono,
   Space Mono, Cousine, Space Grotesk), Hebrew in IBM Plex Sans Hebrew; black and white (white background, black ink, grey lines, no accent colour);
-  the simulation pages are black and white too but keep their red accent (see "Look" below). Menu in English on every page: Bio, Publications, Teaching, Simulations, Extras, Contact (Bio#contact), then the moon/sun icon right after it (Guy, 2026-12-21); no name in it. Phones: the links in two rows of three, the icon to their right.
+  the simulation pages are black and white too but keep their red accent (see "Look" below). Menu in English on every page: Bio, Publications, Teaching, Simulations, Extras, Contact (its own page `/contact/`: email, phone, address; moved out of Bio), then the moon/sun icon right after it (Guy, 2026-12-21); no name in it. Phones: the links in two rows of three, the icon to their right.
   Menu, title and text start at the left edge, like the simulations (Guy, 2026-12-21; before: a centred 1100 px column); lines stay at most 1100 px; Hebrew pages (main dir="rtl") sit in the same column, their lines ending at its right edge (Guy, 2026-12-21; not at the window's right edge). Links are ink. Plain links and plain lists, nothing that looks like buttons or boxes.
   He turned down: simulation pictures on the home page, his photo there.
-- The site's own pages (Bio, Publications, Teaching, Extras) are static and minimal (Guy, 2026-12-21: "super efficient, minimal code"):
+- The site's own pages (Bio, Publications, Teaching, Extras, Contact) are static and minimal (Guy, 2026-12-21: "super efficient, minimal code"):
   menu, footer and speculation rules written in each HTML file, `/style.css` (about 5 KB) and `/site.js` (theme switch + visit counter) only.
   Changing the menu or the footer = those four files + `addMenu`/`addFooter` in `pages.js`, which draws them on the simulation pages
   (inside `.screen` there). Both menus must stay identical (same positions, checked to the pixel).

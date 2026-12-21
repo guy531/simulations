@@ -87,14 +87,13 @@
   const inSite = path => SITE + path + (location.protocol === 'file:' ? 'index.html' : '');
   function addMenu() {
     // in English and left to right on every page, also the Hebrew ones, so it stays put when moving between pages
-    const items = [['', 'Bio'], ['publications/', 'Publications'], ['teaching/', 'Teaching'], ['simulations/', 'Simulations'], ['extras/', 'Extras']];
+    const items = [['', 'Bio'], ['publications/', 'Publications'], ['teaching/', 'Teaching'], ['simulations/', 'Simulations'], ['extras/', 'Extras'], ['contact/', 'Contact']];
     const here = location.href.slice(SITE.length).split(/[?#]/)[0].replace(/index\.html$/, '');
     const nav = document.createElement('nav');
     nav.className = 'site-nav'; nav.dir = 'ltr'; nav.lang = 'en';
     nav.setAttribute('aria-label', 'Site menu');
     const links = items.map(([path, name]) => '<a href="' + inSite(path) + '"' +
       ((path ? here.startsWith(path) : here === '') ? ' aria-current="' + (here === path ? 'page' : 'true') + '"' : '') + '>' + name + '</a>');
-    links.push('<a href="' + inSite('') + '#contact">Contact</a>');   // the Contact section of Bio, never the current page
     nav.innerHTML = links.join('');
     const sw = document.querySelector('.theme-switch');   // the page's light/dark switch becomes a moon / sun icon that closes the menu
     if (sw) {

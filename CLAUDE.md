@@ -33,8 +33,11 @@ Old links may break (Guy resends them to the students).
   (speculation rules; pages only, never PDFs). No fade between pages: Guy tried it and did not like it.
   Against flicker (Guy, 2026-12-21): each site page preloads every font it uses (Publications: Mono 500 + Hebrew; Hebrew course pages: Hebrew),
   No view transition (Chrome's paint holding already keeps the old page until the new one paints; Firefox has none). Guy uses
-  Firefox: between pages it paints a blank frame in the browser theme's colour (black in a dark theme). The inline theme line in each
-  site page's <head> sets `color-scheme` to the page's theme, so that frame is white (dark in dark mode). Simulation pages lack it.
+  Firefox: between pages it paints a blank frame in the browser theme's colour (black in a dark theme); `color-scheme` did not help.
+  So (Guy, 2026-12-21) `site.js` changes pages in place: a click on a link to a site page (a folder URL on this site) fetches it and
+  swaps the menu, <main> and footer; back/forward and scroll positions work; simulations, PDFs and other sites load as usual.
+  It fetches the menu's pages at once and other site pages on hover. Every site page must keep `site.js`, one `<main>`, one `<footer>`,
+  and no script inside <main> that must run on a click (the course pages' #lecture line runs only on a direct visit).
   The Shostakovich Romance (sheet music Guy prepared himself) stays a Drive link; the composition itself is probably still in copyright, so the file is not in the repo. After the move: one page on the Google Site linking here.
 Chat with the user in Hebrew. Keep project decisions in this file (it travels with the repo).
 This repo is public: never put personal details, local paths, emails or private notes here;

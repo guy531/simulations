@@ -185,10 +185,12 @@ canvas.plot:focus { outline: none; }
 canvas.plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* footer of every page (pages.js) */
+/* exactly the site pages' footer (/style.css): same font, line height, colours and underline */
 .site-foot { border-top: 1px solid var(--line); padding: 14px 20px 18px; direction: ltr; text-align: left;
-             font-size: 14px; color: var(--muted); }
-.site-foot a { white-space: nowrap; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
-.site-foot a:hover { color: var(--accent); }
+             font: 14px/1.6 var(--site-font); color: var(--muted); }
+.site-foot a { white-space: nowrap; color: var(--muted); text-decoration: underline;
+               text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent); text-underline-offset: 3px; }
+.site-foot a:hover { color: var(--title); text-decoration-color: currentColor; }
 
 /* ---------- the site's menu (pages.js), one thin row on every page ---------- */
 .site-nav { font-family: var(--site-font); display: flex; align-items: center; gap: 2px 18px; padding: 4px 20px; font-size: 15px; white-space: nowrap;

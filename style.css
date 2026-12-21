@@ -68,7 +68,7 @@ footer a { color: var(--muted); white-space: nowrap; }
 }
 /* phones: the menu in two rows of three, larger and easier to tap (Guy: the links were too close together) */
 @media (max-width: 540px) {
-  .site-nav { display: grid; grid-template-columns: repeat(3, max-content); justify-content: space-between; gap: 0 12px; font-size: 14px; }
+  .site-nav { display: grid; grid-template-columns: repeat(3, max-content) 28px; justify-content: space-between; gap: 0 12px; font-size: 14px; }
   .site-nav a { justify-self: start; padding: 6px 0; }
-  .site-nav button, .site-nav .theme-switch { justify-self: end; margin: 0; }
+  .site-nav button, .site-nav .theme-switch { grid-area: 1 / 4 / 3 / 5; justify-self: end; margin: 0; }   /* the moon / sun to the right of both rows */
 }

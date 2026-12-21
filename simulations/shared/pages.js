@@ -94,6 +94,7 @@
     nav.setAttribute('aria-label', 'Site menu');
     const links = items.map(([path, name]) => '<a href="' + inSite(path) + '"' +
       ((path ? here.startsWith(path) : here === '') ? ' aria-current="' + (here === path ? 'page' : 'true') + '"' : '') + '>' + name + '</a>');
+    links.push('<a href="' + inSite('') + '#contact">Contact</a>');   // the Contact section of Bio, never the current page
     nav.innerHTML = links.join('');
     const sw = document.querySelector('.theme-switch');   // the page's light/dark switch becomes a moon / sun icon that closes the menu
     if (sw) {

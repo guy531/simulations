@@ -54,11 +54,16 @@ footer a { color: var(--muted); white-space: nowrap; }
 .pubs a { font-weight: 500; }
 
 @media (max-width: 760px) {
-  .site-nav { padding: 4px 12px; gap: 2px 4px; font-size: 12px; letter-spacing: -.05em; justify-content: space-between; }
-  .site-nav button { width: 24px; }
+  .site-nav { padding: 4px 12px; }
   main { padding: 0 12px 32px; }
   .hero { padding: 26px 0 20px; }
   .lede { font-size: 18px; }
   .dated { grid-template-columns: 1fr; gap: 0; }
   .dated dd { margin-bottom: 8px; }
+}
+/* phones: the menu in two rows of three, larger and easier to tap (Guy: the links were too close together) */
+@media (max-width: 540px) {
+  .site-nav { display: grid; grid-template-columns: repeat(3, max-content); justify-content: space-between; gap: 0 12px; font-size: 14px; }
+  .site-nav a { justify-self: start; padding: 6px 0; }
+  .site-nav button, .site-nav .theme-switch { justify-self: end; margin: 0; }
 }

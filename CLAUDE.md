@@ -16,7 +16,7 @@ Old links may break (Guy resends them to the students).
 - Design of the site pages (Guy, 2026-12-20): IBM Plex Mono for everything (he wanted a "computer" look and chose it over JetBrains Mono,
   Space Mono, Cousine, Space Grotesk), Hebrew in IBM Plex Sans Hebrew; black and white (white background, black ink, grey lines, no accent colour);
   the simulation pages are black and white too but keep their red accent (see "Look" below). Menu in English on every page: Bio first, no name in it, a moon/sun icon at the right end.
-  Menu, title and text share one 1100 px column (he did not want wide margins). Links are ink. Plain links and plain lists, nothing that looks like buttons or boxes.
+  Menu, title and text start at the left edge, like the simulations (Guy, 2026-12-21; before: a centred 1100 px column); lines stay at most 1100 px; Hebrew pages (main dir="rtl") start at the right edge. Links are ink. Plain links and plain lists, nothing that looks like buttons or boxes.
   He turned down: simulation pictures on the home page, his photo there.
 - The site's own pages (Bio, Publications, Teaching, Extras) are static and minimal (Guy, 2026-12-21: "super efficient, minimal code"):
   menu, footer and speculation rules written in each HTML file, `/style.css` (about 5 KB) and `/site.js` (theme switch + visit counter) only.

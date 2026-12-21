@@ -44,7 +44,7 @@ footer { border-top: 1px solid var(--line); padding: 14px 20px 18px; direction: 
 footer a { color: var(--muted); white-space: nowrap; }
 
 /* Bio: the opening */
-.hero { padding: 44px 0 26px; }
+.hero { padding: 10px 0 26px; }   /* close under the menu, like the other pages (Guy) */
 .hero h1 { font-size: clamp(32px, 6vw, 44px); line-height: 1.05; letter-spacing: -.02em; padding: 0; margin: 0 0 14px; }
 .hero p { margin: 0; }
 .lede { font-size: 21px; line-height: 1.5; max-width: 34em; margin-bottom: 18px !important; }
@@ -61,7 +61,7 @@ footer a { color: var(--muted); white-space: nowrap; }
   .site-nav { padding: 1px 12px; }
   footer { padding-left: 12px; padding-right: 12px; }
   main { padding: 0 12px 32px; }
-  .hero { padding: 26px 0 20px; }
+  .hero { padding: 10px 0 20px; }
   .lede { font-size: 18px; }
   .dated { grid-template-columns: 1fr; gap: 0; }
   .dated dd { margin-bottom: 8px; }

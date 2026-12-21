@@ -19,8 +19,14 @@ Old links may break (Guy resends them to the students).
   He turned down: simulation pictures on the home page, his photo there.
 - `pages.js` adds the menu (`addMenu`) and the footer to every page; on a simulation page the menu is inside `.screen`.
   The visit counter runs on any https address, so it needs no change for the domain.
-- Open: one name per course (Quantum Physics II / Quantum Mechanics II, Statistical Physics / Mechanics);
-  whether CV, formula sheet, lecture notes, thermodynamic derivatives and Word template move from Google Drive into the repo (links for now).
+- Open: one name per course (Quantum Physics II / Quantum Mechanics II, Statistical Physics / Mechanics).
+- Files moved from Google Drive into the site (Guy, 2026-12-21), next to their page: `teaching/formula-sheet-physics-1-2.pdf`,
+  `teaching/thermodynamics-lecture-notes.pdf` (12 MB), `extras/thermodynamic-derivatives-energy-terms.pdf`, `extras/hebrew-equations-template.dotx`.
+  To update one, replace the file under the same name. The CV stays a Drive link for now: its PDF holds private contact details,
+  which this public repo must not keep (git history keeps them for good); a version without them could move in.
+- Speed (Guy, 2026-12-21: the site felt "heavy"): fonts are served from `simulations/shared/fonts/` (no Google Fonts request; OFL licences there),
+  the personal pages preload Plex Mono 400/700, `pages.js` prefetches a page when the mouse rests on its link (pages only, never PDFs),
+  and `@view-transition` fades between pages with the menu standing still.
   The Shostakovich Romance (sheet music Guy prepared himself) stays a Drive link; the composition itself is probably still in copyright, so the file is not in the repo. After the move: one page on the Google Site linking here.
 Chat with the user in Hebrew. Keep project decisions in this file (it travels with the repo).
 This repo is public: never put personal details, local paths, emails or private notes here;

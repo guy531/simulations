@@ -1,5 +1,5 @@
 /* The one list of courses and simulations. The home page and the header of every simulation are built from it.
-   Order here = order on the home page.
+   Order of a course's groups here = order on its course page.
    A group is a lecture or a study unit; its page is its simulations, picked from a drop-down list.
    Adding a simulation = its HTML file + one entry in "sims" below (the first one opens when the lecture is opened).
    file: path from the course folder. A script (not JSON) so pages also work from disk (file://). */

@@ -2,8 +2,21 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>מכניקה סטטיסטית · סימולציות</title>
-<meta http-equiv="refresh" content="0; url=../index.html#stat-mech">
+<link rel="stylesheet" href="../shared/site.css">
+<script src="../shared/sim.js"></script>
+<script src="../shared/catalog.js"></script>
+<script src="../shared/pages.js"></script>
 </head>
-<body><a href="../index.html#stat-mech">לרשימת הסימולציות</a></body>
+<body>
+<header class="top">
+  <div><h1>מכניקה סטטיסטית <span class="meta">20314</span></h1></div>
+  <button class="theme-switch" data-theme-toggle role="switch" aria-label="מצב כהה"></button>
+</header>
+<main class="wrap">
+  <div id="list"></div>
+</main>
+<script>renderCourse(document.getElementById('list'), 'stat-mech');</script>
+</body>
 </html>

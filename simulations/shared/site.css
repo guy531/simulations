@@ -166,6 +166,7 @@ canvas.grid-bg { background-color: var(--plot); }
 .course-row { margin-bottom: 26px; }
 .course-h { font-size: 22px; margin: 0 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--accent); }
 .course-h .meta, .lecture .meta, .course-row .meta { font: 400 14px var(--font); color: var(--muted); }
+.top h1 .meta { font: 400 18px var(--font); color: var(--muted); }   /* the course number on a course page */
 .course-row.soon .course-h { border-bottom-color: var(--line); color: var(--muted); }
 .lectures { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
 .lectures a { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 10px 14px;

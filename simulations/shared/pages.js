@@ -1,4 +1,4 @@
-/* Pages built from window.CATALOG: the home list, and the lecture header of every simulation page. */
+/* Pages built from window.CATALOG: each course's list of lectures, and the lecture header of every simulation page. */
 (function () {
   const BASE = document.currentScript.src.replace(/[^/]*$/, '');   // the shared/ folder
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -11,22 +11,14 @@
   let noCount = new URLSearchParams(location.search).has('nocount');
   try { if (noCount) sessionStorage.setItem('nocount', '1'); else noCount = sessionStorage.getItem('nocount') === '1'; } catch (e) { /* storage blocked */ }
 
-  // Home: every course with its lectures/units; each lecture links straight to its page (its first simulation).
-  // index.html#em-lecture-03 also opens that lecture, so a lecture can be linked from outside.
-  window.renderHome = function (el) {
-    const hash = location.hash.slice(1);
-    for (const c of window.CATALOG.courses) for (const g of lectures(c)) {
-      if (hash === c.slug + '-' + g.id) { location.replace(c.slug + '/' + g.sims[0].file); return; }
-    }
-    el.innerHTML = window.CATALOG.courses.map(c => {
-      const head = '<h2 class="course-h" dir="' + c.dir + '">' + esc(c.title) +
-        (c.number ? ' <span class="meta">' + c.number + '</span>' : '') + '</h2>';
-      const gs = lectures(c), en = c.dir === 'ltr';
-      if (!gs.length) return '<section class="course-row soon" id="' + c.slug + '">' + head + '<div class="meta">' + (en ? 'Coming soon' : 'בקרוב') + '</div></section>';
-      return '<section class="course-row" id="' + c.slug + '" dir="' + c.dir + '">' + head + '<ul class="lectures">' + gs.map(g =>
-        '<li><a href="' + c.slug + '/' + esc(g.sims[0].file) + '"><span>' + esc(g.title) + '</span><span class="meta">' +
-        nSims(g.sims.length, en) + '</span></a></li>').join('') + '</ul></section>';
-    }).join('');
+  // A course page (<course>/index.html): its lectures/units, each linking straight to its page (its first simulation).
+  // <course>/#lecture-03 opens that lecture, so a lecture can be linked from outside (old links index.html#em-lecture-03 come here too).
+  window.renderCourse = function (el, slug) {
+    const c = window.CATALOG.courses.find(x => x.slug === slug), gs = lectures(c), en = c.dir === 'ltr';
+    const open = gs.find(g => g.id === location.hash.slice(1));
+    if (open) { location.replace(open.sims[0].file); return; }
+    el.innerHTML = '<ul class="lectures">' + gs.map(g => '<li><a href="' + esc(g.sims[0].file) + '"><span>' + esc(g.title) +
+      '</span><span class="meta">' + nSims(g.sims.length, en) + '</span></a></li>').join('') + '</ul>';
   };
 
   function undoRestore() {
@@ -59,9 +51,9 @@
     }
     if (!found) return;
     const { c, g, s } = found, depth = s.file.split('/').length; // how far this file is below the course folder
-    const toCourse = '../'.repeat(depth - 1), toRoot = '../'.repeat(depth);
+    const toCourse = '../'.repeat(depth - 1);
     document.querySelectorAll('[data-lecture-title]').forEach(h => { h.textContent = g.title; });
-    document.querySelectorAll('[data-course-link]').forEach(a => { a.textContent = c.title; a.href = toRoot + 'index.html#' + c.slug; });
+    document.querySelectorAll('[data-course-link]').forEach(a => { a.textContent = c.title; a.href = toCourse; });
     document.title = s.title + ' · ' + g.title;
     pick.innerHTML = g.sims.map(x => '<option value="' + esc(toCourse + x.file) + '"' + (x === s ? ' selected' : '') + '>' + esc(x.title) + '</option>').join('');
     pick.addEventListener('change', () => { location.href = pick.value; });

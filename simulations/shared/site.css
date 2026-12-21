@@ -38,6 +38,11 @@ html[data-theme="dark"]:not(:has(.screen)) {
 * { box-sizing: border-box; }
 [hidden] { display: none !important; } /* also for elements whose class sets display */
 html { -webkit-text-size-adjust: 100%; }
+/* moving between pages: the new page fades in over the old one instead of a blank flash, and the menu stays put */
+@view-transition { navigation: auto; }
+.site-nav { view-transition-name: site-nav; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .15s; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--font); }
 a { color: var(--accent); }
 h1, h2, h3 { font-family: var(--head); color: var(--title); line-height: 1.25; }

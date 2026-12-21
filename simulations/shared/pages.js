@@ -153,6 +153,29 @@
     s.dataset.goatcounter = 'https://guy531.goatcounter.com/count';
     document.body.appendChild(s);
   }
-  function init() { addMenu(); initSimHeader(); addFooter(); addNotes(); addCounter(); }
+  // Faster clicks (Guy, 2026-12-21: the site felt "heavy"): a page of the site is fetched while the mouse rests on its link
+  // (or the finger touches it), so it is usually there by the click. Only the HTML is fetched: no script runs, nothing is counted.
+  function addPrefetch() {
+    if (location.protocol === 'file:') return;
+    if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {   // Chrome, Edge
+      const s = document.createElement('script');
+      s.type = 'speculationrules';
+      s.textContent = JSON.stringify({ prefetch: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }] });
+      document.head.append(s);
+      return;
+    }
+    const done = new Set();   // other browsers: a prefetch hint on the first hover or touch
+    const hint = e => {
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (!a || a.origin !== location.origin || a.href.split('#')[0] === location.href.split('#')[0] || done.has(a.href)) return;
+      done.add(a.href);
+      const l = document.createElement('link');
+      l.rel = 'prefetch'; l.href = a.href;
+      document.head.append(l);
+    };
+    document.addEventListener('pointerover', hint, { passive: true });
+    document.addEventListener('touchstart', hint, { passive: true });
+  }
+  function init() { addMenu(); initSimHeader(); addFooter(); addNotes(); addCounter(); addPrefetch(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

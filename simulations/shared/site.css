@@ -185,7 +185,7 @@ canvas.plot:focus { outline: none; }
 canvas.plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* footer of every page (pages.js) */
-.site-foot { border-top: 1px solid var(--line); padding: 14px 20px 18px; text-align: center;
+.site-foot { border-top: 1px solid var(--line); padding: 14px 20px 18px; direction: ltr; text-align: left;
              font-size: 14px; color: var(--muted); }
 .site-foot a { white-space: nowrap; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
 .site-foot a:hover { color: var(--accent); }
@@ -208,6 +208,7 @@ canvas.plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 1p
 
 @media (max-width: 760px) {
   .site-nav { padding: 4px 12px; }
+  .site-foot { padding-left: 12px; padding-right: 12px; }
 }
 /* phones: the menu in two rows of three, larger and easier to tap (Guy: the links were too close together) */
 @media (max-width: 540px) {

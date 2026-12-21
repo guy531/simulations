@@ -193,7 +193,7 @@ canvas.plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 1p
 .site-foot a:hover { color: var(--title); text-decoration-color: currentColor; }
 
 /* ---------- the site's menu (pages.js), one thin row on every page ---------- */
-.site-nav { font-family: var(--site-font); display: flex; align-items: center; gap: 2px 18px; padding: 4px 20px; font-size: 15px; white-space: nowrap;
+.site-nav { font-family: var(--site-font); display: flex; align-items: center; gap: 2px 18px; padding: 1px 20px; font-size: 15px; white-space: nowrap;
             overflow-x: auto; background: var(--card); border-bottom: 1px solid var(--line); }
 .screen > .site-nav { flex: none; padding-top: 1px; padding-bottom: 1px; }   /* the menu's height is taken back from the header */
 .screen > .top { padding-top: 4px; padding-bottom: 4px; }
@@ -209,7 +209,7 @@ canvas.plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 1p
 .site-nav .theme-switch[aria-checked="true"] .sun { display: block; }
 
 @media (max-width: 760px) {
-  .site-nav { padding: 4px 12px; }
+  .site-nav { padding: 1px 12px; }
   .site-foot { padding-left: 12px; padding-right: 12px; }
 }
 /* phones: the menu in two rows of three, larger and easier to tap (Guy: the links were too close together) */

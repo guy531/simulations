@@ -30,7 +30,7 @@ main { max-width: 1140px; margin: 0; padding: 0 20px 40px; flex: 1 0 auto; width
 main[dir="rtl"] { margin-left: auto; } /* Hebrew pages start at the right edge, like the Hebrew simulations */
 
 /* the menu: one thin row; the moon / sun switches light and dark */
-.site-nav { display: flex; align-items: center; gap: 2px 18px; padding: 4px 20px; font-size: 15px; white-space: nowrap;
+.site-nav { display: flex; align-items: center; gap: 2px 18px; padding: 1px 20px; font-size: 15px; white-space: nowrap;
             overflow-x: auto; border-bottom: 1px solid var(--line); }
 .site-nav a { color: var(--muted); text-decoration: none; padding: 1px 0; border-bottom: 2px solid transparent; }
 .site-nav a:hover, .site-nav button:hover { color: var(--title); }
@@ -58,7 +58,7 @@ footer a { color: var(--muted); white-space: nowrap; }
 .pubs a { font-weight: 500; }
 
 @media (max-width: 760px) {
-  .site-nav { padding: 4px 12px; }
+  .site-nav { padding: 1px 12px; }
   footer { padding-left: 12px; padding-right: 12px; }
   main { padding: 0 12px 32px; }
   .hero { padding: 26px 0 20px; }

@@ -186,7 +186,7 @@ canvas.plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 1p
 
 /* footer of every page (pages.js) */
 /* exactly the site pages' footer (/style.css): same font, line height, colours and underline */
-.site-foot { border-top: 1px solid var(--line); padding: 14px 20px 18px; direction: ltr; text-align: left;
+.site-foot { border-top: 1px solid var(--line); padding: 6px 20px 8px; direction: ltr; text-align: left;
              font: 14px/1.6 var(--site-font); color: var(--muted); }
 .site-foot a { white-space: nowrap; color: var(--muted); text-decoration: underline;
                text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent); text-underline-offset: 3px; }

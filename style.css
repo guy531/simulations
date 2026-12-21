@@ -40,7 +40,7 @@ main { max-width: 1140px; margin: 0; padding: 0 20px 40px; flex: 1 0 auto; width
 .sun, [data-theme="dark"] .moon { display: none; }
 [data-theme="dark"] .sun { display: block; }
 
-footer { border-top: 1px solid var(--line); padding: 14px 20px 18px; direction: ltr; text-align: left; font-size: 14px; color: var(--muted); }
+footer { border-top: 1px solid var(--line); padding: 6px 20px 8px; direction: ltr; text-align: left; font-size: 14px; color: var(--muted); }
 footer a { color: var(--muted); white-space: nowrap; }
 
 /* Bio: the opening */
@@ -53,7 +53,6 @@ footer a { color: var(--muted); white-space: nowrap; }
 .dated dd { margin: 0; }
 .meta { font-size: 15px; }
 .intro { margin: 18px 0 22px; }
-.pubs { list-style: none; padding: 0; }
 .pubs li { margin-bottom: 14px; }
 .pubs a { font-weight: 500; }
 

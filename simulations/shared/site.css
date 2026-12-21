@@ -201,10 +201,9 @@ canvas.plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 1p
 .site-nav a { color: var(--muted); text-decoration: none; padding: 1px 0; border-bottom: 2px solid transparent; }
 .site-nav a:hover { color: var(--title); }
 .site-nav a[aria-current] { color: var(--title); border-bottom-color: var(--title); }   /* the menu has no red, like the site pages (Guy) */
-.site-nav .theme-switch { font: inherit; position: relative; margin-inline-start: -5px; width: 28px; height: 24px; border: 0; border-radius: var(--r); background: none;
+.site-nav .theme-switch { margin-inline-start: -5px; width: 28px; height: 24px; border: 0; border-radius: var(--r); background: none;
                           display: grid; place-items: center; color: var(--muted); }
-.site-nav .theme-switch::after { content: none; }
-.site-nav .theme-switch::before { content: "\00B7"; position: absolute; right: 100%; left: auto; top: auto; width: auto; height: auto; background: none; border: 0; border-radius: 0; transform: none; box-shadow: none; color: var(--muted); pointer-events: none; }   /* the dot between Extras and the moon / sun (Guy) */
+.site-nav .theme-switch::before, .site-nav .theme-switch::after { content: none; }
 .site-nav .theme-switch:hover { color: var(--title); }
 .site-nav .theme-switch .sun, .site-nav .theme-switch[aria-checked="true"] .moon { display: none; }
 .site-nav .theme-switch[aria-checked="true"] .sun { display: block; }
@@ -218,5 +217,4 @@ canvas.plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 1p
   .site-nav { display: grid; grid-template-columns: repeat(3, max-content); justify-content: space-between; gap: 0 12px; font-size: 14px; }
   .site-nav a { justify-self: start; padding: 6px 0; }
   .site-nav button, .site-nav .theme-switch { justify-self: end; margin: 0; }
-  .site-nav button::before, .site-nav .theme-switch::before { content: none; }
 }

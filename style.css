@@ -27,7 +27,7 @@ a { color: var(--ink); text-decoration-color: color-mix(in srgb, var(--ink) 35%,
 a:hover { color: var(--title); text-decoration-color: currentColor; }
 kbd { font-size: 14px; font-family: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
 main { max-width: 1140px; margin: 0; padding: 0 20px 40px; flex: 1 0 auto; width: 100%; }
-main[dir="rtl"] { margin-left: auto; } /* Hebrew pages start at the right edge, like the Hebrew simulations */
+/* Hebrew pages use the same column as the English ones, their lines ending at its right edge (Guy, 2026-12-21) */
 
 /* the menu: one thin row; the moon / sun switches light and dark */
 .site-nav { display: flex; align-items: center; gap: 2px 18px; padding: 1px 20px; font-size: 15px; white-space: nowrap;

@@ -37,10 +37,11 @@
   --head: var(--font);
   --math: KaTeX_Math, "Times New Roman", serif; /* Latin variables on canvases, like the KaTeX formulas */
   --mono: "IBM Plex Mono", Consolas, monospace;
-  --bg: #f6f1e6; --card: #fbf8f1; --plot: #fdfbf6; --line: #d9cfbb; --grid: #ebe3d2;
-  --ink: #1f2a44; --title: #1f2a44; --muted: #6b6455;
-  --accent: #b0412e; --onaccent: #ffffff; --accent-soft: #f1ddd3;
-  --curve: #1f2a44; --curve2: #b0412e; --curve3: #3d7a5c;
+  /* black and white like the site (Guy, 2026-12-21); the red accent and the curve colours stay */
+  --bg: #ffffff; --card: #ffffff; --plot: #ffffff; --line: #d6d6d6; --grid: #eeeeee;
+  --ink: #111111; --title: #000000; --muted: #666666;
+  --accent: #b0412e; --onaccent: #ffffff; --accent-soft: #f3dcd6;
+  --curve: #111111; --curve2: #b0412e; --curve3: #3d7a5c;
   --r: 4px;
 }
 /* the simulation pages keep their own font, whatever the site uses (Guy) */
@@ -49,13 +50,13 @@ html:has(.screen) { --font: Heebo, "Segoe UI", Arial, sans-serif; --head: var(--
 html[dir="rtl"]:not(:has(.screen)) { --font: "IBM Plex Sans Hebrew", Heebo, Arial, sans-serif; --head: var(--font); }
 html[dir="rtl"]:not(:has(.screen)) main [dir="ltr"] { --font: var(--site-font); --head: var(--font); font-family: var(--font); }
 :root[data-theme="dark"] {
-  --bg: #171c27; --card: #1f2533; --plot: #1b2130; --line: #384258; --grid: #262e3f;
-  --ink: #ece4d2; --title: #f6efde; --muted: #a8a191;
+  --bg: #0d0d0d; --card: #0d0d0d; --plot: #111111; --line: #3a3a3a; --grid: #222222;
+  --ink: #e8e8e8; --title: #ffffff; --muted: #a0a0a0;
   --accent: #e88568; --onaccent: #1a1208; --accent-soft: #3a2a27;
-  --curve: #ece4d2; --curve2: #e88568; --curve3: #7cc29c;
+  --curve: #e8e8e8; --curve2: #e88568; --curve3: #7cc29c;
 }
 
-/* the site pages are black and white; the simulation pages (.screen) keep the colours above */
+/* the site pages: black and white with no red at all; the simulation pages (.screen) keep the red accent above */
 html:not(:has(.screen)) {
   --bg: #ffffff; --card: #ffffff; --line: #d6d6d6; --grid: #eeeeee; --ink: #111111; --title: #000000; --muted: #666666;
   --accent: #000000; --accent-soft: #eeeeee;

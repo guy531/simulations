@@ -15,7 +15,7 @@ Old links may break (Guy resends them to the students).
   he saw Plex inside them too and kept the original: in the English ones it is too wide and breaks sidebar lines).
 - Design of the site pages (Guy, 2026-12-20): IBM Plex Mono for everything (he wanted a "computer" look and chose it over JetBrains Mono,
   Space Mono, Cousine, Space Grotesk), Hebrew in IBM Plex Sans Hebrew; black and white (white background, black ink, grey lines, no accent colour);
-  the simulation pages themselves keep the cream notebook colours. Menu in English on every page: Bio first, no name in it, a moon/sun icon at the right end.
+  the simulation pages are black and white too but keep their red accent (see "Look" below). Menu in English on every page: Bio first, no name in it, a moon/sun icon at the right end.
   Menu, title and text share one 1100 px column (he did not want wide margins). Links are ink. Plain links and plain lists, nothing that looks like buttons or boxes.
   He turned down: simulation pictures on the home page, his photo there.
 - The site's own pages (Bio, Publications, Teaching, Extras) are static and minimal (Guy, 2026-12-21: "super efficient, minimal code"):
@@ -69,9 +69,11 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
   a lecture IS its page: the header shows the lecture title and a drop-down list of the lecture's simulations, and opening a lecture
   opens its first simulation. Lecture link from outside: `em/#lecture-03`. Old links `index.html#em` and `index.html#em-lecture-03`
   still work (a line in `simulations/index.html` sends them on). A new course = its folder, its `index.html` (copy one), a line in the list.
-- Look (chosen 2026-12-06): "lab notebook". Cream paper background with a fine grid on plots,
-  dark-blue ink (#1f2a44), red-orange accent (#b0412e), small corner radius. Fonts: Heebo (headings and text; Guy dislikes
-  Frank Ruhl Libre and decorative Hebrew fonts), IBM Plex Mono (numbers). Not the old site's look. Dark mode: night-blue paper, cream ink.
+- Look (chosen 2026-12-06, colours changed 2026-12-21): a fine grid on plots, red-orange accent (#b0412e), small corner radius.
+  Fonts: Heebo (headings and text; Guy dislikes Frank Ruhl Libre and decorative Hebrew fonts), IBM Plex Mono (numbers).
+  Colours (Guy, 2026-12-21, "version 1" of two he saw): black and white like the site (white paper, ink #111, grey lines;
+  dark mode #0d0d0d paper, light-grey ink), but the red accent stays on the controls, and curves keep their colours
+  (black/white = exact, red = approximation, green third). The cream notebook paper and dark-blue ink are gone.
 - Old-site simulations are ported later, in the new pattern.
 - Footer on every page (Guy, 2026-12-07), added by `shared/pages.js` (`addFooter`): "גיא עמית" / "Guy Amit",
   the email guyam@openu.ac.il a link "Homepage" (in English on every page) to the site's home page and a link "Google Scholar"

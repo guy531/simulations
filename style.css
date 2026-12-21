@@ -35,10 +35,12 @@ main[dir="rtl"] { margin-left: auto; } /* Hebrew pages start at the right edge, 
 .site-nav a { color: var(--muted); text-decoration: none; padding: 1px 0; border-bottom: 2px solid transparent; }
 .site-nav a:hover, .site-nav button:hover { color: var(--title); }
 .site-nav a[aria-current] { color: var(--title); border-bottom-color: var(--title); }
-.site-nav button { margin-left: auto; width: 28px; height: 24px; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer;
+.site-nav button { font: inherit; position: relative; margin-left: -5px; width: 28px; height: 24px; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer;
                    display: grid; place-items: center; }
 .sun, [data-theme="dark"] .moon { display: none; }
 [data-theme="dark"] .sun { display: block; }
+/* a small dot between Extras and the moon / sun (Guy); the icon sits 5 px inside its button, hence the -5 px */
+.site-nav button::before { content: "\00B7"; position: absolute; right: 100%; color: var(--muted); pointer-events: none; }
 
 footer { border-top: 1px solid var(--line); padding: 14px 20px 18px; direction: ltr; text-align: left; font-size: 14px; color: var(--muted); }
 footer a { color: var(--muted); white-space: nowrap; }
@@ -71,4 +73,5 @@ footer a { color: var(--muted); white-space: nowrap; }
   .site-nav { display: grid; grid-template-columns: repeat(3, max-content); justify-content: space-between; gap: 0 12px; font-size: 14px; }
   .site-nav a { justify-self: start; padding: 6px 0; }
   .site-nav button, .site-nav .theme-switch { justify-self: end; margin: 0; }
+  .site-nav button::before { content: none; }
 }

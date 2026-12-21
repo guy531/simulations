@@ -68,3 +68,6 @@ footer a { color: var(--muted); white-space: nowrap; }
   .site-nav a { justify-self: start; padding: 6px 0; }
   .site-nav button, .site-nav .theme-switch { justify-self: end; margin: 0; }
 }
+/* a click swaps the page at once, with no blank screen and no fade: the old page stays until the new one is ready (Chrome, Edge, Safari) */
+@view-transition { navigation: auto; }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }

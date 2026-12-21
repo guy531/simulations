@@ -31,6 +31,8 @@ Old links may break (Guy resends them to the students).
 - Speed (Guy, 2026-12-21: the site felt "heavy"): fonts are served from `simulations/shared/fonts/` (no Google Fonts request; OFL licences there),
   the site's pages preload Plex Mono 400/700; Chrome and Edge fetch the menu's pages as soon as a page is open and other pages on hover
   (speculation rules; pages only, never PDFs). No fade between pages: Guy tried it and did not like it.
+  Against flicker (Guy, 2026-12-21): each site page preloads every font it uses (Publications: Mono 500 + Hebrew; Hebrew course pages: Hebrew),
+  and a view transition with no animation (end of `style.css` and `shared/site.css`) keeps the old page until the new one is ready.
   The Shostakovich Romance (sheet music Guy prepared himself) stays a Drive link; the composition itself is probably still in copyright, so the file is not in the repo. After the move: one page on the Google Site linking here.
 Chat with the user in Hebrew. Keep project decisions in this file (it travels with the repo).
 This repo is public: never put personal details, local paths, emails or private notes here;

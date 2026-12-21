@@ -17,7 +17,10 @@ Old links may break (Guy resends them to the students).
   the simulation pages themselves keep the cream notebook colours. Menu in English on every page: Bio first, no name in it, a moon/sun icon at the right end.
   Menu, title and text share one 1100 px column (he did not want wide margins). Links are ink. Plain links and plain lists, nothing that looks like buttons or boxes.
   He turned down: simulation pictures on the home page, his photo there.
-- `pages.js` adds the menu (`addMenu`) and the footer to every page; on a simulation page the menu is inside `.screen`.
+- The site's own pages (Bio, Publications, Teaching, Extras) are static and minimal (Guy, 2026-12-21: "super efficient, minimal code"):
+  menu, footer and speculation rules written in each HTML file, `/style.css` (about 5 KB) and `/site.js` (theme switch + visit counter) only.
+  Changing the menu or the footer = those four files + `addMenu`/`addFooter` in `pages.js`, which draws them on the simulation pages
+  (inside `.screen` there). Both menus must stay identical (same positions, checked to the pixel).
   The visit counter runs on any https address, so it needs no change for the domain.
 - Open: one name per course (Quantum Physics II / Quantum Mechanics II, Statistical Physics / Mechanics).
 - Files moved from Google Drive into the site (Guy, 2026-12-21), next to their page: `teaching/formula-sheet-physics-1-2.pdf`,
@@ -25,8 +28,8 @@ Old links may break (Guy resends them to the students).
   To update one, replace the file under the same name. The CV stays a Drive link for now: its PDF holds private contact details,
   which this public repo must not keep (git history keeps them for good); a version without them could move in.
 - Speed (Guy, 2026-12-21: the site felt "heavy"): fonts are served from `simulations/shared/fonts/` (no Google Fonts request; OFL licences there),
-  the personal pages preload Plex Mono 400/700, `pages.js` prefetches a page when the mouse rests on its link (pages only, never PDFs),
-  and `@view-transition` fades between pages with the menu standing still.
+  the site's pages preload Plex Mono 400/700; Chrome and Edge fetch the menu's pages as soon as a page is open and other pages on hover
+  (speculation rules; pages only, never PDFs). No fade between pages: Guy tried it and did not like it.
   The Shostakovich Romance (sheet music Guy prepared himself) stays a Drive link; the composition itself is probably still in copyright, so the file is not in the repo. After the move: one page on the Google Site linking here.
 Chat with the user in Hebrew. Keep project decisions in this file (it travels with the repo).
 This repo is public: never put personal details, local paths, emails or private notes here;

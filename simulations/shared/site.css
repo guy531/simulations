@@ -68,11 +68,6 @@ html[data-theme="dark"]:not(:has(.screen)) {
 * { box-sizing: border-box; }
 [hidden] { display: none !important; } /* also for elements whose class sets display */
 html { -webkit-text-size-adjust: 100%; }
-/* moving between pages: the new page fades in over the old one instead of a blank flash, and the menu stays put */
-@view-transition { navigation: auto; }
-.site-nav { view-transition-name: site-nav; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .15s; }
-@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--font); }
 a { color: var(--accent); }
 h1, h2, h3 { font-family: var(--head); color: var(--title); line-height: 1.25; }
@@ -234,39 +229,13 @@ canvas.plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 1p
 .site-nav .theme-switch .sun, .site-nav .theme-switch[aria-checked="true"] .moon { display: none; }
 .site-nav .theme-switch[aria-checked="true"] .sun { display: block; }
 
-/* ---------- personal pages: home, publications, teaching, extras ---------- */
-.top .sub { font-size: 16px; }
-.page h2 { font-size: 22px; margin: 28px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
-.page h3 { font-size: 17px; margin: 18px 0 6px; }
-.page ul { padding-inline-start: 22px; margin: 8px 0; }
-.page li { margin-bottom: 6px; overflow-wrap: anywhere; }
-.page .meta { color: var(--muted); font-size: 15px; }
-/* links are ink with a quiet line; red only under the mouse */
-.page a { color: var(--ink); text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent); text-underline-offset: 3px; }
-.page a:hover { color: var(--accent); text-decoration-color: currentColor; }
-/* the menu, the title and the text share one column (simulation pages keep the full width) */
+/* the simulations list: the menu and the title share the text column (simulation pages keep the full width); the site's own pages use /style.css */
 body > .site-nav, body > .top { padding-inline: max(20px, calc(50% - 550px)); }
 body > .top { padding-top: 26px; border-bottom: 0; }
 body > .top h1 { font-size: 34px; }
-/* home: the opening */
-.hero { padding: 44px 0 26px; }
-.hero h1 { font-size: clamp(32px, 6vw, 44px); line-height: 1.05; letter-spacing: -.02em; margin: 0 0 14px; }
-.hero .lede { font-size: 21px; line-height: 1.5; max-width: 34em; margin: 0 0 18px; }
-.hero .links { margin: 0; }
-.dated { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 6px 16px; margin: 8px 0; }
-.dated dt { color: var(--muted); }
-.dated dd { margin: 0; }
-.page .pubs { list-style: none; padding: 0; }
-.page .pubs li { margin-bottom: 14px; }
-.page .pubs a { font-weight: 500; }
-.page kbd { font: 14px var(--mono); background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 0 5px; }
 @media (max-width: 760px) {
   .site-nav { padding: 4px 12px; gap: 2px 4px; font-size: 12px; letter-spacing: -.05em; justify-content: space-between; }
   .site-nav .theme-switch { width: 24px; }
   .wrap { padding: 0 12px 32px; }
   body > .site-nav, body > .top { padding-inline: 12px; }
-  .hero { padding: 26px 0 20px; }
-  .hero .lede { font-size: 18px; }
-  .dated { grid-template-columns: 1fr; gap: 0; }
-  .dated dd { margin-bottom: 8px; }
 }

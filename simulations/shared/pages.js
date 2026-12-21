@@ -1,25 +1,12 @@
-/* Pages built from window.CATALOG: each course's list of lectures, and the lecture header of every simulation page. */
+/* The simulation pages: the lecture header from window.CATALOG, the site menu, the footer and the visit counter. */
 (function () {
   const BASE = document.currentScript.src.replace(/[^/]*$/, '');   // the shared/ folder
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-  // an English course (dir ltr) speaks English on the home page and in its header
-  const nSims = (n, en) => en ? n + (n === 1 ? ' simulation' : ' simulations') : n + (n === 1 ? ' סימולציה' : ' סימולציות');
-  const lectures = c => c.groups.filter(g => g.sims.length);
 
   // ?nocount in the address: this visit is not counted, also on the next pages opened in the same tab
-  // (kept in sessionStorage until the tab is closed). Read here, before the home page may redirect to a lecture.
+  // (kept in sessionStorage until the tab is closed). Read here, as the page loads.
   let noCount = new URLSearchParams(location.search).has('nocount');
   try { if (noCount) sessionStorage.setItem('nocount', '1'); else noCount = sessionStorage.getItem('nocount') === '1'; } catch (e) { /* storage blocked */ }
-
-  // A course page (<course>/index.html): its lectures/units, each linking straight to its page (its first simulation).
-  // <course>/#lecture-03 opens that lecture, so a lecture can be linked from outside (old links index.html#em-lecture-03 come here too).
-  window.renderCourse = function (el, slug) {
-    const c = window.CATALOG.courses.find(x => x.slug === slug), gs = lectures(c), en = c.dir === 'ltr';
-    const open = gs.find(g => g.id === location.hash.slice(1));
-    if (open) { location.replace(open.sims[0].file); return; }
-    el.innerHTML = '<ul class="lectures">' + gs.map(g => '<li><a href="' + esc(g.sims[0].file) + '"><span>' + esc(g.title) +
-      '</span><span class="meta">' + nSims(g.sims.length, en) + '</span></a></li>').join('') + '</ul>';
-  };
 
   function undoRestore() {
     // On a reload the browser may put back the controls' last values (form restoration) while the page's code starts from

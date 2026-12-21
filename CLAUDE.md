@@ -8,7 +8,8 @@ The personal Google Site and the simulations become one site in this repo, under
 Old links may break (Guy resends them to the students).
 - Pages: `/` (bio + contact), `/publications/` (papers, talks, interviews and media), `/teaching/` (courses with their materials,
   supervision), `/simulations/` (everything that was at the root: `em/`, `qm2/`, `stat-mech/`, `shared/`), `/extras/`.
-  Personal pages are in English, plain HTML edited by hand; the menu is in English everywhere.
+  Personal pages are in English, plain HTML edited by hand; the menu is in English everywhere. Hebrew text on them is marked
+  `lang="he"`: it is set in IBM Plex Sans Hebrew with that font's narrow spaces (digits and punctuation stay Plex Mono).
 - Below, every simulations path (`em/`, `shared/`, `index.html#em-lecture-03`) is relative to `simulations/`.
 - Font changes are for the site only (`--site-font`); the simulation pages always keep Heebo + IBM Plex Mono (Guy, 2026-12-20;
   he saw Plex inside them too and kept the original: in the English ones it is too wide and breaks sidebar lines).
@@ -55,7 +56,9 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - A catalog written as a `.js` script (not JSON) lets pages also work when opened from disk (file://).
 - Page structure (Guy, 2026-12-21): `simulations/index.html` is a static site page in English (like Bio/Teaching): a plain list,
   one link per course with its number, and "(Hebrew)" after a course whose simulations are in Hebrew. Each course has its own page
-  `<course>/index.html`, in the course's language, listing its lectures from the catalog (`renderCourse` in `pages.js`);
+  `<course>/index.html`, also a static site page (Guy: no boxes, "simple"): title + number, a plain list of lecture links in the
+  course's language (`<main lang="he" dir="rtl">`); each `<a id="lecture-03">` points at the lecture's first simulation.
+  A new lecture = one line there (a new simulation in a lecture changes nothing there);
   a lecture IS its page: the header shows the lecture title and a drop-down list of the lecture's simulations, and opening a lecture
   opens its first simulation. Lecture link from outside: `em/#lecture-03`. Old links `index.html#em` and `index.html#em-lecture-03`
   still work (a line in `simulations/index.html` sends them on). A new course = its folder, its `index.html` (copy one), a line in the list.
@@ -77,7 +80,7 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
   One simulation per worked example (the grey boxes) of the typed lecture notes, then extras.
   Site "lecture 3" = magnetostatics (it sits at the end of the typed lecture 2 document).
 - Quantum Mechanics II → `qm2/`, grouped by lecture. All its simulations in English (Guy, 2026-12-07): pages are
-  `<html lang="en" dir="ltr">`, the catalog entry has `dir: 'ltr'` (its course page shows it in English), pages.js labels the
+  `<html lang="en" dir="ltr">`, the catalog entry has `dir: 'ltr'` (its course page is in English too), pages.js labels the
   header button "Reset", and `Sim.legend` writes text items in the page's direction. Site "lecture 3" = the typed
   lecture 2 document from section 4 ("The real hydrogen atom") to the end (fine structure, hyperfine, examples 5–8, WKB).
 - Statistical Mechanics (מכניקה סטטיסטית, 20314) → `stat-mech/`, grouped by lecture (the typed lecture notes "הרצאה N").
@@ -88,9 +91,9 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
 - English, lowercase, hyphenated folder/file names; Hebrew only in page content.
 - Zero-padded numbering: `lecture-01`, `unit-01`, …
 - One simulation = one HTML file that works standalone by URL; uses only `shared/` + CDN.
-- Adding a simulation = the file + one entry in `shared/catalog.js` (title, short description).
+- Adding a simulation = the file + one entry in `shared/catalog.js` (title, short description); a new lecture also gets a line on its course page.
 - Files: `shared/site.css` (tokens, layout, `.seg` radio buttons), `shared/sim.js` (theme, KaTeX, canvas helpers: fit, axes, rich, arrow, poly, legend, arrowKeys,
-  redrawOn), `shared/pages.js` (course pages from the catalog). Each group in the catalog has an `id` (e.g. `lecture-03`).
+  redrawOn), `shared/pages.js` (the simulation pages' lecture header from the catalog, menu, footer, counter). Each group in the catalog has an `id` (e.g. `lecture-03`).
 
 ## Review notes (key N), the same system as in the lecture decks (2026-12-13)
 - `shared/notes.js`, loaded by `pages.js` only on localhost / file://, so the public site never has it. New pages get it

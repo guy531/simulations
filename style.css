@@ -14,7 +14,8 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 html { background: var(--bg); }   /* the page colour from the first frame */
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 "IBM Plex Mono", "IBM Plex Sans Hebrew", Consolas, monospace; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 "IBM Plex Mono", "IBM Plex Sans Hebrew", Consolas, monospace;
+       display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }   /* a short page: the footer sits at the window's bottom edge */
 [lang="he"] { font-family: "IBM Plex Sans Hebrew", "IBM Plex Mono", Consolas, monospace; }   /* Hebrew text: its own font's narrow spaces */
 h1, h2, h3 { color: var(--title); line-height: 1.25; }
 h1 { font-size: 34px; margin: 0; padding: 28px 0 12px; }
@@ -25,7 +26,7 @@ li { margin-bottom: 6px; overflow-wrap: anywhere; }
 a { color: var(--ink); text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent); text-underline-offset: 3px; }
 a:hover { color: var(--title); text-decoration-color: currentColor; }
 kbd { font-size: 14px; font-family: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
-main { max-width: 1140px; margin: 0; padding: 0 20px 40px; min-height: calc(100vh - 130px); min-height: calc(100dvh - 130px); }
+main { max-width: 1140px; margin: 0; padding: 0 20px 40px; flex: 1 0 auto; width: 100%; }
 main[dir="rtl"] { margin-left: auto; } /* Hebrew pages start at the right edge, like the Hebrew simulations */
 
 /* the menu: one thin row; the moon / sun switches light and dark */

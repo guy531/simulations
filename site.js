@@ -4,7 +4,7 @@
   const show = () => btn.setAttribute('aria-checked', root.dataset.theme === 'dark');
   show();
   btn.onclick = () => {
-    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; root.style.colorScheme = root.dataset.theme;
     try { localStorage.setItem('sims-theme', root.dataset.theme); } catch (e) { /* private mode */ }
     show();
   };

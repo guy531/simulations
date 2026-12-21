@@ -9,7 +9,8 @@
 <link rel="preload" href="../../simulations/shared/fonts/ibm-plex-mono-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../simulations/shared/fonts/ibm-plex-sans-hebrew-400-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../style.css">
-<script>try { document.documentElement.dataset.theme = localStorage.getItem('sims-theme') || 'light'; } catch (e) {}</script>
+<script>/* the theme before anything paints; color-scheme tells Firefox the colour of its blank frame between pages */
+try { var t = localStorage.getItem('sims-theme') || 'light'; document.documentElement.dataset.theme = t; document.documentElement.style.colorScheme = t; } catch (e) {}</script>
 <script src="../../site.js" defer></script>
 <script type="speculationrules">{"prefetch": [{"where": {"selector_matches": ".site-nav a:not([aria-current])"}, "eagerness": "immediate"}, {"where": {"href_matches": ["/", "/*/", "/*.html"]}, "eagerness": "moderate"}]}</script>
 </head>

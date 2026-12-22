@@ -75,9 +75,9 @@ GitHub is the sync between computers (the repo is not kept in a cloud-synced fol
   dark mode #0d0d0d paper, light-grey ink), but the red accent stays on the controls, and curves keep their colours
   (black/white = exact, red = approximation, green third). The cream notebook paper and dark-blue ink are gone.
 - Old-site simulations are ported later, in the new pattern.
-- Footer on every page (Guy, 2026-12-07), added by `shared/pages.js` (`addFooter`): "גיא עמית" / "Guy Amit",
-  the email guyam@openu.ac.il a link "Homepage" (in English on every page) to the site's home page and a link "Google Scholar"
-  to https://scholar.google.com/citations?user=gQhPmvoAAAAJ&hl=en . Guy asked for these
+- Footer on every page (Guy, 2026-12-07; cut down 2026-12-22): only "גיא עמית" / "Guy Amit" and the email guyam@openu.ac.il
+  (Homepage and Google Scholar links removed; Scholar stays in Bio's header and on Publications). Written in each site page's HTML,
+  and added to the simulation pages by `shared/pages.js` (`addFooter`). Guy asked for these
   public details on the site; they are the exception to the no-personal-details rule above.
 
 - Visit counter (Guy, 2026-12-13): GoatCounter, the same account as study-planner (guy531.goatcounter.com), added by

@@ -111,9 +111,7 @@
     const f = document.createElement('footer');
     f.className = 'site-foot';
     f.innerHTML = (en ? 'Guy Amit' : 'גיא עמית') +
-      ' · <a href="mailto:guyam@openu.ac.il" dir="ltr">guyam@openu.ac.il</a>' +
-      ' · <a href="' + inSite('') + '" dir="ltr">Homepage</a>' +
-      ' · <a href="https://scholar.google.com/citations?user=gQhPmvoAAAAJ&amp;hl=en" target="_blank" rel="noopener" dir="ltr">Google Scholar</a>';
+      ' · <a href="mailto:guyam@openu.ac.il" dir="ltr">guyam@openu.ac.il</a>';
     document.body.appendChild(f);
   }
   // Review notes (key N) only on a local copy of the site; the public site never loads them

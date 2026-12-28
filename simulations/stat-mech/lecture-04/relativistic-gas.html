@@ -13,8 +13,6 @@
 <script src="../../shared/pages.js"></script>
 <style>
   .readout td:last-child { white-space: nowrap; }
-  .btns { display: flex; gap: 6px; margin-top: 6px; }
-  .btns .btn { flex: 1; min-width: 0; padding-inline: 4px; }
 </style>
 </head>
 <body>
@@ -36,7 +34,6 @@
       <h2>הגז</h2>
       <label class="ctl"><div class="row"><span>הטמפרטורה $k_BT/mc^2$</span><span class="val" id="thVal"></span></div>
         <input id="th" type="range" min="-3" max="2" step="0.01" value="-1"></label>
-      <div class="btns"><button class="btn" id="cl">קלסי</button><button class="btn" id="mid">$k_BT=mc^2$</button><button class="btn" id="ur">יחסותי</button></div>
     </section>
     <section class="card">
       <h2>תצוגה</h2>
@@ -200,9 +197,6 @@
   const redraw = Sim.redrawOn(() => { readouts(); drawDist(); drawGraph(); }, [dist, graph]);
   const setTh = lt => { lt = Math.max(-3, Math.min(2, lt)); $('th').value = lt; S.th = 10 ** lt; redraw(); };
   $('th').addEventListener('input', e => { S.th = 10 ** +e.target.value; redraw(); });
-  $('cl').addEventListener('click', () => setTh(-2));
-  $('mid').addEventListener('click', () => setTh(0));
-  $('ur').addEventListener('click', () => setTh(1.5));
   $('lim').addEventListener('change', e => { S.lim = e.target.checked; redraw(); });
   document.querySelectorAll('input[name=gmode]').forEach(r => r.addEventListener('change', () => { S.gmode = r.value; redraw(); }));
 

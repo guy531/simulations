@@ -28,6 +28,15 @@ Old links may break (Guy resends them to the students).
   `teaching/thermodynamics-lecture-notes.pdf` (12 MB), `extras/thermodynamic-derivatives-energy-terms.pdf`, `extras/hebrew-equations-template.dotx`.
   To update one, replace the file under the same name. The CV stays a Drive link for now: its PDF holds private contact details,
   which this public repo must not keep (git history keeps them for good); a version without them could move in.
+- Teaching (Guy, 2026-12-28): `/teaching/` is a plain list of the courses, in English; each course has its own page `teaching/<course>/`,
+  in Hebrew (RTL), only Quantum Physics II in English. A course page lists the lectures, each with its links (notes, slides, simulations),
+  then general materials (formula sheet, notes of the whole course). Only what exists is listed; a course with no materials has a title only (Guy).
+  Files sit in the course's folder (`lecture-03-notes.pdf`, `lecture-03-slides.pdf`). The notes come from Drive: Guy approves each file
+  before it is committed (the repo is public and git keeps deleted files); never put other lecturers' materials here.
+  A new simulation lecture also gets a line on the course's teaching page.
+- Studio decks (Physics I+II): `teaching/physics-1-2/slides/common/` (engine) + `slides/unit-3/<deck>/`. The source is in Drive; to update a deck,
+  copy its `index.html`, `img/` and the `common` files it loads again. One change from the source, to repeat after copying `deck.js`:
+  the note mode (key N) runs only on localhost, not on the public site.
 - Speed (Guy, 2026-12-21: the site felt "heavy"): fonts are served from `simulations/shared/fonts/` (no Google Fonts request; OFL licences there),
   the site's pages preload Plex Mono 400/700; Chrome and Edge fetch the menu's pages as soon as a page is open and other pages on hover
   (speculation rules; pages only, never PDFs). No fade between pages: Guy tried it and did not like it.

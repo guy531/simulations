@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>2.1 הכוח המגנטי על מטען נע</title>
+<link rel="stylesheet" href="../../common/deck.css?v=22">
+<script src="../../common/deck.js?v=15"></script>
+<script src="../../common/deck3d.js?v=33"></script>
+<script src="../../common/practice21.js?v=5"></script>
+<style>
+  #notText li { will-change: opacity; }             /* keeps the lines from shifting by a pixel when the fade-in ends */
+  .handbox { position: absolute; }
+  .handimg { position: relative; }
+  .handimg img { width: 100%; display: block; transition: transform .4s; }
+  .handimg img.mirror { transform: scaleX(-1); }
+  .handimg svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .handcap { text-align: center; font-size: 32px; margin-top: 6px; }
+  .handtop { text-align: center; margin-bottom: 4px; }
+  .vbars { position: absolute; display: flex; direction: ltr; gap: 20px; font-size: 28px; padding-left: 170px; }
+  .vbars .col { width: 180px; display: flex; flex-direction: column; align-items: center; transition: opacity .4s; }
+  .vbars .pic { height: 140px; display: flex; align-items: flex-end; justify-content: center; }
+  .vbars .pic img, .vbars .pic svg { max-width: 172px; max-height: 135px; border-radius: 8px; box-shadow: 0 3px 10px rgba(0,0,0,.15); }
+  .vbars .pic svg { box-shadow: none; }
+  .vbars .name { direction: rtl; margin-top: 8px; text-align: center; line-height: 1.15; height: 62px; white-space: nowrap; font-size: 26px; }
+  .vbars .name small { font-size: 20px; color: var(--muted); }
+  .vbars .track { height: 300px; width: 90px; margin-top: 80px; display: flex; align-items: flex-end; border-bottom: 3px solid #6b7280; }
+  .vbars .fill { width: 100%; background: var(--accent); border-radius: 6px 6px 0 0; min-height: 3px; transition: height .9s ease; }
+  .vbars .val { direction: ltr; font-size: 30px; margin-top: 8px; }
+  .vbars .jump { position: absolute; transform: translate(-50%, -100%); direction: rtl; font-size: 22px; color: #b45309; white-space: nowrap; transition: opacity .4s; }
+  .vbars .yaxis { position: absolute; left: 0; width: 170px; }
+  .vbars .yaxis .tl { position: absolute; right: 30px; transform: translateY(-50%); direction: ltr; font-size: 30px; white-space: nowrap; }
+  .vbars .yaxis .dec { font-size: 26px; opacity: 0; }
+  .vbars .scale { position: absolute; left: 180px; direction: rtl; font-size: 26px; color: var(--accent); font-weight: 600; white-space: nowrap; opacity: 0; }
+  .vbars .yaxis .unit { position: absolute; right: 36px; transform: translateY(-50%); direction: ltr; font-size: 32px; white-space: nowrap; }
+  .photo { position: absolute; margin: 0; }
+  .photo img { width: 100%; display: block; border-radius: 10px; box-shadow: 0 3px 12px rgba(0,0,0,.18); }
+  .photo figcaption { text-align: center; font-size: 24px; color: var(--muted); margin-top: 4px; }
+  .pgrid { position: absolute; left: 640px; top: 185px; width: 1190px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 28px; }
+  .pfig { display: block; width: 100%; height: 335px; box-sizing: border-box; border: 2px solid #c5cad1; border-radius: 10px; background: #fff; }
+  .pcap { direction: ltr; display: flex; gap: 18px; justify-content: center; align-items: center; height: 60px; font-size: 32px; white-space: nowrap; }
+  .pcap b { color: var(--accent); }
+  .playbtn { width: 58px; height: 50px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+  .playbtn svg { width: 22px; height: 22px; display: block; }
+</style>
+</head>
+<body data-footer="יחידה 3, פרק 2.1: הכוח המגנטי על מטען נע" data-author="ד&quot;ר גיא עמית, המחלקה למדעי הטבע, האוניברסיטה הפתוחה">
+<div id="stage">
+
+<!-- 1 ============ title -->
+<section class="slide titlepage">
+  <div class="course">יסודות הפיסיקה ב', יחידה 3: מגנטיות וזרם חילופין</div>
+  <div class="chap">הכוח המגנטי על מטענים חשמליים</div>
+  <div class="sub">פרק 2.1</div>
+</section>
+
+<!-- 2 ============ charge not moving / moving -->
+<section class="slide" data-steps="2" data-init="initRest" data-onstep="stepRest">
+  <h1>מטען בשדה מגנטי</h1>
+  <div class="text">
+    <ul>
+      <li>כשמטען נמצא בשדה מגנטי ו<b>לא נע</b>, לא פועל עליו כוח.</li>
+      <li data-step="1">כשהמטען <b>נע</b>, יכול לפעול עליו כוח מגנטי.</li>
+      <li data-step="2">הכוח תלוי בארבעה גורמים:
+        <div style="margin-top:8px">גודל המטען <math><mi>q</mi></math>, עוצמת השדה <math><mi>B</mi></math>, גודל המהירות <math><mi>v</mi></math>, והזווית בין <math><mover accent="true"><mi>v</mi><mo stretchy="false">&#x2192;</mo></mover></math> ל- <math><mover accent="true"><mi>B</mi><mo stretchy="false">&#x2192;</mo></mover></math>.</div>
+      </li>
+    </ul>
+  </div>
+  <svg class="fig drag interactive" id="figRest" viewBox="-8.67 -5 17.33 10"></svg>
+  <button class="btn interactive" id="restAgain" data-step="1" style="position:absolute; left:430px; top:725px; font-size:30px;">&#x21BB;</button>
+</section>
+
+<!-- 3 ============ cathode ray tube in 3D (simulation) -->
+<section class="slide" data-steps="3" data-init="initTube3D" data-onstep="stepTube">
+  <h1>שפופרת קתודית (<span lang="en">CRT</span>)</h1>
+  <div class="text">
+    <ul>
+      <li>הקתודה <math><mi>C</mi></math> פולטת מטענים שליליים, והם מואצים אל <math><mi>A</mi></math>.</li>
+      <li>בלי שדה, האלומה פוגעת במסך בנקודה <math><mi>a</mi></math>.</li>
+      <li data-step="1">שדה לתוך הדף: מטען <b style="color:var(--neg)">שלילי</b> מוסט <b>מטה</b>.</li>
+      <li data-step="2">מטען <b style="color:var(--pos)">חיובי</b> מוסט <b>מעלה</b>.</li>
+      <li data-step="3">הכוח <b>מאונך</b> לשדה.</li>
+    </ul>
+  </div>
+  <figure class="photo" style="left:1460px; top:640px; width:370px;"><img src="img/crt_front.webp" alt=""></figure>
+  <figure class="photo" style="left:1060px; top:640px; width:370px;"><img src="img/crt_side.webp" alt=""></figure>
+  <svg class="fig short drag interactive" id="figTube3" viewBox="-7.6 -4.4 15.2 8.77" style="overflow:visible"></svg>
+  <div class="panel interactive under" data-step="3" style="top:655px;">
+    <div class="row"><span>עוצמת השדה <math><mi>B</mi></math></span><input type="range" id="t3B" min="0" max="100" value="45">
+      <span>המטען</span><button class="btn qbtn" id="t3sign"></button></div>
+  </div>
+</section>
+
+<!-- 4 ============ the tube in 3D, one charge in slow motion -->
+<section class="slide" data-steps="0" data-init="initTube3Ds">
+  <h1>שפופרת קתודית</h1>
+  <svg class="fig drag interactive" id="figTube4" viewBox="-11.5 -3.9 22.5 7.8" style="left:100px; top:150px; width:1731px; height:600px;"></svg>
+  <div class="panel interactive" style="left:610px; top:765px; width:700px; padding:8px 22px;">
+    <div class="row"><span style="min-width:200px">עוצמת השדה <math><mi>B</mi></math></span><input type="range" id="t4B" min="0" max="100" value="45"></div>
+    <div class="row"><span style="min-width:200px">גודל המטען <math><mi>q</mi></math></span><input type="range" id="t4q" min="50" max="200" value="100">
+      <button class="btn qbtn" id="t4sign"></button><button class="btn playbtn" id="t4play"></button></div>
+  </div>
+</section>
+
+<!-- 5 ============ magnitude, tesla -->
+<section class="slide" data-steps="6" data-init="initEarthB" data-onstep="stepBars">
+  <h1>גודל הכוח כשהמהירות מאונכת לשדה</h1>
+  <div class="text">
+    <ul>
+      <li>כשחלקיק נע במהירות <b>מאונכת</b> לשדה מגנטי, גודל הכוח המגנטי שפועל עליו הוא:
+        <div class="formula" style="width:440px; margin:14px auto;"><math><mi>F</mi><mo>=</mo><mi>q</mi><mi>v</mi><mi>B</mi><mo separator="true">,</mo><mspace width="1em"/><mi>v</mi><mo>&#x22A5;</mo><mi>B</mi></math></div>
+        <div class="note"><math><mi>q</mi></math> גודל המטען, <math><mi>v</mi></math> גודל המהירות, <math><mi>B</mi></math> עוצמת השדה.</div>
+      </li>
+      <li data-step="1">יחידת השדה: <b>טסלה</b> (<math><mi mathvariant="normal">T</mi></math>). על מטען של <math><mn>1</mn><mspace width="0.3em"/><mi mathvariant="normal">C</mi></math> שנע ב- <math><mn>1</mn><mspace width="0.3em"/><mi mathvariant="normal">m/s</mi></math> בכיוון מאונך לשדה של <math><mn>1</mn><mspace width="0.3em"/><mi mathvariant="normal">T</mi></math> פועל כוח של <math><mn>1</mn><mspace width="0.3em"/><mi mathvariant="normal">N</mi></math>.
+        <div class="eq" style="text-align:left;"><math><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><mi mathvariant="normal">T</mi><mo>=</mo><mfrac><mrow><mi mathvariant="normal">N</mi><mo>&#x22C5;</mo><mi mathvariant="normal">s</mi></mrow><mrow><mi mathvariant="normal">C</mi><mo>&#x22C5;</mo><mi mathvariant="normal">m</mi></mrow></mfrac><mo>=</mo><mfrac><mi mathvariant="normal">N</mi><mrow><mi mathvariant="normal">A</mi><mo>&#x22C5;</mo><mi mathvariant="normal">m</mi></mrow></mfrac></math></div>
+      </li>
+    </ul>
+  </div>
+  <figure class="photo" data-step="1" style="left:1580px; top:700px; width:185px;"><img src="img/tesla.png" alt="ניקולה טסלה"><figcaption style="white-space:nowrap; margin:4px -60px 0;">ניקולה טסלה, 1856-1943</figcaption></figure>
+  <div class="vbars" id="bBars" data-step="2" style="left:60px; top:185px;"></div>
+</section>
+
+<!-- 6 ============ notation into / out of the page -->
+<section class="slide" data-steps="2" data-init="initNotation">
+  <h1>סימון וקטורים בתלת ממד</h1>
+  <div class="text" id="notText">
+    <ul>
+      <li>וקטור המאונך לדף מסמנים בעיגול.</li>
+      <li data-step="1"><math><mo>&#x2297;</mo></math> לתוך הדף: רואים את <b>זנב</b> החץ.</li>
+      <li data-step="1"><math><mo>&#x2299;</mo></math> החוצה מן הדף: רואים את <b>חוד</b> החץ.</li>
+      <li data-step="2">שדה אחיד לתוך הדף: שורות של <math><mo>&#x2297;</mo></math></li>
+      <li data-step="2">שדה אחיד החוצה מן הדף: שורות של <math><mo>&#x2299;</mo></math></li>
+    </ul>
+  </div>
+  <svg class="fig" id="figNot" viewBox="-8.67 -5 17.33 10"></svg>
+</section>
+
+<!-- 7 ============ a 3D arrow to rotate, with a field of arrows -->
+<section class="slide" data-steps="0" data-init="initArrow3D">
+  <h1>סימון וקטורים בתלת ממד</h1>
+  <div class="text">
+    <ul>
+      <li>כשהחץ <b>מתרחק</b> מאיתנו, רואים את הנוצות: <math><mo>&#x2297;</mo></math></li>
+      <li>כשהחץ <b>מתקרב</b> אלינו, רואים את החוד: <math><mo>&#x2299;</mo></math></li>
+    </ul>
+  </div>
+  <svg class="drag interactive" id="figArrow" viewBox="-6 -2.6 12 5.2" style="position:absolute; left:50px; top:150px; width:832px; height:300px;"></svg>
+  <svg class="drag interactive" id="figArrowField" viewBox="-6 -2.6 12 5.2" style="position:absolute; left:50px; top:455px; width:832px; height:300px;"></svg>
+  <button class="btn" id="arToggle" style="position:absolute; left:640px; top:770px; font-size:30px;"></button>
+</section>
+
+<!-- 8 ============ direction: right hand / left hand + 3D triad -->
+<section class="slide" data-steps="2" data-init="initTriad" data-onstep="stepTriad">
+  <h1>כיוון הכוח</h1>
+  <div class="text">
+    <ul>
+      <li>הכוח (<math><mover accent="true"><mi>F</mi><mo stretchy="false">&#x2192;</mo></mover></math>) תמיד <b>מאונך</b> גם למהירות (<math><mover accent="true"><mi>v</mi><mo stretchy="false">&#x2192;</mo></mover></math>) וגם לשדה (<math><mover accent="true"><mi>B</mi><mo stretchy="false">&#x2192;</mo></mover></math>).</li>
+      <li data-step="1">כשהמטען <b style="color:var(--pos)">חיובי</b>, כיוון הכוח נקבע לפי <b>כלל יד ימין</b>:
+        <div class="note">האצבע המורה בכיוון <math><mover accent="true"><mi>v</mi><mo stretchy="false">&#x2192;</mo></mover></math>, האמה בכיוון <math><mover accent="true"><mi>B</mi><mo stretchy="false">&#x2192;</mo></mover></math>, והאגודל מראה את <math><mover accent="true"><mi>F</mi><mo stretchy="false">&#x2192;</mo></mover></math>.</div></li>
+      <li data-step="2">כשהמטען <b style="color:var(--neg)">שלילי</b>, כיוון הכוח נקבע לפי <b>כלל יד שמאל</b>, באותה דרך.</li>
+    </ul>
+  </div>
+  <div class="handbox" id="dirHand" data-step="1" style="left:40px; top:190px; width:540px;">
+    <div class="handimg"><img src="img/hand.svg" alt=""><svg id="dirHandOver" viewBox="0 -221.29 283.46 221.29"></svg></div>
+    <div class="handcap" id="dirHandCap">יד ימין</div>
+  </div>
+  <svg class="drag interactive" id="figTriad" viewBox="-4.2 -4.3 8.4 8.6" style="position:absolute; left:600px; top:170px; width:440px; height:450px;"></svg>
+  <button class="btn qbtn" id="triSign" data-step="1" style="position:absolute; left:792px; top:630px;"></button>
+</section>
+
+<!-- 9 ============ a positive charge entering a field into the page: why up, why a circle -->
+<section class="slide" data-steps="3" data-init="initWhy" data-onstep="stepWhy">
+  <h1>מטען חיובי בשדה קבוע</h1>
+  <div class="text">
+    <ul>
+      <li>מטען <b style="color:var(--pos)">חיובי</b> נע ימינה, בכיוון מאונך לשדה שכיוונו לתוך הדף (<math><mo>&#x2297;</mo></math>).</li>
+      <li data-step="1">כלל יד ימין: האצבע המורה ימינה (<math><mover accent="true"><mi>v</mi><mo stretchy="false">&#x2192;</mo></mover></math>), האמה לתוך הדף (<math><mover accent="true"><mi>B</mi><mo stretchy="false">&#x2192;</mo></mover></math>), והאגודל מצביע <b>מעלה</b>. זה כיוון הכוח.</li>
+      <li data-step="2">הכוח מסובב את כיוון המהירות. בכל נקודה הכוח מאונך למהירות, ולכן גם הוא מסתובב איתה.</li>
+      <li data-step="3">גודל המהירות לא משתנה, מכיוון שהכוח תמיד מאונך אליה. כוח כזה, שגודלו קבוע, גורם ל<b>תנועה מעגלית</b>.</li>
+    </ul>
+  </div>
+  <svg class="fig drag interactive" id="figWhy" viewBox="-8.67 -5 17.33 10" style="overflow:visible"></svg>
+  <button class="btn interactive" id="whyReset" title="חזרה לתצוגה המקורית" style="position:absolute; left:830px; top:610px; font-size:30px; padding:2px 12px;">&#x27F2;</button>
+</section>
+
+<!-- 10 ============ circular motion in a uniform field -->
+<section class="slide" data-steps="7" data-init="initCirc" data-onstep="stepCirc">
+  <h1>תנועה מעגלית של מטען בשדה אחיד</h1>
+  <div class="text">
+    <ul>
+      <li>הכוח תמיד מאונך למהירות, ולכן משנה רק את <b>כיוון</b> המהירות ולא את גודלה: <b>תנועה מעגלית קצובה</b>.</li>
+      <li data-step="1">הכוח המגנטי הוא הכוח הצנטריפטלי:
+        <div class="eq" id="circChain" data-until="4"><math><mi>F</mi><mo>=</mo><mi>q</mi><mi>v</mi><mi>B</mi></math><span data-step="2"><math><mo>=</mo><mi>m</mi><mi>a</mi></math></span><span data-step="3"><math><mo>=</mo><mfrac><mrow><mi>m</mi><msup><mi>v</mi><mn>2</mn></msup></mrow><mi>R</mi></mfrac></math></span></div>
+        <div class="eq" id="circSrc" data-step="4" data-from="4"><math><mi>q</mi><mi>v</mi><mi>B</mi><mo>=</mo><mfrac><mrow><mi>m</mi><msup><mi>v</mi><mn>2</mn></msup></mrow><mi>R</mi></mfrac></math></div></li>
+      <li data-step="5">רדיוס המסלול:
+        <div class="formula" id="circDst" style="width:300px; margin:8px auto;"><math><mi>R</mi><mo>=</mo><mfrac><mrow><mi>m</mi><mi>v</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math></div></li>
+      <li data-step="6">זמן המחזור<span id="circColon">:</span><span id="circNoV"> <b>לא תלוי במהירות</b>:</span>
+        <div class="eq" id="circT"><math><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi><mi>R</mi></mrow><mi>v</mi></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi><mi>m</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math></div></li>
+    </ul>
+  </div>
+  <svg class="fig short drag interactive" id="figCirc" viewBox="-8.67 -5 17.33 10" style="overflow:visible"></svg>
+  <div class="figcap" style="position:absolute; left:60px; top:592px; width:812px; font-size:25px; white-space:nowrap; color:var(--muted); background:rgba(255,255,255,.85);">מסת החלקיק
+    <math><mi>m</mi><mo>=</mo><mn>1</mn><mspace width="0.3em"/><mi mathvariant="normal">kg</mi></math>, גודל המטען
+    <math><mi>q</mi><mo>=</mo><mn>1</mn><mspace width="0.3em"/><mi mathvariant="normal">C</mi></math></div>
+  <div class="panel interactive under">
+    <div class="row"><span id="cVr" style="min-width:250px; direction:ltr; font-size:30px"></span><input type="range" id="cV" min="1" max="4" step="0.01" value="3">
+      <span id="cBr" style="min-width:170px; direction:ltr; font-size:30px"></span><input type="range" id="cB" min="1" max="4" step="0.01" value="1"></div>
+    <div class="row"><button class="btn qbtn" id="cSign"></button>
+      <span class="read" id="cR" style="flex:1; font-size:30px"></span><span class="read" id="cT" style="flex:1; font-size:30px"></span></div>
+  </div>
+</section>
+
+<!-- 11 ============ general angle (3D simulation) -->
+<section class="slide" data-steps="2" data-init="initAngle" data-onstep="stepAngle">
+  <h1>מהירות בזווית כלשהי לשדה</h1>
+  <div class="text">
+    <ul>
+      <li>מפרקים את <math><mover accent="true"><mi>v</mi><mo stretchy="false">&#x2192;</mo></mover></math>: רכיב לאורך השדה <math><mi>v</mi><mspace width="0.17em"/><mi>cos</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></math>, ורכיב ניצב לו <math><mi>v</mi><mspace width="0.17em"/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></math>.</li>
+      <li data-step="1">רק הרכיב <b>הניצב</b> תורם לכוח:
+        <div class="formula" style="width:460px; margin:12px auto;"><math><mi>F</mi><mo>=</mo><mi>q</mi><mi>v</mi><mi>B</mi><mspace width="0.17em"/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></math></div>
+      </li>
+      <li data-step="2">את כיוון הכוח מוצאים בכלל יד ימין (או יד שמאל למטען שלילי), עם הרכיב הניצב של המהירות.</li>
+    </ul>
+  </div>
+  <svg class="fig short drag interactive" id="figAngle" viewBox="-8.67 -5 17.33 10"></svg>
+  <div class="panel interactive under">
+    <div class="row"><math><mi>&#x3B8;</mi></math><input type="range" id="angTheta" min="0" max="180" value="60"><span id="angDeg" style="direction:ltr; min-width:80px">60°</span>
+      <button class="btn qbtn" id="angSign"></button>
+      <span class="read" id="angRead" style="min-width:250px; font-size:34px"></span></div>
+  </div>
+</section>
+
+<!-- 12 ============ special cases and the direction of B (3D) -->
+<section class="slide" data-steps="1" data-init="initSpecial">
+  <h1>מתי הכוח מתאפס?</h1>
+  <div class="text">
+    <ul>
+      <li>כשהזווית בין המהירות לשדה היא אפס או 180 מעלות, הסינוס מתאפס ולכן אין כוח:
+        <div class="eq"><math><mi>&#x3B8;</mi><mo>=</mo><msup><mn>0</mn><mo>&#x2218;</mo></msup><mo>,</mo><msup><mn>180</mn><mo>&#x2218;</mo></msup><mspace width="0.6em"/><mo>&#x21D2;</mo><mspace width="0.6em"/><mi>F</mi><mo>=</mo><mn>0</mn></math></div></li>
+      <li data-step="1">מטען שנע <b>לאורך</b> קווי השדה לא מרגיש כוח מגנטי.</li>
+    </ul>
+  </div>
+  <svg class="fig drag interactive" id="figSpecial" viewBox="-8.67 -5 17.33 10"></svg>
+</section>
+
+<!-- 13 ============ helical motion: velocity at an angle to a uniform field (3D simulation) -->
+<section class="slide" data-steps="3" data-init="initHelix">
+  <h1>תנועה בורגית</h1>
+  <div class="text">
+    <ul>
+      <li>כשהמהירות בזווית <math><mi>&#x3B8;</mi></math> לשדה, מפרקים אותה לרכיב לאורך השדה ולרכיב ניצב לו.</li>
+      <li data-step="1">הרכיב הניצב <math><mi>v</mi><mspace width="0.17em"/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></math> יוצר תנועה מעגלית:
+        <div class="eq"><math><mi>R</mi><mo>=</mo><mfrac><mrow><mi>m</mi><mi>v</mi><mspace width="0.17em"/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi><mi>m</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math></div></li>
+      <li data-step="2">על הרכיב שלאורך השדה <math><mi>v</mi><mspace width="0.17em"/><mi>cos</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></math> אין כוח, ולכן המטען ממשיך לנוע לאורך השדה במהירות קבועה.</li>
+      <li data-step="3">יחד: <b>תנועה בורגית</b>. בכל סיבוב המטען מתקדם לאורך השדה מרחק
+        <div class="eq"><math><mi>d</mi><mo>=</mo><mi>v</mi><mspace width="0.17em"/><mi>cos</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi><mo>&#x22C5;</mo><mi>T</mi></math></div></li>
+    </ul>
+  </div>
+  <svg class="fig drag interactive" id="figHelix" viewBox="-8.67 -4.4 17.33 8.8" style="height:440px;"></svg>
+  <div class="panel interactive" style="left:50px; top:598px; width:832px; padding:4px 16px; font-size:26px;">
+    <div class="row"><span id="hxVr" style="min-width:150px; direction:ltr"></span><input type="range" id="hxV" min="1" max="4" step="0.01" value="2">
+      <span id="hxBr" style="min-width:130px; direction:ltr"></span><input type="range" id="hxB" min="1" max="4" step="0.01" value="1.5"></div>
+    <div class="row"><span id="hxQr" style="min-width:150px; direction:ltr"></span><input type="range" id="hxQ" min="1" max="3" step="0.01" value="1">
+      <span id="hxTr" style="min-width:130px; direction:ltr"></span><input type="range" id="hxTh" min="0" max="180" step="1" value="70"></div>
+    <div class="row"><span class="read" id="hxRead" style="flex:1; font-size:26px"></span><button class="btn qbtn" id="hxSign"></button></div>
+  </div>
+</section>
+
+<!-- 14 ============ E and B together -->
+<section class="slide" data-steps="1" data-init="initEB">
+  <h1>שדה חשמלי ושדה מגנטי יחד</h1>
+  <div class="text">
+    <ul>
+      <li>באותו אזור יכולים להיות גם שדה חשמלי וגם שדה מגנטי. כשהם קבועים בזמן, הם לא משפיעים זה על זה.</li>
+      <li>על מטען נע פועלים שני הכוחות, והכוח הכולל הוא השקול שלהם:
+        <div class="eq"><math><msub><mover accent="true"><mi>F</mi><mo stretchy="false">&#x2192;</mo></mover><mrow><mtext>כולל</mtext></mrow></msub><mo>=</mo><msub><mover accent="true"><mi>F</mi><mo stretchy="false">&#x2192;</mo></mover><mi>E</mi></msub><mo>+</mo><msub><mover accent="true"><mi>F</mi><mo stretchy="false">&#x2192;</mo></mover><mi>B</mi></msub></math></div>
+        <div class="eq"><math><msub><mi>F</mi><mi>E</mi></msub><mo>=</mo><mi>q</mi><mi>E</mi><mo>,</mo><mspace width="1.2em"/><msub><mi>F</mi><mi>B</mi></msub><mo>=</mo><mi>q</mi><mi>v</mi><mi>B</mi><mspace width="0.17em"/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></math></div>
+      </li>
+      <li data-step="1">לחלקיקים כמו אלקטרון ופרוטון, כוח הכבידה על כדור הארץ זניח לעומת הכוח החשמלי והכוח המגנטי.</li>
+    </ul>
+  </div>
+  <svg class="fig short drag interactive" id="figEB" viewBox="-8.67 -5 17.33 10"></svg>
+  <div class="panel interactive under" style="display:flex; gap:20px; justify-content:center;">
+    <button class="btn" id="ebE" style="font-size:30px;"></button><button class="btn" id="ebB" style="font-size:30px;"></button>
+  </div>
+</section>
+
+<!-- 15 ============ aurora -->
+<section class="slide" data-steps="3" data-init="initAurora" data-onstep="stepAurora">
+  <h1>הזוהר הצפוני</h1>
+  <div class="text">
+    <ul>
+      <li>השמש פולטת כל הזמן זרם של חלקיקים טעונים, הנקרא <b>רוח השמש</b> (<span lang="en">solar wind</span>).</li>
+      <li data-step="1">השדה המגנטי של כדור הארץ מסיט את רוב החלקיקים, והם עוקפים אותו.</li>
+      <li data-step="2">חלק מהחלקיקים נלכדים ונעים <b>בספירלה לאורך קווי השדה</b> אל הקטבים.</li>
+      <li data-step="3">ליד הקטבים הם פוגעים באוויר בגובה רב וגורמים לו לזהור: <b>זוהר הקוטב</b>.</li>
+    </ul>
+  </div>
+  <svg class="fig short" id="figAur" viewBox="-8.67 -5 17.33 10"></svg>
+  <figure class="photo" style="left:620px; top:745px; width:262px;"><img src="img/aurora.webp" alt=""></figure>
+</section>
+
+<!-- 16 ============ summary -->
+<section class="slide" data-steps="0" data-init="initSummary">
+  <h1>סיכום</h1>
+  <div class="text">
+    <ul>
+      <li>שדה מגנטי מפעיל כוח רק על מטען <b>נע</b>.</li>
+      <li>הגודל: <math><mi>F</mi><mo>=</mo><mi>q</mi><mi>v</mi><mi>B</mi><mspace width="0.17em"/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></math>, והיחידה: טסלה (<math><mi mathvariant="normal">T</mi></math>).</li>
+      <li>הכוח (<math><mover accent="true"><mi>F</mi><mo stretchy="false">&#x2192;</mo></mover></math>) מאונך ל- <math><mover accent="true"><mi>v</mi><mo stretchy="false">&#x2192;</mo></mover></math> ול- <math><mover accent="true"><mi>B</mi><mo stretchy="false">&#x2192;</mo></mover></math>.</li>
+      <li>כיוונו נקבע לפי כלל יד ימין אם המטען <b style="color:var(--pos)">חיובי</b>, ויד שמאל אם המטען <b style="color:var(--neg)">שלילי</b>.</li>
+      <li>אין כוח מגנטי בכיוון השדה.</li>
+      <li>מהירות מאונכת לשדה אחיד: תנועה מעגלית.
+        <div class="formula" style="width:480px; margin:14px auto;"><math><mi>R</mi><mo>=</mo><mfrac><mrow><mi>m</mi><mi>v</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac><mo separator="true">,</mo><mspace width="1em"/><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi><mi>m</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math></div></li>
+    </ul>
+  </div>
+  <div class="handbox" style="left:570px; top:200px; width:400px;">
+    <div class="handimg"><img src="img/hand.svg" alt=""><svg id="sumHandR" viewBox="0 -221.29 283.46 221.29"></svg></div>
+    <div class="handcap"><span style="color:var(--pos)">מטען חיובי</span>: יד ימין</div>
+  </div>
+  <div class="handbox" style="left:30px; top:200px; width:400px;">
+    <div class="handimg"><img class="mirror" src="img/hand.svg" alt=""><svg id="sumHandL" viewBox="0 -221.29 283.46 221.29"></svg></div>
+    <div class="handcap"><span style="color:var(--neg)">מטען שלילי</span>: יד שמאל</div>
+  </div>
+  <svg id="sumCirc" viewBox="-3.1 -2.9 6.9 5.8" style="position:absolute; left:560px; top:640px; width:430px; height:361px;"></svg>
+</section>
+
+<!-- 17 ============ practice: six directions to find (solutions: the next slide) -->
+<section class="slide" data-steps="0" data-init="initPractice">
+  <h1>נסו בעצמכם</h1>
+  <div class="pgrid" id="pGrid"></div>
+  <div class="handbox" style="left:135px; top:115px; width:300px;">
+    <div class="handimg"><img src="img/hand.svg" alt=""><svg id="prHandR" viewBox="0 -221.29 283.46 221.29"></svg></div>
+    <div class="handcap" style="margin-top:0"><span style="color:var(--pos)">מטען חיובי</span>: יד ימין</div>
+  </div>
+  <div class="handbox" style="left:135px; top:462px; width:300px;">
+    <div class="handimg"><img class="mirror" src="img/hand.svg" alt=""><svg id="prHandL" viewBox="0 -221.29 283.46 221.29"></svg></div>
+    <div class="handcap" style="margin-top:0"><span style="color:var(--neg)">מטען שלילי</span>: יד שמאל</div>
+  </div>
+</section>
+
+<!-- 18 ============ the six solutions -->
+<section class="slide" data-steps="0" data-init="initSolved">
+  <h1>פתרונות</h1>
+  <div class="pgrid" id="sGrid"></div>
+  <div class="handbox" style="left:135px; top:115px; width:300px;">
+    <div class="handimg"><img src="img/hand.svg" alt=""><svg id="soHandR" viewBox="0 -221.29 283.46 221.29"></svg></div>
+    <div class="handcap" style="margin-top:0"><span style="color:var(--pos)">מטען חיובי</span>: יד ימין</div>
+  </div>
+  <div class="handbox" style="left:135px; top:462px; width:300px;">
+    <div class="handimg"><img class="mirror" src="img/hand.svg" alt=""><svg id="soHandL" viewBox="0 -221.29 283.46 221.29"></svg></div>
+    <div class="handcap" style="margin-top:0"><span style="color:var(--neg)">מטען שלילי</span>: יד שמאל</div>
+  </div>
+</section>
+
+</div>
+
+<script>
+function initSolved() {
+  Practice.grid(document.getElementById("sGrid"), true);
+  handOverlay(document.getElementById("soHandR"), false, 24); handOverlay(document.getElementById("soHandL"), true, 24);
+}
+function initPractice() {
+  Practice.grid(document.getElementById("pGrid"));
+  handOverlay(document.getElementById("prHandR"), false, 24); handOverlay(document.getElementById("prHandL"), true, 24);
+}
+/* ---------- 2: a charge in a uniform field, in 3D (the field goes into the plane of motion) ---------- */
+let R2;
+const ARC = 1.8;                                   // radians of the arc the charge moves along (about 100 degrees)
+function initRest() {
+  document.getElementById("restAgain").onclick = () => { R2.t0 = null; };
+  R2 = { t0: null, state: 0, t: 0 };
+  R2.v = view3D(document.getElementById("figRest"), -0.65, 0.39, 0.78, drawRest);
+  ticks.push(t => { if (!isActive("figRest")) return; R2.t = t; R2.v.redraw(); });
+}
+function drawRest(v) {
+  const Rr = 2.4, fc = "#97a0ab";
+  const grid = []; for (let x = -6; x <= 6.1; x += 2.4) for (let y = -3.6; y <= 3.7; y += 2.4) grid.push([x, y]);
+  grid.forEach(([x, y]) => v.arrow([x, y, 2.0], [x, y, -2.0], { width: 0.04, head: 0.3, color: fc }));
+  v.label([7.0, 4.3, -2.4], VEC("B"), 0.85, "#6b7280");
+  const s = R2;
+  let x, y, ang;
+  if (s.state === 0) { x = 0; y = -Rr; }
+  else {
+    if (s.t0 === null) s.t0 = s.t;
+    // only an arc of the circle (counter-clockwise for a positive charge), then it stops; the button replays it
+    const sweep = Math.min(ARC, (s.t - s.t0) / 1000 * 0.9);
+    ang = -Math.PI / 2 + sweep;
+    x = Rr * Math.cos(ang); y = Rr * Math.sin(ang);
+    const arc = []; for (let k = 0; k <= 40; k++) { const a = -Math.PI / 2 + sweep * k / 40; arc.push([Rr * Math.cos(a), Rr * Math.sin(a), 0]); }
+    v.poly(arc, { fill: "none", stroke: "var(--pos)", "stroke-width": 0.05, "stroke-dasharray": "0.15 0.15", opacity: 0.6 });
+  }
+  if (s.state === 0) v.label([x, y - 0.85, 0], "<mi>F</mi><mo>=</mo><mn>0</mn>", 0.8);
+  else {
+    const tx = -Math.sin(ang), ty = Math.cos(ang), nx = -Math.cos(ang), ny = -Math.sin(ang);
+    v.arrow([x + tx * 0.3, y + ty * 0.3, 0], [x + tx * 2.0, y + ty * 2.0, 0], { width: 0.07 });
+    v.label([x + tx * 2.0 + ty * 0.5, y + ty * 2.0 - tx * 0.5, 0], VEC("v"), 0.85);
+    v.arrow([x + nx * 0.3, y + ny * 0.3, 0], [x + nx * 1.7, y + ny * 1.7, 0], { width: 0.07, color: fCol(1) });
+    v.label([x + nx * 1.7 + tx * 0.5, y + ny * 1.7 + ty * 0.5, 0], VEC("F"), 0.85, fCol(1));
+  }
+  dot3D(v, [x, y, 0], 1, 0.32);
+}
+function stepRest(step) {
+  R2.state = step >= 1 ? 1 : 0;
+  if (step === 0) R2.t0 = null;
+}
+
+/* ---------- 3: cathode ray tube ---------- */
+const TUBE = { cx: -0.6, r: 1.7, screen: 7.0 };
+const tubeHalf = x => x < -2 ? 0.85 : 0.85 + (x + 2) * (3.6 - 0.85) / 9.0;
+const inField = (x, y) => Math.hypot(x - TUBE.cx, y) < TUBE.r;
+function tubePath(Bk, sign, from) {
+  // the charge leaves the anode moving +x; inside the field circle it turns with radius Rc.
+  // from: go on from the middle of a flight, { pts: the way so far, x, y, dx, dy }
+  const pts = from ? from.pts : [[-6.9, 0]];
+  let { x, y, dx, dy } = from || { x: -5.6, y: 0, dx: 1, dy: 0 };
+  pts.push([x, y]);
+  const ds = 0.02, Rc = Bk > 0 ? 12 / Bk : Infinity;
+  for (let k = 0; k < 2000; k++) {
+    if (inField(x, y) && isFinite(Rc)) {
+      const w = sign * ds / Rc;                    // + turns left (up), - turns right (down)
+      const c = Math.cos(w), s = Math.sin(w);
+      [dx, dy] = [dx * c - dy * s, dx * s + dy * c];
+    }
+    x += dx * ds; y += dy * ds;
+    if (k % 3 === 0) pts.push([x, y]);
+    if (x >= TUBE.screen || Math.abs(y) > tubeHalf(x) || dx < 0) { pts.push([x, y]); return { pts, hit: x >= TUBE.screen }; }
+  }
+  return { pts, hit: false };
+}
+function withLength(pts) {
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  return { pts, cum };
+}
+function pointAt(path, s) {                        // position and unit direction at arc length s
+  const { pts, cum } = path;
+  let j = 1; while (j < cum.length - 1 && cum[j] < s) j++;
+  const f = Math.min(1, Math.max(0, (s - cum[j - 1]) / Math.max(1e-9, cum[j] - cum[j - 1])));
+  const a = pts[j - 1], b = pts[j], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  return { x: a[0] + f * (b[0] - a[0]), y: a[1] + f * (b[1] - a[1]), dx: (b[0] - a[0]) / L, dy: (b[1] - a[1]) / L, j };
+}
+/* ---------- 3 and 4: the cathode-ray tube in 3D ---------- */
+// mode "stream": a steady beam of charges (slide 3); mode "single": one charge in slow motion with v and F (slide 4)
+function makeTube(svgId, ids, mode, view) {
+  const st = { mode, sign: -1, Bk: 0.45, qk: 1, s: 0, last: null, wait: 0, play: true, t: 0 };
+  st.build = () => { const r = tubePath(st.Bk * st.qk, st.sign); st.path = withLength(r.pts); st.hit = r.hit; st.s = 0; st.wait = 0; };
+  // a parameter changed: a charge in flight goes on from where it is, with its velocity, in the new field
+  st.change = () => {
+    const L = st.path.cum[st.path.cum.length - 1];
+    if (mode === "stream") return st.build();
+    if (st.s >= L) return;                          // already on the screen: the next flight takes the new values
+    const p = pointAt(st.path, st.s), r = tubePath(st.Bk * st.qk, st.sign,
+      p.x > -5.6 ? { pts: st.path.pts.slice(0, p.j), x: p.x, y: p.y, dx: p.dx, dy: p.dy } : undefined);
+    st.path = withLength(r.pts); st.hit = r.hit;
+  };
+  st.build();
+  st.v = view3D(document.getElementById(svgId), ...view, v => { tubeGizmo(v, st); depthScene(v, () => drawTube3D(v, st)); });
+  ticks.push(t => {
+    if (!isActive(svgId)) { st.last = null; return; }
+    const dt = st.last === null ? 0 : Math.min(0.1, (t - st.last) / 1000); st.last = t;
+    st.t += dt;
+    if (mode === "single" && st.play) {
+      const L = st.path.cum[st.path.cum.length - 1];
+      if (st.s >= L) { st.wait += dt; if (st.wait > 1.5) st.build(); }
+      else st.s = Math.min(L, st.s + dt * 1.6);
+    }
+    st.v.redraw();
+  });
+  const sB = document.getElementById(ids.B);
+  sB.addEventListener("input", () => { st.Bk = sB.value / 100; st.change(); });
+  if (ids.q) { const sq = document.getElementById(ids.q); sq.addEventListener("input", () => { st.qk = sq.value / 100; st.change(); }); }
+  st.paint = signToggle(ids.sign, () => st.sign, s => { st.sign = s; st.change(); });
+  if (ids.play) {
+    const play = document.getElementById(ids.play);
+    play.title = "עצירה / המשך";
+    const icon = () => { play.innerHTML = PLAY_ICON(st.play); };
+    play.onclick = () => { st.play = !st.play; icon(); };
+    icon();
+  }
+  return st;
+}
+let T3, T4;
+function initTube3D() { T3 = makeTube("figTube3", { B: "t3B", sign: "t3sign" }, "stream", [-0.42, 0.3, 0.84]); }
+function initTube3Ds() { T4 = makeTube("figTube4", { B: "t4B", q: "t4q", sign: "t4sign", play: "t4play" }, "single", [-0.42, 0.3, 0.78]); T4.sign = 1; T4.build(); T4.paint(); }
+// steps of the tube slide: no field, field into the page (negative charges), positive charges, then the controls
+function stepTube(step) {
+  T3.Bk = step >= 1 ? 0.45 : 0; T3.sign = step >= 2 ? +1 : -1;
+  document.getElementById("t3B").value = Math.round(T3.Bk * 100);
+  T3.paint(); T3.build();
+}
+function tubeGizmo(v, st) { if (st.mode === "stream") gizmo(v, -6.4, 2.9, 0.9); else gizmo(v, -7.4, 2.1, 1.1); }
+function drawTube3D(v, st) {
+  // a flat or curved thing goes into the depth order by the box around it
+  const flat = (pts, draw, thin) => record(v, { thin, min: [0, 1, 2].map(k => Math.min(...pts.map(q => q[k]))), max: [0, 1, 2].map(k => Math.max(...pts.map(q => q[k]))) }, draw);
+  const poly = (pts, at) => flat(pts, () => v.poly(pts, at), at.fill === "none" && at["stroke-width"] <= 0.05);      // a thin outline hides nothing
+  const faded = (op, f) => { const g = v.g; v.g = el("g", { opacity: op }, g); f(); v.g = g; };
+  const glass = { fill: "none", stroke: "#b8c0c6", "stroke-width": 0.022 };
+  const R = x => x < -2 ? 0.9 : 0.9 + (x + 2) * (3.6 - 0.9) / 9;
+  for (const x of [-8, -2]) poly(circle3D([x, 0, 0], R(x), "x"), glass);
+  for (let k = 0; k < 8; k++) {
+    const a = k * Math.PI / 4, c = Math.cos(a), s = Math.sin(a);
+    const P = x => [x, R(x) * c, R(x) * s]; v.line(P(-8), P(-2), glass); v.line(P(-2), P(7), glass);
+  }
+  poly(circle3D([-7.1, 0, 0], 0.45, "x", 24), { fill: "#555", stroke: "#333", "stroke-width": 0.04 });
+  v.label([-7.1, -1.25, 0], '<mi>C</mi>', 0.65);
+  poly(circle3D([-5.6, 0, 0], 0.7, "x", 24), { fill: "none", stroke: "#333", "stroke-width": 0.12 });
+  v.label([-5.6, -1.4, 0], '<mi>A</mi>', 0.65);
+  // magnet poles (discs, Guy's choice, not a real magnet) in front of and behind the plane of motion, field lines into the page (-z)
+  const cx = TUBE.cx, pole = { fill: "#ecd3a2", "fill-opacity": 0.2 + 0.22 * st.Bk, stroke: "#c9a46a", "stroke-width": 0.05 };
+  for (const z of [-2.2, 2.2]) poly(circle3D([cx, 0, z], TUBE.r, "z"), pole);
+  // the number of lines per area is proportional to B: as B grows the lines move closer together and thicken, and new ones fade in at the rim
+  if (st.Bk > 0) {
+    const d = 0.53 / Math.sqrt(st.Bk), n = Math.floor(TUBE.r / d), w = 0.016 + 0.032 * st.Bk, head = 0.18 + 0.12 * st.Bk, color = "#c9a46a";
+    const ends = v.dir([0, 0, 1]), endOn = Math.hypot(ends[0], ends[1]) < HEAD_ON, ln = { stroke: color, "stroke-width": w };
+    for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
+      const op = Math.min(1, (TUBE.r - 0.1 - Math.hypot(i * d, j * d)) / 0.35), P = z => [cx + i * d, j * d, z];
+      if (op <= 0.02) continue;
+      const draw = () => { if (endOn) return v.arrow(P(2.1), P(-2.1), { width: w, head, color });
+        v.line(P(2.1), P(0), ln); v.arrow(P(0), P(-2.1), { width: w, head, color }); };   // in two parts: before and behind the beam
+      if (op < 1) faded(op, draw); else draw();
+    }
+  }
+  v.label([cx + 2.4, 0, -2.2], VEC("B"), 0.8, "#b08a50");
+  flat(circle3D([7, 0, 0], R(7), "x"), () => {
+    v.poly(circle3D([7, 0, 0], R(7), "x"), { fill: "#e3f3e6", "fill-opacity": 0.75, stroke: "#4c9a5f", "stroke-width": 0.08 });
+    // the screen is made of pixels; the pixel the beam hits lights up
+    const PX = 0.45, Rs = R(7), grid = { stroke: "#9cc9a7", "stroke-width": 0.015 };
+    for (let k = -8; k <= 8; k++) { const u = (k + 0.5) * PX; if (Math.abs(u) >= Rs) continue;
+      const w = Math.sqrt(Rs * Rs - u * u);
+      v.line([7, u, -w], [7, u, w], grid); v.line([7, -w, u], [7, w, u], grid); }
+    const lit = st.mode === "stream" ? st.hit : st.s >= st.path.cum[st.path.cum.length - 1];
+    if (lit && st.hit) { const e = st.path.pts[st.path.pts.length - 1], jy = Math.round(e[1] / PX) * PX, h = PX / 2;
+      v.poly([[7, jy - h, -h], [7, jy + h, -h], [7, jy + h, h], [7, jy - h, h], [7, jy - h, -h]], { fill: "#3ee06a", stroke: "#1f9a43", "stroke-width": 0.03 }); }
+  });
+  v.label([7.6, 4.3, 0], "<mtext>מסך</mtext>", 0.6, "#4c9a5f");
+  v.line([-5.6, 0, 0], [7, 0, 0], { stroke: "#9aa0a8", "stroke-width": 0.035, "stroke-dasharray": "0.15 0.12" });
+  flat([[7, 0, 0]], () => { const [x, y] = v.p([7, 0, 0]); el("circle", { cx: x, cy: -y, r: 0.08, fill: "#333" }, v.g); });
+  v.label([7.5, 0.4, 0], "<mi>a</mi>", 0.6);
+  if (st.mode === "stream") {                     // the whole beam, with charges flowing along it
+    poly(st.path.pts.map(q => [q[0], q[1], 0]), { fill: "none", stroke: fCol(st.sign), "stroke-width": 0.05, opacity: 0.5 });
+    const L = st.path.cum[st.path.cum.length - 1];
+    for (let i = 0; i < 8; i++) { const q = pointAt(st.path, (st.t * 3 + i * L / 8) % L); dot3D(v, [q.x, q.y, 0], st.sign, 0.2); }
+    return;
+  }
+  const path = st.path, p = pointAt(path, st.s);
+  const done = path.pts.slice(0, p.j).concat([[p.x, p.y]]).map(q => [q[0], q[1], 0]);
+  poly(done, { fill: "none", stroke: fCol(st.sign), "stroke-width": 0.05 });
+  const L = path.cum[path.cum.length - 1];
+  if (st.s < L) {
+    v.arrow([p.x, p.y, 0], [p.x + p.dx * 1.7, p.y + p.dy * 1.7, 0], { width: 0.07, head: 0.34 });
+    v.label([p.x + p.dx * 1.7 - p.dy * 0.5, p.y + p.dy * 1.7 + p.dx * 0.5 + 0.1, 0], VEC("v"), 0.75);
+    if (st.Bk > 0 && inField(p.x, p.y)) {
+      const fx = -p.dy * st.sign, fy = p.dx * st.sign, fl = 0.8 + 0.6 * st.qk * st.Bk / 0.45 * 0.5;
+      v.arrow([p.x, p.y, 0], [p.x + fx * fl, p.y + fy * fl, 0], { width: 0.07, head: 0.34, color: fCol(st.sign) });
+      v.label([p.x + fx * fl + 0.45, p.y + fy * fl, 0], VEC("F"), 0.75, fCol(st.sign));
+    }
+    dot3D(v, [p.x, p.y, 0], st.sign, 0.2 + 0.1 * st.qk);
+  }
+}
+
+/* ---------- 5: notation ---------- */
+function initNotation() {
+  const svg = document.getElementById("figNot");
+  function dart(x, y, dir) {             // dir +1: pointing right
+    const g = el("g", { "data-step": 1 }, svg);
+    el("line", { x1: x - 1.6 * dir, y1: -y, x2: x + 1.2 * dir, y2: -y, stroke: "#333", "stroke-width": 0.08 }, g);
+    el("path", { d: `M${x + 1.7 * dir} ${-y} L${x + 1.1 * dir} ${-y - 0.3} L${x + 1.1 * dir} ${-y + 0.3} Z`, fill: "#333" }, g);
+    el("path", { d: `M${x - 1.6 * dir} ${-y} L${x - 2.1 * dir} ${-y - 0.45} M${x - 1.6 * dir} ${-y} L${x - 2.1 * dir} ${-y + 0.45}` +
+      ` M${x - 1.25 * dir} ${-y} L${x - 1.75 * dir} ${-y - 0.45} M${x - 1.25 * dir} ${-y} L${x - 1.75 * dir} ${-y + 0.45}`,
+      stroke: "#333", "stroke-width": 0.07 }, g);
+  }
+  const step1 = n => { n.setAttribute("data-step", 1); return n; };
+  const eye = (x, y) => { const g = el("g", { "data-step": 1 }, svg);
+    el("path", { d: `M${x - 0.5} ${-y} Q${x} ${-y - 0.4} ${x + 0.5} ${-y} Q${x} ${-y + 0.4} ${x - 0.5} ${-y} Z`, fill: "#fff", stroke: "#333", "stroke-width": 0.05 }, g);
+    el("circle", { cx: x + 0.12, cy: -y, r: 0.15, fill: "#333" }, g); };
+  const C = 4.2;                                   // the two columns sit at x = -C and x = +C
+  // left column: into the page (the eye sees the tail); eye + dart centred on the column
+  eye(-C - 2.2, 2.6); dart(-C + 1.0, 2.6, +1);
+  // right column: out of the page (the eye sees the tip)
+  eye(C - 2.2, 2.6); dart(C + 0.6, 2.6, -1);
+  [[-C, intoPage, "לתוך הדף"], [C, outOfPage, "החוצה מן הדף"]].forEach(([x, sym, name]) => {
+    step1(mathLabel(svg, x, 1.4, "<mtext>מבט מהצד</mtext>", 0.55, "#6b7280"));
+    step1(sym(svg, x, -0.3, 0.9, "#333"));
+    step1(mathLabel(svg, x, -1.8, "<mtext>" + name + "</mtext>", 0.65));
+  });
+  const grid = el("g", { "data-step": 2 }, svg);
+  for (let k = -3; k <= 3; k++) {
+    for (const y of [-3.55, -4.05, -4.55]) { intoPage(grid, -C + k, y, 0.2, "#9aa0a8"); outOfPage(grid, C + k, y, 0.2, "#9aa0a8"); }
+  }
+  mathLabel(grid, -C, -3.0, "<mtext>שדה לתוך הדף</mtext>", 0.5, "#6b7280");
+  mathLabel(grid, C, -3.0, "<mtext>שדה החוצה מן הדף</mtext>", 0.5, "#6b7280");
+}
+
+/* ---------- 6: a 3D arrow to rotate, with a whole field of arrows ---------- */
+// one dart along +x; dir(p) -> [sx, sy, depth] unscaled; placed at (ox, oy) with size s.
+// Returns its parts as [depth, side, draw] (side: -1 tail half, +1 tip half) so a caller can put a page between them.
+function dartParts(g, dir, ox, oy, s, lw, od) {
+  const P = p => { const r = dir(p); return [ox + r[0] * s, oy + r[1] * s]; };
+  const D = p => dir(p)[2] * s + (od || 0);
+  const ink = "#2b2b2b", tail = -3.2, tip = 3.2, base = 2.0, rh = 0.6, rf = 0.62;
+  const items = [];
+  const shaft = (x1, x2) => () => { const a = P([x1, 0, 0]), b = P([x2, 0, 0]);
+    el("line", { x1: a[0], y1: -a[1], x2: b[0], y2: -b[1], stroke: ink, "stroke-width": 0.1 * s * lw, "stroke-linecap": "round" }, g); };
+  items.push([D([-1.5, 0, 0]), -1, shaft(tail + 0.2, 0)]);
+  items.push([D([1.0, 0, 0]), 1, shaft(0, base)]);
+  items.push([D([2.6, 0, 0]), 1, () => {
+    const pts = circle3D([base, 0, 0], rh, "x", 36).map(P).concat([P([tip, 0, 0])]);
+    el("path", { d: polyD(hull(pts)) + " Z", fill: "#e4e7ec", stroke: ink, "stroke-width": 0.06 * s * lw, "stroke-linejoin": "round" }, g);
+    // the point is hidden only when the head points away AND the point falls behind its flat back (inside the ellipse)
+    const back = circle3D([base, 0, 0], rh, "x", 36).map(P), T = P([tip, 0, 0]);
+    const away = dir([1, 0, 0])[2] < 0, hidden = away && inPoly(T, back);
+    if (away) el("path", { d: polyD(back) + " Z", fill: "#e4e7ec", stroke: ink, "stroke-width": 0.06 * s * lw }, g);
+    if (!hidden) el("circle", { cx: T[0], cy: -T[1], r: 0.13 * s, fill: ink }, g); }]);
+  const q = Math.SQRT1_2;
+  for (const [a, b] of [[q, q], [q, -q], [-q, q], [-q, -q]]) {   // four feathers: end-on they make an X
+    const pts = [[tail, 0, 0], [tail - 0.1, a * rf, b * rf], [tail + 0.8, a * rf, b * rf], [tail + 1.3, 0, 0]];
+    items.push([D([tail + 0.5, a * rf * 0.6, b * rf * 0.6]), -1, () =>
+      el("path", { d: polyD(pts.map(P)) + " Z", fill: "#cfd5dc", stroke: ink, "stroke-width": 0.04 * s * lw, "stroke-linejoin": "round" }, g)]);
+  }
+  return items;
+}
+function dart3D(g, dir, ox, oy, s, lw) { dartParts(g, dir, ox, oy, s, lw).sort((u, w) => u[0] - w[0]).forEach(i => i[2]()); }
+function initArrow3D() {
+  const fsvg = document.getElementById("figArrowField"), field = el("g", {}, fsvg);
+  const drawField = v => {                          // darts on a grid of the page x = 0, all turning with the big one
+    field.innerHTML = "";
+    const S = 0.72, s = 0.3, parts = [];
+    for (const y of [-1.5, 0, 1.5]) for (const z of [-4.2, -2.8, -1.4, 0, 1.4, 2.8, 4.2]) {
+      const r = v.dir([0, y, z]);
+      dartParts(field, v.dir, r[0] * S, r[1] * S, s, 1, r[2] * S).forEach(p => parts.push(p));
+    }
+    const front = v.dir([1, 0, 0])[2] > 0;          // the tip half is on the viewer's side of the page
+    const near = p => (p[1] > 0) === front;
+    parts.filter(p => !near(p)).sort((a, b) => a[0] - b[0]).forEach(p => p[2]());
+    const c = [[0, -2.3, -5.0], [0, -2.3, 5.0], [0, 2.3, 5.0], [0, 2.3, -5.0]].map(q => { const r = v.dir(q); return [r[0] * S, r[1] * S]; });
+    el("path", { d: polyD(c) + " Z", fill: "#e8eef6", "fill-opacity": 0.8, stroke: "#8a95a3", "stroke-width": 0.03 }, field);
+    parts.filter(near).sort((a, b) => a[0] - b[0]).forEach(p => p[2]());
+  };
+  const v = view3D(document.getElementById("figArrow"), -0.8, 0.3, 0.75, v => { dart3D(v.g, v.dir, 0, 0, v.scale, 1); drawField(v); });
+  // dragging the field turns the same view
+  dragTurn(fsvg, v);
+  // one button: turn everything to point into the page, then out of it, and so on
+  const b = document.getElementById("arToggle");
+  let next = -1;
+  const label = () => { b.innerHTML = next < 0 ? "&#x2299; החוצה מן הדף" : "&#x2297; לתוך הדף"; };   // shows the state the arrows are in after the last click
+  let anim = null;
+  b.onclick = () => {
+    const y0 = v.yaw, p0 = v.pitch, y1 = next < 0 ? Math.PI / 2 : -Math.PI / 2, t0 = performance.now();
+    cancelAnimationFrame(anim);
+    const go = t => { const f = Math.min(1, (t - t0) / 700), e = f * f * (3 - 2 * f);
+      v.yaw = y0 + (y1 - y0) * e; v.pitch = p0 * (1 - e); v.redraw(); if (f < 1) anim = requestAnimationFrame(go); };
+    anim = requestAnimationFrame(go);
+    next = -next; label();
+  };
+  label();
+  v.redraw();
+}
+
+/* ---------- the Earth, seen over Africa, Europe and the Middle East ---------- */
+const LAND = [
+  // Africa
+  [[-17,21],[-16,12],[-12,7.5],[-8,4.5],[-2,5],[5,4],[9,4],[9.5,-1],[13,-6],[12,-17],[15,-27],[18,-34.5],[20,-35],[26,-34],[33,-28],[35,-24],[36,-18],[40.5,-15],[40,-10],[39,-5],[41,-1.5],[44,2],[48,5],[51,11.5],[44,11],[43,12.5],[39,16],[37,21],[35,24],[33,28],[32.5,31],[29,31],[25,32],[20,31],[15,32],[11,33],[10,37],[3,36.8],[-2,35],[-6,35.8],[-10,30],[-13,27]],
+  // Madagascar
+  [[44,-25],[47,-25],[50,-15],[49,-12],[44,-17]],
+  // Arabia
+  [[34.5,28],[35,29.5],[35.5,33],[36,36],[40,37],[44,37.5],[48,30],[50,26],[51.5,24],[56,26],[59.5,22.5],[57,19],[52,16],[45,13],[43,13],[42,16],[39,21],[37,25]],
+  // Europe and Asia
+  [[-9,37],[-9,43],[-2,43.5],[-1.5,46.5],[-4.5,48],[-1,49.5],[2,51],[4,52],[8,54],[8.5,57],[10.5,57.7],[12,56],[14,55],[18,55],[21,57],[24,59.5],[30,60],[34,65],[40,66],[60,69],[80,72],[110,73],[140,71],[180,68],[180,60],[160,58],[142,52],[130,43],[122,40],[122,30],[110,20],[109,12],[105,10],[100,13],[97,16],[92,22],[87,22],[80,15],[77,8],[73,16],[72,21],[67,24.5],[62,25],[57,27],[50,30],[48,30],[44,37],[36,36.5],[33,36],[28,37],[26,40.5],[28,41],[29,41],[28.5,43],[30,45],[33,45.5],[36,45],[40,45],[38,47],[35,46.5],[30,46.5],[28,45],[27,42],[24,40.5],[23,38],[22,37],[21,39],[19.5,42],[16,43.5],[13.5,45.5],[12.5,44],[15,42],[16,41],[18.5,40],[16,38],[15.6,38],[12.5,41],[10,44],[8,44],[3,43.3],[0,39],[-0.5,38],[-2,36.7],[-5.5,36]],
+  // Britain and Ireland
+  [[-5.5,50],[1.5,51],[1.7,52.8],[0,53.5],[-1.5,55],[-2,57.5],[-3,58.6],[-5,58.5],[-5.5,56],[-3,55],[-3,53.5],[-4.5,52.8],[-5,51.5]],
+  [[-10,51.5],[-6,52],[-6,54.5],[-8,55],[-10,54]],
+  // Scandinavia
+  [[5,58],[8,58],[11,59],[12,56],[14,55.5],[16,56.5],[18,59],[17,61],[21,63.5],[25,65.5],[28,70],[20,70],[14,68],[10,64],[5,62]],
+];
+function drawEarth(g, cx, cy, R, lon0, lat0) {
+  lon0 = (lon0 ?? 30) * Math.PI / 180; lat0 = (lat0 ?? 22) * Math.PI / 180;
+  el("circle", { cx, cy: -cy, r: R, fill: "#3f7cc4" }, g);
+  const proj = ([lo, la]) => {
+    const l = lo * Math.PI / 180, f = la * Math.PI / 180;
+    let x = Math.cos(f) * Math.sin(l - lon0), y = Math.cos(lat0) * Math.sin(f) - Math.sin(lat0) * Math.cos(f) * Math.cos(l - lon0);
+    const z = Math.sin(lat0) * Math.sin(f) + Math.cos(lat0) * Math.cos(f) * Math.cos(l - lon0);
+    if (z < 0) { const n = Math.hypot(x, y) || 1; x /= n; y /= n; }   // the far side: pressed onto the rim
+    return [cx + R * x, cy + R * y];
+  };
+  for (const poly of LAND) el("path", { d: polyD(poly.map(proj)) + " Z", fill: "#7fae5a", stroke: "#5f8f45", "stroke-width": R * 0.008, "stroke-linejoin": "round" }, g);
+  el("circle", { cx, cy: -cy, r: R, fill: "none", stroke: "#9cc3ea", "stroke-width": R * 0.03 }, g);
+}
+/* ---------- 7: magnetic fields, one bar per click, on a LINEAR scale (each new bar shrinks the earlier ones) ---------- */
+const ML = (m, e) => `<math>${m ? `<mn>${m}</mn>` : ""}${m && e !== undefined ? "<mo>&#xD7;</mo>" : ""}${e !== undefined ? `<msup><mn>10</mn><mrow>${e < 0 ? "<mo>&#x2212;</mo>" : ""}<mn>${Math.abs(e)}</mn></mrow></msup>` : ""}<mspace width="0.3em"/><mi mathvariant="normal">T</mi></math>`;
+const BARS = [
+  { name: "כדור הארץ", B: 5e-5, txt: ML(5, -5), pic: '<svg id="figEarthB" viewBox="-4 -3.1 8 6.2" style="width:175px; height:136px;"></svg>' },
+  { name: "מגנט למקרר", B: 1e-2, txt: ML(0, -2), pic: '<img src="img/fridge_magnet.webp" alt="">' },
+  { name: "מכשיר MRI", B: 1.5, txt: ML(1.5), pic: '<img src="img/mri.webp" alt="">' },
+  { name: "כוכב ניוטרונים", B: 1e8, txt: ML(0, 8), pic: '<img src="img/magnetar.webp" alt="">' },
+];
+function initBars() {
+  const box = document.getElementById("bBars");
+  BARS.forEach(b => {
+    const col = document.createElement("div"); col.className = "col"; col.style.opacity = 0; box.append(col);
+    col.innerHTML = `<div class="pic">${b.pic}</div><div class="name">${b.name}</div><div class="track"><div class="fill" style="height:0%"></div></div><div class="val">${b.txt}</div>`;
+    b.col = col; b.fill = col.querySelector(".fill");
+  });
+  // the scale on the left: an upward axis with an arrow, ticks at 0, max/2, max (labels change with the largest bar)
+  const ax = document.createElement("div"); ax.className = "yaxis"; box.prepend(ax);
+  ax.innerHTML = `<svg width="170" height="400" style="position:absolute; left:0; top:0; overflow:visible"></svg>`;
+  BARS.ax = ax; BARS.axSvg = ax.firstChild;
+  BARS.jSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  Object.assign(BARS.jSvg.style, { position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none" });
+  BARS.jSvg.setAttribute("width", 1); BARS.jSvg.setAttribute("height", 1); box.append(BARS.jSvg);
+  BARS.jLab = BARS.slice(1).map(() => { const d = document.createElement("div"); d.className = "jump"; box.append(d); return d; }); BARS.ticks = [0, 0.5, 1].map(() => { const d = document.createElement("div"); d.className = "tl"; ax.append(d); return d; });
+  BARS.dec = [-6, -4, -2, 0, 2, 4, 6].map(e => { const d = document.createElement("div"); d.className = "tl dec"; ax.append(d);   // labels of the logarithmic scale
+    d.innerHTML = e ? axNum(Math.pow(10, e)).replace(/<mn>(100|0.01)<\/mn>/, `<msup><mn>10</mn><mrow>${e < 0 ? "<mo>&#x2212;</mo>" : ""}<mn>2</mn></mrow></msup>`) : axNum(1); return d; });
+  BARS.scale = document.createElement("div"); BARS.scale.className = "scale"; BARS.scale.textContent = "סקלה לוגריתמית"; box.append(BARS.scale);
+}
+function axNum(x) {                                   // MathML number, a x 10^e for very small / large values
+  if (x === 0) return "<math><mn>0</mn></math>";
+  const e = Math.floor(Math.log10(x) + 1e-9);
+  if (e >= -1 && e <= 3) return `<math><mn>${+x.toPrecision(3)}</mn></math>`;
+  const m = +(x / Math.pow(10, e)).toPrecision(3);
+  return `<math>${m !== 1 ? `<mn>${m}</mn><mo>&#xD7;</mo>` : ""}<msup><mn>10</mn><mrow>${e < 0 ? "<mo>&#x2212;</mo>" : ""}<mn>${Math.abs(e)}</mn></mrow></msup></math>`;
+}
+function jumpText(r) {                                // "פי 200", "בערך פי 67 מיליון"
+  const e = Math.pow(10, Math.floor(Math.log10(r)) - 1), r2 = Math.round(r / e) * e, about = "";
+  return about + "פי " + (r2 >= 1e6 ? (r2 / 1e6).toLocaleString("en-US") + " מיליון" : r2.toLocaleString("en-US"));
+}
+function drawJumps(n) {                               // small curved arrows from each column to the next, with "פי N" above
+  const svg = BARS.jSvg; svg.innerHTML = ""; const NSs = "http://www.w3.org/2000/svg", C = "#b45309";
+  const mk = (t, a) => { const e = document.createElementNS(NSs, t); for (const k in a) e.setAttribute(k, a[k]); svg.append(e); return e; };
+  for (let k = 0; k + 1 < BARS.length; k++) {
+    const A = BARS[k].col, B = BARS[k + 1].col, fa = BARS[k].fill, fb = BARS[k + 1].fill;
+    // from the top of the left bar to the top of the right bar (follows the bars while they rescale)
+    const x1 = A.offsetLeft + A.offsetWidth / 2, x2 = B.offsetLeft + B.offsetWidth / 2, y1 = fa.offsetTop - 6, y2 = fb.offsetTop - 8;
+    const xm = (x1 + x2) / 2, cy = Math.min(y1, y2) - 75, ya = (y1 + 2 * cy + y2) / 4;
+    const on = k + 1 < n, g = mk("g", { opacity: on ? 1 : 0 });
+    const ex = x2, ey = y2, tx = xm, ty = cy;                                             // arrowhead along the end tangent
+    const ang = Math.atan2(ey - ty, ex - tx), h = 13;
+    [["path", { d: `M ${x1} ${y1} Q ${xm} ${cy} ${x2} ${y2}`, fill: "none", stroke: C, "stroke-width": 3 }],
+     ["path", { d: `M ${ex} ${ey} L ${ex - h * Math.cos(ang - 0.45)} ${ey - h * Math.sin(ang - 0.45)} L ${ex - h * Math.cos(ang + 0.45)} ${ey - h * Math.sin(ang + 0.45)} Z`, fill: C }]]
+      .forEach(([t, a]) => { const e = document.createElementNS(NSs, t); for (const q in a) e.setAttribute(q, a[q]); g.append(e); });
+    let hx = xm, hy = ya;                                                                // highest point of the curve
+    for (let i = 0; i <= 40; i++) { const t = i / 40, u = 1 - t, y = u * u * y1 + 2 * u * t * cy + t * t * y2; if (y < hy) { hy = y; hx = u * u * x1 + 2 * u * t * xm + t * t * x2; } }
+    const L = BARS.jLab[k]; L.style.left = hx + "px"; L.style.top = (hy - 4) + "px"; L.style.opacity = on ? 1 : 0;
+    L.textContent = jumpText(BARS[k + 1].B / BARS[k].B);
+  }
+}
+function drawAxis(max) {
+  const tr = BARS[0].col.querySelector(".track"), y0 = tr.offsetTop + tr.offsetHeight, H = tr.offsetHeight, top = y0 - H - 45;
+  const svg = BARS.axSvg; svg.innerHTML = ""; const NSs = "http://www.w3.org/2000/svg", X = 150;
+  const mk = (t, a) => { const e = document.createElementNS(NSs, t); for (const k in a) e.setAttribute(k, a[k]); svg.append(e); return e; };
+  mk("line", { x1: X, y1: y0, x2: X, y2: top + 16, stroke: "#374151", "stroke-width": 3 });
+  mk("path", { d: `M ${X - 9} ${top + 20} L ${X} ${top} L ${X + 9} ${top + 20} Z`, fill: "#374151" });
+  [0, 0.5, 1].forEach((f, k) => {
+    mk("line", { x1: X - 10, y1: y0 - f * H, x2: X + 10, y2: y0 - f * H, stroke: "#374151", "stroke-width": 3 });
+    BARS.ticks[k].style.top = (y0 - f * H) + "px"; BARS.ticks[k].innerHTML = axNum(f * max);
+  });
+  if (!BARS.unit) { BARS.unit = document.createElement("div"); BARS.unit.className = "unit"; BARS.ax.append(BARS.unit);
+    BARS.unit.innerHTML = '<math><mi>B</mi><mspace width="0.2em"/><mo>(</mo><mi mathvariant="normal">T</mi><mo>)</mo></math>'; }
+  BARS.unit.style.top = (top - 14) + "px";
+}
+/* step 5 -> 6: the linear scale turns smoothly into a logarithmic one.  Every height, of bars and
+   of the ticks alike, slides from its linear place to its logarithmic one, so at each moment the bars still match the axis */
+const LOG0 = -6;
+function logFrame(s) {                                // s = 0: linear, s = 1: logarithmic
+  const top = BARS[BARS.length - 1].B, LT = Math.log10(top), clamp = x => Math.max(0, Math.min(1, x));
+  const pos = B => (1 - s) * B / top + s * (Math.log10(B) - LOG0) / (LT - LOG0);
+  BARS.forEach(b => { b.fill.style.transition = "none"; b.fill.style.height = 100 * pos(b.B) + "%"; });
+  drawAxis(top);
+  const tr = BARS[0].col.querySelector(".track"), H = tr.offsetHeight, y0 = tr.offsetTop + H, X = 150, half = clamp(1 - s / 0.12);
+  const mk = (y, w, o) => { const e = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    for (const [k, v] of Object.entries({ x1: X - w, x2: X + w, y1: y, y2: y, stroke: "#374151", "stroke-width": w > 7 ? 3 : 2, opacity: o })) e.setAttribute(k, v); BARS.axSvg.append(e); };
+  BARS.axSvg.querySelectorAll("line")[2].setAttribute("opacity", half); BARS.ticks[1].style.opacity = half;
+  for (let e = LOG0 + 1; e < LT; e++) if (s > 0) mk(y0 - H * pos(Math.pow(10, e)), e % 2 ? 6 : 10, clamp(s / 0.1));
+  BARS.dec.forEach((d, k) => {                        // a power of ten gets its label once there is room for it
+    const e = LOG0 + 2 * k, y = H * pos(Math.pow(10, e)), up = H * pos(Math.pow(10, e + 2)) - y, dn = k ? y - H * pos(Math.pow(10, e - 2)) : up;
+    d.style.top = y0 - y + "px"; d.style.opacity = s > 0 ? clamp((Math.min(up, dn) - 24) / 10) : 0;
+  });
+  BARS.ticks[0].style.opacity = clamp(1 - 2 * BARS.dec[0].style.opacity);
+  BARS.scale.style.top = y0 - H - 70 + "px"; BARS.scale.style.opacity = clamp((s - 0.8) / 0.2);
+  drawJumps(BARS.length);
+}
+function stepBars(step) {
+  const prev = BARS.step, run6 = BARS.run = (BARS.run || 0) + 1; BARS.step = step;
+  if (step === 6) {
+    BARS.n = -1; BARS.forEach(b => { b.col.style.opacity = 1; });
+    if (prev !== 5) return logFrame(1);
+    const D = 2800, t0 = performance.now(), go = t => {
+      if (run6 !== BARS.run) return;
+      const x = Math.max(0, Math.min(1, (t - t0) / D)); logFrame(x * x * (3 - 2 * x));
+      if (x < 1) requestAnimationFrame(go);
+    };
+    return go(t0);
+  }
+  BARS.forEach(b => { b.fill.style.transition = ""; });
+  BARS.ticks.forEach(d => { d.style.opacity = ""; }); BARS.dec.forEach(d => { d.style.opacity = 0; }); BARS.scale.style.opacity = 0;
+  const n = Math.max(0, Math.min(BARS.length, step - 1));      // step 2 shows the first bar, each later step one more
+  const max = n ? BARS[n - 1].B : 1;
+  BARS.forEach((b, k) => {
+    b.col.style.opacity = k < n ? 1 : 0;
+    b.fill.style.height = k < n ? (100 * b.B / max) + "%" : "0%";
+  });
+  drawAxis(max);
+  const t0 = performance.now(), run = t => { drawJumps(n); if (t - t0 < 1100 && BARS.n === n) requestAnimationFrame(run); };
+  BARS.n = n; drawJumps(n); requestAnimationFrame(run);
+}
+function initEarthB() {
+  initBars();                             // slide 7: the Earth and its field lines
+  const svg = document.getElementById("figEarthB");
+  for (const L of [1.6, 2.2, 3.0, 4.2]) for (const side of [-1, 1]) {
+    const pts = [], t0 = Math.asin(Math.sqrt(1 / L));
+    for (let k = 0; k <= 60; k++) { const th = t0 + (Math.PI - 2 * t0) * k / 60, r = L * Math.sin(th) ** 2; pts.push([side * r * Math.sin(th) * 0.92, r * Math.cos(th) * 0.92]); }
+    el("path", { d: polyD(pts), fill: "none", stroke: "#6f8fb3", "stroke-width": 0.04 }, svg);
+    // outside the Earth the field points from the south to the north
+    const m = pts[30], n = pts[31];
+    arrow(svg, m[0], m[1] - 0.001, m[0], m[1] + 0.35, { width: 0.04, head: 0.22, color: "#6f8fb3" });
+  }
+  drawEarth(svg, 0, 0, 0.92);
+}
+
+/* ---------- 8: direction: hands + 3D triad ---------- */
+let T6;
+function initTriad() {
+  const svg = document.getElementById("figTriad");
+  T6 = { sign: 1 };
+  T6.v = view3D(svg, -0.6, 0.35, 1.0, v => {
+    v.arrow([0, 0, 0], [2.9, 0, 0], { width: 0.08 }); v.label([3.55, 0, 0], VEC("v"), 0.85);
+    v.arrow([0, 0, 0], [0, 2.9, 0], { width: 0.08 }); v.label([0, 3.6, 0], VEC("B"), 0.85);
+    const f = 2.9 * T6.sign;
+    v.arrow([0, 0, 0], [0, 0, f], { width: 0.08, color: fCol(T6.sign) }); v.label([0.5, 0.4, f], VEC("F"), 0.85, fCol(T6.sign));
+    dot3D(v, [0, 0, 0], T6.sign);
+  });
+  T6.paint = signToggle("triSign", () => T6.sign, s => triadSign(s));
+  triadSign(1);
+}
+// the triad turns to the pose of the hand on screen: right hand (v left, F up, B towards the viewer, down-left),
+// mirrored left hand for a negative charge (v right, F up, B down-right); angles fitted numerically
+const TRI_POSE = { 1: [3.875, 2.251, 5.498], "-1": [5.603, 2.199, 0.785] };
+function triadSign(sign) {
+  T6.sign = sign; T6.v.setPose(...TRI_POSE[sign]); T6.v.redraw();
+  const mirror = sign < 0;
+  document.querySelector("#dirHand img").classList.toggle("mirror", mirror);
+  handOverlay(document.getElementById("dirHandOver"), mirror, 15);
+  document.getElementById("dirHandCap").innerHTML = mirror ? 'יד שמאל (<span style="color:var(--neg)">מטען שלילי</span>)' : 'יד ימין (<span style="color:var(--pos)">מטען חיובי</span>)';
+  T6.paint && T6.paint();
+}
+function stepTriad(step) { triadSign(step >= 2 ? -1 : 1); }
+
+/* ---------- 9: general angle ---------- */
+let T8;
+function initAngle() {
+  const svg = document.getElementById("figAngle");
+  T8 = { theta: 60, sign: 1 };
+  T8.v = view3D(svg, 0.55, 0.32, 1.3, v => {
+    const th = T8.theta * Math.PI / 180, V = 3.0, c = Math.cos(th), s = Math.sin(th);
+    for (const [yy, zz] of [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]])
+      v.arrow([-3.6, yy, zz], [4.2, yy, zz], { width: 0.03, head: 0.25, color: "#c3c7ce" });
+    v.arrow([0, 0, 0], [4.2, 0, 0], { width: 0.08 }); v.label([4.4, -0.45, 0], VEC("B"), 0.85);
+    // the two components as the sides of the right triangle: v cos(theta) along B, v sin(theta) the side opposite theta
+    if (Math.abs(c) > 0.08) { v.arrow([0, 0, 0], [V * c, 0, 0], { width: 0.05, head: 0.26, color: "#8a8f99" });
+      v.label([V * c / 2, -0.5, 0], "<mi>v</mi><mspace width='0.17em'/><mi>cos</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi>", 0.6, "#6b7280"); }
+    if (s > 0.08) { v.arrow([V * c, 0, 0], [V * c, V * s, 0], { width: 0.05, head: 0.26, color: "#1f6f8b" });
+      if (s > 0.25) v.label([V * c + (c >= 0 ? 1.0 : -1.0), V * s * 0.72, 0], "<mi>v</mi><mspace width='0.17em'/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi>", 0.6, "#1f6f8b"); }
+    v.arrow([0, 0, 0], [V * c, V * s, 0], { width: 0.08 });
+    v.label([V * c * 1.15 + 0.15, V * s * 1.15 + 0.15, 0], VEC("v"), 0.85);
+    const arc = []; for (let k = 0; k <= 20; k++) { const a = th * k / 20; arc.push([0.9 * Math.cos(a), 0.9 * Math.sin(a), 0]); }
+    v.poly(arc, { fill: "none", stroke: "#333", "stroke-width": 0.04 });
+    v.label([1.3 * Math.cos(th / 2), 1.3 * Math.sin(th / 2), 0], "<mi>&#x3B8;</mi>", 0.6);
+    const fz = -T8.sign * s * 3.0;                 // q v x B with B along x -> along -z for q > 0
+    if (Math.abs(fz) > 0.05) { v.arrow([0, 0, 0], [0, 0, fz], { width: 0.08, color: fCol(T8.sign) });
+      v.label([0.55, 0.35, fz], VEC("F"), 0.85, fCol(T8.sign)); }
+    dot3D(v, [0, 0, 0], T8.sign);
+  });
+  const sl = document.getElementById("angTheta");
+  sl.addEventListener("input", () => { T8.theta = +sl.value; angleUpdate(); });
+  signToggle("angSign", () => T8.sign, s => { T8.sign = s; angleUpdate(); });
+  angleUpdate();
+}
+function angleUpdate() {
+  document.getElementById("angDeg").textContent = T8.theta + "°";
+  const r = Math.sin(T8.theta * Math.PI / 180);
+  document.getElementById("angRead").innerHTML =
+    `<math><mi>F</mi><mo>=</mo><mn>${r.toFixed(2)}</mn><mspace width="0.3em"/><mi>q</mi><mi>v</mi><mi>B</mi></math>`;
+  T8.v.redraw();
+}
+function stepAngle() { T8.v.redraw(); }
+
+/* ---------- 10: special cases, in 3D ---------- */
+function initSpecial() {
+  const v = view3D(document.getElementById("figSpecial"), -0.6, 0.3, 0.85, v => {
+    for (const z of [-2.2, 0, 2.2]) for (const y of [-4, -2.4, -0.8, 0.8, 2.4, 4])
+      v.arrow([-7.8, y, z], [7.8, y, z], { width: 0.035, head: 0.3, color: z === 0 ? "#c3c7ce" : "#dde0e4" });
+    v.label([7.6, 4.6, 0], VEC("B"), 0.8, "#6b7280");
+    // along the field: no force
+    dot3D(v, [-4.5, 1.6, 0], 1, 0.3); v.arrow([-4.1, 1.6, 0], [-2.2, 1.6, 0], { width: 0.07 });
+    v.label([-2.4, 2.3, 0], VEC("v"), 0.8); v.label([-4.5, 0.75, 0], "<mi>F</mi><mo>=</mo><mn>0</mn>", 0.75);
+    dot3D(v, [4.6, 1.6, 0], 1, 0.3); v.arrow([4.2, 1.6, 0], [2.3, 1.6, 0], { width: 0.07 });
+    v.label([2.5, 2.3, 0], VEC("v"), 0.8); v.label([4.6, 0.75, 0], "<mi>F</mi><mo>=</mo><mn>0</mn>", 0.75);
+    // perpendicular: v up, B right -> F into the page (-z) for q > 0
+    v.arrow([0, -2.6, 0], [0, -2.6, -2.4], { width: 0.07, color: fCol(1) });
+    v.label([0.55, -3.1, -2.4], VEC("F"), 0.8, fCol(1));
+    dot3D(v, [0, -2.6, 0], 1, 0.3); v.arrow([0, -2.2, 0], [0, -0.5, 0], { width: 0.07 });
+    v.label([0.6, -0.7, 0], VEC("v"), 0.8);
+  });
+  v.redraw();
+}
+
+/* ---------- a positive charge in a field into the page: the force from the right-hand rule, and why a circle ---------- */
+let W;
+function initWhy() {
+  W = { step: 0, ang: 0, last: null };
+  const R = 3.0, cy = 0.4, at = a => [R * Math.sin(a), cy - R * Math.cos(a), 0];   // angle 0: at the bottom, moving right
+  const snap = (v, a, faint) => {
+    const keep = v.g; if (faint) v.g = el("g", { opacity: 0.3 }, keep);
+    const P = at(a), vd = [Math.cos(a), Math.sin(a), 0], fd = [-Math.sin(a), Math.cos(a), 0];
+    const pt = (d, k) => [P[0] + d[0] * k, P[1] + d[1] * k, 0];
+    v.arrow(pt(vd, 0.35), pt(vd, 2.0), { width: 0.07 });
+    if (W.step >= 1) v.arrow(pt(fd, 0.35), pt(fd, 1.6), { width: 0.07, color: fCol(1) });
+    if (!faint) {
+      v.label([P[0] + vd[0] * 2.0 - vd[1] * 0.45, P[1] + vd[1] * 2.0 + vd[0] * 0.45, 0], VEC("v"), 0.85);
+      if (W.step >= 1) v.label([P[0] + fd[0] * 1.6 + vd[0] * 0.5, P[1] + fd[1] * 1.6 + vd[1] * 0.5, 0], VEC("F"), 0.85, fCol(1));
+    }
+    dot3D(v, P, 1, 0.3);
+    v.g = keep;
+  };
+  // the field points into the page (-z): seen head-on it is drawn as a cross in a circle, from behind as a dot, otherwise as arrows
+  W.v = view3D(document.getElementById("figWhy"), 0, 0, 1, v => {
+    const fd = v.dir([0, 0, -1]), sideways = Math.hypot(fd[0], fd[1]);
+    for (let x = -7.5; x <= 7.6; x += 1.5) for (let y = -4.2; y <= 4.3; y += 1.4) {
+      if (sideways < 0.25) { const [px, py] = v.p([x, y, 0]); (fd[2] < 0 ? intoPage : outOfPage)(v.g, px, py, 0.18, "#c3c7ce"); }
+      else v.arrow([x, y, 0.9], [x, y, -0.9], { width: 0.03, head: 0.22, color: "#c3c7ce" });
+    }
+    v.label([8.2, 4.6, 0], VEC("B"), 0.85, "#6b7280");
+    if (W.step >= 2) {
+      const end = W.step >= 3 ? 2 * Math.PI : W.ang, arc = [];
+      for (let k = 0; k <= 60; k++) arc.push(at(end * k / 60));
+      v.poly(arc, { fill: "none", stroke: "var(--pos)", "stroke-width": 0.05, "stroke-dasharray": "0.15 0.15", opacity: 0.6 });
+      for (let k = 0; k * Math.PI / 3 < Math.min(W.ang, 2 * Math.PI) - 0.25; k++) snap(v, k * Math.PI / 3, true);   // earlier moments, faint
+    }
+    snap(v, W.ang % (2 * Math.PI), false);
+  });
+  document.getElementById("whyReset").onclick = () => { W.v.yaw = 0; W.v.pitch = 0; W.v.redraw(); };
+  ticks.push(t => {
+    if (!isActive("figWhy")) { W.last = null; return; }
+    const dt = W.last === null ? 0 : Math.min(0.1, (t - W.last) / 1000); W.last = t;
+    const goal = W.step === 2 ? Math.PI : W.step >= 3 ? Infinity : 0;   // step 2: half a turn and stop; step 3: round and round
+    if (W.ang < goal) W.ang = Math.min(goal, W.ang + dt * 0.8);
+    W.v.redraw();
+  });
+}
+function stepWhy(step) { if (step <= 2) W.ang = 0; W.step = step; }   // step 3 goes on from where step 2 stopped
+
+/* ---------- E and B together, in 3D: E and B both along y, v along x -> F_E along y, F_B along z ---------- */
+function initEB() {
+  const st = { E: false, B: false };
+  const sub = (m, s) => `<msub>${m}${s}</msub>`;
+  const a = 35 * Math.PI / 180, bd = [0, Math.cos(a), -Math.sin(a)];     // B direction: tilted from E (along y), not perpendicular
+  // v along x: F_E = qE along y; F_B = q v x B = (0, sin a, cos a) * qvB
+  const fe = [0, 2.4, 0], fb = [0, 3.0 * Math.sin(a), 3.0 * Math.cos(a)], ft = [0, fe[1] + fb[1], fb[2]];
+  const v = view3D(document.getElementById("figEB"), -0.7, 0.35, 0.8, v => {
+    const ec = "#2e8b4e", bcol = "#c77d1a", fc = fCol(1);
+    if (st.E) { for (const x of [-5.5, -2, 1.5]) for (const z of [-2.6, 2.6]) v.arrow([x, -4, z], [x, 4, z], { width: 0.06, head: 0.36, color: ec });
+      v.label([-5.5, 4.6, 2.6], VEC("E"), 0.9, ec); }
+    if (st.B) { for (const x of [-3.75, -0.25, 3.25]) for (const c of [-2.6, 2.6]) {
+        const o = [x, -c * Math.sin(a), -c * Math.cos(a)];               // lines through points off the charge, along B
+        v.arrow([o[0] - 4.2 * bd[0], o[1] - 4.2 * bd[1], o[2] - 4.2 * bd[2]], [o[0] + 4.2 * bd[0], o[1] + 4.2 * bd[1], o[2] + 4.2 * bd[2]],
+          { width: 0.06, head: 0.36, color: bcol }); }
+      v.label([3.25 + 4.6 * bd[0], 2.6 * -Math.sin(a) + 4.6 * bd[1], -2.6 * Math.cos(a) + 4.6 * bd[2]], VEC("B"), 0.9, bcol); }
+    const dash = { stroke: "#e2554f", "stroke-width": 0.03, "stroke-dasharray": "0.12 0.1" };
+    v.arrow([0, 0, 0], [4.0, 0, 0], { width: 0.07 }); v.label([4.6, -0.2, 0], VEC("v"), 0.85);
+    if (st.E) { v.arrow([0, 0, 0], fe, { width: 0.055, color: fc }); v.label([0.75, fe[1] - 0.2, 0], sub(VEC("F"), "<mi>E</mi>"), 0.8, fc); }
+    if (st.B) { v.arrow([0, 0, 0], fb, { width: 0.055, color: fc }); v.label([0.6, fb[1] - 0.7, fb[2] + 0.3], sub(VEC("F"), "<mi>B</mi>"), 0.8, fc); }
+    if (st.E && st.B) {
+      v.line(fe, ft, dash); v.line(fb, ft, dash);
+      v.arrow([0, 0, 0], ft, { width: 0.09, color: "#a3201b" }); v.label([0, ft[1] + 0.6, ft[2] + 0.3], sub(VEC("F"), "<mrow><mtext>כולל</mtext></mrow>"), 0.8, "#a3201b");
+    }
+    dot3D(v, [0, 0, 0], 1, 0.3);
+  });
+  const bE = document.getElementById("ebE"), bB = document.getElementById("ebB");
+  const paint = () => { bE.textContent = (st.E ? "כבה" : "הפעל") + " שדה חשמלי"; bB.textContent = (st.B ? "כבה" : "הפעל") + " שדה מגנטי"; };
+  bE.onclick = () => { st.E = !st.E; paint(); v.redraw(); };
+  bB.onclick = () => { st.B = !st.B; paint(); v.redraw(); };
+  paint(); v.redraw();
+}
+
+/* ---------- helical motion: B along +x, m = 1 kg, real time ---------- */
+let HX;
+function initHelix() {
+  HX = { v: 2, B: 1.5, q: 1, th: 70, sign: 1, t: 0, pts: [], last: null };
+  const num = (x, d) => `<mn>${x.toFixed(d)}</mn>`, U = u => `<mspace width="0.3em"/><mi mathvariant="normal">${u}</mi>`;
+  const read = () => {
+    const th = HX.th * Math.PI / 180, w = HX.q * HX.B, R = HX.v * Math.sin(th) / w, T = 2 * Math.PI / w, p = HX.v * Math.cos(th) * T;
+    document.getElementById("hxVr").innerHTML = `<math><mi>v</mi><mo>=</mo>${num(HX.v, 1)}${U("m/s")}</math>`;
+    document.getElementById("hxBr").innerHTML = `<math><mi>B</mi><mo>=</mo>${num(HX.B, 1)}${U("T")}</math>`;
+    document.getElementById("hxQr").innerHTML = `<math><mi>q</mi><mo>=</mo>${num(HX.q, 1)}${U("C")}</math>`;
+    document.getElementById("hxTr").innerHTML = `<math><mi>&#x3B8;</mi><mo>=</mo><mn>${HX.th}</mn><mo>&#xB0;</mo></math>`;
+    document.getElementById("hxRead").innerHTML = `<math><mi>R</mi><mo>=</mo>${num(R, 2)}${U("m")}<mspace width="1em"/><mi>T</mi><mo>=</mo>${num(T, 2)}${U("s")}<mspace width="1em"/><mi>d</mi><mo>=</mo>${num(p, 2)}${U("m")}</math>`;
+  };
+  const restart = () => { HX.t = 0; HX.pts = []; read(); };
+  [["hxV", "v"], ["hxB", "B"], ["hxQ", "q"], ["hxTh", "th"]].forEach(([id, k]) =>
+    document.getElementById(id).addEventListener("input", e => { HX[k] = +e.target.value; restart(); }));
+  signToggle("hxSign", () => HX.sign, s => { HX.sign = s; restart(); });
+  read();
+  // the axis of the helix is the middle field line, y = z = 0.  position at time t: v0 = (v cos, v sin, 0); omega = qB/m (signed by the charge); dv/dt = (q/m) v x B
+  const pos = t => {
+    const th = HX.th * Math.PI / 180, w = HX.sign * HX.q * HX.B, vp = HX.v * Math.sin(th), vx = HX.v * Math.cos(th);
+    const x0 = Math.abs(vx) < 0.05 ? 0 : vx > 0 ? -6.5 : 6.5;   // a plain circle (90 degrees) stays in the middle
+    return { p: [x0 + vx * t, vp / w * Math.sin(w * t), vp / w * Math.cos(w * t)], v: [vx, vp * Math.cos(w * t), -vp * Math.sin(w * t)] };
+  };
+  HX.v3 = view3D(document.getElementById("figHelix"), -0.4, 0.3, 0.85, v => {
+    for (const y of [-3, 0, 3]) for (const z of [-3, 3]) v.arrow([-7.5, y, z], [7.5, y, z], { width: 0.035, head: 0.3, color: "#c3c7ce" });
+    for (const y of [-3, 0, 3]) v.arrow([-7.5, y, 0], [7.5, y, 0], { width: 0.035, head: 0.3, color: y ? "#c3c7ce" : "#8a919b" });   // the middle one, the axis, is darker
+    v.label([7.9, 4.0, -3], VEC("B"), 0.85, "#6b7280");
+    gizmo(v, -7.0, 2.9, 0.9);
+    if (HX.pts.length > 1) v.poly(HX.pts, { fill: "none", stroke: fCol(HX.sign), "stroke-width": 0.05 });
+    const s = pos(HX.t), P = s.p, vs = 0.55;
+    v.arrow(P, [P[0] + s.v[0] * vs, P[1] + s.v[1] * vs, P[2] + s.v[2] * vs], { width: 0.065 });
+    v.label([P[0] + s.v[0] * vs * 1.15, P[1] + s.v[1] * vs * 1.15 + 0.4, P[2] + s.v[2] * vs * 1.15], VEC("v"), 0.8);
+    // F = q v x B, B along x: (0, vz B, -vy B) * q * sign
+    const k = HX.sign * HX.q * HX.B * 0.12, F = [0, s.v[2] * k, -s.v[1] * k];
+    if (Math.hypot(F[1], F[2]) > 0.08) { v.arrow(P, [P[0], P[1] + F[1], P[2] + F[2]], { width: 0.065, color: fCol(HX.sign) });
+      v.label([P[0] + 0.4, P[1] + F[1] * 1.2, P[2] + F[2] * 1.2], VEC("F"), 0.8, fCol(HX.sign)); }
+    dot3D(v, P, HX.sign, 0.26);
+    helixMarks(v, pos);
+  });
+  ticks.push(t => {
+    if (!isActive("figHelix")) { HX.last = null; return; }
+    const dt = HX.last === null ? 0 : Math.min(0.05, (t - HX.last) / 1000); HX.last = t;
+    HX.t += dt;
+    const s = pos(HX.t), T = 2 * Math.PI / (HX.q * HX.B);
+    if (Math.abs(s.p[0]) > 7.2 || HX.t > 4 * T) { HX.t = 0; HX.pts = []; }   // start again from the side
+    else { HX.pts.push(s.p); if (HX.pts.length > 3000) HX.pts.shift(); }
+    HX.v3.redraw();
+  });
+}
+
+// the helix: its axis, R (axis -> helix at the start), d (one turn along the field) and a clock that turns once per period T
+function helixMarks(v, pos) {
+  const th = HX.th * Math.PI / 180, w = HX.q * HX.B, T = 2 * Math.PI / w, sg = HX.sign;
+  const R = HX.v * Math.sin(th) / w, dd = HX.v * Math.cos(th) * T, P0 = pos(0).p, c = "#1f6f8b";
+  const zc = P0[2] - sg * R;                       // the axis (B along x): y = 0, z = zc = 0, the middle field line
+  const ax = { stroke: "#9aa0a8", "stroke-width": 0.03, "stroke-dasharray": "0.15 0.12" };
+  if (R > 0.15) {                                  // R: from the axis up to the helix, a quarter turn after the start
+    const Q = pos(T / 4).p, A = [Q[0], 0, zc], mid = [Q[0], R / 2, zc];
+    v.line(A, [Q[0], 0, zc], ax);
+    v.arrow(mid, [Q[0], R, zc], { width: 0.04, head: 0.2, color: c, plain: true }); v.arrow(mid, A, { width: 0.04, head: 0.2, color: c, plain: true });
+    v.label([Q[0] - 0.45, R / 2, zc], "<mi>R</mi>", 0.7, c);
+  }
+  if (Math.abs(dd) > 0.4 && HX.t > 1.25 * T) {     // d: one turn along the field, measured above the helix
+    const Q = pos(T / 4).p, y0 = R + 0.7, a = [Q[0], y0, zc], b = [Q[0] + dd, y0, zc], m = [Q[0] + dd / 2, y0, zc];
+    v.line([Q[0], R, zc], [Q[0], y0 + 0.25, zc], ax); v.line([Q[0] + dd, R, zc], [Q[0] + dd, y0 + 0.25, zc], ax);
+    v.arrow(m, a, { width: 0.04, head: 0.2, color: c, plain: true }); v.arrow(m, b, { width: 0.04, head: 0.2, color: c, plain: true });
+    v.label([m[0], y0 + 0.45, zc], "<mi>d</mi>", 0.7, c);
+  }
+  const CK = [-7.0, -3.4], f = (HX.t % T) / T, ha = Math.PI / 2 - 2 * Math.PI * f;   // fixed on the screen
+  el("circle", { cx: CK[0], cy: -CK[1], r: 0.75, fill: "#fff", stroke: "#555", "stroke-width": 0.06 }, v.g);
+  for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6;
+    el("line", { x1: CK[0] + 0.6 * Math.cos(a), y1: -CK[1] - 0.6 * Math.sin(a), x2: CK[0] + 0.7 * Math.cos(a), y2: -CK[1] - 0.7 * Math.sin(a), stroke: "#555", "stroke-width": 0.04 }, v.g); }
+  el("path", { d: `M${CK[0]} ${-CK[1]} L${CK[0]} ${-CK[1] - 0.55} A0.55 0.55 0 ${f > 0.5 ? 1 : 0} 1 ${CK[0] + 0.55 * Math.cos(ha)} ${-CK[1] - 0.55 * Math.sin(ha)} Z`, fill: c, opacity: 0.22 }, v.g);
+  el("line", { x1: CK[0], y1: -CK[1], x2: CK[0] + 0.55 * Math.cos(ha), y2: -CK[1] - 0.55 * Math.sin(ha), stroke: c, "stroke-width": 0.08, "stroke-linecap": "round" }, v.g);
+  mathLabel(v.g, CK[0] + 1.2, CK[1], "<mi>T</mi>", 0.6, c);
+}
+
+/* R as a dimension line: vertical, outside the circle (centre cx, cy, radius r) at x = xd,
+   with light extension lines to the centre and to the top of the circle */
+function dimR(g, cx, cy, r, xd, size) {
+  const ext = { stroke: "#9aa0a8", "stroke-width": 0.035, "stroke-dasharray": "0.12 0.08" };
+  el("line", Object.assign({ x1: cx, y1: -cy, x2: xd + 0.25, y2: -cy }, ext), g);
+  el("line", Object.assign({ x1: cx, y1: -(cy + r), x2: xd + 0.25, y2: -(cy + r) }, ext), g);
+  el("circle", { cx, cy: -cy, r: 0.07, fill: "#8a8f99" }, g);
+  const m = cy + r / 2, o = { width: 0.045, color: "#1f6f8b" };
+  arrow(g, xd, m, xd, cy + r, o); arrow(g, xd, m, xd, cy, o);
+  mathLabel(g, xd + 0.45, m, "<mi>R</mi>", size || 0.7, "#1f6f8b");
+}
+
+/* R as a horizontal dimension line above the circle at y = yd, from the centre (left) to the rightmost point (right) */
+function dimRH(g, cx, cy, r, yd, size) {
+  const ext = { stroke: "#9aa0a8", "stroke-width": 0.035, "stroke-dasharray": "0.12 0.08" };
+  el("line", Object.assign({ x1: cx, y1: -cy, x2: cx, y2: -(yd + 0.25) }, ext), g);
+  el("line", Object.assign({ x1: cx + r, y1: -cy, x2: cx + r, y2: -(yd + 0.25) }, ext), g);
+  el("circle", { cx, cy: -cy, r: 0.07, fill: "#8a8f99" }, g);
+  const m = cx + r / 2, o = { width: 0.045, color: "#1f6f8b" };
+  arrow(g, m, yd, cx + r, yd, o); arrow(g, m, yd, cx, yd, o);
+  mathLabel(g, m, yd + 0.4, "<mi>R</mi>", size || 0.7, "#1f6f8b");
+}
+
+/* step 3 -> 4: in F = qvB = ma = mv^2/R the parts "F =" and "= ma" fade out, then the rest closes up into qvB = mv^2/R */
+let circRun = 0;
+function collapseChain(sec, run) {
+  const chain = document.getElementById("circChain"), src = document.getElementById("circSrc"), eq = src.querySelector("math");
+  const k = 1920 / document.getElementById("stage").getBoundingClientRect().width, sr = sec.getBoundingClientRect();
+  const parts = root => [...root.querySelectorAll("math")].flatMap(m => [...m.children]);
+  const mid = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const to = parts(src).map(mid);                                      // q v B = (mv^2/R)
+  src.classList.add("gone"); chain.classList.remove("gone");           // put the long chain back for a moment, to measure it
+  const C = parts(chain), from = C.map(mid);                           // F = q v B = m a = (mv^2/R)
+  chain.classList.add("gone"); src.classList.remove("gone");
+  eq.style.opacity = 0;
+  const target = { 2: 0, 3: 1, 4: 2, 8: 3, 9: 4 };                     // the other parts (F = ; = m a) fade out
+  C.forEach((c, i) => {
+    const f = document.createElement("div"); f.className = "flyer";
+    f.style.cssText = `position:absolute; left:0; top:0; font-size:${getComputedStyle(eq).fontSize}; line-height:1; z-index:5; pointer-events:none;` +
+      "transition: transform 0.9s ease-in-out, opacity 0.8s;";
+    f.innerHTML = "<math>" + c.outerHTML + "</math>"; sec.append(f);
+    const [cx, cy] = mid(f.querySelector("math").firstElementChild), [x, y] = from[i];
+    f.style.left = (x - cx) * k + "px"; f.style.top = (y - cy) * k + "px";
+    if (i in target) { const [tx, ty] = to[target[i]];
+      setTimeout(() => { f.style.transform = `translate(${(tx - x) * k}px, ${(ty - y) * k}px)`; }, 900); }
+    else setTimeout(() => { f.style.opacity = 0; }, 60);
+  });
+  setTimeout(() => { if (run !== circRun) return; eq.style.opacity = ""; sec.querySelectorAll(".flyer").forEach(f => f.remove()); }, 1950);
+}
+/* step 6 -> 7: R = mv/(qB) is substituted into T = 2 pi R / v: first R comes out of the fraction, (2 pi / v) R,
+   then its value flies down from the box and takes its place,
+   the two v's are struck out, and the rest closes up into 2 pi m / (qB) */
+function substituteT(sec, run, strike) {
+  const k = 1920 / document.getElementById("stage").getBoundingClientRect().width, sr = sec.getBoundingClientRect();
+  const T = [...document.querySelector("#circT math").children], eq2 = T[3], end = T[4], R1 = T[2].querySelectorAll("mi")[1];
+  const boxM = document.querySelector("#circDst math"), R0 = boxM.children[0], frac = boxM.children[2], TEAL = "#1f6f8b";
+  const size = getComputedStyle(boxM).fontSize;
+  const mid = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const at = (t, fn) => setTimeout(() => { if (run === circRun) fn(); }, t);
+  const ghost = (html, x, y, css) => {                                  // a free copy, centred on the screen point (x, y)
+    const f = document.createElement("div"); f.className = "flyer";
+    f.style.cssText = `position:absolute; left:0; top:0; font-size:${size}; line-height:1; white-space:nowrap; z-index:5; pointer-events:none;` + css;
+    f.innerHTML = "<math>" + html + "</math>"; sec.append(f);
+    const [cx, cy] = mid(f.firstChild.children.length === 1 ? f.firstChild.firstElementChild : f.firstChild);
+    f.style.left = (x - cx) * k + "px"; f.style.top = (y - cy) * k + "px";
+    return f;
+  };
+  const move = (f, from, to) => { f.style.transform = `translate(${(to[0] - from[0]) * k}px, ${(to[1] - from[1]) * k}px)`; };
+  const E = [...end.querySelectorAll("mi, mn")];                        // 2 pi m q B
+  // the middle stage, (2 pi / v)(mv / qB), starts where the final fraction will stand
+  const [, ey] = mid(end), m = ghost("<mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi></mrow><mi>v</mi></mfrac><mo>&#x22C5;</mo>" + frac.outerHTML, 0, ey, "");
+  m.style.left = parseFloat(m.style.left) + (end.getBoundingClientRect().left - m.firstChild.getBoundingClientRect().left) * k + "px";
+  const [A, dot, M] = m.firstChild.children;
+  const pr = ghost(A.outerHTML + dot.outerHTML + "<mi>R</mi>", 0, ey, "");               // only to measure where R stands after the dot
+  const Rt = pr.firstChild.lastElementChild, dr = dot.getBoundingClientRect(), dp = pr.firstChild.children[1].getBoundingClientRect();
+  const r0 = mid(R1), rt = mid(Rt), r1 = [rt[0] + dr.left - dp.left, rt[1] + dr.top - dp.top]; pr.remove();
+  const rf = ghost("<mi>R</mi>", r0[0], r0[1], `opacity:0; color:${TEAL}; transition: transform 1s ease-in-out;`);
+  for (const e of [A, dot, M, eq2, end]) e.style.opacity = 0;
+  E.forEach(e => { e.style.visibility = "hidden"; });
+  at(600, () => { for (const r of [R0, R1]) { r.style.transition = "color 0.4s"; r.style.color = TEAL; } });
+  at(1100, () => { for (const e of [A, dot, eq2]) { e.style.transition = "opacity 0.5s"; e.style.opacity = 1; } });
+  const p0 = mid(frac), p1 = mid(M), fl = ghost(frac.outerHTML, p0[0], p0[1], `opacity:0; color:${TEAL}; transition: transform 1.2s ease-in-out;`);
+  at(1200, () => { rf.style.opacity = 1; move(rf, r0, r1); });
+  at(2900, () => { fl.style.opacity = 1; move(fl, p0, p1); });
+  at(3600, () => { rf.style.transition = "opacity 0.4s"; rf.style.opacity = 0; });
+  at(4200, () => { rf.remove(); fl.remove(); M.style.color = TEAL; M.style.opacity = 1; });
+  const va = A.lastElementChild, vm = M.querySelectorAll("mi")[1], s1 = strike(va, 4500), s2 = strike(vm, 4900);
+  at(5900, () => {
+    const src = [...A.querySelectorAll("mn, mi")].slice(0, 2).concat([...M.querySelectorAll("mi")].filter((_, i) => i !== 1));   // 2 pi m q B
+    const g = src.map(e => { const c = mid(e); return [ghost(e.outerHTML, c[0], c[1], "transition: transform 0.9s ease-in-out;"), c]; });
+    src.forEach(e => { e.style.visibility = "hidden"; });
+    for (const e of [m, s1, s2]) { e.style.transition = "opacity 0.5s"; e.style.opacity = 0; }
+    at(450, () => { g.forEach(([f, c], i) => move(f, c, mid(E[i]))); end.style.transition = "opacity 0.6s"; end.style.opacity = 1; });
+    at(1450, () => { E.forEach(e => { e.style.visibility = ""; }); m.remove(); rf.remove(); s1.remove(); s2.remove(); g.forEach(([f]) => f.remove());
+      for (const r of [R0, R1]) r.style.color = ""; noV(true, true); });
+  });
+}
+/* step 4 -> 5, in two parts: first the v on the left and the square of v on the right are struck out in red,
+   then copies of q, B, m, v, R fly into R = mv/(qB) and the new formula appears. From step 5 on the strikes stay. */
+let circPrev = -1;
+function noV(on, fade) {                          // "does not depend on the speed": the conclusion, shown only after the v's have cancelled
+  const c = document.getElementById("circColon"), b = document.getElementById("circNoV");
+  c.style.display = on ? "none" : ""; b.style.transition = fade ? "opacity 0.6s" : "none"; b.style.opacity = on ? 1 : 0;
+}
+function stepCirc(step, sec) {
+  const dst = document.querySelector("#circDst math"), prev = circPrev; circPrev = step;
+  sec.querySelectorAll(".flyer, .strike").forEach(f => f.remove());
+  dst.style.transition = "none"; dst.style.opacity = "";
+  document.querySelector("#circSrc math").style.opacity = ""; const run = ++circRun;
+  document.querySelectorAll("#circT math *, #circDst math *").forEach(e => e.removeAttribute("style"));
+  if (step < 7) [...document.querySelector("#circT math").children].slice(3).forEach(e => { e.style.transition = "none"; e.style.opacity = 0; });   // step 6 shows only T = 2 pi R / v
+  noV(step >= 7 && prev !== 6);
+  if (step === 4 && prev === 3) collapseChain(sec, run);
+  if (step < 5) return;
+  const st = document.getElementById("stage").getBoundingClientRect(), k = 1920 / st.width;
+  const sr = sec.getBoundingClientRect();
+  const S = [...document.querySelectorAll("#circSrc math mi, #circSrc math mn")];   // q v B m v 2 R
+  const D = [...dst.querySelectorAll("mi")];                                         // R m v q B
+  const box = (r, pad) => [(r.left - sr.left) * k - pad, (r.top - sr.top) * k - pad, r.width * k + 2 * pad, r.height * k + 2 * pad];
+  const strike = (src, delay) => {                 // a red slash drawn across the symbol
+    const [x, y, w, h] = box(src.getBoundingClientRect(), 3), g = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    g.setAttribute("class", "strike"); g.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    g.style.cssText = `position:absolute; left:${x}px; top:${y}px; width:${w}px; height:${h}px; overflow:visible; pointer-events:none; z-index:6;`;
+    const L = Math.hypot(w, h), ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    Object.entries({ x1: 0, y1: h, x2: w, y2: 0, stroke: "#c0392b", "stroke-width": 3.5, "stroke-linecap": "round",
+      "stroke-dasharray": L, "stroke-dashoffset": delay < 0 ? 0 : L }).forEach(([a, v]) => ln.setAttribute(a, v));
+    ln.style.transition = "stroke-dashoffset 0.45s ease-out";
+    g.append(ln); sec.append(g);
+    if (delay >= 0) setTimeout(() => ln.setAttribute("stroke-dashoffset", 0), delay);
+    return g;
+  };
+  const animate = step === 5 && prev === 4;
+  strike(S[1], animate ? 150 : -1); strike(S[5], animate ? 750 : -1);
+  if (step === 7 && prev === 6) substituteT(sec, run, strike);
+  if (!animate) return;
+  const fly = (src, to) => {
+    const r = src.getBoundingClientRect(), f = document.createElement("div");
+    f.className = "flyer";
+    f.style.cssText = `position:absolute; left:${(r.left - sr.left) * k}px; top:${(r.top - sr.top) * k}px; font-size:${getComputedStyle(src).fontSize}; line-height:1;` +
+      "transition: transform 1.3s ease-in-out; z-index:5; pointer-events:none; color:#1f6f8b;";
+    f.innerHTML = "<math>" + src.outerHTML + "</math>";
+    sec.append(f);
+    const c = f.querySelector("mi").getBoundingClientRect();              // align the copy's glyph with the original
+    f.style.left = (parseFloat(f.style.left) + (r.left - c.left) * k) + "px"; f.style.top = (parseFloat(f.style.top) + (r.top - c.top) * k) + "px";
+    const t = to.getBoundingClientRect();
+    setTimeout(() => { f.style.transform = `translate(${(t.left - r.left) * k}px, ${(t.top - r.top) * k}px)`; }, 1700);
+  };
+  dst.style.transition = "none"; dst.style.opacity = 0;          // hidden at once, no fade-out
+  fly(S[0], D[3]); fly(S[2], D[4]); fly(S[3], D[1]); fly(S[4], D[2]); fly(S[6], D[0]);
+  setTimeout(() => { if (run !== circRun) return; dst.style.transition = "opacity 0.4s"; dst.style.opacity = 1; setTimeout(() => { if (run === circRun) sec.querySelectorAll(".flyer").forEach(f => f.remove()); }, 400); }, 3100);
+}
+
+/* ---------- 11: circular motion (m = 1 kg, q = 1 C, in real time) ---------- */
+const PART = { m: 1, q: 1 };
+function sciML(x, d) {                              // 3.4×10^-2 as MathML
+  const e = Math.floor(Math.log10(Math.abs(x))), m = x / 10 ** e;
+  return `<mn>${m.toFixed(d)}</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow>${e < 0 ? "<mo>&#x2212;</mo>" : ""}<mn>${Math.abs(e)}</mn></mrow></msup>`;
+}
+let C11;
+function initCirc() {
+  const svg = document.getElementById("figCirc");
+  C11 = { v: 3, B: 1, sign: 1, phi: -Math.PI / 2, turned: 0, last: null };
+  C11.view = view3D(svg, 0, 0, 1, drawCirc);         // opens flat (seen head-on); dragging turns it in space
+  // a small clock: its hand turns once in every period of the motion
+  const CK = [-7.3, 3.5], ck = el("g", {}, svg);
+  el("circle", { cx: CK[0], cy: -CK[1], r: 0.85, fill: "#fff", stroke: "#555", "stroke-width": 0.06 }, ck);
+  for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6;
+    el("line", { x1: CK[0] + 0.68 * Math.cos(a), y1: -CK[1] - 0.68 * Math.sin(a), x2: CK[0] + 0.8 * Math.cos(a), y2: -CK[1] - 0.8 * Math.sin(a), stroke: "#555", "stroke-width": 0.04 }, ck); }
+  const sweep = el("path", { fill: "#1f6f8b", opacity: 0.22 }, ck);
+  const hand = el("line", { x1: CK[0], y1: -CK[1], stroke: "#1f6f8b", "stroke-width": 0.08, "stroke-linecap": "round" }, ck);
+  mathLabel(svg, CK[0] + 1.35, CK[1], "<mi>T</mi>", 0.6, "#1f6f8b");
+  const read = () => {
+    const R = PART.m * C11.v / (PART.q * C11.B), T = 2 * Math.PI * PART.m / (PART.q * C11.B);
+    document.getElementById("cVr").innerHTML = `<math><mi>v</mi><mo>=</mo><mn>${C11.v.toFixed(1)}</mn><mspace width="0.3em"/><mi mathvariant="normal">m/s</mi></math>`;
+    document.getElementById("cBr").innerHTML = `<math><mi>B</mi><mo>=</mo><mn>${C11.B.toFixed(1)}</mn><mspace width="0.3em"/><mi mathvariant="normal">T</mi></math>`;
+    document.getElementById("cR").innerHTML = `<math><mi>R</mi><mo>=</mo><mfrac><mrow><mi>m</mi><mi>v</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac><mo>=</mo><mn>${R.toFixed(2)}</mn><mspace width="0.3em"/><mi mathvariant="normal">m</mi></math>`;
+    document.getElementById("cT").innerHTML = `<math><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi><mi>m</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac><mo>=</mo><mn>${T.toFixed(2)}</mn><mspace width="0.3em"/><mi mathvariant="normal">s</mi></math>`;
+  };
+  document.getElementById("cV").addEventListener("input", e => { C11.v = +e.target.value; read(); });
+  document.getElementById("cB").addEventListener("input", e => { C11.B = +e.target.value; read(); });
+  signToggle("cSign", () => C11.sign, s => { C11.sign = s; });
+  read();
+  ticks.push(t => {
+    if (!isActive("figCirc")) { C11.last = null; C11.view.yaw = C11.view.pitch = 0; return; }   // flat again on the next visit
+    const dt = C11.last === null ? 0 : Math.max(0, Math.min(0.1, (t - C11.last) / 1000)); C11.last = t;
+    const r = 0.95 * PART.m * C11.v / (PART.q * C11.B);             // 1 m is 0.95 drawing units
+    const w = PART.q * C11.B / PART.m, sg = C11.sign;                // real time: omega = qB/m; + turns counter-clockwise
+    C11.phi += sg * w * dt; C11.turned = (C11.turned + w * dt) % (2 * Math.PI);
+    // clock
+    const ha = Math.PI / 2 - C11.turned;
+    hand.setAttribute("x2", CK[0] + 0.62 * Math.cos(ha)); hand.setAttribute("y2", -CK[1] - 0.62 * Math.sin(ha));
+    const big = C11.turned > Math.PI ? 1 : 0;
+    sweep.setAttribute("d", `M${CK[0]} ${-CK[1]} L${CK[0]} ${-CK[1] - 0.62} A0.62 0.62 0 ${big} 1 ${CK[0] + 0.62 * Math.cos(ha)} ${-CK[1] - 0.62 * Math.sin(ha)} Z`);
+    C11.r = r; C11.view.redraw();
+  });
+}
+function drawCirc(v) {                              // the circle figure, flat (seen head-on) or turned in space
+  const r = C11.r || 2.85, sg = C11.sign, fd = v.dir([0, 0, -1]), sideways = Math.hypot(fd[0], fd[1]);
+  for (let x = -7.5; x <= 7.6; x += 1.5) for (let y = -4.2; y <= 4.3; y += 1.4) {
+    if (sideways < 0.25) { const [px, py] = v.p([x, y, 0]); (fd[2] < 0 ? intoPage : outOfPage)(v.g, px, py, 0.18, "#d3d6db"); }
+    else v.arrow([x, y, 0.9], [x, y, -0.9], { width: 0.03, head: 0.22, color: "#c3c7ce" });
+  }
+  v.label([8.2, 4.6, 0], VEC("B"), 0.85, "#6b7280");
+  v.poly(circle3D([0, 0, 0], r, "z", 72), { fill: "none", stroke: fCol(sg), "stroke-width": 0.05, "stroke-dasharray": "0.15 0.15", opacity: 0.7 });
+  // R measured above the circle, left to right
+  const yd = r + 0.6, ext = { stroke: "#9aa0a8", "stroke-width": 0.035, "stroke-dasharray": "0.12 0.08" }, o = { width: 0.045, color: "#1f6f8b", plain: true };
+  v.line([0, 0, 0], [0, yd + 0.25, 0], ext); v.line([r, 0, 0], [r, yd + 0.25, 0], ext);
+  const [cx, cy] = v.p([0, 0, 0]); el("circle", { cx, cy: -cy, r: 0.07, fill: "#8a8f99" }, v.g);
+  v.arrow([r / 2, yd, 0], [r, yd, 0], o); v.arrow([r / 2, yd, 0], [0, yd, 0], o);
+  v.label([r / 2, yd + 0.4, 0], "<mi>R</mi>", 0.7, "#1f6f8b");
+  const c = Math.cos(C11.phi), n = Math.sin(C11.phi), x = r * c, y = r * n;
+  const tx = -n * sg, ty = c * sg, vl = 0.3 * C11.v, nx = -c, ny = -n, fl = 0.4 + 0.08 * C11.v * C11.B;
+  const at = (a, b) => [x + tx * a + nx * b, y + ty * a + ny * b, 0];   // a along the velocity, b towards the centre
+  v.arrow(at(0.35, 0), at(0.35 + vl, 0), { width: 0.07 });
+  v.label(at(0.35 + vl, -0.45), VEC("v"), 0.8);
+  v.arrow(at(0, 0.35), at(0, 0.35 + fl), { width: 0.07, color: fCol(sg) });
+  v.label(at(-0.45, 0.35 + fl), VEC("F"), 0.8, fCol(sg));
+  dot3D(v, [x, y, 0], sg, 0.3);
+}
+
+/* ---------- 13: aurora: solar wind deflected by the Earth's dipole field ---------- */
+const AUR = { xe: 4.0, R: 1.15, bow: 4.4, L: [1.7, 2.3, 3.0, 3.8] };
+function aurLine(L, north, side) {          // dipole field line r = L sin^2(th), th from the axis; side -1 = sunward
+  const pts = [], t0 = Math.asin(Math.sqrt(AUR.R / L)), t1 = Math.PI - t0;
+  for (let k = 0; k <= 60; k++) {
+    const th = t0 + (t1 - t0) * k / 60, r = L * Math.sin(th) ** 2;
+    pts.push([AUR.xe + side * r * Math.sin(th), r * Math.cos(th)]);
+  }
+  return pts;
+}
+function aurCaptured(y0) {                   // straight in, then a shrinking spiral along the outer line to a pole
+  const L = AUR.L[AUR.L.length - 1], north = y0 >= 0, pts = [[-9.5, y0]];
+  let th = Math.PI / 2;                      // find the point of the line at the particle's height
+  const tEnd = Math.asin(Math.sqrt(1.03 * AUR.R / L));
+  const at = th => { const r = L * Math.sin(th) ** 2; return [AUR.xe - r * Math.sin(th), r * Math.cos(th)]; };
+  const dir = north ? -1 : 1;
+  while (Math.abs(at(th)[1]) < Math.abs(y0) && th > tEnd && th < Math.PI - tEnd) th += dir * 0.01;
+  const goal = north ? tEnd : Math.PI - tEnd, n = 140;
+  let phase = 0, prev = at(th);
+  for (let k = 0; k <= n; k++) {
+    const t = th + (goal - th) * k / n, p = at(t), r = L * Math.sin(t) ** 2;
+    const dx = p[0] - prev[0], dy = p[1] - prev[1], d = Math.hypot(dx, dy) || 1e-6;
+    phase += d * (4 + 10 * (1 - r / L));     // tighter turns where the field is stronger
+    const a = 0.22 * (r / L) * Math.min(1, k / 6);
+    pts.push([p[0] - dy / d * a * Math.sin(phase), p[1] + dx / d * a * Math.sin(phase)]);
+    prev = p;
+  }
+  return { pts, pole: north ? 1 : -1 };
+}
+function aurDeflected(y0) {                  // straight in, around the magnetosphere, and away
+  const pts = [[-9.5, y0]], B = AUR.bow, s = y0 >= 0 ? 1 : -1;
+  if (Math.abs(y0) < B) {
+    const x0 = AUR.xe - Math.sqrt(B * B - y0 * y0);
+    let ph = Math.atan2(y0, x0 - AUR.xe);
+    const end = s * 1.0;
+    for (let k = 0; k <= 40; k++) { const a = ph + (end - ph) * k / 40; pts.push([AUR.xe + B * Math.cos(a), B * Math.sin(a)]); }
+    const ex = AUR.xe + B * Math.cos(end), ey = B * Math.sin(end);
+    pts.push([ex + 8, ey + s * 3.5]);                               // then away, past the Earth
+  } else pts.push([10, y0]);
+  return { pts };
+}
+let AU;
+function initAurora() {
+  const svg = document.getElementById("figAur");
+  el("rect", { x: -8.67, y: -5, width: 17.33, height: 10, fill: "#0d1b2a" }, svg);
+  el("circle", { cx: -11.2, cy: 0, r: 3.4, fill: "#f6c343" }, svg);
+  el("circle", { cx: -11.2, cy: 0, r: 3.8, fill: "none", stroke: "#f6c343", "stroke-width": 0.25, opacity: 0.35 }, svg);
+  mathLabel(svg, -6.9, -4.3, "<mtext>השמש</mtext>", 0.6, "#f6c343");
+  for (const L of AUR.L) for (const side of [-1, 1])
+    el("path", { d: polyD(aurLine(L, true, side)), fill: "none", stroke: "#6f8fb3", "stroke-width": 0.04 }, svg);
+  mathLabel(svg, 6.4, -4.4, "<mtext>קווי השדה המגנטי</mtext>", 0.5, "#8fb0d4");
+  const glowN = el("path", { fill: "none", stroke: "#5dff8a", "stroke-width": 0.22, "stroke-linecap": "round", opacity: 0 }, svg);
+  const glowS = el("path", { fill: "none", stroke: "#5dff8a", "stroke-width": 0.22, "stroke-linecap": "round", opacity: 0 }, svg);
+  const arc = sgn => { const pts = []; for (let k = 0; k <= 12; k++) { const a = Math.PI / 2 * sgn + (k / 12 - 0.5) * 1.6; pts.push([AUR.xe + (AUR.R + 0.18) * Math.cos(a), (AUR.R + 0.18) * Math.sin(a)]); } return polyD(pts); };
+  glowN.setAttribute("d", arc(1)); glowS.setAttribute("d", arc(-1));
+  drawEarth(svg, AUR.xe, 0, AUR.R);
+  mathLabel(svg, AUR.xe, -2.05, "<mtext>כדור הארץ</mtext>", 0.5, "#cfe0f2");
+  const dots = el("g", {}, svg);
+  AU = { step: 0, list: [], last: null, acc: 0, glow: [0, 0], rate: 0.55, glowN, glowS, dots };
+  ticks.push(t => {
+    if (!isActive("figAur")) { AU.last = null; AU.fresh = true; return; }
+    const dt = AU.last === null ? 0 : Math.max(0, Math.min(0.1, (t - AU.last) / 1000)); AU.last = t;
+    const step = AU.step;
+    AU.acc += dt * 6 * AU.rate;
+    if (AU.fresh) { aurFill(); AU.fresh = false; }
+    while (AU.acc > 1) { AU.acc -= 1; AU.list.push(aurParticle(step, 0)); }
+    dots.innerHTML = "";
+    AU.list = AU.list.filter(p => {
+      p.s += dt * 3.2;
+      const L = p.path.cum[p.path.cum.length - 1];
+      if (p.s >= L) { if (p.pole) AU.glow[p.pole > 0 ? 0 : 1] += 0.5; return false; }
+      const q = pointAt(p.path, p.s);
+      if (q.x > 8.8 || Math.abs(q.y) > 5.3) return false;
+      if (p.pole && q.j > 2) el("path", { d: polyD(p.path.pts.slice(Math.max(1, q.j - 70), q.j).concat([[q.x, q.y]])),
+        fill: "none", stroke: "#a8ffc0", "stroke-width": 0.03, opacity: 0.7 }, dots);      // the spiral the trapped particle draws
+      el("circle", { cx: q.x, cy: -q.y, r: 0.11, fill: p.sign > 0 ? "#ff6b6b" : "#6bb7ff" }, dots);
+      return true;
+    });
+    AU.glow = AU.glow.map(g => Math.min(1, g) * Math.exp(-dt * 0.8));
+    glowN.setAttribute("opacity", step >= 3 ? AU.glow[0] : 0);
+    glowS.setAttribute("opacity", step >= 3 ? AU.glow[1] : 0);
+  });
+}
+
+// one particle of the solar wind; frac = how far along its route it starts (0 = at the Sun)
+function aurParticle(step, frac) {
+  const y0 = (Math.random() * 2 - 1) * 4.6;
+  const cap = step >= 2 && Math.abs(y0) < 3.6 && Math.random() < 0.8;    // some particles are trapped, the rest go round
+  const route = step < 1 ? { pts: [[-9.5, y0], [12, y0]] } : cap ? aurCaptured(y0) : aurDeflected(y0);
+  const path = withLength(route.pts), L = path.cum[path.cum.length - 1];
+  return { path, pole: route.pole, s: frac * L, sign: Math.random() < 0.5 ? 1 : -1 };
+}
+// fill the picture at once with particles already on their way (no waiting for them to cross from the Sun)
+function aurFill() { AU.list = []; for (let k = 0; k < 22; k++) AU.list.push(aurParticle(AU.step, 0.25 + 0.65 * Math.random())); }
+function stepAurora(step) { AU.step = step; if (step < 3) AU.glow = [0, 0]; else AU.glow = [0.8, 0.8]; AU.fresh = true; }
+
+/* ---------- 14: summary hands ---------- */
+function initSummary() {
+  handOverlay(document.getElementById("sumHandR"), false, 17);
+  handOverlay(document.getElementById("sumHandL"), true, 17);
+  // a charge going round in a uniform field into the page, with R and T marked
+  const svg = document.getElementById("sumCirc"), r = 1.9;
+  for (let x = -2.8; x <= 3.6; x += 0.8) for (let y = -2.6; y <= 2.7; y += 0.8) intoPage(svg, x, y, 0.1, "#d3d6db");
+  mathLabel(svg, -2.75, 2.55, VEC("B"), 0.5, "#6b7280");
+  el("circle", { cx: 0, cy: 0, r, fill: "none", stroke: "#e2554f", "stroke-width": 0.035, "stroke-dasharray": "0.12 0.1" }, svg);
+  dimR(svg, 0, 0, r, r + 0.6, 0.5);
+  // the period: an arc arrow along the path (counter-clockwise, as for a positive charge)
+  const ra = r + 0.3, a0 = 200 * Math.PI / 180, a1 = 290 * Math.PI / 180;
+  el("path", { d: `M${ra * Math.cos(a0)} ${-ra * Math.sin(a0)} A${ra} ${ra} 0 0 0 ${ra * Math.cos(a1)} ${-ra * Math.sin(a1)}`,
+    fill: "none", stroke: "#1f6f8b", "stroke-width": 0.045 }, svg);
+  const tx = -Math.sin(a1), ty = Math.cos(a1), ex = ra * Math.cos(a1), ey = ra * Math.sin(a1);   // tangent (counter-clockwise)
+  el("path", { d: `M${ex + tx * 0.22} ${-(ey + ty * 0.22)} L${ex - tx * 0.05 + ty * 0.11} ${-(ey - ty * 0.05 - tx * 0.11)} L${ex - tx * 0.05 - ty * 0.11} ${-(ey - ty * 0.05 + tx * 0.11)} Z`, fill: "#1f6f8b" }, svg);
+  mathLabel(svg, (ra + 0.4) * Math.cos(245 * Math.PI / 180), (ra + 0.4) * Math.sin(245 * Math.PI / 180), "<mi>T</mi>", 0.5, "#1f6f8b");
+  arrow(svg, -0.25, r, -1.25, r, { width: 0.05 }); mathLabel(svg, -1.1, r + 0.35, VEC("v"), 0.5);
+  arrow(svg, 0, r - 0.25, 0, r - 1.0, { width: 0.05, color: fCol(1) }); mathLabel(svg, 0.35, r - 0.8, VEC("F"), 0.5, fCol(1));
+  charge(svg, 0, r, 0.2, 1);
+}
+</script>
+</body>
+</html>

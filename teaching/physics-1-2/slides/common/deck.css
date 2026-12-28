@@ -1,0 +1,140 @@
+/* Shared style for the lecture decks (Guy, course 20125).
+   Stage is a fixed 1920x1080 canvas scaled to the window.
+   Bottom-left 600x330 is the presenter corner - keep it empty (press P to see it). */
+:root {
+  --heb: "Segoe UI", "Arial", sans-serif;   /* Hebrew text font */
+  --math: "Cambria Math", serif;
+  --ink: #1d2433;
+  --muted: #6b7280;
+  --accent: #2b3a85;      /* the blue of the Open University logo */
+  --pos: #d9453a;        /* positive charge, N pole */
+  --neg: #3a6fd9;        /* negative charge, S pole */
+  --line: #2b2b2b;
+  --sim: #0a6b8a;        /* interactive elements */
+  --bg: #fcfcfa;
+}
+html, body { margin: 0; height: 100%; background: #111; overflow: hidden; }
+#stage {
+  position: absolute; left: 50%; top: 50%;
+  width: 1920px; height: 1080px; transform-origin: 0 0;
+  background: var(--bg); color: var(--ink); font-family: var(--heb);
+}
+.slide { position: absolute; inset: 0; display: none; }
+.slide.active { display: block; }
+
+.slide h1 {
+  position: absolute; right: 90px; top: 55px; margin: 0;
+  font-size: 64px; font-weight: 700; color: var(--accent);
+}
+
+/* text column on the right */
+.text { position: absolute; right: 90px; top: 200px; width: 760px; font-size: 38px; line-height: 1.45; }
+.text.wide { width: 1100px; }
+.text ul { margin: 0; padding: 0 40px 0 0; }
+.text li { margin-bottom: 24px; }
+.text li::marker { color: var(--accent); }
+.note { font-size: 30px; color: var(--muted); }
+
+/* figure area on the left, above the presenter corner */
+.fig { position: absolute; left: 50px; top: 150px; width: 980px; height: 565px; }
+
+/* boxed formula: centred both ways (flex drops the empty line space that used to push it down) */
+.formula {
+  display: flex; align-items: center; justify-content: center;
+  direction: ltr; text-align: center; font-size: 52px; margin: 18px 0;
+  padding: 20px 24px; min-height: 58px; border: 3px solid var(--accent); border-radius: 12px; background: #f3f6fb;
+}
+.eq { direction: ltr; text-align: center; font-size: 44px; margin: 14px 0; }
+math { font-family: var(--math); }
+
+/* step reveal */
+[data-step] { opacity: 0; transition: opacity .5s; }
+[data-step].shown { opacity: 1; }
+
+/* title slide */
+.titlepage .course { position: absolute; right: 160px; top: 419px; font-size: 40px; font-weight: 600; color: var(--ink); }
+.titlepage .chap   { position: absolute; right: 160px; top: 466px; font-size: 72px; letter-spacing: -0.02em; font-weight: 700; color: var(--accent); }
+.titlepage .sub    { position: absolute; right: 160px; top: 62px; font-size: 44px; }
+
+/* footer: place in the course + slide counter */
+#footer  { position: absolute; right: 230px; bottom: 30px; font-size: 24px; color: #8a8f99; }
+#counter { position: absolute; right: 90px; bottom: 26px; font-size: 28px; color: #5b6170; direction: ltr; font-family: var(--math); }
+
+/* presenter corner */
+#presenter {
+  position: absolute; left: 0; bottom: 0; width: 600px; height: 330px;
+  border: 4px dashed #c33; box-sizing: border-box; display: none;
+  color: #c33; font-size: 28px; align-items: center; justify-content: center;
+}
+#presenter.on { display: flex; }
+
+/* math labels inside SVG figures */
+.svgmath { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.svgmath math { font-size: 40px; white-space: nowrap; }
+
+/* simulation controls: a white floating card (soft shadow, no outline), so it never looks like a boxed formula (blue outline = formula to remember) */
+.panel {
+  position: absolute; padding: 16px 26px; box-sizing: border-box;
+  border: 3px solid transparent; border-radius: 24px; background: #fff; background-clip: border-box; box-shadow: 0 6px 28px rgba(30,40,60,.2); font-size: 30px;
+}
+.panel .ptitle { font-size: 26px; color: var(--sim); font-weight: 700; margin-bottom: 6px; }
+.panel .row { display: flex; align-items: center; gap: 18px; margin: 8px 0; }
+.panel .row > span:not(.read) { white-space: nowrap; }      /* a readout never breaks into two lines */
+.panel input[type=range] { flex: 1; min-width: 60px; accent-color: var(--sim); height: 30px; direction: ltr; }
+.panel .read { direction: ltr; text-align: center; font-size: 40px; }
+.btn {
+  font: inherit; font-size: 28px; padding: 6px 20px; border-radius: 10px; cursor: pointer; white-space: nowrap;
+  border: 2px solid #c5cad1; background: #f2f4f7; color: var(--sim);
+}
+.btn:active { background: #dfe4ea; }
+.btn.on { background: var(--sim); color: #fff; }
+.drag { cursor: grab; }
+.drag:active { cursor: grabbing; }
+
+/* ---------- review notes (key N) ---------- */
+#notesLayer { position: absolute; inset: 0; z-index: 50; display: none; cursor: crosshair; outline: 6px solid rgba(230,140,0,.55); outline-offset: -6px; }
+#notesBar { flex-wrap: wrap; position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: none; gap: 14px; align-items: center;
+  direction: rtl; padding: 8px 16px; background: #fff4dc; border-bottom: 2px solid #e68c00; font: 15px var(--heb); color: #333; }
+#notesBar button, .noteEd button { white-space: nowrap; font: 14px var(--heb); padding: 4px 12px; border: 1px solid #c77a00; background: #fff; border-radius: 6px; cursor: pointer; }
+#notesBar button:hover, .noteEd button:hover { background: #ffe7b3; }
+.notePin { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50% 50% 50% 0; background: #e68c00; color: #fff;
+  font: bold 24px var(--heb); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.notePin.other { opacity: .45; }
+.noteGen { position: absolute; left: 50px; top: 30px; max-width: 900px; direction: rtl; background: #fff4dc; border: 2px solid #e68c00;
+  border-radius: 10px; padding: 10px 16px; font: 24px var(--heb); cursor: default; }
+.noteItem { cursor: pointer; margin-top: 4px; }
+.noteItem:hover { text-decoration: underline; }
+.noteEd { position: absolute; width: 600px; direction: rtl; background: #fff; border: 2px solid #e68c00; border-radius: 10px; padding: 12px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.3); cursor: default; z-index: 60; }
+.noteHead { font: 20px var(--heb); color: #8a5300; margin-bottom: 8px; }
+.noteEd textarea { width: 100%; height: 150px; box-sizing: border-box; font: 26px var(--heb); direction: rtl; padding: 8px; }
+.noteBtns { display: flex; gap: 10px; margin-top: 8px; }
+.noteBtns button { font-size: 20px !important; }
+
+/* ---------- added after Guy's first review (2026-12-09) ---------- */
+math mtext { font-family: var(--heb); }              /* Hebrew inside formulas and figures: deck font */
+math msub > mtext:nth-child(2) { font-size: 75%; }  /* a Hebrew subscript (F_כולל) looks too big next to the math font */
+.titlepage .author { position: absolute; right: 160px; bottom: 95px; font-size: 34px; color: var(--muted); }
+.titlepage .logo { position: absolute; left: 70px; top: 60px; width: 270px; }
+.fig.short { width: 832px; height: 480px; }           /* simulation figure with its controls right under it */
+.panel.under { left: 50px; top: 648px; width: 832px; padding: 10px 22px; }
+.panel.under .row { margin: 4px 0; }
+.btn.qbtn { padding: 3px 10px; line-height: 0; }
+.btn.qbtn.on { background: #d6ebf2; border-width: 4px; }
+.qi { display: inline-flex; width: 40px; height: 40px; border-radius: 50%; color: #fff; font: bold 36px/1 var(--math);
+  align-items: center; justify-content: center; }
+.qi.pos { background: var(--pos); } .qi.neg { background: var(--neg); }
+.photo-slot { position: absolute; border: 3px dashed #c9a46a; border-radius: 12px; color: #a07a3c; font-size: 26px;
+  display: flex; align-items: center; justify-content: center; text-align: center; background: #fbf7ef; box-sizing: border-box; padding: 10px; }
+/* no blue text selection when dragging figures or sliders */
+#stage { user-select: none; -webkit-user-select: none; }
+#stage textarea { user-select: text; -webkit-user-select: text; }
+/* one size for every formula on the slides (inline, display and boxed); figures and simulation panels keep their own */
+:root { --mathsize: 40px; }
+.slide math { font-size: var(--mathsize); }
+.slide .panel math, .slide .vbars math, .slide .handbox math, .slide .figcap math { font-size: inherit; }
+.slide .svgmath math { font-size: 40px; }
+/* fractions at full size, so a formula with a fraction is as big as the others; panels and figures stay compact */
+.slide math { math-style: normal; }
+.slide .panel math, .slide .figcap math, .slide .svgmath math, .slide .vbars math { math-style: compact; }
+.gone { display: none !important; }

@@ -6,14 +6,13 @@
 <link rel="stylesheet" href="../../common/deck.css?v=22">
 <script src="../../common/deck.js?v=15"></script>
 <script src="../../common/deck3d.js?v=33"></script>
+<script src="../../common/three.min.js"></script>
+<script src="../../common/three3d.js?v=5"></script>
+<script src="../../common/hand3d.js?v=7"></script>
 <script src="../../common/practice21.js?v=5"></script>
 <style>
   #notText li { will-change: opacity; }             /* keeps the lines from shifting by a pixel when the fade-in ends */
   .handbox { position: absolute; }
-  .handimg { position: relative; }
-  .handimg img { width: 100%; display: block; transition: transform .4s; }
-  .handimg img.mirror { transform: scaleX(-1); }
-  .handimg svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .handcap { text-align: center; font-size: 32px; margin-top: 6px; }
   .handtop { text-align: center; margin-bottom: 4px; }
   .vbars { position: absolute; display: flex; direction: ltr; gap: 20px; font-size: 28px; padding-left: 170px; }
@@ -159,12 +158,12 @@
       <li data-step="2">כשהמטען <b style="color:var(--neg)">שלילי</b>, כיוון הכוח נקבע לפי <b>כלל יד שמאל</b>, באותה דרך.</li>
     </ul>
   </div>
-  <div class="handbox" id="dirHand" data-step="1" style="left:40px; top:190px; width:540px;">
-    <div class="handimg"><img src="img/hand.svg" alt=""><svg id="dirHandOver" viewBox="0 -221.29 283.46 221.29"></svg></div>
-    <div class="handcap" id="dirHandCap">יד ימין</div>
+  <div id="dirHand" data-step="1" style="position:absolute; left:20px; top:140px; width:640px; height:610px;">
+    <svg class="drag interactive" id="figHand" viewBox="-3.64 -3.2 7.28 6.4" style="position:absolute; left:0px; top:0px; width:640px; height:563px; overflow:visible"></svg>
+    <div class="handcap" id="dirHandCap" style="position:absolute; left:0; right:0; top:553px;">יד ימין</div>
   </div>
-  <svg class="drag interactive" id="figTriad" viewBox="-4.2 -4.3 8.4 8.6" style="position:absolute; left:600px; top:170px; width:440px; height:450px;"></svg>
-  <button class="btn qbtn" id="triSign" data-step="1" style="position:absolute; left:792px; top:630px;"></button>
+  <svg class="drag interactive" id="figTriad" viewBox="-4.2 -4.3 8.4 8.6" style="position:absolute; left:660px; top:190px; width:400px; height:410px;"></svg>
+  <button class="btn qbtn" id="triSign" data-step="1" style="position:absolute; left:832px; top:620px;"></button>
 </section>
 
 <!-- 9 ============ a positive charge entering a field into the page: why up, why a circle -->
@@ -179,6 +178,7 @@
     </ul>
   </div>
   <svg class="fig drag interactive" id="figWhy" viewBox="-8.67 -5 17.33 10" style="overflow:visible"></svg>
+  <svg class="drag interactive" id="whyHand" data-step="1" viewBox="-3.2 -3.2 6.4 5.9" style="position:absolute; left:640px; top:706px; width:350px; height:323px; overflow:visible"></svg>
   <button class="btn interactive" id="whyReset" title="חזרה לתצוגה המקורית" style="position:absolute; left:830px; top:610px; font-size:30px; padding:2px 12px;">&#x27F2;</button>
 </section>
 
@@ -313,13 +313,13 @@
         <div class="formula" style="width:480px; margin:14px auto;"><math><mi>R</mi><mo>=</mo><mfrac><mrow><mi>m</mi><mi>v</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac><mo separator="true">,</mo><mspace width="1em"/><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi><mi>m</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math></div></li>
     </ul>
   </div>
-  <div class="handbox" style="left:570px; top:200px; width:400px;">
-    <div class="handimg"><img src="img/hand.svg" alt=""><svg id="sumHandR" viewBox="0 -221.29 283.46 221.29"></svg></div>
-    <div class="handcap"><span style="color:var(--pos)">מטען חיובי</span>: יד ימין</div>
+  <div class="handbox" style="left:575px; top:190px; width:400px;">
+    <svg class="drag interactive" id="sumHandR" viewBox="-3.2 -3.2 6.4 5.9" style="position:absolute; left:0px; top:0px; width:400px; height:369px; overflow:visible"></svg>
+    <div class="handcap" style="margin-top:369px"><span style="color:var(--pos)">מטען חיובי</span>: יד ימין</div>
   </div>
-  <div class="handbox" style="left:30px; top:200px; width:400px;">
-    <div class="handimg"><img class="mirror" src="img/hand.svg" alt=""><svg id="sumHandL" viewBox="0 -221.29 283.46 221.29"></svg></div>
-    <div class="handcap"><span style="color:var(--neg)">מטען שלילי</span>: יד שמאל</div>
+  <div class="handbox" style="left:30px; top:190px; width:400px;">
+    <svg class="drag interactive" id="sumHandL" viewBox="-3.2 -3.2 6.4 5.9" style="position:absolute; left:0px; top:0px; width:400px; height:369px; overflow:visible"></svg>
+    <div class="handcap" style="margin-top:369px"><span style="color:var(--neg)">מטען שלילי</span>: יד שמאל</div>
   </div>
   <svg id="sumCirc" viewBox="-3.1 -2.9 6.9 5.8" style="position:absolute; left:560px; top:640px; width:430px; height:361px;"></svg>
 </section>
@@ -328,13 +328,13 @@
 <section class="slide" data-steps="0" data-init="initPractice">
   <h1>נסו בעצמכם</h1>
   <div class="pgrid" id="pGrid"></div>
-  <div class="handbox" style="left:135px; top:115px; width:300px;">
-    <div class="handimg"><img src="img/hand.svg" alt=""><svg id="prHandR" viewBox="0 -221.29 283.46 221.29"></svg></div>
-    <div class="handcap" style="margin-top:0"><span style="color:var(--pos)">מטען חיובי</span>: יד ימין</div>
+  <div class="handbox" style="left:135px; top:112px; width:300px;">
+    <svg class="drag interactive" id="prHandR" viewBox="-3.2 -3.2 6.4 5.9" style="position:absolute; left:16px; top:4px; width:268px; height:247px; overflow:visible"></svg>
+    <div class="handcap" style="margin-top:262px"><span style="color:var(--pos)">מטען חיובי</span>: יד ימין</div>
   </div>
-  <div class="handbox" style="left:135px; top:462px; width:300px;">
-    <div class="handimg"><img class="mirror" src="img/hand.svg" alt=""><svg id="prHandL" viewBox="0 -221.29 283.46 221.29"></svg></div>
-    <div class="handcap" style="margin-top:0"><span style="color:var(--neg)">מטען שלילי</span>: יד שמאל</div>
+  <div class="handbox" style="left:135px; top:440px; width:300px;">
+    <svg class="drag interactive" id="prHandL" viewBox="-3.2 -3.2 6.4 5.9" style="position:absolute; left:16px; top:4px; width:268px; height:247px; overflow:visible"></svg>
+    <div class="handcap" style="margin-top:262px"><span style="color:var(--neg)">מטען שלילי</span>: יד שמאל</div>
   </div>
 </section>
 
@@ -342,13 +342,13 @@
 <section class="slide" data-steps="0" data-init="initSolved">
   <h1>פתרונות</h1>
   <div class="pgrid" id="sGrid"></div>
-  <div class="handbox" style="left:135px; top:115px; width:300px;">
-    <div class="handimg"><img src="img/hand.svg" alt=""><svg id="soHandR" viewBox="0 -221.29 283.46 221.29"></svg></div>
-    <div class="handcap" style="margin-top:0"><span style="color:var(--pos)">מטען חיובי</span>: יד ימין</div>
+  <div class="handbox" style="left:135px; top:112px; width:300px;">
+    <svg class="drag interactive" id="soHandR" viewBox="-3.2 -3.2 6.4 5.9" style="position:absolute; left:16px; top:4px; width:268px; height:247px; overflow:visible"></svg>
+    <div class="handcap" style="margin-top:262px"><span style="color:var(--pos)">מטען חיובי</span>: יד ימין</div>
   </div>
-  <div class="handbox" style="left:135px; top:462px; width:300px;">
-    <div class="handimg"><img class="mirror" src="img/hand.svg" alt=""><svg id="soHandL" viewBox="0 -221.29 283.46 221.29"></svg></div>
-    <div class="handcap" style="margin-top:0"><span style="color:var(--neg)">מטען שלילי</span>: יד שמאל</div>
+  <div class="handbox" style="left:135px; top:440px; width:300px;">
+    <svg class="drag interactive" id="soHandL" viewBox="-3.2 -3.2 6.4 5.9" style="position:absolute; left:16px; top:4px; width:268px; height:247px; overflow:visible"></svg>
+    <div class="handcap" style="margin-top:262px"><span style="color:var(--neg)">מטען שלילי</span>: יד שמאל</div>
   </div>
 </section>
 
@@ -357,11 +357,11 @@
 <script>
 function initSolved() {
   Practice.grid(document.getElementById("sGrid"), true);
-  handOverlay(document.getElementById("soHandR"), false, 24); handOverlay(document.getElementById("soHandL"), true, 24);
+  handFig(document.getElementById("soHandR"), { size: 0.95 }); handFig(document.getElementById("soHandL"), { sign: -1, size: 0.95 });
 }
 function initPractice() {
   Practice.grid(document.getElementById("pGrid"));
-  handOverlay(document.getElementById("prHandR"), false, 24); handOverlay(document.getElementById("prHandL"), true, 24);
+  handFig(document.getElementById("prHandR"), { size: 0.95 }); handFig(document.getElementById("prHandL"), { sign: -1, size: 0.95 });
 }
 /* ---------- 2: a charge in a uniform field, in 3D (the field goes into the plane of motion) ---------- */
 let R2;
@@ -828,17 +828,13 @@ function initTriad() {
     v.arrow([0, 0, 0], [0, 0, f], { width: 0.08, color: fCol(T6.sign) }); v.label([0.5, 0.4, f], VEC("F"), 0.85, fCol(T6.sign));
     dot3D(v, [0, 0, 0], T6.sign);
   });
+  T6.h = handFig(document.getElementById("figHand")); linkViews(T6.v, T6.h);      // the two turn together, whichever of them is dragged
   T6.paint = signToggle("triSign", () => T6.sign, s => triadSign(s));
   triadSign(1);
 }
-// the triad turns to the pose of the hand on screen: right hand (v left, F up, B towards the viewer, down-left),
-// mirrored left hand for a negative charge (v right, F up, B down-right); angles fitted numerically
-const TRI_POSE = { 1: [3.875, 2.251, 5.498], "-1": [5.603, 2.199, 0.785] };
 function triadSign(sign) {
-  T6.sign = sign; T6.v.setPose(...TRI_POSE[sign]); T6.v.redraw();
+  T6.sign = sign; T6.h.setHand(sign);
   const mirror = sign < 0;
-  document.querySelector("#dirHand img").classList.toggle("mirror", mirror);
-  handOverlay(document.getElementById("dirHandOver"), mirror, 15);
   document.getElementById("dirHandCap").innerHTML = mirror ? 'יד שמאל (<span style="color:var(--neg)">מטען שלילי</span>)' : 'יד ימין (<span style="color:var(--pos)">מטען חיובי</span>)';
   T6.paint && T6.paint();
 }
@@ -906,6 +902,7 @@ function initSpecial() {
 /* ---------- a positive charge in a field into the page: the force from the right-hand rule, and why a circle ---------- */
 let W;
 function initWhy() {
+  handFig(document.getElementById("whyHand"), { size: 0.85, pose: { v: [0.86, -0.17, 0.48], B: [0.45, 0.5, -0.74] } });      // the hand as in the figure: v to the right, B into the page (seen a little from the side), F up
   W = { step: 0, ang: 0, last: null };
   const R = 3.0, cy = 0.4, at = a => [R * Math.sin(a), cy - R * Math.cos(a), 0];   // angle 0: at the bottom, moving right
   const snap = (v, a, faint) => {
@@ -1377,8 +1374,7 @@ function stepAurora(step) { AU.step = step; if (step < 3) AU.glow = [0, 0]; else
 
 /* ---------- 14: summary hands ---------- */
 function initSummary() {
-  handOverlay(document.getElementById("sumHandR"), false, 17);
-  handOverlay(document.getElementById("sumHandL"), true, 17);
+  handFig(document.getElementById("sumHandR"), { size: 0.85 }); handFig(document.getElementById("sumHandL"), { sign: -1, size: 0.85 });
   // a charge going round in a uniform field into the page, with R and T marked
   const svg = document.getElementById("sumCirc"), r = 1.9;
   for (let x = -2.8; x <= 3.6; x += 0.8) for (let y = -2.6; y <= 2.7; y += 0.8) intoPage(svg, x, y, 0.1, "#d3d6db");

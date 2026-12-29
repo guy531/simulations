@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>2.1 הכוח המגנטי על מטען נע</title>
-<link rel="stylesheet" href="../../common/deck.css?v=23">
-<script src="../../common/deck.js?v=16"></script>
+<link rel="stylesheet" href="../../common/deck.css?v=43">
+<script src="../../common/deck.js?v=27"></script>
 <script src="../../common/deck3d.js?v=34"></script>
 <script src="../../common/three.min.js"></script>
 <script src="../../common/three3d.js?v=10"></script>
 <script src="../../common/hand3d.js?v=8"></script>
-<script src="../../common/practice21.js?v=6"></script>
+<script src="../../common/practice21.js?v=7"></script>
 <style>
   #notText li { will-change: opacity; }             /* keeps the lines from shifting by a pixel when the fade-in ends */
   .handbox { position: absolute; }
@@ -53,14 +53,14 @@
 </section>
 
 <!-- 2 ============ charge not moving / moving -->
-<section class="slide" data-steps="2" data-init="initRest" data-onstep="stepRest">
+<section class="slide" data-steps="3" data-map="0,1,2,2" data-init="initRest" data-onstep="stepRest">
   <h1>מטען בשדה מגנטי</h1>
   <div class="text">
     <ul>
       <li>כשמטען נמצא בשדה מגנטי ו<b>לא נע</b>, לא פועל עליו כוח.</li>
       <li data-step="1">כשהמטען <b>נע</b>, יכול לפעול עליו כוח מגנטי.</li>
       <li data-step="2">הכוח תלוי בארבעה גורמים:
-        <div style="margin-top:8px">גודל המטען <math><mi>q</mi></math>, עוצמת השדה <math><mi>B</mi></math>, גודל המהירות <math><mi>v</mi></math>, והזווית בין <math><mover accent="true"><mi>v</mi><mo stretchy="false">&#x2192;</mo></mover></math> ל- <math><mover accent="true"><mi>B</mi><mo stretchy="false">&#x2192;</mo></mover></math>.</div>
+        <div data-step="3" style="margin-top:8px">גודל המטען <math><mi>q</mi></math>, עוצמת השדה <math><mi>B</mi></math>, גודל המהירות <math><mi>v</mi></math>, והזווית בין <math><mover accent="true"><mi>v</mi><mo stretchy="false">&#x2192;</mo></mover></math> ל- <math><mover accent="true"><mi>B</mi><mo stretchy="false">&#x2192;</mo></mover></math>.</div>
       </li>
     </ul>
   </div>
@@ -69,21 +69,21 @@
 </section>
 
 <!-- 3 ============ cathode ray tube in 3D (simulation) -->
-<section class="slide" data-steps="3" data-init="initTube3D" data-onstep="stepTube">
+<section class="slide" data-steps="4" data-map="0,0,1,2,3" data-init="initTube3D" data-onstep="stepTube">
   <h1>שפופרת קתודית (<span lang="en">CRT</span>)</h1>
   <div class="text">
     <ul>
       <li>הקתודה <math><mi>C</mi></math> פולטת מטענים שליליים, והם מואצים אל <math><mi>A</mi></math>.</li>
-      <li>בלי שדה, האלומה פוגעת במסך בנקודה <math><mi>a</mi></math>.</li>
-      <li data-step="1">שדה לתוך הדף: מטען <b style="color:var(--neg)">שלילי</b> מוסט <b>מטה</b>.</li>
-      <li data-step="2">מטען <b style="color:var(--pos)">חיובי</b> מוסט <b>מעלה</b>.</li>
-      <li data-step="3">הכוח <b>מאונך</b> לשדה.</li>
+      <li data-step="1">בלי שדה, האלומה פוגעת במסך בנקודה <math><mi>a</mi></math>.</li>
+      <li data-step="2">שדה לתוך הדף: מטען <b style="color:var(--neg)">שלילי</b> מוסט <b>מטה</b>.</li>
+      <li data-step="3">מטען <b style="color:var(--pos)">חיובי</b> מוסט <b>מעלה</b>.</li>
+      <li data-step="4">הכוח <b>מאונך</b> לשדה.</li>
     </ul>
   </div>
   <figure class="photo" style="left:1460px; top:640px; width:370px;"><img src="img/crt_front.webp" alt=""></figure>
   <figure class="photo" style="left:1060px; top:640px; width:370px;"><img src="img/crt_side.webp" alt=""></figure>
   <svg class="fig short drag interactive" id="figTube3" viewBox="-7.6 -4.4 15.2 8.77" style="overflow:visible"></svg>
-  <div class="panel interactive under" data-step="3" style="top:655px;">
+  <div class="panel interactive under" data-step="4" style="top:655px;">
     <div class="row"><span>עוצמת השדה <math><mi>B</mi></math></span><input type="range" id="t3B" min="0" max="100" value="45">
       <span>המטען</span><button class="btn qbtn" id="t3sign"></button></div>
   </div>
@@ -101,45 +101,45 @@
 </section>
 
 <!-- 5 ============ magnitude, tesla -->
-<section class="slide" data-steps="6" data-init="initEarthB" data-onstep="stepBars">
+<section class="slide" data-steps="9" data-map="0,0,0,1,1,2,3,4,5,6" data-init="initEarthB" data-onstep="stepBars">
   <h1>גודל הכוח כשהמהירות מאונכת לשדה</h1>
   <div class="text">
     <ul>
       <li>כשחלקיק נע במהירות <b>מאונכת</b> לשדה מגנטי, גודל הכוח המגנטי שפועל עליו הוא:
-        <div class="formula" style="width:440px; margin:14px auto;"><math><mi>F</mi><mo>=</mo><mi>q</mi><mi>v</mi><mi>B</mi><mo separator="true">,</mo><mspace width="1em"/><mi>v</mi><mo>&#x22A5;</mo><mi>B</mi></math></div>
-        <div class="note"><math><mi>q</mi></math> גודל המטען, <math><mi>v</mi></math> גודל המהירות, <math><mi>B</mi></math> עוצמת השדה.</div>
+        <div data-step="1" class="formula" style="width:440px; margin:14px auto;"><math><mi>F</mi><mo>=</mo><mi>q</mi><mi>v</mi><mi>B</mi><mo separator="true">,</mo><mspace width="1em"/><mi>v</mi><mo>&#x22A5;</mo><mi>B</mi></math></div>
+        <div data-step="2" class="note"><math><mi>q</mi></math> גודל המטען, <math><mi>v</mi></math> גודל המהירות, <math><mi>B</mi></math> עוצמת השדה.</div>
       </li>
-      <li data-step="1">יחידת השדה: <b>טסלה</b> (<math><mi mathvariant="normal">T</mi></math>). על מטען של <math><mn>1</mn><mspace width="0.3em"/><mi mathvariant="normal">C</mi></math> שנע ב- <math><mn>1</mn><mspace width="0.3em"/><mi mathvariant="normal">m/s</mi></math> בכיוון מאונך לשדה של <math><mn>1</mn><mspace width="0.3em"/><mi mathvariant="normal">T</mi></math> פועל כוח של <math><mn>1</mn><mspace width="0.3em"/><mi mathvariant="normal">N</mi></math>.
-        <div class="eq" style="text-align:left;"><math><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><mi mathvariant="normal">T</mi><mo>=</mo><mfrac><mrow><mi mathvariant="normal">N</mi><mo>&#x22C5;</mo><mi mathvariant="normal">s</mi></mrow><mrow><mi mathvariant="normal">C</mi><mo>&#x22C5;</mo><mi mathvariant="normal">m</mi></mrow></mfrac><mo>=</mo><mfrac><mi mathvariant="normal">N</mi><mrow><mi mathvariant="normal">A</mi><mo>&#x22C5;</mo><mi mathvariant="normal">m</mi></mrow></mfrac></math></div>
+      <li data-step="3">יחידת השדה: <b>טסלה</b> (<math><mi mathvariant="normal">T</mi></math>). על מטען של <math><mn>1</mn><mspace width="0.3em"/><mi mathvariant="normal">C</mi></math> שנע ב- <math><mn>1</mn><mspace width="0.3em"/><mi mathvariant="normal">m/s</mi></math> בכיוון מאונך לשדה של <math><mn>1</mn><mspace width="0.3em"/><mi mathvariant="normal">T</mi></math> פועל כוח של <math><mn>1</mn><mspace width="0.3em"/><mi mathvariant="normal">N</mi></math>.
+        <div data-step="4" class="eq" style="text-align:left;"><math><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><mi mathvariant="normal">T</mi><mo>=</mo><mfrac><mrow><mi mathvariant="normal">N</mi><mo>&#x22C5;</mo><mi mathvariant="normal">s</mi></mrow><mrow><mi mathvariant="normal">C</mi><mo>&#x22C5;</mo><mi mathvariant="normal">m</mi></mrow></mfrac><mo>=</mo><mfrac><mi mathvariant="normal">N</mi><mrow><mi mathvariant="normal">A</mi><mo>&#x22C5;</mo><mi mathvariant="normal">m</mi></mrow></mfrac></math></div>
       </li>
     </ul>
   </div>
-  <figure class="photo" data-step="1" style="left:1580px; top:700px; width:185px;"><img src="img/tesla.png" alt="ניקולה טסלה"><figcaption style="white-space:nowrap; margin:4px -60px 0;">ניקולה טסלה, 1856-1943</figcaption></figure>
-  <div class="vbars" id="bBars" data-step="2" style="left:60px; top:185px;"></div>
+  <figure class="photo" data-step="3" style="left:1580px; top:700px; width:185px;"><img src="img/tesla.png" alt="ניקולה טסלה"><figcaption style="white-space:nowrap; margin:4px -60px 0;">ניקולה טסלה, 1856-1943</figcaption></figure>
+  <div class="vbars" id="bBars" data-step="5" style="left:60px; top:185px;"></div>
 </section>
 
 <!-- 6 ============ notation into / out of the page -->
-<section class="slide" data-steps="2" data-init="initNotation">
+<section class="slide" data-steps="4" data-init="initNotation">
   <h1>סימון וקטורים בתלת ממד</h1>
   <div class="text" id="notText">
     <ul>
       <li>וקטור המאונך לדף מסמנים בעיגול.</li>
       <li data-step="1"><math><mo>&#x2297;</mo></math> לתוך הדף: רואים את <b>זנב</b> החץ.</li>
-      <li data-step="1"><math><mo>&#x2299;</mo></math> החוצה מן הדף: רואים את <b>חוד</b> החץ.</li>
-      <li data-step="2">שדה אחיד לתוך הדף: שורות של <math><mo>&#x2297;</mo></math></li>
-      <li data-step="2">שדה אחיד החוצה מן הדף: שורות של <math><mo>&#x2299;</mo></math></li>
+      <li data-step="2"><math><mo>&#x2299;</mo></math> החוצה מן הדף: רואים את <b>חוד</b> החץ.</li>
+      <li data-step="3">שדה אחיד לתוך הדף: שורות של <math><mo>&#x2297;</mo></math></li>
+      <li data-step="4">שדה אחיד החוצה מן הדף: שורות של <math><mo>&#x2299;</mo></math></li>
     </ul>
   </div>
   <svg class="fig" id="figNot" viewBox="-8.67 -5 17.33 10"></svg>
 </section>
 
 <!-- 7 ============ a 3D arrow to rotate, with a field of arrows -->
-<section class="slide" data-steps="0" data-init="initArrow3D">
+<section class="slide" data-steps="1" data-init="initArrow3D">
   <h1>סימון וקטורים בתלת ממד</h1>
   <div class="text">
     <ul>
       <li>כשהחץ <b>מתרחק</b> מאיתנו, רואים את הנוצות: <math><mo>&#x2297;</mo></math></li>
-      <li>כשהחץ <b>מתקרב</b> אלינו, רואים את החוד: <math><mo>&#x2299;</mo></math></li>
+      <li data-step="1">כשהחץ <b>מתקרב</b> אלינו, רואים את החוד: <math><mo>&#x2299;</mo></math></li>
     </ul>
   </div>
   <svg class="drag interactive" id="figArrow" viewBox="-6 -2.6 12 5.2" style="position:absolute; left:50px; top:150px; width:832px; height:300px;"></svg>
@@ -148,14 +148,14 @@
 </section>
 
 <!-- 8 ============ direction: right hand / left hand + 3D triad -->
-<section class="slide" data-steps="2" data-init="initTriad" data-onstep="stepTriad">
+<section class="slide" data-steps="3" data-map="0,1,1,2" data-init="initTriad" data-onstep="stepTriad">
   <h1>כיוון הכוח</h1>
   <div class="text">
     <ul>
       <li>הכוח (<math><mover accent="true"><mi>F</mi><mo stretchy="false">&#x2192;</mo></mover></math>) תמיד <b>מאונך</b> גם למהירות (<math><mover accent="true"><mi>v</mi><mo stretchy="false">&#x2192;</mo></mover></math>) וגם לשדה (<math><mover accent="true"><mi>B</mi><mo stretchy="false">&#x2192;</mo></mover></math>).</li>
       <li data-step="1">כשהמטען <b style="color:var(--pos)">חיובי</b>, כיוון הכוח נקבע לפי <b>כלל יד ימין</b>:
-        <div class="note">האצבע המורה בכיוון <math><mover accent="true"><mi>v</mi><mo stretchy="false">&#x2192;</mo></mover></math>, האמה בכיוון <math><mover accent="true"><mi>B</mi><mo stretchy="false">&#x2192;</mo></mover></math>, והאגודל מראה את <math><mover accent="true"><mi>F</mi><mo stretchy="false">&#x2192;</mo></mover></math>.</div></li>
-      <li data-step="2">כשהמטען <b style="color:var(--neg)">שלילי</b>, כיוון הכוח נקבע לפי <b>כלל יד שמאל</b>, באותה דרך.</li>
+        <div data-step="2" class="note">האצבע המורה בכיוון <math><mover accent="true"><mi>v</mi><mo stretchy="false">&#x2192;</mo></mover></math>, האמה בכיוון <math><mover accent="true"><mi>B</mi><mo stretchy="false">&#x2192;</mo></mover></math>, והאגודל מראה את <math><mover accent="true"><mi>F</mi><mo stretchy="false">&#x2192;</mo></mover></math>.</div></li>
+      <li data-step="3">כשהמטען <b style="color:var(--neg)">שלילי</b>, כיוון הכוח נקבע לפי <b>כלל יד שמאל</b>, באותה דרך.</li>
     </ul>
   </div>
   <div id="dirHand" data-step="1" style="position:absolute; left:20px; top:140px; width:640px; height:610px;">
@@ -183,18 +183,18 @@
 </section>
 
 <!-- 10 ============ circular motion in a uniform field -->
-<section class="slide" data-steps="7" data-init="initCirc" data-onstep="stepCirc">
+<section class="slide" data-steps="10" data-map="0,1,1,2,3,4,4,5,6,6,7" data-init="initCirc" data-onstep="stepCirc">
   <h1>תנועה מעגלית של מטען בשדה אחיד</h1>
   <div class="text">
     <ul>
       <li>הכוח תמיד מאונך למהירות, ולכן משנה רק את <b>כיוון</b> המהירות ולא את גודלה: <b>תנועה מעגלית קצובה</b>.</li>
       <li data-step="1">הכוח המגנטי הוא הכוח הצנטריפטלי:
-        <div class="eq" id="circChain" data-until="4"><math><mi>F</mi><mo>=</mo><mi>q</mi><mi>v</mi><mi>B</mi></math><span data-step="2"><math><mo>=</mo><mi>m</mi><mi>a</mi></math></span><span data-step="3"><math><mo>=</mo><mfrac><mrow><mi>m</mi><msup><mi>v</mi><mn>2</mn></msup></mrow><mi>R</mi></mfrac></math></span></div>
-        <div class="eq" id="circSrc" data-step="4" data-from="4"><math><mi>q</mi><mi>v</mi><mi>B</mi><mo>=</mo><mfrac><mrow><mi>m</mi><msup><mi>v</mi><mn>2</mn></msup></mrow><mi>R</mi></mfrac></math></div></li>
-      <li data-step="5">רדיוס המסלול:
-        <div class="formula" id="circDst" style="width:300px; margin:8px auto;"><math><mi>R</mi><mo>=</mo><mfrac><mrow><mi>m</mi><mi>v</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math></div></li>
-      <li data-step="6">זמן המחזור<span id="circColon">:</span><span id="circNoV"> <b>לא תלוי במהירות</b>:</span>
-        <div class="eq" id="circT"><math><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi><mi>R</mi></mrow><mi>v</mi></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi><mi>m</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math></div></li>
+        <div data-step="2" class="eq" id="circChain" data-until="5"><math><mi>F</mi><mo>=</mo><mi>q</mi><mi>v</mi><mi>B</mi></math><span data-step="3"><math><mo>=</mo><mi>m</mi><mi>a</mi></math></span><span data-step="4"><math><mo>=</mo><mfrac><mrow><mi>m</mi><msup><mi>v</mi><mn>2</mn></msup></mrow><mi>R</mi></mfrac></math></span></div>
+        <div class="eq" id="circSrc" data-step="5" data-from="5"><math><mi>q</mi><mi>v</mi><mi>B</mi><mo>=</mo><mfrac><mrow><mi>m</mi><msup><mi>v</mi><mn>2</mn></msup></mrow><mi>R</mi></mfrac></math></div></li>
+      <li data-step="6">רדיוס המסלול:
+        <div data-step="7" class="formula" id="circDst" style="width:300px; margin:8px auto;"><math><mi>R</mi><mo>=</mo><mfrac><mrow><mi>m</mi><mi>v</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math></div></li>
+      <li data-step="8">זמן המחזור<span id="circColon">:</span><span id="circNoV"> <b>לא תלוי במהירות</b>:</span>
+        <div data-step="9" class="eq" id="circT"><math><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi><mi>R</mi></mrow><mi>v</mi></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi><mi>m</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math></div></li>
     </ul>
   </div>
   <svg class="fig short drag interactive" id="figCirc" viewBox="-8.67 -5 17.33 10" style="overflow:visible"></svg>
@@ -210,15 +210,15 @@
 </section>
 
 <!-- 11 ============ general angle (3D simulation) -->
-<section class="slide" data-steps="2" data-init="initAngle" data-onstep="stepAngle">
+<section class="slide" data-steps="3" data-map="0,1,1,2" data-init="initAngle" data-onstep="stepAngle">
   <h1>מהירות בזווית כלשהי לשדה</h1>
   <div class="text">
     <ul>
       <li>מפרקים את <math><mover accent="true"><mi>v</mi><mo stretchy="false">&#x2192;</mo></mover></math>: רכיב לאורך השדה <math><mi>v</mi><mspace width="0.17em"/><mi>cos</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></math>, ורכיב ניצב לו <math><mi>v</mi><mspace width="0.17em"/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></math>.</li>
       <li data-step="1">רק הרכיב <b>הניצב</b> תורם לכוח:
-        <div class="formula" style="width:460px; margin:12px auto;"><math><mi>F</mi><mo>=</mo><mi>q</mi><mi>v</mi><mi>B</mi><mspace width="0.17em"/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></math></div>
+        <div data-step="2" class="formula" style="width:460px; margin:12px auto;"><math><mi>F</mi><mo>=</mo><mi>q</mi><mi>v</mi><mi>B</mi><mspace width="0.17em"/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></math></div>
       </li>
-      <li data-step="2">את כיוון הכוח מוצאים בכלל יד ימין (או יד שמאל למטען שלילי), עם הרכיב הניצב של המהירות.</li>
+      <li data-step="3">את כיוון הכוח מוצאים בכלל יד ימין (או יד שמאל למטען שלילי), עם הרכיב הניצב של המהירות.</li>
     </ul>
   </div>
   <svg class="fig short drag interactive" id="figAngle" viewBox="-8.67 -5 17.33 10"></svg>
@@ -230,29 +230,29 @@
 </section>
 
 <!-- 12 ============ special cases and the direction of B (3D) -->
-<section class="slide" data-steps="1" data-init="initSpecial">
+<section class="slide" data-steps="2" data-init="initSpecial">
   <h1>מתי הכוח מתאפס?</h1>
   <div class="text">
     <ul>
       <li>כשהזווית בין המהירות לשדה היא אפס או 180 מעלות, הסינוס מתאפס ולכן אין כוח:
-        <div class="eq"><math><mi>&#x3B8;</mi><mo>=</mo><msup><mn>0</mn><mo>&#x2218;</mo></msup><mo>,</mo><msup><mn>180</mn><mo>&#x2218;</mo></msup><mspace width="0.6em"/><mo>&#x21D2;</mo><mspace width="0.6em"/><mi>F</mi><mo>=</mo><mn>0</mn></math></div></li>
-      <li data-step="1">מטען שנע <b>לאורך</b> קווי השדה לא מרגיש כוח מגנטי.</li>
+        <div data-step="1" class="eq"><math><mi>&#x3B8;</mi><mo>=</mo><msup><mn>0</mn><mo>&#x2218;</mo></msup><mo>,</mo><msup><mn>180</mn><mo>&#x2218;</mo></msup><mspace width="0.6em"/><mo>&#x21D2;</mo><mspace width="0.6em"/><mi>F</mi><mo>=</mo><mn>0</mn></math></div></li>
+      <li data-step="2">מטען שנע <b>לאורך</b> קווי השדה לא מרגיש כוח מגנטי.</li>
     </ul>
   </div>
   <svg class="fig drag interactive" id="figSpecial" viewBox="-8.67 -5 17.33 10"></svg>
 </section>
 
 <!-- 13 ============ helical motion: velocity at an angle to a uniform field (3D simulation) -->
-<section class="slide" data-steps="3" data-init="initHelix">
+<section class="slide" data-steps="5" data-init="initHelix">
   <h1>תנועה בורגית</h1>
   <div class="text">
     <ul>
       <li>כשהמהירות בזווית <math><mi>&#x3B8;</mi></math> לשדה, מפרקים אותה לרכיב לאורך השדה ולרכיב ניצב לו.</li>
       <li data-step="1">הרכיב הניצב <math><mi>v</mi><mspace width="0.17em"/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></math> יוצר תנועה מעגלית:
-        <div class="eq"><math><mi>R</mi><mo>=</mo><mfrac><mrow><mi>m</mi><mi>v</mi><mspace width="0.17em"/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi><mi>m</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math></div></li>
-      <li data-step="2">על הרכיב שלאורך השדה <math><mi>v</mi><mspace width="0.17em"/><mi>cos</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></math> אין כוח, ולכן המטען ממשיך לנוע לאורך השדה במהירות קבועה.</li>
-      <li data-step="3">יחד: <b>תנועה בורגית</b>. בכל סיבוב המטען מתקדם לאורך השדה מרחק
-        <div class="eq"><math><mi>d</mi><mo>=</mo><mi>v</mi><mspace width="0.17em"/><mi>cos</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi><mo>&#x22C5;</mo><mi>T</mi></math></div></li>
+        <div data-step="2" class="eq"><math><mi>R</mi><mo>=</mo><mfrac><mrow><mi>m</mi><mi>v</mi><mspace width="0.17em"/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi><mi>m</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math></div></li>
+      <li data-step="3">על הרכיב שלאורך השדה <math><mi>v</mi><mspace width="0.17em"/><mi>cos</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></math> אין כוח, ולכן המטען ממשיך לנוע לאורך השדה במהירות קבועה.</li>
+      <li data-step="4">יחד: <b>תנועה בורגית</b>. בכל סיבוב המטען מתקדם לאורך השדה מרחק
+        <div data-step="5" class="eq"><math><mi>d</mi><mo>=</mo><mi>v</mi><mspace width="0.17em"/><mi>cos</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi><mo>&#x22C5;</mo><mi>T</mi></math></div></li>
     </ul>
   </div>
   <svg class="fig drag interactive" id="figHelix" viewBox="-8.67 -4.4 17.33 8.8" style="height:440px;"></svg>
@@ -266,16 +266,16 @@
 </section>
 
 <!-- 14 ============ E and B together -->
-<section class="slide" data-steps="1" data-init="initEB">
+<section class="slide" data-steps="4" data-init="initEB">
   <h1>שדה חשמלי ושדה מגנטי יחד</h1>
   <div class="text">
     <ul>
       <li>באותו אזור יכולים להיות גם שדה חשמלי וגם שדה מגנטי. כשהם קבועים בזמן, הם לא משפיעים זה על זה.</li>
-      <li>על מטען נע פועלים שני הכוחות, והכוח הכולל הוא השקול שלהם:
-        <div class="eq"><math><msub><mover accent="true"><mi>F</mi><mo stretchy="false">&#x2192;</mo></mover><mrow><mtext>כולל</mtext></mrow></msub><mo>=</mo><msub><mover accent="true"><mi>F</mi><mo stretchy="false">&#x2192;</mo></mover><mi>E</mi></msub><mo>+</mo><msub><mover accent="true"><mi>F</mi><mo stretchy="false">&#x2192;</mo></mover><mi>B</mi></msub></math></div>
-        <div class="eq"><math><msub><mi>F</mi><mi>E</mi></msub><mo>=</mo><mi>q</mi><mi>E</mi><mo>,</mo><mspace width="1.2em"/><msub><mi>F</mi><mi>B</mi></msub><mo>=</mo><mi>q</mi><mi>v</mi><mi>B</mi><mspace width="0.17em"/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></math></div>
+      <li data-step="1">על מטען נע פועלים שני הכוחות, והכוח הכולל הוא השקול שלהם:
+        <div data-step="2" class="eq"><math><msub><mover accent="true"><mi>F</mi><mo stretchy="false">&#x2192;</mo></mover><mrow><mtext>כולל</mtext></mrow></msub><mo>=</mo><msub><mover accent="true"><mi>F</mi><mo stretchy="false">&#x2192;</mo></mover><mi>E</mi></msub><mo>+</mo><msub><mover accent="true"><mi>F</mi><mo stretchy="false">&#x2192;</mo></mover><mi>B</mi></msub></math></div>
+        <div data-step="3" class="eq"><math><msub><mi>F</mi><mi>E</mi></msub><mo>=</mo><mi>q</mi><mi>E</mi><mo>,</mo><mspace width="1.2em"/><msub><mi>F</mi><mi>B</mi></msub><mo>=</mo><mi>q</mi><mi>v</mi><mi>B</mi><mspace width="0.17em"/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></math></div>
       </li>
-      <li data-step="1">לחלקיקים כמו אלקטרון ופרוטון, כוח הכבידה על כדור הארץ זניח לעומת הכוח החשמלי והכוח המגנטי.</li>
+      <li data-step="4">לחלקיקים כמו אלקטרון ופרוטון, כוח הכבידה על כדור הארץ זניח לעומת הכוח החשמלי והכוח המגנטי.</li>
     </ul>
   </div>
   <svg class="fig short drag interactive" id="figEB" viewBox="-8.67 -5 17.33 10"></svg>
@@ -562,15 +562,15 @@ function drawTube3D(v, st) {
 function initNotation() {
   const svg = document.getElementById("figNot");
   function dart(x, y, dir) {             // dir +1: pointing right
-    const g = el("g", { "data-step": 1 }, svg);
+    const g = el("g", { "data-step": x < 0 ? 1 : 2 }, svg);          // the left column first, then the right one
     el("line", { x1: x - 1.6 * dir, y1: -y, x2: x + 1.2 * dir, y2: -y, stroke: "#333", "stroke-width": 0.08 }, g);
     el("path", { d: `M${x + 1.7 * dir} ${-y} L${x + 1.1 * dir} ${-y - 0.3} L${x + 1.1 * dir} ${-y + 0.3} Z`, fill: "#333" }, g);
     el("path", { d: `M${x - 1.6 * dir} ${-y} L${x - 2.1 * dir} ${-y - 0.45} M${x - 1.6 * dir} ${-y} L${x - 2.1 * dir} ${-y + 0.45}` +
       ` M${x - 1.25 * dir} ${-y} L${x - 1.75 * dir} ${-y - 0.45} M${x - 1.25 * dir} ${-y} L${x - 1.75 * dir} ${-y + 0.45}`,
       stroke: "#333", "stroke-width": 0.07 }, g);
   }
-  const step1 = n => { n.setAttribute("data-step", 1); return n; };
-  const eye = (x, y) => { const g = el("g", { "data-step": 1 }, svg);
+  const step1 = (x, n) => { n.setAttribute("data-step", x < 0 ? 1 : 2); return n; };
+  const eye = (x, y) => { const g = el("g", { "data-step": x < 0 ? 1 : 2 }, svg);
     el("path", { d: `M${x - 0.5} ${-y} Q${x} ${-y - 0.4} ${x + 0.5} ${-y} Q${x} ${-y + 0.4} ${x - 0.5} ${-y} Z`, fill: "#fff", stroke: "#333", "stroke-width": 0.05 }, g);
     el("circle", { cx: x + 0.12, cy: -y, r: 0.15, fill: "#333" }, g); };
   const C = 4.2;                                   // the two columns sit at x = -C and x = +C
@@ -579,16 +579,16 @@ function initNotation() {
   // right column: out of the page (the eye sees the tip)
   eye(C - 2.2, 2.6); dart(C + 0.6, 2.6, -1);
   [[-C, intoPage, "לתוך הדף"], [C, outOfPage, "החוצה מן הדף"]].forEach(([x, sym, name]) => {
-    step1(mathLabel(svg, x, 1.4, "<mtext>מבט מהצד</mtext>", 0.55, "#6b7280"));
-    step1(sym(svg, x, -0.3, 0.9, "#333"));
-    step1(mathLabel(svg, x, -1.8, "<mtext>" + name + "</mtext>", 0.65));
+    step1(x, mathLabel(svg, x, 1.4, "<mtext>מבט מהצד</mtext>", 0.55, "#6b7280"));
+    step1(x, sym(svg, x, -0.3, 0.9, "#333"));
+    step1(x, mathLabel(svg, x, -1.8, "<mtext>" + name + "</mtext>", 0.65));
   });
-  const grid = el("g", { "data-step": 2 }, svg);
+  const grid = el("g", { "data-step": 3 }, svg), grid2 = el("g", { "data-step": 4 }, svg);
   for (let k = -3; k <= 3; k++) {
-    for (const y of [-3.55, -4.05, -4.55]) { intoPage(grid, -C + k, y, 0.2, "#9aa0a8"); outOfPage(grid, C + k, y, 0.2, "#9aa0a8"); }
+    for (const y of [-3.55, -4.05, -4.55]) { intoPage(grid, -C + k, y, 0.2, "#9aa0a8"); outOfPage(grid2, C + k, y, 0.2, "#9aa0a8"); }
   }
   mathLabel(grid, -C, -3.0, "<mtext>שדה לתוך הדף</mtext>", 0.5, "#6b7280");
-  mathLabel(grid, C, -3.0, "<mtext>שדה החוצה מן הדף</mtext>", 0.5, "#6b7280");
+  mathLabel(grid2, C, -3.0, "<mtext>שדה החוצה מן הדף</mtext>", 0.5, "#6b7280");
 }
 
 /* ---------- 6: a 3D arrow to rotate, with a whole field of arrows ---------- */
@@ -1100,19 +1100,24 @@ function substituteT(sec, run, strike) {
   at(1100, () => { for (const e of [A, dot, eq2]) { e.style.transition = "opacity 0.5s"; e.style.opacity = 1; } });
   const p0 = mid(frac), p1 = mid(M), fl = ghost(frac.outerHTML, p0[0], p0[1], `opacity:0; color:${TEAL}; transition: transform 1.2s ease-in-out;`);
   at(1200, () => { rf.style.opacity = 1; move(rf, r0, r1); });
-  at(2900, () => { fl.style.opacity = 1; move(fl, p0, p1); });
-  at(3600, () => { rf.style.transition = "opacity 0.4s"; rf.style.opacity = 0; });
-  at(4200, () => { rf.remove(); fl.remove(); M.style.color = TEAL; M.style.opacity = 1; });
-  const va = A.lastElementChild, vm = M.querySelectorAll("mi")[1], s1 = strike(va, 4500), s2 = strike(vm, 4900);
-  at(5900, () => {
-    const src = [...A.querySelectorAll("mn, mi")].slice(0, 2).concat([...M.querySelectorAll("mi")].filter((_, i) => i !== 1));   // 2 pi m q B
-    const g = src.map(e => { const c = mid(e); return [ghost(e.outerHTML, c[0], c[1], "transition: transform 0.9s ease-in-out;"), c]; });
-    src.forEach(e => { e.style.visibility = "hidden"; });
-    for (const e of [m, s1, s2]) { e.style.transition = "opacity 0.5s"; e.style.opacity = 0; }
-    at(450, () => { g.forEach(([f, c], i) => move(f, c, mid(E[i]))); end.style.transition = "opacity 0.6s"; end.style.opacity = 1; });
-    at(1450, () => { E.forEach(e => { e.style.visibility = ""; }); m.remove(); rf.remove(); s1.remove(); s2.remove(); g.forEach(([f]) => f.remove());
-      for (const r of [R0, R1]) r.style.color = ""; noV(true, true); });
-  });
+  // every part waits for a click (Deck.gate): the value flies in;  the v's are struck out;  the rest closes up
+  Deck.gate(() => { if (run !== circRun) return;
+    fl.style.opacity = 1; move(fl, p0, p1);
+    at(700, () => { rf.style.transition = "opacity 0.4s"; rf.style.opacity = 0; });
+    at(1300, () => { rf.remove(); fl.remove(); M.style.color = TEAL; M.style.opacity = 1; });
+    Deck.gate(() => { if (run !== circRun) return;
+      const va = A.lastElementChild, vm = M.querySelectorAll("mi")[1], s1 = strike(va, 50), s2 = strike(vm, 450);
+      Deck.gate(() => { if (run !== circRun) return;
+        const src = [...A.querySelectorAll("mn, mi")].slice(0, 2).concat([...M.querySelectorAll("mi")].filter((_, i) => i !== 1));   // 2 pi m q B
+        const g = src.map(e => { const c = mid(e); return [ghost(e.outerHTML, c[0], c[1], "transition: transform 0.9s ease-in-out;"), c]; });
+        src.forEach(e => { e.style.visibility = "hidden"; });
+        for (const e of [m, s1, s2]) { e.style.transition = "opacity 0.5s"; e.style.opacity = 0; }
+        at(450, () => { g.forEach(([f, c], i) => move(f, c, mid(E[i]))); end.style.transition = "opacity 0.6s"; end.style.opacity = 1; });
+        at(1450, () => { E.forEach(e => { e.style.visibility = ""; }); m.remove(); rf.remove(); s1.remove(); s2.remove(); g.forEach(([f]) => f.remove());
+          for (const r of [R0, R1]) r.style.color = ""; noV(true, true); });
+      }, 950);
+    }, 1350);
+  }, 2250);
 }
 /* step 4 -> 5, in two parts: first the v on the left and the square of v on the right are struck out in red,
    then copies of q, B, m, v, R fly into R = mv/(qB) and the new formula appears. From step 5 on the strikes stay. */
@@ -1162,11 +1167,12 @@ function stepCirc(step, sec) {
     const c = f.querySelector("mi").getBoundingClientRect();              // align the copy's glyph with the original
     f.style.left = (parseFloat(f.style.left) + (r.left - c.left) * k) + "px"; f.style.top = (parseFloat(f.style.top) + (r.top - c.top) * k) + "px";
     const t = to.getBoundingClientRect();
-    setTimeout(() => { f.style.transform = `translate(${(t.left - r.left) * k}px, ${(t.top - r.top) * k}px)`; }, 1700);
+    setTimeout(() => { f.style.transform = `translate(${(t.left - r.left) * k}px, ${(t.top - r.top) * k}px)`; }, 60);
   };
   dst.style.transition = "none"; dst.style.opacity = 0;          // hidden at once, no fade-out
+  Deck.gate(() => { if (run !== circRun) return;                  // the next click: the symbols fly
   fly(S[0], D[3]); fly(S[2], D[4]); fly(S[3], D[1]); fly(S[4], D[2]); fly(S[6], D[0]);
-  setTimeout(() => { if (run !== circRun) return; dst.style.transition = "opacity 0.4s"; dst.style.opacity = 1; setTimeout(() => { if (run === circRun) sec.querySelectorAll(".flyer").forEach(f => f.remove()); }, 400); }, 3100);
+  setTimeout(() => { if (run !== circRun) return; dst.style.transition = "opacity 0.4s"; dst.style.opacity = 1; setTimeout(() => { if (run === circRun) sec.querySelectorAll(".flyer").forEach(f => f.remove()); }, 400); }, 1460); }, 1250);
 }
 
 /* ---------- 11: circular motion (m = 1 kg, q = 1 C, in real time) ---------- */

@@ -11,7 +11,7 @@ window.Practice = (function () {
     { q: -1, v: [0, 1, 0],  B: [0, 0, 1],  ask: "v", at: [1.8, -1.8, 0], ans: "המהירות מעלה" },
     { q: -1, v: [0, -1, 0], B: [0, 1, 0],  ask: "F", at: [0, 1.35, 0], ans: "אין כוח" },
   ];
-  const GREY = "#b4bac3";
+  const GREY = "#b4bac3", HB = 3.1;   // HB: half the length of every field arrow, the same in all six panels (Guy, 2026-12-29)
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const add = (a, b, k) => a.map((x, i) => x + (k === undefined ? 1 : k) * b[i]);
@@ -21,11 +21,11 @@ window.Practice = (function () {
   function drawB(v, ex, hx, hy, known) {
     const o = { width: 0.035, head: 0.24, color: GREY };
     if (ex.B[2]) for (const x of steps(hx)) for (const y of steps(hy)) {
-      if (known) v.arrow([x, y, -0.9 * ex.B[2]], [x, y, 0.9 * ex.B[2]], o);
+      if (known) v.arrow([x, y, -HB * ex.B[2]], [x, y, HB * ex.B[2]], o);
       else if (v.t3) v.t3.sprite("ring", GREY, [x, y, 0], 0.4); else { const [px, py] = v.p([x, y, 0]); el("circle", { cx: px, cy: -py, r: 0.18, fill: "none", stroke: GREY, "stroke-width": 0.03 }, v.g); }
     }
     else for (const z of [-1.8, 0, 1.8]) for (const u of steps(ex.B[0] ? hy : hx))
-      v.arrow(ex.B[0] ? [-hx * ex.B[0], u, z] : [u, -hy * ex.B[1], z], ex.B[0] ? [hx * ex.B[0], u, z] : [u, hy * ex.B[1], z], o);
+      v.arrow(ex.B[0] ? [-HB * ex.B[0], u, z] : [u, -HB * ex.B[1], z], ex.B[0] ? [HB * ex.B[0], u, z] : [u, HB * ex.B[1], z], o);
   }
   // a vector from the charge, with its name beside it, 1.8 from the charge: midway between the field symbols.  at: another place for the name
   function vector(v, r, d, len, name, side, color, at) {

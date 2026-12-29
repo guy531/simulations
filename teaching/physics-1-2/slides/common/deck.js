@@ -96,6 +96,15 @@
     const counter = document.createElement("div"); counter.id = "counter";
     const pres = document.createElement("div"); pres.id = "presenter"; pres.textContent = "אזור המרצה (נשאר ריק)";
     stage.append(footer, counter, pres);
+    document.querySelectorAll("msqrt").forEach(q => {    // a root sign of the right height, see mrow.sqrt in deck.css
+      const r = document.createElementNS("http://www.w3.org/1998/Math/MathML", "mrow"); r.setAttribute("class", "sqrt"); r.append(...q.childNodes); q.replaceWith(r);
+    });
+    document.querySelectorAll(".final").forEach(q => {   // the box of a final answer draws itself, then a check mark (CSS: .final.draw in deck.css)
+      q.classList.add("draw"); if (q.tagName === "B") q.classList.add("inl");   // inl: an answer inside a line
+      q.insertAdjacentHTML("beforeend", '<svg class="check" viewBox="0 0 30 30"><path d="M4 17 L12 25 L27 6" pathLength="1"/></svg><svg class="frame"><rect pathLength="1" rx="8"/></svg>');
+    });
+    document.querySelectorAll(".formula").forEach(q =>   // the frame of a formula to remember: the line draws itself, then the colour fills in (CSS: .formula .frame in deck.css)
+      q.insertAdjacentHTML("beforeend", '<svg class="frame"><rect pathLength="1" rx="10.5"/></svg>'));
     const tp = document.querySelector(".titlepage");
     if (tp && document.body.dataset.author && !tp.querySelector(".author")) {
       const a = document.createElement("div"); a.className = "author"; a.textContent = document.body.dataset.author; tp.append(a);
@@ -106,8 +115,80 @@
 
     const slides = [...document.querySelectorAll(".slide")];
     let cur = 0, step = 0;
+    /* the final answer flies from its equation into the box:  <span class="final" data-src="#equation" data-wait="900">
+       the symbols with the same data-k in both formulas fly, the rest of the answer fades in, then the box is drawn.
+       <mrow class="res" data-step="..."> at the end of the equation = the result, which appears first (after data-wait ms) */
+    let flyRun = 0, flyPrev = null;
+    function flyAnswers(s) {
+      const run = ++flyRun, p = flyPrev, alive = () => run === flyRun; flyPrev = [s, step];
+      s.querySelectorAll(".final[data-src]").forEach(q => {
+        const li = q.closest("[data-step]"), to = q.querySelector("math"), from = s.querySelector(q.dataset.src), res = from.querySelector(".res"), words = q.querySelectorAll(":scope > span");
+        const go = p && p[0] === s && p[1] === step - 1 && +li.dataset.step === step, wait = +(q.dataset.wait || 0), t = wait + (res ? 1000 : 200);
+        q.classList.toggle("wait", go);                       // no box before the answer has arrived
+        const vis = (e, o, tr) => { e.style.transition = tr || "none"; e.style.opacity = o; };
+        vis(to, go ? 0 : 1); words.forEach(w => vis(w, go ? 0 : 1));
+        if (res) res.style.transition = go ? `opacity .5s ${wait}ms` : "";
+        if (!go) return;
+        const keys = [...to.querySelectorAll("[data-k]")].map(e => e.dataset.k).filter(k => from.querySelector(`[data-k="${k}"]`));
+        setTimeout(() => { if (alive()) morphEq(s, from, to, { keys, keep: true, alive, done: () => q.classList.remove("wait") }); }, t);
+        setTimeout(() => { if (alive()) words.forEach(w => vis(w, 1, "opacity .4s")); }, t + 1400);
+      });
+    }
+    /* substitution inside one formula:  <span class="final subst wait" data-num="2" data-merge="3"><math> v SEG RES </math></span>
+         a symbol that turns into a number: <mpadded class="slot"><mpadded class="num" width="0"><mrow>number</mrow></mpadded><mrow class="sym">symbol</mrow></mpadded>
+         SEG = <mpadded class="seg"><mrow><mspace class="base"/> = root.. </mrow></mpadded>, vanishes in the merge;   RES = <mpadded class="res2" width="0"><mrow> = result </mrow></mpadded>
+       step data-num: the symbols turn into numbers one after the other;  step data-res (default: data-merge): the result appears;
+       step data-merge: SEG vanishes and the rest closes up, box, check mark (words after the formula, e.g. a direction, fade in).  Equal steps run one after the other.
+       Without data-merge (class "subst" only): an intermediate result, no box.  <section data-map="0,1,1,2">: the step that data-onstep gets for every step of the slide.
+       The state is a function of the time t (ms) since the step began; t = Infinity: the final state, without animation */
+    let subRun = 0, subPrev = null;
+    function substitute(s) {
+      const run = ++subRun, p = subPrev; subPrev = [s, step];
+      const k = 1920 / stage.getBoundingClientRect().width, wid = e => e.getBoundingClientRect().width * k, TEAL = "#1f6f8b";
+      const ramp = (t, a, b) => { if (t === Infinity) return 1; const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
+      s.querySelectorAll(".subst").forEach(q => {
+        const none = 1e9, nNum = +q.dataset.num, nMerge = +(q.dataset.merge || none), nRes = +(q.dataset.res || nMerge);
+        const seg = q.querySelector(".seg"), res = q.querySelector(".res2"), check = q.querySelector(".check"), words = [...q.querySelectorAll(":scope > span")];
+        const go = p && p[0] === s && p[1] === step - 1 && [nNum, nRes, nMerge].includes(step);
+        const slots = [...q.querySelectorAll(".slot")].map(e => { const sym = e.querySelector(".sym"), num = e.querySelector(".num"); return { e, sym, num, w0: wid(sym), w1: wid(num.firstElementChild) }; });
+        const numbers = t => slots.forEach((o, i) => {
+          const a = 900 + 800 * i; o.e.setAttribute("width", o.w0 + (o.w1 - o.w0) * ramp(t, a + 400, a + 900) + "px");
+          o.sym.style.color = t > a ? TEAL : ""; o.sym.style.opacity = 1 - ramp(t, a + 350, a + 650);
+          o.num.style.color = t < a + 1700 ? TEAL : ""; o.num.style.opacity = ramp(t, a + 700, a + 1050); });
+        const TN = 900 + 800 * slots.length + 700, tRes = nRes === nNum ? TN : 0, tMerge = nMerge === nRes ? tRes : -1700, END = tMerge + 2900;
+        if (seg) { ["width", "height", "depth"].forEach(x => seg.removeAttribute(x)); seg.style.opacity = 1; }
+        numbers(step > nNum || step === nNum && !go ? Infinity : 0);
+        let W = 0, R = res ? wid(res.firstElementChild) : 0, up = 0, down = 0;
+        words.forEach(w => { w.style.display = "inline-block"; w.style.width = "auto"; }); const wide = words.map(wid);
+        if (seg) { if (step === nNum && go) numbers(Infinity);          // the sizes of the numbers version
+          const r = seg.firstElementChild.getBoundingClientRect(), base = seg.querySelector(".base").getBoundingClientRect().bottom;
+          W = r.width * k; up = (base - r.top) * k; down = (r.bottom - base) * k; if (step === nNum && go) numbers(0); }
+        const result = t => { if (!res) return; res.setAttribute("width", R * ramp(t, tRes, tRes + 450) + "px"); res.style.opacity = ramp(t, tRes + 350, tRes + 750); };
+        const merge = t => {
+          const c = 1 - ramp(t, tMerge + 2050, tMerge + 2850); if (seg) seg.style.opacity = 1 - ramp(t, tMerge + 1750, tMerge + 2100);
+          if (seg && c < 1) { seg.setAttribute("width", W * c + "px"); seg.setAttribute("height", up * c + "px"); seg.setAttribute("depth", down * c + "px"); }
+          words.forEach((w, i) => { w.style.width = wide[i] * (1 - c) + "px"; w.style.opacity = ramp(t, tMerge + 2500, tMerge + 2900); });
+          if (check) { check.style.width = 30 * (1 - c) + "px"; check.style.marginInlineStart = 18 * (1 - c) + "px"; q.classList.toggle("wait", !(t >= END)); } };
+        const at = (n, t) => step < n ? -1e6 : step === n ? t : Infinity;     // the time as each of the three parts sees it
+        const paint = t => { numbers(at(nNum, t)); result(at(nRes, t)); merge(at(nMerge, t)); };
+        if (!go) { paint(Infinity); return; }
+        const T = step === nMerge ? END : step === nRes ? tRes + 800 : TN, t0 = performance.now(); paint(0);
+        requestAnimationFrame(function tick() { if (run !== subRun) return; const t = performance.now() - t0; paint(t < T + 1200 ? t : Infinity); if (t < T + 1200) requestAnimationFrame(tick); });
+      });
+    }
     const inited = new Set();
+    /* a pause inside an animation:  Deck.gate(fn, ms): the next click runs fn instead of going on to the next step (not before ms have passed,
+       so that the part that is playing can end).  Gates can be nested.  Going back, or to another slide, cancels it */
+    let gate = null;
+    window.Deck.gate = (fn, ms = 0) => { gate = { fn, t: performance.now() + ms }; };
+    function openGate() {
+      const g = gate; if (!g) return false;
+      if (!g.waiting) { g.waiting = true; setTimeout(() => { if (gate === g) { gate = null; g.fn(); } }, Math.max(0, g.t - performance.now())); }
+      return true;
+    }
+    let mapped = null;                                    // the last call of data-onstep: [slide, step]
     let show = function () {
+      gate = null;
       slides.forEach((s, i) => s.classList.toggle("active", i === cur));
       const s = slides[cur];
       if (s.dataset.init && !inited.has(s)) { inited.add(s); window[s.dataset.init](s); }
@@ -115,13 +196,18 @@
       // data-until="k": gone (no space) from step k on;  data-from="k": takes no space before step k
       s.querySelectorAll("[data-until],[data-from]").forEach(e => e.classList.toggle("gone",
         (e.dataset.until !== undefined && step >= +e.dataset.until) || (e.dataset.from !== undefined && step < +e.dataset.from)));
-      if (s.dataset.onstep) window[s.dataset.onstep](step, s);
+      s.querySelectorAll(".flyer").forEach(e => e.remove());
+      const mp = s.dataset.map ? +s.dataset.map.split(",")[step] : step;      // the same step of the map again: only a new line of text, the figure goes on undisturbed
+      if (s.dataset.onstep && !(s.dataset.map && mapped && mapped[0] === s && mapped[1] === mp)) window[s.dataset.onstep](mp, s);
+      mapped = [s, mp];
+      flyAnswers(s); substitute(s);
       const isTitle = s.classList.contains("titlepage");
       footer.style.display = isTitle ? "none" : "";
       counter.textContent = (cur + 1) + " / " + slides.length;
       history.replaceState(null, "", "#" + (cur + 1) + "." + step);
     };
     function next() {
+      if (openGate()) return;
       const max = +(slides[cur].dataset.steps || 0);
       if (step < max) step++; else if (cur < slides.length - 1) { cur++; step = 0; }
       show();

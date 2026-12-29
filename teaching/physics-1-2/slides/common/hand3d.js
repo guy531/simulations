@@ -55,10 +55,10 @@ function build(kind) {
 function put(v, kind, m, side) { if (!v.t3) return;
   const g = v.t3.get("hand" + kind + side, () => { const o = new THREE.Group(); for (const [a, q] of parts(kind, side)) o.add(new THREE.Mesh(a, q)); o.matrixAutoUpdate = false; return o; });
   g.matrix.set(...m, 0, 0, 0, 1); g.matrixWorldNeedsUpdate = true; v.solid3 = [kind, m]; }
-/* a right hand without arrows inside a figure drawn with scene3 (call it while drawing).  thumb: the point of the figure where the tip of the thumb is;
+/* a hand without arrows (right, or left when F = -v x B: a negative charge) inside a figure drawn with scene3 (call it while drawing).  thumb: the point of the figure where the tip of the thumb is;
    d: the directions of v, B, F in the axes of the figure;  k: its size */
-window.handIn = (v, thumb, [x, b, f], k) => { const T = HAND_DATA.point.tips.F, c = [x, f, b.map(q => -q)];
-  put(v, "point", [0, 1, 2].flatMap(r => [k * c[0][r], k * c[1][r], k * c[2][r], thumb[r] - k * (c[0][r] * T[0] + c[1][r] * T[1] + c[2][r] * T[2])]), 1); };
+window.handIn = (v, thumb, [x, b, f], k) => { const T = HAND_DATA.point.tips.F, c = [x, f, b.map(q => -q)], s = dot(cross(x, b), f) < 0 ? -1 : 1;
+  put(v, "point", [0, 1, 2].flatMap(r => [k * c[0][r], k * c[1][r], k * c[2][r], thumb[r] - k * (c[0][r] * T[0] + c[1][r] * T[1] + c[2][r] * T[2])]), s); };
 // only the hand itself and its arrows (and a little around them) can be grabbed, not the whole empty box around them
 const samples = {};
 function grabOnly(v, ends) { if (!v.solid3) return; const [kind, m] = v.solid3, svg = v.svg;
@@ -80,6 +80,7 @@ window.lockHand = (fig, hand, M) => { const rf = fig.redraw, rh = hand.redraw, r
   const give = (o, base) => Object.assign(o, { base, yaw: 0, pitch: 0, roll: 0 });
   fig.redraw = () => { rf(); const R = rows(fig), k = R.flat().map(x => x.toFixed(4)).join(); if (k === seen) return; seen = k; give(hand, R.map(r => M.map(m => dot(r, m)))); rh(); };
   hand.redraw = () => { const R = rows(hand); give(fig, R.map(r => [0, 1, 2].map(j => r[0] * M[0][j] + r[1] * M[1][j] + r[2] * M[2][j]))); seen = rows(fig).flat().map(x => x.toFixed(4)).join(); rf(); rh(); };
+  fig.relock = () => { seen = ""; fig.redraw(); };      // after a change of M or of the sign of the hand
   fig.redraw(); };
 // an arrow from p along d with its letter;  the letter always lies beyond the head, and is pale when the arrow is hidden behind the hand
 function out(v, p, d, name, color, size, L = 1.19) { const at = k => p.map((x, i) => x + d[i] * k), w = size > 0.9 ? 1.35 : 1;

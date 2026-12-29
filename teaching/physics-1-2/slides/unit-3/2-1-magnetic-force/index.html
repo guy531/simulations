@@ -8,7 +8,7 @@
 <script src="../../common/deck3d.js?v=38"></script>
 <script src="../../common/three.min.js"></script>
 <script src="../../common/three3d.js?v=10"></script>
-<script src="../../common/hand3d.js?v=9"></script>
+<script src="../../common/hand3d.js?v=10"></script>
 <script src="../../common/practice21.js?v=7"></script>
 <style>
   #notText li { will-change: opacity; }             /* keeps the lines from shifting by a pixel when the fade-in ends */
@@ -31,6 +31,10 @@
   .vbars .yaxis .dec { font-size: 26px; opacity: 0; }
   .vbars .scale { position: absolute; left: 180px; direction: rtl; font-size: 26px; color: var(--accent); font-weight: 600; white-space: nowrap; opacity: 0; }
   .vbars .yaxis .unit { position: absolute; right: 36px; transform: translateY(-50%); direction: ltr; font-size: 32px; white-space: nowrap; }
+  .tpos { position: absolute; right: 160px; top: 460px; width: 330px; margin: 0; }
+  .tpos img { width: 100%; display: block; border-radius: 50%; box-shadow: 0 4px 18px rgba(0,0,0,.25); }
+  .tpos figcaption { margin-top: 14px; white-space: nowrap; text-align: center; font-size: 24px; line-height: 1.5; color: var(--muted); }
+  .tpos b { font-weight: 600; color: var(--ink); }  .tpos .credit { font-size: 12px; color: #9aa0aa; }
   .photo { position: absolute; margin: 0; }
   .photo img { width: 100%; display: block; border-radius: 10px; box-shadow: 0 3px 12px rgba(0,0,0,.18); }
   .photo figcaption { text-align: center; font-size: 24px; color: var(--muted); margin-top: 4px; }
@@ -46,10 +50,13 @@
 <div id="stage">
 
 <!-- 1 ============ title -->
-<section class="slide titlepage">
+<section class="slide titlepage" data-init="initTitle">
   <div class="course">יסודות הפיסיקה ב', יחידה 3: מגנטיות וזרם חילופין</div>
   <div class="chap">הכוח המגנטי על מטענים חשמליים</div>
   <div class="sub">פרק 2.1</div>
+  <!-- the first photo of a positron: a positive charge moving up, the field into the page, the force to the left;  the hand shows the same three directions -->
+  <figure class="tpos"><img src="img/positron.webp" alt="מסלול של פוזיטרון בתא ערפל"><figcaption>מסלול של <b>פוזיטרון</b> בשדה מגנטי,<br>קרל אנדרסון, 1932<div class="credit" dir="ltr">C. D. Anderson, Phys. Rev. 43, 491 (1933)</div></figcaption></figure>
+  <svg class="drag interactive" id="titleHand" viewBox="-3.2 -3.2 6.4 6.4" style="position:absolute; left:950px; top:470px; width:350px; height:350px; overflow:visible"></svg>
 </section>
 
 <!-- 2 ============ charge not moving / moving -->
@@ -168,17 +175,18 @@
 
 <!-- 9 ============ a positive charge entering a field into the page: why up, why a circle -->
 <section class="slide" data-steps="3" data-init="initWhy" data-onstep="stepWhy">
-  <h1>מטען חיובי בשדה קבוע</h1>
+  <h1>מטען <span id="whyT">חיובי</span> בשדה קבוע</h1>
   <div class="text">
     <ul>
-      <li>מטען <b style="color:var(--pos)">חיובי</b> נע ימינה, בכיוון מאונך לשדה שכיוונו לתוך הדף (<math><mo>&#x2297;</mo></math>).</li>
-      <li data-step="1">כלל יד ימין: האצבע המורה ימינה (<math><mover accent="true"><mi>v</mi><mo stretchy="false">&#x2192;</mo></mover></math>), האמה לתוך הדף (<math><mover accent="true"><mi>B</mi><mo stretchy="false">&#x2192;</mo></mover></math>), והאגודל מצביע <b>מעלה</b>. זה כיוון הכוח.</li>
+      <li>מטען <b id="whyQ" style="color:var(--pos)">חיובי</b> נע ימינה, בכיוון מאונך לשדה שכיוונו לתוך הדף (<math><mo>&#x2297;</mo></math>).</li>
+      <li data-step="1">כלל יד <span id="whyH">ימין</span>: האצבע המורה ימינה (<math><mover accent="true"><mi>v</mi><mo stretchy="false">&#x2192;</mo></mover></math>), האמה לתוך הדף (<math><mover accent="true"><mi>B</mi><mo stretchy="false">&#x2192;</mo></mover></math>), והאגודל מצביע <b id="whyF">מעלה</b>. זה כיוון הכוח.</li>
       <li data-step="2">הכוח מסובב את כיוון המהירות. בכל נקודה הכוח מאונך למהירות, ולכן גם הוא מסתובב איתה.</li>
       <li data-step="3">גודל המהירות לא משתנה, מכיוון שהכוח תמיד מאונך אליה. כוח כזה, שגודלו קבוע, גורם ל<b>תנועה מעגלית</b>.</li>
     </ul>
   </div>
   <svg class="fig drag interactive" id="figWhy" viewBox="-8.67 -5 17.33 10" style="overflow:visible"></svg>
-  <svg class="drag interactive" id="whyHand" data-step="1" viewBox="-3.2 -3.2 6.4 5.9" style="position:absolute; left:640px; top:706px; width:350px; height:323px; overflow:visible"></svg>
+  <div id="whyHandBox" data-step="1" style="position:absolute; left:0; top:0;"><svg class="drag interactive" id="whyHand" viewBox="-3.2 -3.2 6.4 5.9" style="position:absolute; left:640px; top:706px; width:350px; height:323px; overflow:visible"></svg></div>
+  <button class="btn qbtn interactive" id="whySign" style="position:absolute; left:900px; top:610px;"></button>
   <button class="btn interactive" id="whyReset" title="חזרה לתצוגה המקורית" style="position:absolute; left:830px; top:610px; font-size:30px; padding:2px 12px;">&#x27F2;</button>
 </section>
 
@@ -860,23 +868,24 @@ function initSpecial() {
 }
 
 /* ---------- a positive charge in a field into the page: the force from the right-hand rule, and why a circle ---------- */
+function initTitle() { handFig(document.getElementById("titleHand"), { size: 0.85, pose: { v: [-0.05, 0.93, 0.36], B: [0.55, 0.25, -0.8] } }); }
 let W;
 function initWhy() {
-  W = { step: 0, ang: 0, last: null };
-  const R = 3.0, cy = 0.4, at = a => [R * Math.sin(a), cy - R * Math.cos(a), 0];   // angle 0: at the bottom, moving right
+  W = { step: 0, ang: 0, last: null, sign: 1 };
+  const R = 3.0, cy = 0.4, at = a => [R * Math.sin(a), cy - W.sign * R * Math.cos(a), 0];   // angle 0: moving right, at the bottom;  a negative charge: at the top, and it turns the other way (Guy)
   const snap = (v, a, faint) => {
     const keep = v.g; if (faint) v.g = el("g", { opacity: 0.3 }, keep);
-    let P = at(a); const vd = [Math.cos(a), Math.sin(a), 0], fd = [-Math.sin(a), Math.cos(a), 0];
+    let P = at(a); const s = W.sign, vd = [Math.cos(a), s * Math.sin(a), 0], fd = [-Math.sin(a), s * Math.cos(a), 0];
     if (faint) handIn(v, [P[0] - 0.5 * fd[0], P[1] - 0.5 * fd[1], 0], [vd, [0, 0, -1], fd], 0.55);      // outside the circle: the hand as it is at this point, its thumb towards the charge
     else if (v.t3 && W.step >= 2) { const d = a % (Math.PI / 3); if (Math.min(d, Math.PI / 3 - d) < 0.25) { const e = v.t3.eye; P = [P[0] + 0.65 * e.x, P[1] + 0.65 * e.y, 0.65 * e.z]; } }      // passing over a copy: in front of it (this is not seen, only the order changes)
     const pt = (d, k) => [P[0] + d[0] * k, P[1] + d[1] * k, P[2]];
     v.arrow(pt(vd, 0.35), pt(vd, 2.0), { width: 0.07 });
-    if (W.step >= 1) v.arrow(pt(fd, 0.35), pt(fd, 1.6), { width: 0.07, color: fCol(1) });
+    if (W.step >= 1) v.arrow(pt(fd, 0.35), pt(fd, 1.6), { width: 0.07, color: fCol(s) });
     if (!faint) {
-      v.label([P[0] + vd[0] * 2.0 - vd[1] * 0.45, P[1] + vd[1] * 2.0 + vd[0] * 0.45, 0], VEC("v"), 0.85);
-      if (W.step >= 1) v.label([P[0] + fd[0] * 1.6 + vd[0] * 0.5, P[1] + fd[1] * 1.6 + vd[1] * 0.5, 0], VEC("F"), 0.85, fCol(1));
+      v.label([P[0] + vd[0] * 2.0 + fd[0] * 0.45, P[1] + vd[1] * 2.0 + fd[1] * 0.45, 0], VEC("v"), 0.85);
+      if (W.step >= 1) v.label([P[0] + fd[0] * 1.6 + vd[0] * 0.5, P[1] + fd[1] * 1.6 + vd[1] * 0.5, 0], VEC("F"), 0.85, fCol(s));
     }
-    dot3D(v, P, 1, 0.3);
+    dot3D(v, P, s, 0.3);
     v.g = keep;
   };
   // the field points into the page (-z): seen head-on it is drawn as a cross in a circle, from behind as a dot, otherwise as arrows
@@ -890,13 +899,21 @@ function initWhy() {
     if (W.step >= 2) {
       const end = W.step >= 3 ? 2 * Math.PI : W.ang, arc = [];
       for (let k = 0; k <= 60; k++) arc.push(at(end * k / 60));
-      v.poly(arc, { fill: "none", stroke: "var(--pos)", "stroke-width": 0.05, "stroke-dasharray": "0.15 0.15", opacity: 0.6 });
+      v.poly(arc, { fill: "none", stroke: fCol(W.sign), "stroke-width": 0.05, "stroke-dasharray": "0.15 0.15", opacity: 0.6 });
       for (let k = 0; k < 6 && k * Math.PI / 3 < W.ang; k++) snap(v, k * Math.PI / 3, true);   // earlier moments, faint: left behind at the very moment the charge is there
     }
     snap(v, W.ang % (2 * Math.PI), false);
   }));
   // the hand is locked to the figure (they turn together): v to the right, B into the page, F up
-  lockHand(W.v, handFig(document.getElementById("whyHand"), { size: 0.85 }), [[1, 0, 0], [0, 0, -1], [0, 1, 0]]);
+  const hand = handFig(document.getElementById("whyHand"), { size: 0.85 });
+  lockHand(W.v, hand, [[1, 0, 0], [0, 0, -1], [0, 1, 0]]);
+  // the sign of the charge: the motion starts again, with the left hand and the words that go with it
+  signToggle("whySign", () => W.sign, s => { W.sign = s; W.ang = 0; hand.sign = s;
+    const pos = s > 0, put = (id, t) => { document.getElementById(id).textContent = t; };
+    put("whyT", pos ? "חיובי" : "שלילי"); put("whyQ", pos ? "חיובי" : "שלילי"); document.getElementById("whyQ").style.color = pos ? "var(--pos)" : "var(--neg)";
+    put("whyH", pos ? "ימין" : "שמאל"); put("whyF", pos ? "מעלה" : "מטה");
+    document.getElementById("whyHandBox").style.transform = pos ? "" : "translateY(-85px)";      // the thumb points down: room for F above the end of the slide
+    W.v.relock(); });
   document.getElementById("whyReset").onclick = () => { Object.assign(W.v, { base: null, yaw: 0, pitch: 0, roll: 0 }); W.v.redraw(); };
   ticks.push(t => {
     if (!isActive("figWhy")) { W.last = null; return; }

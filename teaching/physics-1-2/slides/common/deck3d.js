@@ -19,20 +19,23 @@ function signToggle(id, get, set) {
 
 /* ---------- 3D helper (orthographic, drag to rotate) ---------- */
 // every 3D figure turns the same way: the near side follows the mouse, about the vertical of the screen and about its horizontal
+// while it turns the mouse is not shown (Guy, 2026-12-29: hidden, not locked in place)
 function dragTurn(svg, v) {
   let last = null, flip = 1, from = null;
+  const hide = on => document.documentElement.classList.toggle("turning", on);      // class in deck.css
   svg.addEventListener("pointerdown", e => { last = [e.clientX, e.clientY]; from = last; svg.setPointerCapture(e.pointerId); cancelAnimationFrame(v.turning);
     flip = Math.cos(v.pitch) < 0 ? -1 : 1; });     // upside down: without this a drag to the right would turn it to the left
   svg.addEventListener("pointermove", e => {
     if (!last) { if (v.giz) svg.style.cursor = gizmoAt(v, svgPoint(svg, e)) < 0 ? "" : "pointer"; return; }
     if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 4) return;      // still a click, not a drag
+    if (from) hide(true);
     from = null;
     v.yaw += flip * (e.clientX - last[0]) * 0.008;
     v.pitch += (e.clientY - last[1]) * 0.008;      // no limit: the figure turns all the way round (360 degrees)
     last = [e.clientX, e.clientY]; v.redraw();
   });
   svg.addEventListener("pointerup", e => { const i = from && v.giz ? gizmoAt(v, svgPoint(svg, e)) : -1; if (i >= 0) faceAxis(v, i); });
-  for (const t of ["pointerup", "pointercancel"]) svg.addEventListener(t, () => { last = null; });
+  for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) svg.addEventListener(t, () => { if (last) hide(false); last = null; });
 }
 // a click on a letter of the gizmo (as in a 3D editor): the figure turns until this axis points exactly at the viewer;  a second click: from the other side
 function gizmoAt(v, [x, y]) {                      // the axis under the mouse, or -1

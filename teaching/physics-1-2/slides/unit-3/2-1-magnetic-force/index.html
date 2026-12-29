@@ -5,7 +5,7 @@
 <title>2.1 הכוח המגנטי על מטען נע</title>
 <link rel="stylesheet" href="../../common/deck.css?v=49">
 <script src="../../common/deck.js?v=28"></script>
-<script src="../../common/deck3d.js?v=37"></script>
+<script src="../../common/deck3d.js?v=38"></script>
 <script src="../../common/three.min.js"></script>
 <script src="../../common/three3d.js?v=10"></script>
 <script src="../../common/hand3d.js?v=8"></script>
@@ -183,7 +183,7 @@
 </section>
 
 <!-- 10 ============ circular motion in a uniform field -->
-<section class="slide" data-steps="10" data-map="0,1,1,2,3,4,4,5,6,6,7" data-init="initCirc" data-onstep="stepCirc">
+<section class="slide" data-steps="11" data-map="0,1,1,2,3,4,4.5,4.5,5,6,6,7" data-init="initCirc" data-onstep="stepCirc">
   <h1>תנועה מעגלית של מטען בשדה אחיד</h1>
   <div class="text">
     <ul>
@@ -191,10 +191,10 @@
       <li data-step="1">הכוח המגנטי הוא הכוח הצנטריפטלי:
         <div data-step="2" class="eq" id="circChain" data-until="5"><math><mi>F</mi><mo>=</mo><mi>q</mi><mi>v</mi><mi>B</mi></math><span data-step="3"><math><mo>=</mo><mi>m</mi><mi>a</mi></math></span><span data-step="4"><math><mo>=</mo><mfrac><mrow><mi>m</mi><msup><mi>v</mi><mn>2</mn></msup></mrow><mi>R</mi></mfrac></math></span></div>
         <div class="eq" id="circSrc" data-step="5" data-from="5"><math><mi>q</mi><mi>v</mi><mi>B</mi><mo>=</mo><mfrac><mrow><mi>m</mi><msup><mi>v</mi><mn>2</mn></msup></mrow><mi>R</mi></mfrac></math></div></li>
-      <li data-step="6">רדיוס המסלול:
-        <div data-step="7" class="formula" id="circDst" style="width:300px; margin:8px auto;"><math><mi>R</mi><mo>=</mo><mfrac><mrow><mi>m</mi><mi>v</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math></div></li>
-      <li data-step="8">זמן המחזור<span id="circColon">:</span><span id="circNoV"> <b>לא תלוי במהירות</b>:</span>
-        <div data-step="9" class="eq" id="circT"><math><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi><mi>R</mi></mrow><mi>v</mi></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi><mi>m</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math></div></li>
+      <li data-step="7">רדיוס המסלול:
+        <div data-step="8" class="formula" id="circDst" style="width:300px; margin:8px auto;"><math><mi>R</mi><mo>=</mo><mfrac><mrow><mi>m</mi><mi>v</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math></div></li>
+      <li data-step="9">זמן המחזור<span id="circColon">:</span><span id="circNoV"> <b>לא תלוי במהירות</b>:</span>
+        <div data-step="10" class="eq" id="circT"><math><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi><mi>R</mi></mrow><mi>v</mi></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi><mi>m</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math></div></li>
     </ul>
   </div>
   <svg class="fig short drag interactive" id="figCirc" viewBox="-8.67 -5 17.33 10" style="overflow:visible"></svg>
@@ -1119,8 +1119,9 @@ function substituteT(sec, run, strike) {
     }, 1350);
   }, 2250);
 }
-/* step 4 -> 5, in two parts: first the v on the left and the square of v on the right are struck out in red,
-   then copies of q, B, m, v, R fly into R = mv/(qB) and the new formula appears. From step 5 on the strikes stay. */
+/* step 4 -> 4.5 (Guy: before the line "radius of the path" appears): the v on the left and the square of v on the right are struck out in red;
+   the next click: they leave and the line closes up to qB = mv/R; it stays that way.
+   step 4.5 -> 5: copies of q, B, m, v, R fly into R = mv/(qB) and the new formula appears */
 let circPrev = -1;
 function noV(on, fade) {                          // "does not depend on the speed": the conclusion, shown only after the v's have cancelled
   const c = document.getElementById("circColon"), b = document.getElementById("circNoV");
@@ -1130,12 +1131,12 @@ function stepCirc(step, sec) {
   const dst = document.querySelector("#circDst math"), prev = circPrev; circPrev = step;
   sec.querySelectorAll(".flyer, .strike").forEach(f => f.remove());
   dst.style.transition = "none"; dst.style.opacity = "";
-  document.querySelector("#circSrc math").style.opacity = ""; const run = ++circRun;
+  document.querySelector("#circSrc math").style.opacity = ""; putBack(document.getElementById("circSrc")); const run = ++circRun;
   document.querySelectorAll("#circT math *, #circDst math *").forEach(e => e.removeAttribute("style"));
   if (step < 7) [...document.querySelector("#circT math").children].slice(3).forEach(e => { e.style.transition = "none"; e.style.opacity = 0; });   // step 6 shows only T = 2 pi R / v
   noV(step >= 7 && prev !== 6);
   if (step === 4 && prev === 3) collapseChain(sec, run);
-  if (step < 5) return;
+  if (step < 4.5) return;
   const st = document.getElementById("stage").getBoundingClientRect(), k = 1920 / st.width;
   const sr = sec.getBoundingClientRect();
   const S = [...document.querySelectorAll("#circSrc math mi, #circSrc math mn")];   // q v B m v 2 R
@@ -1153,10 +1154,11 @@ function stepCirc(step, sec) {
     if (delay >= 0) setTimeout(() => ln.setAttribute("stroke-dashoffset", 0), delay);
     return g;
   };
-  const animate = step === 5 && prev === 4;
-  strike(S[1], animate ? 150 : -1); strike(S[5], animate ? 750 : -1);
+  if (step === 4.5 && prev === 4) { strike(S[1], 150); strike(S[5], 750);
+    Deck.gate(() => { if (run === circRun) dropOut(sec, [S[1], S[5]], 900, () => run === circRun); }, 1250); }
+  else dropOut(sec, [S[1], S[5]]);
   if (step === 7 && prev === 6) substituteT(sec, run, strike);
-  if (!animate) return;
+  if (step !== 5 || prev !== 4.5) return;
   const fly = (src, to) => {
     const r = src.getBoundingClientRect(), f = document.createElement("div");
     f.className = "flyer";
@@ -1170,9 +1172,8 @@ function stepCirc(step, sec) {
     setTimeout(() => { f.style.transform = `translate(${(t.left - r.left) * k}px, ${(t.top - r.top) * k}px)`; }, 60);
   };
   dst.style.transition = "none"; dst.style.opacity = 0;          // hidden at once, no fade-out
-  Deck.gate(() => { if (run !== circRun) return;                  // the next click: the symbols fly
   fly(S[0], D[3]); fly(S[2], D[4]); fly(S[3], D[1]); fly(S[4], D[2]); fly(S[6], D[0]);
-  setTimeout(() => { if (run !== circRun) return; dst.style.transition = "opacity 0.4s"; dst.style.opacity = 1; setTimeout(() => { if (run === circRun) sec.querySelectorAll(".flyer").forEach(f => f.remove()); }, 400); }, 1460); }, 1250);
+  setTimeout(() => { if (run !== circRun) return; dst.style.transition = "opacity 0.4s"; dst.style.opacity = 1; setTimeout(() => { if (run === circRun) sec.querySelectorAll(".flyer").forEach(f => f.remove()); }, 400); }, 1460);
 }
 
 /* ---------- 11: circular motion (m = 1 kg, q = 1 C, in real time) ---------- */

@@ -214,6 +214,22 @@ function morphEq(sec, from, to, { keys, extra = {}, out = [], keep = false, aliv
 }
 
 // a red slash drawn across a symbol of a formula (class "strike"); delay in ms, < 0 = already there
+/* struck-out symbols leave the formula and it closes up over them (Guy, 2026-12-29): the symbols and their strikes fade, then their width shrinks to 0.
+   ms = 0: at once.  putBack(root) undoes it */
+function dropOut(sec, els, ms = 0, alive = () => true) {
+  const k = 1920 / document.getElementById("stage").getBoundingClientRect().width;
+  const P = els.map(e => { let p = e.parentNode; if (!p.matches("mpadded.drop")) { p = document.createElementNS("http://www.w3.org/1998/Math/MathML", "mpadded"); p.setAttribute("class", "drop"); e.replaceWith(p); p.append(e); }
+    return [p, p.getBoundingClientRect().width * k]; });
+  const set = (o, w) => P.forEach(([p, w0]) => { p.style.opacity = o; p.setAttribute("width", w0 * w + "px"); }), S = sec.querySelectorAll(".strike");
+  if (!ms) { S.forEach(f => f.remove()); return set(0, 0); }
+  const t0 = performance.now(), ramp = (x, a, b) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  requestAnimationFrame(function tick() {
+    if (!alive()) return;
+    const f = (performance.now() - t0) / ms, o = 1 - ramp(f, 0, 0.45); set(o, 1 - ramp(f, 0.4, 1)); S.forEach(e => { e.style.opacity = o; });
+    if (f < 1) requestAnimationFrame(tick); else S.forEach(e => e.remove());
+  });
+}
+const putBack = root => root.querySelectorAll("mpadded.drop").forEach(p => { p.removeAttribute("width"); p.removeAttribute("style"); });
 function strikeOut(sec, src, delay) {
   const k = 1920 / document.getElementById("stage").getBoundingClientRect().width, s = sec.getBoundingClientRect(), r = src.getBoundingClientRect();
   const w = r.width * k + 6, h = r.height * k + 6, L = Math.hypot(w, h);

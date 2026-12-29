@@ -61,9 +61,16 @@
     el("circle", { cx: 0, cy: 0, r: r * 0.25, fill: color }, g);
     return g;
   }
+  // light from the upper left and a darker rim, laid over the colour of the charge (once for the whole page)
+  function ballShade() { if (document.getElementById("ballLight")) return;
+    const s = el("svg", { width: 0, height: 0, style: "position:absolute" }, document.body), d = el("defs", {}, s);
+    const grad = (id, a, stops) => { const g = el("radialGradient", Object.assign({ id }, a), d); stops.forEach(([o, c, k]) => el("stop", { offset: o, "stop-color": c, "stop-opacity": k }, g)); };
+    grad("ballLight", { cx: 0.34, cy: 0.28, r: 0.5 }, [[0, "#fff", 0.42], [1, "#fff", 0]]);
+    grad("ballDark", { cx: 0.42, cy: 0.38, r: 0.66 }, [[0.55, "#000", 0], [1, "#000", 0.32]]); }
   function charge(parent, x, y, r, sign) {
     const g = el("g", { transform: `translate(${x} ${-y})` }, parent);
     el("circle", { cx: 0, cy: 0, r: r, fill: sign > 0 ? "var(--pos)" : "var(--neg)" }, g);
+    ballShade(); el("circle", { cx: 0, cy: 0, r: r, fill: "url(#ballLight)" }, g); el("circle", { cx: 0, cy: 0, r: r, fill: "url(#ballDark)" }, g);   // a ball, as in the 3D figures
     const s = r * 0.55, w = r * 0.22;
     el("path", { d: sign > 0 ? `M${-s} 0 H${s} M0 ${-s} V${s}` : `M${-s} 0 H${s}`,
       stroke: "#fff", "stroke-width": w, "stroke-linecap": "round" }, g);

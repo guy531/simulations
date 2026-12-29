@@ -22,7 +22,7 @@ window.Practice = (function () {
     const o = { width: 0.035, head: 0.24, color: GREY };
     if (ex.B[2]) for (const x of steps(hx)) for (const y of steps(hy)) {
       if (known) v.arrow([x, y, -0.9 * ex.B[2]], [x, y, 0.9 * ex.B[2]], o);
-      else { const [px, py] = v.p([x, y, 0]); el("circle", { cx: px, cy: -py, r: 0.18, fill: "none", stroke: GREY, "stroke-width": 0.03 }, v.g); }
+      else if (v.t3) v.t3.sprite("ring", GREY, [x, y, 0], 0.4); else { const [px, py] = v.p([x, y, 0]); el("circle", { cx: px, cy: -py, r: 0.18, fill: "none", stroke: GREY, "stroke-width": 0.03 }, v.g); }
     }
     else for (const z of [-1.8, 0, 1.8]) for (const u of steps(ex.B[0] ? hy : hx))
       v.arrow(ex.B[0] ? [-hx * ex.B[0], u, z] : [u, -hy * ex.B[1], z], ex.B[0] ? [hx * ex.B[0], u, z] : [u, hy * ex.B[1], z], o);
@@ -33,7 +33,7 @@ window.Practice = (function () {
     v.label(at ? add(r, at) : add(add(r, d, 1.8), side, 0.5), VEC(name), 0.85, color);
   }
   function unknownCharge(v, r) {
-    const [x, y] = v.p(r); el("circle", { cx: x, cy: -y, r: 0.32, fill: "#fff", stroke: "#2b2b2b", "stroke-width": 0.05 }, v.g);
+    const [x, y] = v.p(r); if (v.t3) v.t3.ball(r, 0.32, "#fff", "#2b2b2b"); else el("circle", { cx: x, cy: -y, r: 0.32, fill: "#fff", stroke: "#2b2b2b", "stroke-width": 0.05 }, v.g);
     mathLabel(v.g, x, y, "<mo>?</mo>", 0.6);
   }
   /* st: { hx, hy, solved, r (the charge), len (of v), bAt } */
@@ -57,7 +57,7 @@ window.Practice = (function () {
     EX.forEach((ex, k) => {
       const c = document.createElement("div"); c.className = "pcell"; box.append(c);
       const svg = el("svg", { viewBox: "-3.7 -3.4 7.4 6.8", class: "drag interactive pfig" }, c), [yaw, pitch] = solved && ex.tilt || [0, 0];
-      view3D(svg, yaw, pitch, 1, v => scene(v, ex, { hx: 3.4, hy: 3.1, solved, r: ex.at, len: 2.4, bAt: bSmall(ex) })).redraw();
+      view3D(svg, yaw, pitch, 1, v => scene3(v, () => scene(v, ex, { hx: 3.4, hy: 3.1, solved, r: ex.at, len: 2.4, bAt: bSmall(ex) }))).redraw();
       const t = document.createElement("div"); t.className = "figcap pcap";
       t.innerHTML = `<span>(${k + 1})</span>` + (solved ? `<b dir="rtl">${ex.ans}</b>` : cap(ex)); c.append(t);
     });

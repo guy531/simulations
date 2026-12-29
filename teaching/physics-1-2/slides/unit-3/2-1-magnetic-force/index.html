@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>2.1 הכוח המגנטי על מטען נע</title>
-<link rel="stylesheet" href="../../common/deck.css?v=22">
-<script src="../../common/deck.js?v=15"></script>
-<script src="../../common/deck3d.js?v=33"></script>
+<link rel="stylesheet" href="../../common/deck.css?v=23">
+<script src="../../common/deck.js?v=16"></script>
+<script src="../../common/deck3d.js?v=34"></script>
 <script src="../../common/three.min.js"></script>
-<script src="../../common/three3d.js?v=5"></script>
-<script src="../../common/hand3d.js?v=7"></script>
-<script src="../../common/practice21.js?v=5"></script>
+<script src="../../common/three3d.js?v=8"></script>
+<script src="../../common/hand3d.js?v=8"></script>
+<script src="../../common/practice21.js?v=6"></script>
 <style>
   #notText li { will-change: opacity; }             /* keeps the lines from shifting by a pixel when the fade-in ends */
   .handbox { position: absolute; }
@@ -35,7 +35,7 @@
   .photo img { width: 100%; display: block; border-radius: 10px; box-shadow: 0 3px 12px rgba(0,0,0,.18); }
   .photo figcaption { text-align: center; font-size: 24px; color: var(--muted); margin-top: 4px; }
   .pgrid { position: absolute; left: 640px; top: 185px; width: 1190px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 28px; }
-  .pfig { display: block; width: 100%; height: 335px; box-sizing: border-box; border: 2px solid #c5cad1; border-radius: 10px; background: #fff; }
+  .pcell { position: relative; } .pfig { position: relative; display: block; width: 100%; height: 335px; box-sizing: border-box; border: 2px solid #c5cad1; border-radius: 10px; }
   .pcap { direction: ltr; display: flex; gap: 18px; justify-content: center; align-items: center; height: 60px; font-size: 32px; white-space: nowrap; }
   .pcap b { color: var(--accent); }
   .playbtn { width: 58px; height: 50px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
@@ -369,7 +369,7 @@ const ARC = 1.8;                                   // radians of the arc the cha
 function initRest() {
   document.getElementById("restAgain").onclick = () => { R2.t0 = null; };
   R2 = { t0: null, state: 0, t: 0 };
-  R2.v = view3D(document.getElementById("figRest"), -0.65, 0.39, 0.78, drawRest);
+  R2.v = view3D(document.getElementById("figRest"), -0.65, 0.39, 0.78, v => scene3(v, () => drawRest(v)));
   ticks.push(t => { if (!isActive("figRest")) return; R2.t = t; R2.v.redraw(); });
 }
 function drawRest(v) {
@@ -393,9 +393,9 @@ function drawRest(v) {
   else {
     const tx = -Math.sin(ang), ty = Math.cos(ang), nx = -Math.cos(ang), ny = -Math.sin(ang);
     v.arrow([x + tx * 0.3, y + ty * 0.3, 0], [x + tx * 2.0, y + ty * 2.0, 0], { width: 0.07 });
-    v.label([x + tx * 2.0 + ty * 0.5, y + ty * 2.0 - tx * 0.5, 0], VEC("v"), 0.85);
+    v.label([x + tx * 2.1 + ty * 0.8, y + ty * 2.1 - tx * 0.8, 0], VEC("v"), 0.85);
     v.arrow([x + nx * 0.3, y + ny * 0.3, 0], [x + nx * 1.7, y + ny * 1.7, 0], { width: 0.07, color: fCol(1) });
-    v.label([x + nx * 1.7 + tx * 0.5, y + ny * 1.7 + ty * 0.5, 0], VEC("F"), 0.85, fCol(1));
+    v.label([x + nx * 1.8 + tx * 0.85, y + ny * 1.8 + ty * 0.85, 0], VEC("F"), 0.85, fCol(1));
   }
   dot3D(v, [x, y, 0], 1, 0.32);
 }
@@ -454,7 +454,7 @@ function makeTube(svgId, ids, mode, view) {
     st.path = withLength(r.pts); st.hit = r.hit;
   };
   st.build();
-  st.v = view3D(document.getElementById(svgId), ...view, v => { tubeGizmo(v, st); depthScene(v, () => drawTube3D(v, st)); });
+  st.v = view3D(document.getElementById(svgId), ...view, v => scene3(v, () => { tubeGizmo(v, st); drawTube3D(v, st); }));
   ticks.push(t => {
     if (!isActive(svgId)) { st.last = null; return; }
     const dt = st.last === null ? 0 : Math.min(0.1, (t - st.last) / 1000); st.last = t;
@@ -491,7 +491,7 @@ function stepTube(step) {
 function tubeGizmo(v, st) { if (st.mode === "stream") gizmo(v, -6.4, 2.9, 0.9); else gizmo(v, -7.4, 2.1, 1.1); }
 function drawTube3D(v, st) {
   // a flat or curved thing goes into the depth order by the box around it
-  const flat = (pts, draw, thin) => record(v, { thin, min: [0, 1, 2].map(k => Math.min(...pts.map(q => q[k]))), max: [0, 1, 2].map(k => Math.max(...pts.map(q => q[k]))) }, draw);
+  const flat = (pts, draw, thin) => v.t3 ? draw() : record(v, { thin, min: [0, 1, 2].map(k => Math.min(...pts.map(q => q[k]))), max: [0, 1, 2].map(k => Math.max(...pts.map(q => q[k]))) }, draw);
   const poly = (pts, at) => flat(pts, () => v.poly(pts, at), at.fill === "none" && at["stroke-width"] <= 0.05);      // a thin outline hides nothing
   const faded = (op, f) => { const g = v.g; v.g = el("g", { opacity: op }, g); f(); v.g = g; };
   const glass = { fill: "none", stroke: "#b8c0c6", "stroke-width": 0.022 };
@@ -511,7 +511,7 @@ function drawTube3D(v, st) {
   // the number of lines per area is proportional to B: as B grows the lines move closer together and thicken, and new ones fade in at the rim
   if (st.Bk > 0) {
     const d = 0.53 / Math.sqrt(st.Bk), n = Math.floor(TUBE.r / d), w = 0.016 + 0.032 * st.Bk, head = 0.18 + 0.12 * st.Bk, color = "#c9a46a";
-    const ends = v.dir([0, 0, 1]), endOn = Math.hypot(ends[0], ends[1]) < HEAD_ON, ln = { stroke: color, "stroke-width": w };
+    const ends = v.dir([0, 0, 1]), endOn = Math.hypot(ends[0], ends[1]) < HEAD_ON, ln = { stroke: color, "stroke-width": v.t3 ? 1.5 * w : w };
     for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
       const op = Math.min(1, (TUBE.r - 0.1 - Math.hypot(i * d, j * d)) / 0.35), P = z => [cx + i * d, j * d, z];
       if (op <= 0.02) continue;
@@ -530,11 +530,11 @@ function drawTube3D(v, st) {
       v.line([7, u, -w], [7, u, w], grid); v.line([7, -w, u], [7, w, u], grid); }
     const lit = st.mode === "stream" ? st.hit : st.s >= st.path.cum[st.path.cum.length - 1];
     if (lit && st.hit) { const e = st.path.pts[st.path.pts.length - 1], jy = Math.round(e[1] / PX) * PX, h = PX / 2;
-      v.poly([[7, jy - h, -h], [7, jy + h, -h], [7, jy + h, h], [7, jy - h, h], [7, jy - h, -h]], { fill: "#3ee06a", stroke: "#1f9a43", "stroke-width": 0.03 }); }
+      for (const X of v.t3 ? [6.97, 7.03] : [7]) v.poly([[X, jy - h, -h], [X, jy + h, -h], [X, jy + h, h], [X, jy - h, h], [X, jy - h, -h]], { fill: "#3ee06a", stroke: "#1f9a43", "stroke-width": 0.03 }); }
   });
   v.label([7.6, 4.3, 0], "<mtext>מסך</mtext>", 0.6, "#4c9a5f");
   v.line([-5.6, 0, 0], [7, 0, 0], { stroke: "#9aa0a8", "stroke-width": 0.035, "stroke-dasharray": "0.15 0.12" });
-  flat([[7, 0, 0]], () => { const [x, y] = v.p([7, 0, 0]); el("circle", { cx: x, cy: -y, r: 0.08, fill: "#333" }, v.g); });
+  flat([[7, 0, 0]], () => { if (v.t3) return v.t3.ball([7, 0, 0], 0.1, "#333"); const [x, y] = v.p([7, 0, 0]); el("circle", { cx: x, cy: -y, r: 0.08, fill: "#333" }, v.g); });
   v.label([7.5, 0.4, 0], "<mi>a</mi>", 0.6);
   if (st.mode === "stream") {                     // the whole beam, with charges flowing along it
     poly(st.path.pts.map(q => [q[0], q[1], 0]), { fill: "none", stroke: fCol(st.sign), "stroke-width": 0.05, opacity: 0.5 });
@@ -548,11 +548,11 @@ function drawTube3D(v, st) {
   const L = path.cum[path.cum.length - 1];
   if (st.s < L) {
     v.arrow([p.x, p.y, 0], [p.x + p.dx * 1.7, p.y + p.dy * 1.7, 0], { width: 0.07, head: 0.34 });
-    v.label([p.x + p.dx * 1.7 - p.dy * 0.5, p.y + p.dy * 1.7 + p.dx * 0.5 + 0.1, 0], VEC("v"), 0.75);
+    v.label([p.x + p.dx * 1.8 - p.dy * 0.8, p.y + p.dy * 1.8 + p.dx * 0.8 + 0.1, 0], VEC("v"), 0.75);
     if (st.Bk > 0 && inField(p.x, p.y)) {
       const fx = -p.dy * st.sign, fy = p.dx * st.sign, fl = 0.8 + 0.6 * st.qk * st.Bk / 0.45 * 0.5;
       v.arrow([p.x, p.y, 0], [p.x + fx * fl, p.y + fy * fl, 0], { width: 0.07, head: 0.34, color: fCol(st.sign) });
-      v.label([p.x + fx * fl + 0.45, p.y + fy * fl, 0], VEC("F"), 0.75, fCol(st.sign));
+      v.label([p.x + fx * fl - 0.75, p.y + fy * fl, 0], VEC("F"), 0.75, fCol(st.sign));
     }
     dot3D(v, [p.x, p.y, 0], st.sign, 0.2 + 0.1 * st.qk);
   }
@@ -592,53 +592,13 @@ function initNotation() {
 }
 
 /* ---------- 6: a 3D arrow to rotate, with a whole field of arrows ---------- */
-// one dart along +x; dir(p) -> [sx, sy, depth] unscaled; placed at (ox, oy) with size s.
-// Returns its parts as [depth, side, draw] (side: -1 tail half, +1 tip half) so a caller can put a page between them.
-function dartParts(g, dir, ox, oy, s, lw, od) {
-  const P = p => { const r = dir(p); return [ox + r[0] * s, oy + r[1] * s]; };
-  const D = p => dir(p)[2] * s + (od || 0);
-  const ink = "#2b2b2b", tail = -3.2, tip = 3.2, base = 2.0, rh = 0.6, rf = 0.62;
-  const items = [];
-  const shaft = (x1, x2) => () => { const a = P([x1, 0, 0]), b = P([x2, 0, 0]);
-    el("line", { x1: a[0], y1: -a[1], x2: b[0], y2: -b[1], stroke: ink, "stroke-width": 0.1 * s * lw, "stroke-linecap": "round" }, g); };
-  items.push([D([-1.5, 0, 0]), -1, shaft(tail + 0.2, 0)]);
-  items.push([D([1.0, 0, 0]), 1, shaft(0, base)]);
-  items.push([D([2.6, 0, 0]), 1, () => {
-    const pts = circle3D([base, 0, 0], rh, "x", 36).map(P).concat([P([tip, 0, 0])]);
-    el("path", { d: polyD(hull(pts)) + " Z", fill: "#e4e7ec", stroke: ink, "stroke-width": 0.06 * s * lw, "stroke-linejoin": "round" }, g);
-    // the point is hidden only when the head points away AND the point falls behind its flat back (inside the ellipse)
-    const back = circle3D([base, 0, 0], rh, "x", 36).map(P), T = P([tip, 0, 0]);
-    const away = dir([1, 0, 0])[2] < 0, hidden = away && inPoly(T, back);
-    if (away) el("path", { d: polyD(back) + " Z", fill: "#e4e7ec", stroke: ink, "stroke-width": 0.06 * s * lw }, g);
-    if (!hidden) el("circle", { cx: T[0], cy: -T[1], r: 0.13 * s, fill: ink }, g); }]);
-  const q = Math.SQRT1_2;
-  for (const [a, b] of [[q, q], [q, -q], [-q, q], [-q, -q]]) {   // four feathers: end-on they make an X
-    const pts = [[tail, 0, 0], [tail - 0.1, a * rf, b * rf], [tail + 0.8, a * rf, b * rf], [tail + 1.3, 0, 0]];
-    items.push([D([tail + 0.5, a * rf * 0.6, b * rf * 0.6]), -1, () =>
-      el("path", { d: polyD(pts.map(P)) + " Z", fill: "#cfd5dc", stroke: ink, "stroke-width": 0.04 * s * lw, "stroke-linejoin": "round" }, g)]);
-  }
-  return items;
-}
-function dart3D(g, dir, ox, oy, s, lw) { dartParts(g, dir, ox, oy, s, lw).sort((u, w) => u[0] - w[0]).forEach(i => i[2]()); }
 function initArrow3D() {
-  const fsvg = document.getElementById("figArrowField"), field = el("g", {}, fsvg);
-  const drawField = v => {                          // darts on a grid of the page x = 0, all turning with the big one
-    field.innerHTML = "";
-    const S = 0.72, s = 0.3, parts = [];
-    for (const y of [-1.5, 0, 1.5]) for (const z of [-4.2, -2.8, -1.4, 0, 1.4, 2.8, 4.2]) {
-      const r = v.dir([0, y, z]);
-      dartParts(field, v.dir, r[0] * S, r[1] * S, s, 1, r[2] * S).forEach(p => parts.push(p));
-    }
-    const front = v.dir([1, 0, 0])[2] > 0;          // the tip half is on the viewer's side of the page
-    const near = p => (p[1] > 0) === front;
-    parts.filter(p => !near(p)).sort((a, b) => a[0] - b[0]).forEach(p => p[2]());
-    const c = [[0, -2.3, -5.0], [0, -2.3, 5.0], [0, 2.3, 5.0], [0, 2.3, -5.0]].map(q => { const r = v.dir(q); return [r[0] * S, r[1] * S]; });
-    el("path", { d: polyD(c) + " Z", fill: "#e8eef6", "fill-opacity": 0.8, stroke: "#8a95a3", "stroke-width": 0.03 }, field);
-    parts.filter(near).sort((a, b) => a[0] - b[0]).forEach(p => p[2]());
-  };
-  const v = view3D(document.getElementById("figArrow"), -0.8, 0.3, 0.75, v => { dart3D(v.g, v.dir, 0, 0, v.scale, 1); drawField(v); });
-  // dragging the field turns the same view
-  dragTurn(fsvg, v);
+  const v = view3D(document.getElementById("figArrow"), -0.8, 0.3, 0.75, v => scene3(v, () => v.t3 && v.t3.dart([0, 0, 0], 1, 0.032)));
+  // below it a whole field of them, standing across a page (the plane x = 0)
+  const f = view3D(document.getElementById("figArrowField"), -0.8, 0.3, 0.72, v => scene3(v, () => { if (!v.t3) return;
+    for (const y of [-1.5, 0, 1.5]) for (const z of [-4.2, -2.8, -1.4, 0, 1.4, 2.8, 4.2]) v.t3.dart([0, y, z], 0.42, 0.05);
+    v.poly([[0, -2.3, -5], [0, -2.3, 5], [0, 2.3, 5], [0, 2.3, -5], [0, -2.3, -5]], { fill: "#e3ebf5", "fill-opacity": 0.78, stroke: "#8a95a3", "stroke-width": 0.035 }); }));
+  linkViews(v, f);                                  // the two turn together, whichever of them is dragged
   // one button: turn everything to point into the page, then out of it, and so on
   const b = document.getElementById("arToggle");
   let next = -1;
@@ -821,13 +781,13 @@ let T6;
 function initTriad() {
   const svg = document.getElementById("figTriad");
   T6 = { sign: 1 };
-  T6.v = view3D(svg, -0.6, 0.35, 1.0, v => {
+  T6.v = view3D(svg, -0.6, 0.35, 1.0, v => scene3(v, () => {
     v.arrow([0, 0, 0], [2.9, 0, 0], { width: 0.08 }); v.label([3.55, 0, 0], VEC("v"), 0.85);
     v.arrow([0, 0, 0], [0, 2.9, 0], { width: 0.08 }); v.label([0, 3.6, 0], VEC("B"), 0.85);
     const f = 2.9 * T6.sign;
     v.arrow([0, 0, 0], [0, 0, f], { width: 0.08, color: fCol(T6.sign) }); v.label([0.5, 0.4, f], VEC("F"), 0.85, fCol(T6.sign));
     dot3D(v, [0, 0, 0], T6.sign);
-  });
+  }));
   T6.h = handFig(document.getElementById("figHand")); linkViews(T6.v, T6.h);      // the two turn together, whichever of them is dragged
   T6.paint = signToggle("triSign", () => T6.sign, s => triadSign(s));
   triadSign(1);
@@ -845,7 +805,7 @@ let T8;
 function initAngle() {
   const svg = document.getElementById("figAngle");
   T8 = { theta: 60, sign: 1 };
-  T8.v = view3D(svg, 0.55, 0.32, 1.3, v => {
+  T8.v = view3D(svg, 0.55, 0.32, 1.3, v => scene3(v, () => {
     const th = T8.theta * Math.PI / 180, V = 3.0, c = Math.cos(th), s = Math.sin(th);
     for (const [yy, zz] of [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]])
       v.arrow([-3.6, yy, zz], [4.2, yy, zz], { width: 0.03, head: 0.25, color: "#c3c7ce" });
@@ -864,7 +824,7 @@ function initAngle() {
     if (Math.abs(fz) > 0.05) { v.arrow([0, 0, 0], [0, 0, fz], { width: 0.08, color: fCol(T8.sign) });
       v.label([0.55, 0.35, fz], VEC("F"), 0.85, fCol(T8.sign)); }
     dot3D(v, [0, 0, 0], T8.sign);
-  });
+  }));
   const sl = document.getElementById("angTheta");
   sl.addEventListener("input", () => { T8.theta = +sl.value; angleUpdate(); });
   signToggle("angSign", () => T8.sign, s => { T8.sign = s; angleUpdate(); });
@@ -881,7 +841,7 @@ function stepAngle() { T8.v.redraw(); }
 
 /* ---------- 10: special cases, in 3D ---------- */
 function initSpecial() {
-  const v = view3D(document.getElementById("figSpecial"), -0.6, 0.3, 0.85, v => {
+  const v = view3D(document.getElementById("figSpecial"), -0.6, 0.3, 0.85, v => scene3(v, () => {
     for (const z of [-2.2, 0, 2.2]) for (const y of [-4, -2.4, -0.8, 0.8, 2.4, 4])
       v.arrow([-7.8, y, z], [7.8, y, z], { width: 0.035, head: 0.3, color: z === 0 ? "#c3c7ce" : "#dde0e4" });
     v.label([7.6, 4.6, 0], VEC("B"), 0.8, "#6b7280");
@@ -895,14 +855,13 @@ function initSpecial() {
     v.label([0.55, -3.1, -2.4], VEC("F"), 0.8, fCol(1));
     dot3D(v, [0, -2.6, 0], 1, 0.3); v.arrow([0, -2.2, 0], [0, -0.5, 0], { width: 0.07 });
     v.label([0.6, -0.7, 0], VEC("v"), 0.8);
-  });
+  }));
   v.redraw();
 }
 
 /* ---------- a positive charge in a field into the page: the force from the right-hand rule, and why a circle ---------- */
 let W;
 function initWhy() {
-  handFig(document.getElementById("whyHand"), { size: 0.85, pose: { v: [0.86, -0.17, 0.48], B: [0.45, 0.5, -0.74] } });      // the hand as in the figure: v to the right, B into the page (seen a little from the side), F up
   W = { step: 0, ang: 0, last: null };
   const R = 3.0, cy = 0.4, at = a => [R * Math.sin(a), cy - R * Math.cos(a), 0];   // angle 0: at the bottom, moving right
   const snap = (v, a, faint) => {
@@ -919,10 +878,10 @@ function initWhy() {
     v.g = keep;
   };
   // the field points into the page (-z): seen head-on it is drawn as a cross in a circle, from behind as a dot, otherwise as arrows
-  W.v = view3D(document.getElementById("figWhy"), 0, 0, 1, v => {
+  W.v = view3D(document.getElementById("figWhy"), 0, 0, 1, v => scene3(v, () => {
     const fd = v.dir([0, 0, -1]), sideways = Math.hypot(fd[0], fd[1]);
     for (let x = -7.5; x <= 7.6; x += 1.5) for (let y = -4.2; y <= 4.3; y += 1.4) {
-      if (sideways < 0.25) { const [px, py] = v.p([x, y, 0]); (fd[2] < 0 ? intoPage : outOfPage)(v.g, px, py, 0.18, "#c3c7ce"); }
+      if (!v.t3 && sideways < HEAD_ON) { const [px, py] = v.p([x, y, 0]); (fd[2] < 0 ? intoPage : outOfPage)(v.g, px, py, 0.18, "#c3c7ce"); }
       else v.arrow([x, y, 0.9], [x, y, -0.9], { width: 0.03, head: 0.22, color: "#c3c7ce" });
     }
     v.label([8.2, 4.6, 0], VEC("B"), 0.85, "#6b7280");
@@ -933,8 +892,10 @@ function initWhy() {
       for (let k = 0; k * Math.PI / 3 < Math.min(W.ang, 2 * Math.PI) - 0.25; k++) snap(v, k * Math.PI / 3, true);   // earlier moments, faint
     }
     snap(v, W.ang % (2 * Math.PI), false);
-  });
-  document.getElementById("whyReset").onclick = () => { W.v.yaw = 0; W.v.pitch = 0; W.v.redraw(); };
+  }));
+  // the hand is locked to the figure (they turn together): v to the right, B into the page, F up
+  lockHand(W.v, handFig(document.getElementById("whyHand"), { size: 0.85 }), [[1, 0, 0], [0, 0, -1], [0, 1, 0]]);
+  document.getElementById("whyReset").onclick = () => { Object.assign(W.v, { base: null, yaw: 0, pitch: 0, roll: 0 }); W.v.redraw(); };
   ticks.push(t => {
     if (!isActive("figWhy")) { W.last = null; return; }
     const dt = W.last === null ? 0 : Math.min(0.1, (t - W.last) / 1000); W.last = t;
@@ -952,7 +913,7 @@ function initEB() {
   const a = 35 * Math.PI / 180, bd = [0, Math.cos(a), -Math.sin(a)];     // B direction: tilted from E (along y), not perpendicular
   // v along x: F_E = qE along y; F_B = q v x B = (0, sin a, cos a) * qvB
   const fe = [0, 2.4, 0], fb = [0, 3.0 * Math.sin(a), 3.0 * Math.cos(a)], ft = [0, fe[1] + fb[1], fb[2]];
-  const v = view3D(document.getElementById("figEB"), -0.7, 0.35, 0.8, v => {
+  const v = view3D(document.getElementById("figEB"), -0.7, 0.35, 0.8, v => scene3(v, () => {
     const ec = "#2e8b4e", bcol = "#c77d1a", fc = fCol(1);
     if (st.E) { for (const x of [-5.5, -2, 1.5]) for (const z of [-2.6, 2.6]) v.arrow([x, -4, z], [x, 4, z], { width: 0.06, head: 0.36, color: ec });
       v.label([-5.5, 4.6, 2.6], VEC("E"), 0.9, ec); }
@@ -970,7 +931,7 @@ function initEB() {
       v.arrow([0, 0, 0], ft, { width: 0.09, color: "#a3201b" }); v.label([0, ft[1] + 0.6, ft[2] + 0.3], sub(VEC("F"), "<mrow><mtext>כולל</mtext></mrow>"), 0.8, "#a3201b");
     }
     dot3D(v, [0, 0, 0], 1, 0.3);
-  });
+  }));
   const bE = document.getElementById("ebE"), bB = document.getElementById("ebB");
   const paint = () => { bE.textContent = (st.E ? "כבה" : "הפעל") + " שדה חשמלי"; bB.textContent = (st.B ? "כבה" : "הפעל") + " שדה מגנטי"; };
   bE.onclick = () => { st.E = !st.E; paint(); v.redraw(); };
@@ -1002,7 +963,7 @@ function initHelix() {
     const x0 = Math.abs(vx) < 0.05 ? 0 : vx > 0 ? -6.5 : 6.5;   // a plain circle (90 degrees) stays in the middle
     return { p: [x0 + vx * t, vp / w * Math.sin(w * t), vp / w * Math.cos(w * t)], v: [vx, vp * Math.cos(w * t), -vp * Math.sin(w * t)] };
   };
-  HX.v3 = view3D(document.getElementById("figHelix"), -0.4, 0.3, 0.85, v => {
+  HX.v3 = view3D(document.getElementById("figHelix"), -0.4, 0.3, 0.85, v => scene3(v, () => {
     for (const y of [-3, 0, 3]) for (const z of [-3, 3]) v.arrow([-7.5, y, z], [7.5, y, z], { width: 0.035, head: 0.3, color: "#c3c7ce" });
     for (const y of [-3, 0, 3]) v.arrow([-7.5, y, 0], [7.5, y, 0], { width: 0.035, head: 0.3, color: y ? "#c3c7ce" : "#8a919b" });   // the middle one, the axis, is darker
     v.label([7.9, 4.0, -3], VEC("B"), 0.85, "#6b7280");
@@ -1017,7 +978,7 @@ function initHelix() {
       v.label([P[0] + 0.4, P[1] + F[1] * 1.2, P[2] + F[2] * 1.2], VEC("F"), 0.8, fCol(HX.sign)); }
     dot3D(v, P, HX.sign, 0.26);
     helixMarks(v, pos);
-  });
+  }));
   ticks.push(t => {
     if (!isActive("figHelix")) { HX.last = null; return; }
     const dt = HX.last === null ? 0 : Math.min(0.05, (t - HX.last) / 1000); HX.last = t;
@@ -1218,7 +1179,7 @@ let C11;
 function initCirc() {
   const svg = document.getElementById("figCirc");
   C11 = { v: 3, B: 1, sign: 1, phi: -Math.PI / 2, turned: 0, last: null };
-  C11.view = view3D(svg, 0, 0, 1, drawCirc);         // opens flat (seen head-on); dragging turns it in space
+  C11.view = view3D(svg, 0, 0, 1, v => scene3(v, () => drawCirc(v)));         // opens flat (seen head-on); dragging turns it in space
   // a small clock: its hand turns once in every period of the motion
   const CK = [-7.3, 3.5], ck = el("g", {}, svg);
   el("circle", { cx: CK[0], cy: -CK[1], r: 0.85, fill: "#fff", stroke: "#555", "stroke-width": 0.06 }, ck);
@@ -1255,15 +1216,15 @@ function initCirc() {
 function drawCirc(v) {                              // the circle figure, flat (seen head-on) or turned in space
   const r = C11.r || 2.85, sg = C11.sign, fd = v.dir([0, 0, -1]), sideways = Math.hypot(fd[0], fd[1]);
   for (let x = -7.5; x <= 7.6; x += 1.5) for (let y = -4.2; y <= 4.3; y += 1.4) {
-    if (sideways < 0.25) { const [px, py] = v.p([x, y, 0]); (fd[2] < 0 ? intoPage : outOfPage)(v.g, px, py, 0.18, "#d3d6db"); }
-    else v.arrow([x, y, 0.9], [x, y, -0.9], { width: 0.03, head: 0.22, color: "#c3c7ce" });
+    if (!v.t3 && sideways < HEAD_ON) { const [px, py] = v.p([x, y, 0]); (fd[2] < 0 ? intoPage : outOfPage)(v.g, px, py, 0.18, "#d3d6db"); }
+    else v.arrow([x, y, 0.9], [x, y, -0.9], { width: 0.03, head: 0.22, color: sideways < HEAD_ON ? "#d3d6db" : "#c3c7ce" });
   }
   v.label([8.2, 4.6, 0], VEC("B"), 0.85, "#6b7280");
   v.poly(circle3D([0, 0, 0], r, "z", 72), { fill: "none", stroke: fCol(sg), "stroke-width": 0.05, "stroke-dasharray": "0.15 0.15", opacity: 0.7 });
   // R measured above the circle, left to right
   const yd = r + 0.6, ext = { stroke: "#9aa0a8", "stroke-width": 0.035, "stroke-dasharray": "0.12 0.08" }, o = { width: 0.045, color: "#1f6f8b", plain: true };
   v.line([0, 0, 0], [0, yd + 0.25, 0], ext); v.line([r, 0, 0], [r, yd + 0.25, 0], ext);
-  const [cx, cy] = v.p([0, 0, 0]); el("circle", { cx, cy: -cy, r: 0.07, fill: "#8a8f99" }, v.g);
+  const [cx, cy] = v.p([0, 0, 0]); if (v.t3) v.t3.ball([0, 0, 0], 0.08, "#8a8f99"); else el("circle", { cx, cy: -cy, r: 0.07, fill: "#8a8f99" }, v.g);
   v.arrow([r / 2, yd, 0], [r, yd, 0], o); v.arrow([r / 2, yd, 0], [0, yd, 0], o);
   v.label([r / 2, yd + 0.4, 0], "<mi>R</mi>", 0.7, "#1f6f8b");
   const c = Math.cos(C11.phi), n = Math.sin(C11.phi), x = r * c, y = r * n;

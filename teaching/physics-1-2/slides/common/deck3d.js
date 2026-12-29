@@ -20,18 +20,39 @@ function signToggle(id, get, set) {
 /* ---------- 3D helper (orthographic, drag to rotate) ---------- */
 // every 3D figure turns the same way: the near side follows the mouse, about the vertical of the screen and about its horizontal
 function dragTurn(svg, v) {
-  let last = null, flip = 1;
-  svg.addEventListener("pointerdown", e => { last = [e.clientX, e.clientY]; svg.setPointerCapture(e.pointerId);
+  let last = null, flip = 1, from = null;
+  svg.addEventListener("pointerdown", e => { last = [e.clientX, e.clientY]; from = last; svg.setPointerCapture(e.pointerId); cancelAnimationFrame(v.turning);
     flip = Math.cos(v.pitch) < 0 ? -1 : 1; });     // upside down: without this a drag to the right would turn it to the left
   svg.addEventListener("pointermove", e => {
-    if (!last) return;
+    if (!last) { if (v.giz) svg.style.cursor = gizmoAt(v, svgPoint(svg, e)) < 0 ? "" : "pointer"; return; }
+    if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 4) return;      // still a click, not a drag
+    from = null;
     v.yaw += flip * (e.clientX - last[0]) * 0.008;
     v.pitch += (e.clientY - last[1]) * 0.008;      // no limit: the figure turns all the way round (360 degrees)
     last = [e.clientX, e.clientY]; v.redraw();
   });
+  svg.addEventListener("pointerup", e => { const i = from && v.giz ? gizmoAt(v, svgPoint(svg, e)) : -1; if (i >= 0) faceAxis(v, i); });
   for (const t of ["pointerup", "pointercancel"]) svg.addEventListener(t, () => { last = null; });
 }
-const HEAD_ON = 0.25;                              // sine of the angle to the line of sight below which an arrow becomes a cross / dot in a circle
+// a click on a letter of the gizmo (as in a 3D editor): the figure turns until this axis points exactly at the viewer;  a second click: from the other side
+function gizmoAt(v, [x, y]) {                      // the axis under the mouse, or -1
+  const { ox, oy, A } = v.giz; let best = -1, min = 0.42;
+  A.forEach((a, i) => { const [lx, ly] = a.at, k = a.flat ? Math.max(0.3, Math.min(1, ((x - ox) * a.x + (y - oy) * a.y) / a.len ** 2)) : 0;
+    const d = Math.min(Math.hypot(x - lx, y - ly), Math.hypot(x - ox - k * a.x, y - oy - k * a.y) + 0.12); if (d < min) { min = d; best = i; } });
+  return best;
+}
+function faceAxis(v, i) {
+  const c = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(v.dir), now = [0, 1, 2].map(k => c.map(q => q[k])), s = now[2][i] > 0.999 ? -1 : 1;
+  const t = [0, 0, 0], u = [0, 0, 0]; t[i] = s; if (i === 1) u[2] = -s; else u[1] = 1;       // y stays up;  looking along y, z points down the page
+  const goal = [[u[1] * t[2] - u[2] * t[1], u[2] * t[0] - u[0] * t[2], u[0] * t[1] - u[1] * t[0]], u, t];
+  const set = b => { Object.assign(v, { base: b, yaw: 0, pitch: 0, roll: 0 }); v.redraw(); }, T = window.THREE;
+  cancelAnimationFrame(v.turning); if (!T) return set(goal);
+  const quat = b => new T.Quaternion().setFromRotationMatrix(new T.Matrix4().set(...b[0], 0, ...b[1], 0, ...b[2], 0, 0, 0, 0, 1)), p = quat(now), q = quat(goal), t0 = performance.now();
+  const go = time => { const f = Math.max(0, Math.min(1, (time - t0) / 600)); if (f >= 1) return set(goal);
+    const e = new T.Matrix4().makeRotationFromQuaternion(p.clone().slerp(q, f * f * (3 - 2 * f))).elements; set([0, 1, 2].map(r => [e[r], e[r + 4], e[r + 8]])); v.turning = requestAnimationFrame(go); };
+  v.turning = requestAnimationFrame(go);
+}
+const HEAD_ON = 0.08;                              // sine of the angle to the line of sight below which an arrow becomes a cross / dot in a circle: less than 5 degrees (Guy: only when it is almost exactly end-on)
 function view3D(svg, yaw, pitch, scale, draw) {
   const v = { yaw, pitch, scale, svg, g: el("g", {}, svg) };
   v.rot = ([x, y, z]) => {                         // -> [x, y (up), depth (towards the viewer)]
@@ -75,7 +96,8 @@ function view3D(svg, yaw, pitch, scale, draw) {
 function gizmo(v, ox, oy, L) {
   const c = "#8a8f99", k = v.scale, E = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(v.dir);
   const at = (x, y, z) => E.map(e => (e[0] * x + e[1] * y + e[2] * z) / k);          // the 3D point that is seen at (x, y) of the figure;  z: towards the viewer
-  const A = ["x", "y", "z"].map((n, i) => { const [x, y, z] = E[i].map(q => q * L), len = Math.hypot(x, y); return { n, x, y, z, len, flat: len > 0.12 }; });
+  const A = ["x", "y", "z"].map((n, i) => { const [x, y, z] = E[i].map(q => q * L), len = Math.hypot(x, y); return { n, x, y, z, len, flat: len > HEAD_ON * L }; });
+  v.giz = { ox, oy, A };
   for (const a of A) {
     if (v.t3) { if (a.flat) v.t3.arrow(at(ox, oy, 20), at(ox + a.x, oy + a.y, 20 + a.z), { width: 0.045 / k, head: 0.24 / k, color: c, plain: true });
       else v.t3.sprite(a.z > 0 ? "out" : "into", c, at(ox, oy, 20 + L), 0.374 / k); }
@@ -86,7 +108,7 @@ function gizmo(v, ox, oy, L) {
     // an axis seen end-on gets its letter on the side away from the two other axes, so it never lies on an arrow
     const o = A.reduce((s, b) => b === a ? s : [s[0] + b.x, s[1] + b.y], [0, 0]), h = Math.hypot(...o) || 1;
     const x = a.flat ? a.x * 1.3 : -o[0] / h * 0.5, y = a.flat ? a.y * 1.3 : -o[1] / h * 0.5;
-    mathLabel(v.g, ox + x, oy + y, `<mi>${a.n}</mi>`, 0.5, c);
+    a.at = [ox + x, oy + y]; mathLabel(v.g, ...a.at, `<mi>${a.n}</mi>`, 0.5, c);
   });
 }
 function dot3D(v, pt, sign, r) { if (v.t3) return v.t3.dot(pt, sign, r || 0.28); if (v.q) return record(v, { a: pt, b: pt, r: r || 0.28 }, () => dot3D(v, pt, sign, r));
@@ -152,7 +174,7 @@ function wire3D(v, a, b, r, opt) {
 }
 // a uniform field into the page (-z): crosses in circles seen head-on, dots from behind, arrows from any other side
 function fieldIntoPage(v, xs, ys, h, color) {
-  const f = v.dir([0, 0, -1]), headOn = !v.q && !v.t3 && Math.hypot(f[0], f[1]) < 0.25;
+  const f = v.dir([0, 0, -1]), headOn = !v.q && !v.t3 && Math.hypot(f[0], f[1]) < HEAD_ON;
   for (const x of xs) for (const y of ys) {
     if (headOn) { const [px, py] = v.p([x, y, 0]); (f[2] < 0 ? intoPage : outOfPage)(v.g, px, py, 0.18, color); }
     else v.arrow([x, y, h], [x, y, -h], { width: 0.03, head: 0.22, color });

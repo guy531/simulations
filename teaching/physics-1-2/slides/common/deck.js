@@ -336,12 +336,14 @@
     const oldShow = show;
     show = function () { oldShow(); renderNotes(); };
 
+    document.documentElement.classList.add("laser");   // the mouse is a red dot (deck.css); key L: the usual arrow and back
     document.addEventListener("keydown", e => {
       if (e.target.closest && e.target.closest("input, select, textarea")) return;
       if (/^(localhost|127\.0\.0\.1)?$/.test(location.hostname) && "nNמ".includes(e.key) && e.key.length === 1) { noteMode = !noteMode; renderNotes(); return; }
       if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); next(); }
       else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); prev(); }
       else if ("pPפ".includes(e.key)) pres.classList.toggle("on");
+      else if ("lLך".includes(e.key)) document.documentElement.classList.toggle("laser");
       else if ("fFכ".includes(e.key)) document.documentElement.requestFullscreen();
       else if (e.key === "Home") { cur = 0; step = 0; show(); }
     });

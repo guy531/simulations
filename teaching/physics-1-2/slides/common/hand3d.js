@@ -55,6 +55,10 @@ function build(kind) {
 function put(v, kind, m, side) { if (!v.t3) return;
   const g = v.t3.get("hand" + kind + side, () => { const o = new THREE.Group(); for (const [a, q] of parts(kind, side)) o.add(new THREE.Mesh(a, q)); o.matrixAutoUpdate = false; return o; });
   g.matrix.set(...m, 0, 0, 0, 1); g.matrixWorldNeedsUpdate = true; v.solid3 = [kind, m]; }
+/* a right hand without arrows inside a figure drawn with scene3 (call it while drawing).  thumb: the point of the figure where the tip of the thumb is;
+   d: the directions of v, B, F in the axes of the figure;  k: its size */
+window.handIn = (v, thumb, [x, b, f], k) => { const T = HAND_DATA.point.tips.F, c = [x, f, b.map(q => -q)];
+  put(v, "point", [0, 1, 2].flatMap(r => [k * c[0][r], k * c[1][r], k * c[2][r], thumb[r] - k * (c[0][r] * T[0] + c[1][r] * T[1] + c[2][r] * T[2])]), 1); };
 // only the hand itself and its arrows (and a little around them) can be grabbed, not the whole empty box around them
 const samples = {};
 function grabOnly(v, ends) { if (!v.solid3) return; const [kind, m] = v.solid3, svg = v.svg;

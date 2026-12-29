@@ -20,6 +20,7 @@ function signToggle(id, get, set) {
 /* ---------- 3D helper (orthographic, drag to rotate) ---------- */
 // every 3D figure turns the same way: the near side follows the mouse, about the vertical of the screen and about its horizontal
 // while it turns the mouse is not shown (Guy, 2026-12-29: hidden, not locked in place)
+const FROM_ABOVE = Math.PI / 3;
 function dragTurn(svg, v) {
   let last = null, flip = 1, from = null;
   const hide = on => document.documentElement.classList.toggle("turning", on);      // class in deck.css
@@ -30,9 +31,11 @@ function dragTurn(svg, v) {
     if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 4) return;      // still a click, not a drag
     if (from) hide(true);
     from = null;
-    v.yaw += flip * (e.clientX - last[0]) * 0.008;
-    v.pitch += (e.clientY - last[1]) * 0.008;      // no limit: the figure turns all the way round (360 degrees)
-    last = [e.clientX, e.clientY]; v.redraw();
+    const w = v.level && v.level.redraw ? v.level : v;                  // a hand locked to a level figure (hand.level = the figure): dragging it turns the figure
+    w.yaw += flip * (e.clientX - last[0]) * 0.008;
+    w.pitch += (e.clientY - last[1]) * 0.008;      // no limit: the figure turns all the way round (360 degrees)
+    if (w.level) w.pitch = Math.max(0, Math.min(FROM_ABOVE, w.pitch));  // v.level: an apparatus that stands on a floor: from eye level up to 60 degrees above, never from below
+    last = [e.clientX, e.clientY]; w.redraw();
   });
   svg.addEventListener("pointerup", e => { const i = from && v.giz ? gizmoAt(v, svgPoint(svg, e)) : -1; if (i >= 0) faceAxis(v, i); });
   for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) svg.addEventListener(t, () => { if (last) hide(false); last = null; });
@@ -195,7 +198,7 @@ function morphEq(sec, from, to, { keys, extra = {}, out = [], keep = false, aliv
     const f = document.createElement("div"), [x, y] = mid(src), [tx, ty] = mid(dst); f.className = "flyer";
     f.style.cssText = `position:absolute; left:0; top:0; font-size:${getComputedStyle(src).fontSize}; line-height:1; z-index:5; pointer-events:none; opacity:0;` +
       `transition: transform 1.3s ease-in-out; ${color ? "color:" + color : ""}`;
-    f.innerHTML = "<math>" + src.outerHTML + "</math>"; f.querySelectorAll("[style]").forEach(e => e.removeAttribute("style")); sec.append(f);
+    f.innerHTML = "<math>" + src.outerHTML + "</math>"; f.querySelectorAll("[style]").forEach(e => e.removeAttribute("style")); f.firstChild.style.fontSize = getComputedStyle(src).fontSize; sec.append(f);      // an exponent keeps its small size
     const [cx, cy] = mid(f.firstChild.firstElementChild);
     f.style.left = (x - cx) * k + "px"; f.style.top = (y - cy) * k + "px";
     f.go = () => { f.style.transform = `translate(${(tx - x) * k}px, ${(ty - y) * k}px)`; };
@@ -239,6 +242,15 @@ function strikeOut(sec, src, delay) {
   ln.style.transition = "stroke-dashoffset 0.45s ease-out"; sec.append(g);
   if (delay >= 0) setTimeout(() => ln.setAttribute("stroke-dashoffset", 0), delay);
   return g;
+}
+
+/* USE THIS for every strike-out: the symbols are struck out one after the other, and at once, without a click, they vanish and the formula closes up
+   (Guy, 2026-12-29).  next: what the next click starts (may be left out) */
+function strikeAway(sec, els, alive, next) {
+  const gap = els.length > 2 ? 350 : 500, t = 100 + gap * (els.length - 1) + 450 + 250;
+  els.forEach((e, i) => strikeOut(sec, e, 100 + gap * i));
+  setTimeout(() => { if (alive()) dropOut(sec, els, 900, alive); }, t);
+  if (next) Deck.gate(() => { if (alive()) next(); }, t + 900);
 }
 
 /* ---------- the right order of drawing, from every side ----------

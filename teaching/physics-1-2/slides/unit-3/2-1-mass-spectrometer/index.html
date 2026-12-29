@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>2.1 תרגול - ספקטרומטר מסות</title>
+<link rel="stylesheet" href="../../common/deck.css?v=52">
+<script src="../../common/deck.js?v=33"></script>
+<script src="../../common/deck3d.js?v=42"></script>
+<script src="../../common/three.min.js"></script>
+<script src="../../common/three3d.js?v=10"></script>
+<script src="../../common/hand3d.js?v=10"></script>
+<style>
+  .reset { position: absolute; left: 890px; top: 200px; font-size: 30px; padding: 2px 12px; }
+  .ask { font-size: 34px; color: var(--accent); margin-bottom: 26px; }
+  .slide .ask math { font-size: 36px; }
+  .text li { margin-bottom: 20px; }
+  .given { direction: ltr; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 30px; margin: 22px 0; justify-items: start; padding-left: 40px; }
+  .parts { list-style-type: hebrew; margin: 0; padding: 0 50px 0 0; font-size: 36px; line-height: 1.35; }
+  .slide .text .parts li { margin-bottom: 10px; }
+  #qSlide .text { width: 860px; }
+/* two formulas on the same spot: one turns into the other */
+.eq.one { display: grid; justify-items: center; align-items: baseline; }
+.eq.one > * { grid-area: 1 / 1; margin: 0; }
+/* v^2 = 2qV/m becomes v = sqrt(2qV/m) in the same line: the square shrinks away and the root sign is drawn (class squared: before) */
+math.root .sq2 { font-size: 0; opacity: 0; transition: font-size .7s ease-in-out, opacity .4s; }
+math.root.squared .sq2 { font-size: .71em; opacity: 1; }
+math.root mrow.sqrt { background-position: .57em 0, 0 100%; transition: padding .7s ease-in-out, background-size .45s ease-out .55s; }
+math.root mrow.sqrt { background-size: 100% .05em, .6em 100%; }
+math.root.squared mrow.sqrt { padding-left: 0; background-size: 0 .05em, .6em 0; }
+math.root.still * { transition: none !important; }
+</style>
+</head>
+<body data-footer="יחידה 3, פרק 2.1: תרגול, ספקטרומטר מסות" data-author="ד&quot;ר גיא עמית, המחלקה למדעי הטבע, האוניברסיטה הפתוחה">
+<div id="stage">
+
+<!-- 1 title -->
+<section class="slide titlepage">
+  <div class="course">יסודות הפיסיקה ב', יחידה 3: מגנטיות וזרם חילופין</div>
+  <div class="chap">תרגול: ספקטרומטר מסות</div>
+  <div class="sub">פרק 2.1</div>
+  <div class="tphoto"><img src="img/lab_photo.webp" alt="פרנסיס אסטון במעבדה"><div class="cap"><b>פרנסיס אסטון</b>, זוכה פרס נובל בכימיה לשנת 1922,<br>מחלוצי ספקטרומטר המסות<div class="credit" dir="ltr">© The Board of Trustees of the Science Museum</div></div></div>
+</section>
+
+<!-- 2 the device -->
+<section class="slide" data-steps="3" data-init="initI" data-onstep="stepI">
+  <h1>ספקטרומטר מסות</h1>
+  <div class="text">
+    
+    <ul>
+      <li><b>ספקטרומטר מסות</b> הוא מכשיר שמודד מסה של יונים.</li>
+      <li data-step="1">הפרש מתחים חשמלי <b>מאיץ</b> את היונים.</li>
+      <li data-step="2">היונים נכנסים לשדה מגנטי <b>ומסתובבים</b> לאורך חצי מעגל.</li>
+      <li data-step="3">היונים פוגעים <b>בגלאי</b>. מקום הפגיעה תלוי <b>במסה</b> של החלקיק.</li>
+    </ul>
+  </div>
+  <svg class="fig short drag interactive" id="figI" viewBox="-8.67 -5 17.33 10" style="overflow:visible"></svg>
+  <button class="btn interactive reset" id="figIReset" title="הפעלה מחדש, במבט המקורי">&#x27F2;</button>
+</section>
+
+<!-- 3 the question -->
+<section class="slide" id="qSlide" data-steps="2" data-map="0,0,0" data-init="initQ" data-onstep="stepQ">
+  <h1>תרגיל</h1>
+  <div class="text">
+    <div>יון <b style="color:var(--pos)">חיובי</b> מתחיל לנוע ממנוחה ומואץ על ידי מתח <math><mi>V</mi></math>. הוא נכנס בנקודה <math><mi>A</mi></math> לאזור שבו שורר שדה מגנטי אחיד, במאונך לשדה ולגבול האזור. היון נע בחצי מעגל ופוגע בגלאי בנקודה <math><mi>C</mi></math>, שנמצאת <b>מעל</b> <math><mi>A</mi></math>.</div>
+    <div class="given"><math data-g="m"><mi>m</mi><mo>=</mo><mn>3.2</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo>&#x2212;</mo><mn>26</mn></mrow></msup><mspace width="0.3em"/><mi mathvariant="normal">kg</mi></math><math data-g="q"><mi>q</mi><mo>=</mo><mn>1.6</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo>&#x2212;</mo><mn>19</mn></mrow></msup><mspace width="0.3em"/><mi mathvariant="normal">C</mi></math><math data-g="V"><mi>V</mi><mo>=</mo><mn>1000</mn><mspace width="0.3em"/><mi mathvariant="normal">V</mi></math><math data-g="B"><mi>B</mi><mo>=</mo><mn>0.1</mn><mspace width="0.3em"/><mi mathvariant="normal">T</mi></math></div>
+    <ol class="parts" data-step="1">
+      <li>מהי מהירות היון בכניסה לשדה המגנטי?</li>
+      <li>מהו כיוון השדה המגנטי?</li>
+      <li>מהו המרחק <math><mi>A</mi><mi>C</mi></math>?</li>
+      <li>יון אחר, בעל אותו מטען, פוגע בגלאי במרחק <math><mn>0.5</mn><mspace width="0.3em"/><mi mathvariant="normal">m</mi></math> מהנקודה <math><mi>A</mi></math>. מהי מסתו?</li>
+      <li>מגדילים את המתח פי 4. מה יקרה למרחק <math><mi>A</mi><mi>C</mi></math>?</li>
+    </ol>
+  </div>
+  <div class="store" data-step="2"><div class="it" data-g="m" style="--x:26px;--r:1" data-in="2" data-src=".given [data-g=m]"><math><mi>m</mi><mo>=</mo><mrow class="val"><mn>3.2</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">&#x2212;</mo><mn>26</mn></mrow></msup></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">kg</mi></mrow></math></div><div class="it" data-g="q" style="--x:376px;--r:1" data-in="2" data-src=".given [data-g=q]"><math><mi>q</mi><mo>=</mo><mrow class="val"><mn>1.6</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">&#x2212;</mo><mn>19</mn></mrow></msup></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">C</mi></mrow></math></div><div class="it" data-g="V" style="--x:26px;--r:2" data-in="2" data-src=".given [data-g=V]"><math><mi>V</mi><mo>=</mo><mrow class="val"><mn>1000</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">V</mi></mrow></math></div><div class="it" data-g="B" style="--x:252px;--r:2" data-in="2" data-src=".given [data-g=B]"><math><mi>B</mi><mo>=</mo><mrow class="val"><mn>0.1</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">T</mi></mrow></math></div></div>
+  <svg class="fig short drag interactive" id="figQ" viewBox="-8.67 -5 17.33 10" style="overflow:visible"></svg>
+  <button class="btn interactive reset" id="figQReset" title="הפעלה מחדש, במבט המקורי">&#x27F2;</button>
+</section>
+
+<!-- 4 part a -->
+<section class="slide" data-steps="9" data-map="0,0,0,0,1,2,3,3,3,3" data-init="initA" data-onstep="stepA">
+  <h1>תרגיל</h1>
+  <div class="text">
+    <div class="ask"><b>סעיף א':</b> מהי מהירות היון בכניסה לשדה המגנטי?</div>
+    <ul>
+      <li data-step="1">האנרגיה החשמלית הופכת לקינטית:<div data-step="2" class="eq" id="aSrc"><math><mi data-k="q">q</mi><mi data-k="V">V</mi><mo>=</mo><mfrac><mrow><mi data-k="m">m</mi><msup data-k="vv"><mi>v</mi><mn>2</mn></msup></mrow><mrow><mn data-k="two">2</mn></mrow></mfrac></math></div></li>
+      <li data-step="3" class="nob">נבודד את המהירות:<div data-step="4" class="eq" id="aDst"><math class="root"><msup data-k="vv"><mi>v</mi><mn class="sq2">2</mn></msup><mo data-k="eq">=</mo><msqrt><mfrac><mrow><mn data-k="two">2</mn><mi data-k="q">q</mi><mi data-k="V">V</mi></mrow><mrow><mi data-k="m">m</mi></mrow></mfrac></msqrt></math></div></li>
+      <li data-step="6" class="nob">נציב:<div class="eq"><span class="final subst wait" data-copy="#aDst math" data-num="7" data-merge="8"><math><mi>v</mi><mpadded class="seg"><mrow><mspace class="base" width="0" height="0"/><mo form="infix">=</mo><msqrt><mfrac><mrow><mn>2</mn><mpadded class="slot" data-g="q"><mpadded class="num" width="0"><mrow><mo form="infix">&#x22C5;</mo><mrow class="to"><mn>1.6</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo>&#x2212;</mo><mn>19</mn></mrow></msup></mrow></mrow></mpadded><mrow class="sym"><mi>q</mi></mrow></mpadded><mpadded class="slot" data-g="V"><mpadded class="num" width="0"><mrow><mo form="infix">&#x22C5;</mo><mrow class="to"><mn>1000</mn></mrow></mrow></mpadded><mrow class="sym"><mi>V</mi></mrow></mpadded></mrow><mrow><mpadded class="slot" data-g="m"><mpadded class="num" width="0"><mrow><mrow class="to"><mn>3.2</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo>&#x2212;</mo><mn>26</mn></mrow></msup></mrow></mrow></mpadded><mrow class="sym"><mi>m</mi></mrow></mpadded></mrow></mfrac></msqrt></mrow></mpadded><mpadded class="res2"><mrow><mo form="infix">=</mo><msup><mn>10</mn><mrow><mn>5</mn></mrow></msup><mspace width="0.3em"/><mi mathvariant="normal">m</mi><mo lspace="0" rspace="0">/</mo><mi mathvariant="normal">s</mi></mrow></mpadded></math></span></div></li>
+    </ul>
+  </div>
+  <div class="store"><div class="it" data-g="m" style="--x:26px;--r:1"><math><mi>m</mi><mo>=</mo><mrow class="val"><mn>3.2</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">&#x2212;</mo><mn>26</mn></mrow></msup></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">kg</mi></mrow></math></div><div class="it" data-g="q" style="--x:376px;--r:1"><math><mi>q</mi><mo>=</mo><mrow class="val"><mn>1.6</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">&#x2212;</mo><mn>19</mn></mrow></msup></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">C</mi></mrow></math></div><div class="it" data-g="V" style="--x:26px;--r:2"><math><mi>V</mi><mo>=</mo><mrow class="val"><mn>1000</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">V</mi></mrow></math></div><div class="it" data-g="B" style="--x:252px;--r:2"><math><mi>B</mi><mo>=</mo><mrow class="val"><mn>0.1</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">T</mi></mrow></math></div><div class="it" data-g="v" style="--x:436px;--r:2" data-in="9" data-src=".final math"><math><mi>v</mi><mo>=</mo><mrow class="val"><msup><mn>10</mn><mn>5</mn></msup></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">m</mi><mo lspace="0" rspace="0">/</mo><mi mathvariant="normal">s</mi></mrow></math></div></div>
+  <svg class="fig short drag interactive" id="figA" viewBox="-8.67 -5 17.33 10" style="overflow:visible"></svg>
+  <button class="btn interactive reset" id="figAReset" title="הפעלה מחדש, במבט המקורי">&#x27F2;</button>
+</section>
+
+<!-- 5 part b -->
+<section class="slide" data-steps="4" data-map="0,0,1,2,3" data-init="initB" data-onstep="stepB">
+  <h1>תרגיל</h1>
+  <div class="text">
+    <div class="ask"><b>סעיף ב':</b> מהו כיוון השדה המגנטי?</div>
+    <ul>
+      <li data-step="1">ברגע הכניסה המהירות היא <b>ימינה</b>.</li>
+      <li data-step="2">היון מתעקם כלפי מעלה, ולכן הכוח המגנטי ברגע הכניסה הוא <b>מעלה</b>.</li>
+      <li data-step="3">כלל יד ימין: האצבע המורה ימינה (<math><mover accent="true"><mi>v</mi><mo stretchy="false">&#x2192;</mo></mover></math>) והאגודל מעלה (<math><mover accent="true"><mi>F</mi><mo stretchy="false">&#x2192;</mo></mover></math>). האמה מצביעה בכיוון השדה (<math><mover accent="true"><mi>B</mi><mo stretchy="false">&#x2192;</mo></mover></math>).</li>
+      <li data-step="4">השדה המגנטי הוא <b class="final">לתוך הדף<svg viewBox="-12 -12 24 24" style="width:.8em;height:.8em;vertical-align:-.1em;margin-inline-start:.3em" fill="none" stroke="currentColor" stroke-width="2"><circle r="10.5"/><path d="M-5 -5 L5 5 M-5 5 L5 -5"/></svg></b>.</li>
+    </ul>
+  </div>
+  <div class="store"><div class="it" data-g="m" style="--x:26px;--r:1"><math><mi>m</mi><mo>=</mo><mrow class="val"><mn>3.2</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">&#x2212;</mo><mn>26</mn></mrow></msup></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">kg</mi></mrow></math></div><div class="it" data-g="q" style="--x:376px;--r:1"><math><mi>q</mi><mo>=</mo><mrow class="val"><mn>1.6</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">&#x2212;</mo><mn>19</mn></mrow></msup></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">C</mi></mrow></math></div><div class="it" data-g="V" style="--x:26px;--r:2"><math><mi>V</mi><mo>=</mo><mrow class="val"><mn>1000</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">V</mi></mrow></math></div><div class="it" data-g="B" style="--x:252px;--r:2"><math><mi>B</mi><mo>=</mo><mrow class="val"><mn>0.1</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">T</mi></mrow></math></div><div class="it" data-g="v" style="--x:436px;--r:2"><math><mi>v</mi><mo>=</mo><mrow class="val"><msup><mn>10</mn><mn>5</mn></msup></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">m</mi><mo lspace="0" rspace="0">/</mo><mi mathvariant="normal">s</mi></mrow></math></div></div>
+  <svg class="drag interactive" id="bHand" data-step="3" viewBox="-3.2 -3.2 6.4 5.9" style="position:absolute; left:640px; top:660px; width:380px; height:350px; overflow:visible"></svg>
+  <svg class="fig short drag interactive" id="figB" viewBox="-8.67 -5 17.33 10" style="overflow:visible"></svg>
+  <button class="btn interactive reset" id="figBReset" title="הפעלה מחדש, במבט המקורי">&#x27F2;</button>
+</section>
+
+<!-- 6 part c -->
+<section class="slide" data-steps="9" data-map="0,0,1,1,2,3,3,3,3,4" data-init="initC" data-onstep="stepC">
+  <h1>תרגיל</h1>
+  <div class="text">
+    <div class="ask"><b>סעיף ג':</b> מהו המרחק <math><mi>A</mi><mi>C</mi></math>?</div>
+    <ul>
+      <li data-step="1">היון עובר חצי מעגל, ולכן המרחק הוא קוטר המעגל: <math style="margin-right:14px"><mrow data-k="ac" id="cAC"><mi>A</mi><mi>C</mi><mo>=</mo><mn>2</mn><mi>R</mi></mrow></math></li>
+      <li data-step="2">הכוח המגנטי הוא הכוח הצנטריפטלי:<div data-step="3" class="eq" id="cSrc"><math><mi data-k="q">q</mi><mi data-k="v1">v</mi><mi data-k="B">B</mi><mo>=</mo><mfrac><mrow><mi data-k="m">m</mi><msup><mi data-k="v">v</mi><mn data-k="sq">2</mn></msup></mrow><mi data-k="R">R</mi></mfrac></math></div></li>
+      <li data-step="4" class="nob"><div class="eq" style="margin:0"><span class="subst" id="cDst" data-num="5" data-res="6"><math><mi data-k="R">R</mi><mo form="infix">=</mo><mfrac><mrow><mpadded class="slot" data-g="m"><mpadded class="num" width="0"><mrow><mrow class="to"><mn>3.2</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">&#x2212;</mo><mn>26</mn></mrow></msup></mrow></mrow></mpadded><mrow class="sym"><mi data-k="m">m</mi></mrow></mpadded><mpadded class="slot" data-g="v"><mpadded class="num" width="0"><mrow><mo form="infix">&#x22C5;</mo><mrow class="to"><msup><mn>10</mn><mrow><mn>5</mn></mrow></msup></mrow></mrow></mpadded><mrow class="sym"><mi data-k="v">v</mi></mrow></mpadded></mrow><mrow><mpadded class="slot" data-g="q"><mpadded class="num" width="0"><mrow><mrow class="to"><mn>1.6</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">&#x2212;</mo><mn>19</mn></mrow></msup></mrow></mrow></mpadded><mrow class="sym"><mi data-k="q">q</mi></mrow></mpadded><mpadded class="slot" data-g="B"><mpadded class="num" width="0"><mrow><mo form="infix">&#x22C5;</mo><mrow class="to"><mn>0.1</mn></mrow></mrow></mpadded><mrow class="sym"><mi data-k="B">B</mi></mrow></mpadded></mrow></mfrac><mpadded class="res2" width="0"><mrow><mo form="infix">=</mo><mn data-give="R">0.2</mn><mspace width="0.3em"/><mi mathvariant="normal">m</mi></mrow></mpadded></math></span></div></li>
+      <li data-step="7" class="nob"><div class="eq"><span class="final subst wait" data-copy="#cAC" data-num="8" data-merge="9"><math><mi>A</mi><mi>C</mi><mpadded class="seg"><mrow><mspace class="base" width="0" height="0"/><mo form="infix">=</mo><mn>2</mn><mpadded class="slot" data-g="R"><mpadded class="num" width="0"><mrow><mo form="infix">&#x22C5;</mo><mrow class="to"><mn>0.2</mn></mrow></mrow></mpadded><mrow class="sym"><mi>R</mi></mrow></mpadded></mrow></mpadded><mpadded class="res2" width="0"><mrow><mo form="infix">=</mo><mn>0.4</mn><mspace width="0.3em"/><mi mathvariant="normal">m</mi></mrow></mpadded></math></span></div></li>
+    </ul>
+  </div>
+  <div class="store"><div class="it" data-g="m" style="--x:26px;--r:1"><math><mi>m</mi><mo>=</mo><mrow class="val"><mn>3.2</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">&#x2212;</mo><mn>26</mn></mrow></msup></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">kg</mi></mrow></math></div><div class="it" data-g="q" style="--x:376px;--r:1"><math><mi>q</mi><mo>=</mo><mrow class="val"><mn>1.6</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">&#x2212;</mo><mn>19</mn></mrow></msup></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">C</mi></mrow></math></div><div class="it" data-g="V" style="--x:26px;--r:2"><math><mi>V</mi><mo>=</mo><mrow class="val"><mn>1000</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">V</mi></mrow></math></div><div class="it" data-g="B" style="--x:252px;--r:2"><math><mi>B</mi><mo>=</mo><mrow class="val"><mn>0.1</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">T</mi></mrow></math></div><div class="it" data-g="v" style="--x:436px;--r:2"><math><mi>v</mi><mo>=</mo><mrow class="val"><msup><mn>10</mn><mn>5</mn></msup></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">m</mi><mo lspace="0" rspace="0">/</mo><mi mathvariant="normal">s</mi></mrow></math></div></div>
+  <svg class="fig short drag interactive" id="figC" viewBox="-8.67 -5 17.33 10" style="overflow:visible"></svg>
+  <button class="btn interactive reset" id="figCReset" title="הפעלה מחדש, במבט המקורי">&#x27F2;</button>
+</section>
+
+<!-- 7 part d -->
+<section class="slide" data-steps="12" data-map="0,0,1,1,2,3,4,4,5,6,7,8,8" data-init="initD" data-onstep="stepD">
+  <h1>תרגיל</h1>
+  <div class="text">
+    <div class="ask"><b>סעיף ד':</b> יון אחר, בעל אותו מטען, פוגע בגלאי במרחק <math><mn>0.5</mn><mspace width="0.3em"/><mi mathvariant="normal">m</mi></math> מהנקודה <math><mi>A</mi></math>. מהי מסתו?</div>
+    <ul>
+      <li data-step="1">רדיוס המעגל: <math style="margin-right:14px"><mi>R</mi><mo>=</mo><mfrac><mrow><mn>0.5</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo>=</mo><mn data-give="R">0.25</mn><mspace width="0.3em"/><mi mathvariant="normal">m</mi></math></li>
+      <li data-step="2" class="nob">נבטא את המהירות בעזרת הרדיוס:<div data-step="3" class="eq one" style="margin-top:50px"><div id="dR"><math><mi data-k="R">R</mi><mo data-k="eq">=</mo><mfrac><mrow><mi data-k="m">m</mi><mi data-k="v">v</mi></mrow><mrow><mi data-k="q">q</mi><mi data-k="B">B</mi></mrow></mfrac></math></div><div id="dM"><math><mfrac><mrow><mi data-k="q">q</mi><mi data-k="B">B</mi><mi data-k="R">R</mi></mrow><mrow><mi data-k="m">m</mi></mrow></mfrac><mo data-k="eq">=</mo><mi data-k="v">v</mi></math></div><div id="dV"><math><mi data-k="v">v</mi><mo data-k="eq">=</mo><mfrac><mrow><mi data-k="q">q</mi><mi data-k="B">B</mi><mi data-k="R">R</mi></mrow><mrow><mi data-k="m">m</mi></mrow></mfrac></math></div></div></li>
+      <li data-step="6" class="nob">נציב בשימור האנרגיה:<div data-step="7" class="eq one"><div id="dE1"><math><mi data-k="q1">q</mi><mi data-k="V">V</mi><mo data-k="eq">=</mo><mfrac><mrow><mi data-k="mn">m</mi><msup><mi data-k="v">v</mi><mn data-k="sq">2</mn></msup></mrow><mn data-k="two">2</mn></mfrac></math></div><div id="dE2"><math><mi data-k="q1">q</mi><mi data-k="V">V</mi><mo data-k="eq">=</mo><mfrac><mi data-k="mn">m</mi><mn data-k="two">2</mn></mfrac><msup><mrow><mo>(</mo><mfrac data-k="f"><mrow><mi data-k="q">q</mi><mi data-k="b">B</mi><mi data-k="r">R</mi></mrow><mi data-k="m">m</mi></mfrac><mo>)</mo></mrow><mn data-k="sq">2</mn></msup></math></div><div id="dE3"><math><mi data-k="q1">q</mi><mi data-k="V">V</mi><mo data-k="eq">=</mo><mfrac><mrow><mi data-k="mn">m</mi><msup><mi data-k="q">q</mi><mn data-k="sqq">2</mn></msup><msup data-k="B"><mi data-k="b">B</mi><mn data-k="sqb">2</mn></msup><msup data-k="R"><mi data-k="r">R</mi><mn data-k="sqr">2</mn></msup></mrow><mrow><mn data-k="two">2</mn><msup><mi data-k="m">m</mi><mn data-k="sqm">2</mn></msup></mrow></mfrac></math></div><div class="eq" id="dDst" data-step="10"><span class="final subst wait" data-num="11" data-merge="12"><math><mi data-k="m">m</mi><mpadded class="seg"><mrow><mspace class="base" width="0" height="0"/><mo form="infix" data-k="eq">=</mo><mfrac><mrow><mpadded class="slot" data-g="q"><mpadded class="num" width="0"><mrow><mrow class="to"><mn>1.6</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">&#x2212;</mo><mn>19</mn></mrow></msup></mrow></mrow></mpadded><mrow class="sym"><mi data-k="q">q</mi></mrow></mpadded><mpadded class="slot" data-g="B"><mpadded class="num" width="0"><mrow><mo form="infix">&#x22C5;</mo><msup><mn class="to">0.1</mn><mn>2</mn></msup></mrow></mpadded><mrow class="sym"><msup data-k="B"><mi>B</mi><mn>2</mn></msup></mrow></mpadded><mpadded class="slot" data-g="R"><mpadded class="num" width="0"><mrow><mo form="infix">&#x22C5;</mo><msup><mn class="to">0.25</mn><mn>2</mn></msup></mrow></mpadded><mrow class="sym"><msup data-k="R"><mi>R</mi><mn>2</mn></msup></mrow></mpadded></mrow><mrow><mn data-k="two">2</mn><mpadded class="slot" data-g="V"><mpadded class="num" width="0"><mrow><mo form="infix">&#x22C5;</mo><mrow class="to"><mn>1000</mn></mrow></mrow></mpadded><mrow class="sym"><mi data-k="V">V</mi></mrow></mpadded></mrow></mfrac></mrow></mpadded><mpadded class="res2" width="0"><mrow><mo form="infix">=</mo><mn>5</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">&#x2212;</mo><mn>26</mn></mrow></msup><mspace width="0.3em"/><mi mathvariant="normal">kg</mi></mrow></mpadded></math></span></div></div></li>
+    </ul>
+  </div>
+  <div class="store"><div class="it" data-g="m" data-dim="0" style="--x:26px;--r:1"><math><msub><mi>m</mi><mn>1</mn></msub><mo>=</mo><mrow class="val"><mn>3.2</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">&#x2212;</mo><mn>26</mn></mrow></msup></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">kg</mi></mrow></math></div><div class="it" data-g="q" style="--x:376px;--r:1"><math><mi>q</mi><mo>=</mo><mrow class="val"><mn>1.6</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">&#x2212;</mo><mn>19</mn></mrow></msup></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">C</mi></mrow></math></div><div class="it" data-g="V" style="--x:26px;--r:2"><math><mi>V</mi><mo>=</mo><mrow class="val"><mn>1000</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">V</mi></mrow></math></div><div class="it" data-g="B" style="--x:252px;--r:2"><math><mi>B</mi><mo>=</mo><mrow class="val"><mn>0.1</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">T</mi></mrow></math></div><div class="it" data-g="v" data-dim="0" style="--x:436px;--r:2"><math><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><mrow class="val"><msup><mn>10</mn><mn>5</mn></msup></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">m</mi><mo lspace="0" rspace="0">/</mo><mi mathvariant="normal">s</mi></mrow></math></div></div>
+  <svg class="fig short drag interactive" id="figD" viewBox="-8.67 -5 17.33 10" style="overflow:visible"></svg>
+  <button class="btn interactive reset" id="figDReset" title="הפעלה מחדש, במבט המקורי">&#x27F2;</button>
+</section>
+
+<!-- 8 part e -->
+<section class="slide" data-steps="5" data-map="0,1,1,2,2,3" data-init="initE" data-onstep="stepE">
+  <h1>תרגיל</h1>
+  <div class="text">
+    <div class="ask"><b>סעיף ה':</b> מגדילים את המתח פי 4. מה יקרה למרחק <math><mi>A</mi><mi>C</mi></math>?</div>
+    <ul>
+      <li data-step="1">המהירות <b>גדלה פי 2</b>, כי היא פרופורציונית לשורש של המתח:<div data-step="2" class="eq"><math><mi>v</mi><mo>=</mo><msqrt><mfrac><mrow><mn>2</mn><mi>q</mi><mi>V</mi></mrow><mrow><mi>m</mi></mrow></mfrac></msqrt></math></div></li>
+      <li data-step="3">הרדיוס פרופורציוני למהירות, ולכן גם המרחק <b class="final">גדל פי 2</b>:<div data-step="4" class="eq"><math><mi>A</mi><mi>C</mi><mo>=</mo><mn>2</mn><mi>R</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>m</mi><mi>v</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac><mo>=</mo><mn>0.8</mn><mspace width="0.3em"/><mi mathvariant="normal">m</mi></math></div></li>
+      <li data-step="5">זה נכון לשני היונים, ולכן גם המרחק <b>ביניהם</b> גדל פי 2.</li>
+    </ul>
+  </div>
+  <div class="store"><div class="it" data-g="m" style="--x:26px;--r:1"><math><mi>m</mi><mo>=</mo><mrow class="val"><mn>3.2</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">&#x2212;</mo><mn>26</mn></mrow></msup></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">kg</mi></mrow></math></div><div class="it" data-g="q" style="--x:376px;--r:1"><math><mi>q</mi><mo>=</mo><mrow class="val"><mn>1.6</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo form="prefix" lspace="0" rspace="0">&#x2212;</mo><mn>19</mn></mrow></msup></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">C</mi></mrow></math></div><div class="it" data-g="V" data-dim="1" style="--x:26px;--r:2"><math><mi>V</mi><mo>=</mo><mrow class="val"><mn>1000</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">V</mi></mrow></math></div><div class="it" data-g="B" style="--x:252px;--r:2"><math><mi>B</mi><mo>=</mo><mrow class="val"><mn>0.1</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">T</mi></mrow></math></div><div class="it" data-g="v" data-dim="1" style="--x:436px;--r:2"><math><mi>v</mi><mo>=</mo><mrow class="val"><msup><mn>10</mn><mn>5</mn></msup></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">m</mi><mo lspace="0" rspace="0">/</mo><mi mathvariant="normal">s</mi></mrow></math></div></div>
+  <div class="panel interactive under" style="left:605px; top:762px; width:450px;">
+    <div class="row"><span id="eVr" style="min-width:170px; direction:ltr; font-size:28px"></span><input type="range" id="eV" min="500" max="4000" step="10" value="1000"></div>
+    <div class="row"><span id="eBr" style="min-width:170px; direction:ltr; font-size:28px"></span><input type="range" id="eB" min="0.1" max="0.2" step="0.001" value="0.1"></div>
+    <div class="read" id="eRead" style="font-size:30px"></div>
+  </div>
+  <svg class="fig short drag interactive" id="figE" viewBox="-8.67 -5 17.33 10" style="overflow:visible"></svg>
+  <button class="btn interactive reset" id="figEReset" title="הפעלה מחדש, במבט המקורי">&#x27F2;</button>
+</section>
+
+<!-- 9 summary -->
+<section class="slide" data-steps="0" data-init="initS">
+  <h1>סיכום</h1>
+  <div class="text">
+    
+    <ul>
+      <li><b>האצה במתח:</b> משימור אנרגיה מוצאים את המהירות. <math style="margin-right:10px"><mi>q</mi><mi>V</mi><mo>=</mo><mfrac><mrow><mi>m</mi><msup><mi>v</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn></mrow></mfrac></math></li>
+      <li><b>תנועה בשדה מגנטי:</b> הכוח המגנטי קובע את הרדיוס. <math style="margin-right:10px"><mi>R</mi><mo>=</mo><mfrac><mrow><mi>m</mi><mi>v</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math></li>
+      <li>היון עובר חצי מעגל, ולכן מקום הפגיעה בגלאי נמצא במרחק של <b>שני רדיוסים</b> מנקודת הכניסה.</li>
+      <li>כשהמטען והמתח שווים, יון <b>כבד</b> יותר נע לאט יותר, אבל <b>ברדיוס גדול יותר</b>.</li>
+      <li>ממקום הפגיעה מחשבים את <b>המסה</b>.</li>
+    </ul>
+  </div>
+  <svg class="fig short drag interactive" id="figS" viewBox="-8.67 -5 17.33 10" style="overflow:visible"></svg>
+  <button class="btn interactive reset" id="figSReset" title="הפעלה מחדש, במבט המקורי">&#x27F2;</button>
+</section>
+
+</div>
+
+<script>
+const byId = id => document.getElementById(id), GREY = "#c3c7ce", TEAL = "#1f6f8b", LABEL = "#6b7280";
+const range = (a, b, d) => { const r = []; for (let x = a; x <= b + 1e-9; x += d) r.push(x); return r; };
+/* one figure for all the slides.  An ion starts at rest at the + plate (XP), is accelerated up to the - plate (XM), goes on to A on the
+   edge of the field (X0) and hits the detector at C, half a circle later.  st.u: units per 0.1 m.  st.t: time in seconds of the animation.
+   An ion: m in units of the first ion's mass.  Its speed goes like sqrt(V/m) and its radius like sqrt(m V)/B, so the picture is to scale */
+const X0 = -3.2, XM = -5, XP = -7.8, W0 = 2.4;
+const ion = (st, k) => { const m = st.ions[k], w = W0 * Math.sqrt(st.V / m), R = 2 * st.u * Math.sqrt(m * st.V) / st.B;
+  const t1 = 2 * (XM - XP) / w, t2 = t1 + (X0 - XM) / w, t3 = t2 + Math.PI * R / w; return { m, w, R, t1, t2, t3 }; };
+function place(st, k, t) {                          // position, direction and speed (1 = the first ion at 1000 V);  f: part of the half circle
+  const i = ion(st, k), y = st.ya; t = Math.min(t, i.t3);
+  if (t < i.t1) return { x: XP + (XM - XP) * (t / i.t1) ** 2, y, dx: 1, dy: 0, w: i.w / W0 * t / i.t1, f: 0 };
+  if (t < i.t2 - 1e-9) return { x: XM + i.w * (t - i.t1), y, dx: 1, dy: 0, w: i.w / W0, f: 0 };
+  const f = (t - i.t2) / (i.t3 - i.t2), a = Math.PI * f;
+  return { x: X0 + i.R * Math.sin(a), y: y + i.R - i.R * Math.cos(a), dx: Math.cos(a), dy: Math.sin(a), w: i.w / W0, f, inside: true, hit: f >= 1 - 1e-9 };
+}
+const half = (R, ya, f) => range(0, 40, 1).map(k => { const a = Math.PI * f * k / 40; return [X0 + R * Math.sin(a), ya + R - R * Math.cos(a), 0]; });
+const spot = (v, p, r, fill) => { if (v.t3) return v.t3.ball(p, r, fill); const [cx, cy] = v.p(p); el("circle", { cx, cy: -cy, r, fill }, v.g); };
+const mass = (st, k) => st.ions.length > 1 || st.sub ? `<msub><mi>m</mi><mn>${st.name ? st.name[k] : k + 1}</mn></msub>` : "<mi>m</mi>";
+function drawSpec(v, st) {
+  const ya = st.ya, top = 4.8, low = -4.8, D = 0.8, seen = { opacity: 1 };
+  const area = [[X0, low, 0], [8.2, low, 0], [8.2, top, 0], [X0, top, 0], [X0, low, 0]];
+  if (v.t3) v.t3.fill(area, "#eef2f7", 0.7).renderOrder = -1; else v.poly(area, { fill: "#eef2f7", "fill-opacity": 0.7, stroke: "none" });
+  if (st.field) fieldIntoPage(v, range(X0 + 0.7, 8, 1.35), range(-4.05, 4.1, 1.35), 0.9, GREY);
+  v.line([X0, low, 0], [X0, ya + st.low, 0], { stroke: "#8a95a3", "stroke-width": 0.05, "stroke-dasharray": "0.25 0.15" });
+  v.label([7.4, 3.4, 0], VEC("B"), 0.9, LABEL);
+  // the plates, each with a slit, the source of the voltage and the detector
+  const plate = (x, c) => { for (const [a, b] of [[ya - 1.05, ya - 0.36], [ya + 0.36, ya + 1.05]]) box3D(v, [x - 0.09, a, -D], [x + 0.09, b, D], c); };
+  plate(XP, "#d5d9df"); plate(XM, "#d5d9df");
+  v.label([XP, ya + 1.5, 0], "<mo>+</mo>", 0.8, "var(--pos)"); v.label([XM, ya + 1.5, 0], "<mo>&#x2212;</mo>", 0.8, "var(--neg)");
+  const wire = { fill: "none", stroke: "#4b525d", "stroke-width": 0.05 }, yw = ya - 1.6, mid = (XP + XM) / 2;
+  v.poly([[XP, ya - 1.05, 0], [XP, yw, 0], [mid - 0.14, yw, 0]], wire); v.poly([[XM, ya - 1.05, 0], [XM, yw, 0], [mid + 0.14, yw, 0]], wire);
+  v.line([mid - 0.14, yw - 0.42, 0], [mid - 0.14, yw + 0.42, 0], { stroke: "#333", "stroke-width": 0.06 }); v.line([mid + 0.14, yw - 0.22, 0], [mid + 0.14, yw + 0.22, 0], { stroke: "#333", "stroke-width": 0.11 });
+  v.label([mid + 0.62, yw + 0.42, 0], "<mi>V</mi>", 0.75);
+  box3D(v, [X0 - 0.24, ya + st.low, -D], [X0 - 0.02, top, D], "#9aa3b0");
+  if (st.det) v.label([X0 - 1.15, top - 0.35, 0], "<mrow><mtext>גלאי</mtext></mrow>", 0.62, LABEL);
+  const mark = (y, n, dx, dy) => { spot(v, [X0, y, 0], 0.09, "#333"); v.label([X0 + dx, y + dy, 0], n, 0.75); };
+  if (st.A !== false) mark(ya, "<mi>A</mi>", -0.35, -0.5);
+  // tracks: st.path = the whole half circle is drawn, else only what the ion has passed
+  st.ions.forEach((m, k) => {
+    const i = ion(st, k), s = place(st, k, st.t), P = [s.x, s.y, 0], big = 0.26 * Math.cbrt(m), still = st.still === k;
+    const f = st.path || still ? 1 : s.f; if (s.f > 0.5) P[0] = Math.max(P[0], X0 + big);      // it touches the detector
+    if (f > 0) v.poly(half(i.R, ya, f), Object.assign({ fill: "none", stroke: still ? "#8a8f99" : "var(--pos)", "stroke-width": 0.06 }, still ? { "stroke-dasharray": "0.15 0.15" } : { opacity: 0.65 }));
+    if (st.dim === k) {
+      const x = X0 - 0.95, c = ya + i.R, thin = { stroke: "#8a8f99", "stroke-width": 0.03 };
+      for (const y of [ya, ya + 2 * i.R]) v.line([X0 - 0.3, y, 0], [x - 0.2, y, 0], thin);
+      v.arrow([x, c - 0.42, 0], [x, ya, 0], { width: 0.04, head: 0.26, plain: true }); v.arrow([x, c + 0.42, 0], [x, ya + 2 * i.R, 0], { width: 0.04, head: 0.26, plain: true });
+      v.label([x - (st.dimText ? 0.35 : 0), c, 0], st.dimText || "<mn>2</mn><mi>R</mi>", 0.72);
+      if (!st.F) { spot(v, [X0, c, 0], 0.07, TEAL); v.arrow([X0, c, 0], [X0 + i.R, c, 0], { width: 0.05, head: 0.26, color: TEAL, plain: true }); v.label([X0 + i.R / 2, c + 0.45, 0], "<mi>R</mi>", 0.75, TEAL); }
+    }
+    if (st.C !== false && (st.path || s.hit || still)) { spot(v, [X0, ya + 2 * i.R, 0], 0.09, "#333"); if (st.ions.length < 2) v.label([X0 + 0.45, ya + 2 * i.R + 0.42, 0], "<mi>C</mi>", 0.75); }
+    if (st.ions.length > 1) { const a = Math.PI * (k ? 0.32 : 0.42); if (f > 0.5) v.label([X0 + i.R * Math.sin(a) + 0.6 * (k ? 1.1 : -1), ya + i.R - i.R * Math.cos(a), 0], mass(st, k), 0.75); }
+    if (still) return;
+    const at = (d, e = 0) => [P[0] + s.dx * d - s.dy * e, P[1] + s.dy * d + s.dx * e, 0], lv = 1.35 * s.w * (st.vk || 1);
+    if (st.v !== false && !s.hit && lv > 0.3) { v.arrow(at(big), at(big + lv), { width: 0.07 }); if (st.ions.length < 2 || st.still !== undefined) v.label(at(big + lv, s.inside && s.f > 0.02 ? -0.7 : 0.72), VEC("v"), 0.8); }
+    if (st.F && s.inside && !s.hit) { const n = (d, e = 0) => [P[0] - s.dy * d + s.dx * e, P[1] + s.dx * d + s.dy * e, 0]; v.arrow(n(big), n(1.55), { width: 0.07, color: fCol(1) }); v.label(n(1.45, -0.65), VEC("F"), 0.8, fCol(1)); }
+    dot3D(v, P, 1, big);
+  });
+}
+// st.go: "once" (on every slide: Guy, 2026-12-29; the reset button runs it again), "loop" (again and again), or false (stands at st.t);  st.end: where it stops ("A" or the detector)
+function figure(id, st) {
+  st = Object.assign({ ions: [1], V: 1, B: 1, u: 1.4, ya: -2.6, low: 1.75, t: 0, wait: 0, go: false, end: "C", hold: 1.4 }, st);
+  st.stop = () => st.end === "A" ? ion(st, 0).t2 : Math.max(...st.ions.map((m, k) => k === st.still ? 0 : ion(st, k).t3));
+  st.view = view3D(byId(id), 0, 0, 1, v => scene3(v, () => drawSpec(v, st)));
+  st.view.level = true;                             // as if it stood on a floor: turns to the sides and is seen from above up to 60 degrees, never from below (Guy, 2026-12-29)
+  if (byId(id + "Reset")) byId(id + "Reset").onclick = () => { Object.assign(st.view, { base: null, yaw: 0, pitch: 0, roll: 0 }); st.view.redraw(); start(st, st.go || "once"); };
+  let last = null;
+  ticks.push(t => { if (!isActive(id)) { last = null; return; }
+    const dt = last === null ? 0 : Math.min(0.05, (t - last) / 1000); last = t;
+    if (st.go) { const T = st.stop(); if (st.t >= T) { st.wait += dt; if (st.go === "loop" && st.wait > st.hold) { st.t = 0; st.wait = 0; } } else st.t = Math.min(T, st.t + dt); }
+    st.view.redraw(); });
+  return st;
+}
+const start = (st, go = "once") => { st.t = 0; st.wait = 0; st.go = go; };
+const stand = (st, t) => { st.t = t; st.wait = 0; st.go = false; };
+let FI, FQ, FA, FB, FC, FD, FE, FS;
+// 2: the device.  Step 1: up to A;  2: the half circle;  3: a heavier ion too
+function initI() { FI = figure("figI", { A: false, C: false, det: true, name: ["1", "2"] }); }
+function stepI(step) { FI.ions = step >= 3 ? [1, 1.5625] : [1]; FI.end = step === 1 ? "A" : "C"; step ? start(FI) : stand(FI, 0); }
+function initQ() { FQ = figure("figQ", { det: true, path: true }); }
+function stepQ() { stand(FQ, 0); }
+function initA() { FA = figure("figA", { end: "A", C: false }); start(FA); }
+let aPrev = -1, aRun = 0;
+function stepA(step, sec) {                          // qV = mv^2/2  ->  v^2 = 2qV/m;  the next click: the root is added in the same line
+  const prev = aPrev, run = ++aRun; aPrev = step; sec.querySelectorAll(".flyer").forEach(f => f.remove());
+  const src = byId("aSrc").firstElementChild, dst = byId("aDst").firstElementChild; dst.style.transition = "none"; dst.style.opacity = 1;
+  dst.classList.toggle("still", !(step === 2 && prev === 1)); dst.classList.toggle("squared", step < 2);
+  if (step === 1 && prev === 0) morphEq(sec, src, dst, { keys: ["vv", "two", "q", "V", "m"], keep: true, alive: () => run === aRun });
+}
+function initB() { // the hand is locked to the figure (they turn together): v to the right, B into the page, F up
+  FB = figure("figB", {}); const hand = handFig(byId("bHand"), { size: 0.85 }); hand.level = FB.view; lockHand(FB.view, hand, [[1, 0, 0], [0, 0, -1], [0, 1, 0]]); }
+function stepB(step) { FB.F = step >= 1; FB.field = step >= 3; FB.path = step < 3; if (step < 3) stand(FB, ion(FB, 0).t2); else start(FB); }
+function initC() { FC = figure("figC", { field: true, path: true, F: true, dim: 0 }); start(FC); }
+let cPrev = -1, cRun = 0;
+function stepC(step, sec) {
+  const prev = cPrev, run = ++cRun; cPrev = step; FC.F = step === 1; FC.dimText = step >= 4 ? '<mn>0.4</mn><mspace width="0.25em"/><mi mathvariant="normal">m</mi>' : "";
+  sec.querySelectorAll(".flyer, .strike").forEach(f => f.remove());
+  const src = byId("cSrc").firstElementChild, dst = byId("cDst").firstElementChild, k = key => src.querySelector(`[data-k="${key}"]`);
+  putBack(src); src.querySelectorAll("[style]").forEach(e => e.removeAttribute("style")); dst.style.transition = "none"; dst.style.opacity = 1;
+  if (step < 2) return;
+  const go = step === 2 && prev === 1;              // the v's are struck out and leave at once (qB = mv/R);  the next click: the symbols fly to the new formula
+  if (!go) return dropOut(sec, [k("v1"), k("sq")]);
+  const alive = () => run === cRun; dst.style.opacity = 0;
+  strikeAway(sec, [k("v1"), k("sq")], alive, () => morphEq(sec, src, dst, { keys: ["q", "B", "m", "v", "R"], keep: true, alive }));
+}
+// 7: the second ion, m = 1.5625 times the first (5e-26 / 3.2e-26), beside the track of the first
+function initD() { FD = figure("figD", { ions: [1, 1.5625], still: 0, field: true, path: true, dim: 1, dimText: '<mn>0.5</mn><mspace width="0.25em"/><mi mathvariant="normal">m</mi>' }); start(FD); }
+/* step 1 -> 2: R = mv/qB turns into qBR/m = v on the same spot (q, B and m go left);  2 -> 3: the two sides change places, v = qBR/m (Guy, 2026-12-29)
+   step 4 -> 5: the fraction qBR/m flies from the line above into the place of v in qV = mv^2/2;  5 -> 6: the square is opened;
+   6 -> 7: m is struck out and leaves;  a click: q too (V = q B^2 R^2 / 2m);  a click: the symbols fly to their places in m = q B^2 R^2 / 2V, on the same spot */
+let dPrev = -1, dRun = 0;
+const FLIP = { 2: [[5, 15], [7, 17], [0, 0], [29, 29], [-56, 34], [-56, 34]], 3: [[0, 72]] };      // the way round (x, y) of v, R, =, m, q, B
+function stepD(step, sec) {
+  const prev = dPrev, run = ++dRun, alive = () => run === dRun; dPrev = step;
+  sec.querySelectorAll(".flyer, .strike").forEach(f => f.remove());
+  const vis = (e, o) => { e.style.transition = "none"; e.style.opacity = o; }, one = step === prev + 1, flip = one && (step === 2 || step === 3), eqs = ["dR", "dM", "dV"].map(byId), now = Math.min(Math.max(step, 1), 3) - 1;
+  eqs.forEach((e, i) => vis(e, i === (flip ? now - 1 : now) ? 1 : 0));
+  const E = ["dE1", "dE2", "dE3", "dDst"].map(byId), at = Math.min(Math.max(step, 4), 7) - 4, go = one && at > 0 && step <= 7, key = (e, n) => e.querySelector(`[data-k="${n}"]`);
+  sec.querySelectorAll("[data-k], #dV mfrac").forEach(e => { e.style.color = ""; });
+  putBack(E[2]);
+  E.forEach((e, i) => vis(e, i === (go ? at - 1 : at) ? 1 : 0));
+  if (flip) {                                         // every symbol has its own way round, so that none runs through another
+    morphEq(sec, eqs[now - 1], eqs[now], { keys: ["v", "R", "eq", "m", "q", "B"], alive });
+    FLIP[step].forEach(([x, y], i) => sec.querySelectorAll(".flyer")[i].animate(Array.from({ length: 21 }, (_, n) => ({ translate: `${x * Math.sin(Math.PI * n / 20)}px ${y * Math.sin(Math.PI * n / 20)}px` })), { duration: 1300, delay: 160, easing: "ease-in-out" }));
+  }
+  if (!go) return;
+  // side ways (x, y) of the flying symbols, by their order in keys and then in extra
+  const bend = (n, x, y) => sec.querySelectorAll(".flyer")[n].animate(Array.from({ length: 21 }, (_, i) => ({ translate: `${x * Math.sin(Math.PI * i / 20)}px ${y * Math.sin(Math.PI * i / 20)}px` })), { duration: 1300, delay: 960, easing: "ease-in-out" });
+  if (step === 5) { morphEq(sec, E[0], E[1], { keys: ["q1", "V", "eq", "mn", "two", "sq"], extra: { f: byId("dV").querySelector("mfrac") }, out: [key(E[0], "v")], alive }); const f = sec.querySelectorAll(".flyer")[6], c = getComputedStyle(byId("stage")).backgroundColor; f.style.background = c; f.style.boxShadow = `0 0 0 5px ${c}`; f.style.zIndex = 6; return; }      // the fraction comes straight down, on an opaque card, over the text
+  if (step === 6) { const sq = key(E[1], "sq"); morphEq(sec, E[1], E[2], { keys: ["q1", "V", "eq", "mn", "two", "q", "b", "r", "m"], extra: { sqq: sq, sqb: sq, sqr: sq, sqm: sq }, alive }); bend(9, 0, -34); bend(10, 0, -17); bend(12, 50, 0); return; }
+  strikeAway(sec, [key(E[2], "mn"), key(E[2], "sqm")], alive, () => strikeAway(sec, [key(E[2], "q1"), key(E[2], "sqq")], alive, () => {      // a click for each
+      morphEq(sec, E[2], E[3], { keys: ["m", "eq", "q", "B", "R", "two", "V"], alive });
+      // m and V change sides: each on its own arc below the line, so that they do not run through the = and the 2, nor through each other;  V first swings left of the = and then comes in from the right of the 2
+      const fl = sec.querySelectorAll(".flyer"), arc = (f, h, x = 0) => f.animate(Array.from({ length: 21 }, (_, i) => ({ translate: `${-x * Math.sin(Math.PI * i / 10)}px ${h * Math.sin(Math.PI * i / 20)}px` })), { duration: 1300, delay: 160, easing: "ease-in-out" });
+      arc(fl[0], 115); arc(fl[6], 66, 42); }));
+}
+/* part e: V in units of 1000 V, B in units of 0.1 T;  2R = 0.4 sqrt(m V)/B metres */
+function initE() {
+  FE = figure("figE", { ions: [1, 1.5625], u: 0.75, ya: -3, low: 0.6, vk: 0.6, field: true });
+  FE.read = () => {
+    FE.V = byId("eV").value / 1000; FE.B = byId("eB").value / 0.1;
+    const N = (x, d) => `<mn>${x.toFixed(d)}</mn>`, un = s => `<mspace width="0.3em"/><mi mathvariant="normal">${s}</mi>`, d = k => 0.4 * Math.sqrt(FE.ions[k] * FE.V) / FE.B;
+    byId("eVr").innerHTML = `<math><mi>V</mi><mo>=</mo>${N(1000 * FE.V, 0)}${un("V")}</math>`; byId("eBr").innerHTML = `<math><mi>B</mi><mo>=</mo>${N(FE.B / 10, 2)}${un("T")}</math>`;
+    const two = k => `<mi>A</mi><msub><mi>C</mi><mn>${k + 1}</mn></msub><mo>=</mo>${N(d(k), 2)}${un("m")}`;
+    byId("eRead").innerHTML = `<math>${two(0)}<mo>,</mo><mspace width="1.4em"/>${two(1)}</math>`; };
+  ["eV", "eB"].forEach(i => byId(i).addEventListener("input", () => { FE.read(); start(FE, "once"); }));
+  FE.read(); start(FE, "once");                    // once, not again and again (Guy, 2026-12-29);  the reset button runs it again
+}
+let ePrev = -1;
+function stepE(step) { if (step <= 1 && step !== ePrev) { byId("eV").value = step ? 4000 : 1000; byId("eB").value = 0.1; FE.read(); start(FE, "once"); } ePrev = step; }
+function initS() { FS = figure("figS", { ions: [1, 1.5625], field: true, path: true, det: true }); start(FS); }
+</script>
+</body>
+</html>

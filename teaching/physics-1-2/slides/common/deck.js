@@ -141,6 +141,70 @@
        step data-merge: SEG vanishes and the rest closes up, box, check mark (words after the formula, e.g. a direction, fade in).  Equal steps run one after the other.
        Without data-merge (class "subst" only): an intermediate result, no box.  <section data-map="0,1,1,2">: the step that data-onstep gets for every step of the slide.
        The state is a function of the time t (ms) since the step began; t = Infinity: the final state, without animation */
+    /* the store: the data of the question stay under the figure, and every substitution takes its numbers from there (Guy, 2026-12-29)
+         <div class="store"> <div class="it" data-g="m"><math> m = <mrow class="val">3.2..</mrow> kg </math></div> ... </div>
+       data-in="2" data-src="#given": the item comes at step 2, flying from that element;  data-out="9": it leaves at step 9;  data-dim="0": grey from step 0 on (it does not hold in this part);
+       style="--x:26px;--r:1": place in the card (from its left edge) and row 1 or 2.
+       In a formula: <mpadded class="slot" data-g="m">, and class "to" on the number itself inside .num (without the dot or the square).
+       A number that is not in the store but stands in a line above: data-give="R" on it */
+    const giver = (s, g) => s.querySelector(`.store .it:not(.off)[data-g="${g}"] .val`) || s.querySelector(`[data-give="${g}"]`);
+    function flight(s, from, to, color, look = to) {   // look: the element that is copied
+                      // a copy of `to` that goes from the place of `from` to its own place;  paint(f, on), f = 0..1
+      // places are taken from the first digit or letter (lead), not from the whole expression: in Firefox the box of a number with a power of ten is higher inside <math> than in a fraction, and it jumped by 5 px on landing
+      const S = stage.getBoundingClientRect(), k = 1920 / S.width, lead = e => e.matches("mn, mi") ? e : e.querySelector("mn, mi"), mid = e => { const r = lead(e).getBoundingClientRect(); return [(r.left + r.width / 2 - S.left) * k, (r.top + r.height / 2 - S.top) * k]; };
+      const f = document.createElement("div"), size = e => parseFloat(getComputedStyle(e).fontSize), z0 = size(from) / size(to), [x0, y0] = mid(from), [x1, y1] = mid(to);
+      f.className = "flyer"; f.style.cssText = `position:absolute; left:0; top:0; direction:ltr; white-space:nowrap; line-height:1; z-index:7; pointer-events:none; opacity:0; color:${color || "inherit"}`;
+      f.innerHTML = look.localName === "math" ? look.outerHTML : "<math>" + look.outerHTML + "</math>"; const m = f.firstElementChild;
+      f.querySelectorAll("[style], [data-give]").forEach(e => { e.removeAttribute("style"); e.removeAttribute("data-give"); }); m.style.fontSize = size(to) + "px"; s.append(f);
+      const [cx, cy] = mid(m); f.style.left = -cx + "px"; f.style.top = -cy + "px"; f.style.transformOrigin = `${cx}px ${cy}px`; f.style.willChange = "transform";
+      f.lift = 40; f.wait = 0; const box = m.getBoundingClientRect(), off = (box.left + box.width / 2 - S.left) * k - cx;      // off: from the first digit to the middle
+      f.path = { x0: x0 + off, y0, x1: x1 + off, y1, w: box.width * k, h: size(to) * 1.25 };
+      f.paint = (p, on) => { f.style.opacity = on ? 1 : 0; f.style.transform = `translate(${x0 + (x1 - x0) * p}px, ${y0 + (y1 - y0) * p - f.lift * Math.sin(Math.PI * p)}px) scale(${z0 + (1 - z0) * p})`; };
+      return f;
+    }
+    /* numbers that fly together must not run over each other: every one gets the height of its arc (lift) and a short delay (wait), the combination with the least overlap */
+    function lanes(fs) {
+      const opt = []; for (const lift of [40, 0, 80, -40, 120, -80, 160, -120]) for (const wait of [0, 250, 500]) opt.push([lift, wait]);
+      const T = 2400, at = (f, o, t) => { const x = Math.min(1, Math.max(0, (t - o[1]) / 1900)), p = x * x * (3 - 2 * x), q = f.path; return [q.x0 + (q.x1 - q.x0) * p, q.y0 + (q.y1 - q.y0) * p - o[0] * Math.sin(Math.PI * p)]; };
+      const n = Math.min(fs.length, 4), pts = fs.map(f => opt.map(o => Array.from({ length: 25 }, (_, i) => at(f, o, T * i / 24)))), own = opt.map(o => Math.abs(o[0] - 40) / 200 + o[1] / 600), hit = {};
+      for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { const w = (fs[a].path.w + fs[b].path.w) / 2 + 8, h = (fs[a].path.h + fs[b].path.h) / 2;
+        hit[a + "," + b] = opt.map((_, i) => opt.map((_, j) => pts[a][i].reduce((s, p, t) => { const r = pts[b][j][t]; return s + Math.max(0, 1 - Math.abs(p[0] - r[0]) / w) * Math.max(0, 1 - Math.abs(p[1] - r[1]) / h) * 20; }, 0))); }
+      let best = 1e9, pick = []; const cur = [];
+      (function go(a, c) { if (c >= best) return; if (a === n) { best = c; pick = [...cur]; return; }
+        opt.forEach((_, i) => { let d = c + own[i]; for (let b = 0; b < a; b++) d += hit[b + "," + a][cur[b]][i]; cur[a] = i; go(a + 1, d); }); })(0, 0);
+      pick.forEach((i, a) => { [fs[a].lift, fs[a].wait] = opt[i]; }); return best;
+    }
+    let stRun = 0, stPrev = null;
+    function stores(s) {
+      const run = ++stRun, p = stPrev; stPrev = [s, step]; const go = p && p[0] === s && p[1] === step - 1;
+      const its = [...s.querySelectorAll(".store .it")]; if (!its.length) return;
+      s.querySelectorAll(".store .val, [data-give]").forEach(e => { e.style.color = ""; });
+      const here = i => step >= +(i.dataset.in || 0) && step < +(i.dataset.out || 1e9), coming = [], leaving = [];
+      its.forEach(i => { i.classList.toggle("off", !here(i)); i.style.opacity = here(i) ? 1 : 0;
+        if (go && here(i) && +i.dataset.in === step && i.dataset.src) coming.push(i);
+        if (go && +i.dataset.out === step) leaving.push(i); });
+      its.forEach(i => i.classList.toggle("dim", i.dataset.dim !== undefined && step >= +i.dataset.dim));
+      if (!coming.length) return;
+      const ramp = (t, a, b) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
+      const fs = coming.map(i => flight(s, s.querySelector(i.dataset.src), i.querySelector(":scope > math"))), FLY = 1500, END = 400 + FLY, t0 = performance.now();
+      const paint = t => { coming.forEach((i, n) => { const a = 300; fs[n].paint(ramp(t, a, a + FLY), t >= a && t < a + FLY); i.style.opacity = t >= a + FLY ? 1 : 0; });
+        leaving.forEach(i => { i.style.opacity = 1 - ramp(t, 1000, 1500); }); };
+      paint(0);
+      requestAnimationFrame(function tick() { if (run !== stRun) return; const t = performance.now() - t0; paint(t); if (t < END) requestAnimationFrame(tick); else fs.forEach(f => f.remove()); });
+    }
+    /* a formula is copied from above into the line where numbers are put in it:  <span class="subst" data-copy="#aDst">; it flies when its line appears.
+       In parts, each to its place in the new line:  data-copy="#cT>.cpA;#cF>.cpB" */
+    let cpRun = 0, cpPrev = null;
+    function copies(s) {
+      const run = ++cpRun, p = cpPrev; cpPrev = [s, step]; const go = p && p[0] === s && p[1] === step - 1;
+      s.querySelectorAll("[data-copy]").forEach(q => {
+        const to = q.querySelector("math"); to.style.opacity = "";
+        if (!go || +q.closest("[data-step]").dataset.step !== step) return;
+        const fs = q.dataset.copy.split(";").map(c => { const [a, b] = c.split(">"), from = s.querySelector(a); return flight(s, from, b ? q.querySelector(b) : to, "", from); }), t0 = performance.now(), A = 250, FLY = 1300; to.style.opacity = 0;
+        requestAnimationFrame(function tick() { if (run !== cpRun) return; const t = performance.now() - t0, x = Math.min(1, Math.max(0, (t - A) / FLY)); fs.forEach(f => f.paint(x * x * (3 - 2 * x), true));
+          if (x < 1) requestAnimationFrame(tick); else { to.style.opacity = ""; fs.forEach(f => f.remove()); } });
+      });
+    }
     let subRun = 0, subPrev = null;
     function substitute(s) {
       const run = ++subRun, p = subPrev; subPrev = [s, step];
@@ -150,12 +214,14 @@
         const none = 1e9, nNum = +q.dataset.num, nMerge = +(q.dataset.merge || none), nRes = +(q.dataset.res || nMerge);
         const seg = q.querySelector(".seg"), res = q.querySelector(".res2"), check = q.querySelector(".check"), words = [...q.querySelectorAll(":scope > span")];
         const go = p && p[0] === s && p[1] === step - 1 && [nNum, nRes, nMerge].includes(step);
-        const slots = [...q.querySelectorAll(".slot")].map(e => { const sym = e.querySelector(".sym"), num = e.querySelector(".num"); return { e, sym, num, w0: wid(sym), w1: wid(num.firstElementChild) }; });
+        const slots = [...q.querySelectorAll(".slot")].map(e => { const sym = e.querySelector(".sym"), num = e.querySelector(".num"); return { e, sym, num, w0: wid(sym), w1: wid(num.firstElementChild), give: e.dataset.g && giver(s, e.dataset.g) }; });
+        const fly = slots.some(o => o.give), T0 = fly ? 100 : 900, DT = fly ? 0 : 800;      // with a store: all the numbers light up, and fly together from it to the places of the symbols (Guy, 2026-12-29)
         const numbers = t => slots.forEach((o, i) => {
-          const a = 900 + 800 * i; o.e.setAttribute("width", o.w0 + (o.w1 - o.w0) * ramp(t, a + 400, a + 900) + "px");
-          o.sym.style.color = t > a ? TEAL : ""; o.sym.style.opacity = 1 - ramp(t, a + 350, a + 650);
-          o.num.style.color = t < a + 1700 ? TEAL : ""; o.num.style.opacity = ramp(t, a + 700, a + 1050); });
-        const TN = 900 + 800 * slots.length + 700, tRes = nRes === nNum ? TN : 0, tMerge = nMerge === nRes ? tRes : -1700, END = tMerge + 2900;
+          const a = T0 + DT * i, late = fly ? 1900 : 0, open = fly ? 1300 : 0; o.e.setAttribute("width", o.w0 + (o.w1 - o.w0) * ramp(t, a + 400 + open, a + 900 + open * 1.3) + "px");
+          o.sym.style.color = t > a ? TEAL : ""; o.sym.style.opacity = 1 - ramp(t, a + 350 + open, a + 650 + open);
+          o.num.style.color = t < a + 1700 + late * 1.2 ? TEAL : ""; o.num.style.opacity = fly ? ramp(t, a + 2700 + (o.f ? o.f.wait : 0), a + 2750 + (o.f ? o.f.wait : 0)) : ramp(t, a + 700, a + 1050);
+          if (o.give) { o.give.style.color = t > a && t < a + 3300 ? TEAL : ""; const w = o.f ? o.f.wait : 0; if (o.f) o.f.paint(ramp(t, a + 800 + w, a + 2700 + w), t > a + 750 + w && t < a + 2800 + w); } });
+        const TN = fly ? 3900 : 900 + 800 * slots.length + 700, tRes = nRes === nNum ? TN : 0, tMerge = nMerge === nRes ? tRes : -1700, END = tMerge + 2900;
         if (seg) { ["width", "height", "depth"].forEach(x => seg.removeAttribute(x)); seg.style.opacity = 1; }
         numbers(step > nNum || step === nNum && !go ? Infinity : 0);
         let W = 0, R = res ? wid(res.firstElementChild) : 0, up = 0, down = 0;
@@ -173,17 +239,25 @@
         const paint = t => { numbers(at(nNum, t)); result(at(nRes, t)); merge(at(nMerge, t)); };
         if (!go) { paint(Infinity); return; }
         const T = step === nMerge ? END : step === nRes ? tRes + 800 : TN, t0 = performance.now(); paint(0);
+        if (step === nNum && fly) {                             // where every number lands: in the finished formula
+          slots.forEach((o, i) => { if (!o.give) return; numbers(Infinity); o.f = flight(s, o.give, o.num.querySelector(".to") || o.num.firstElementChild, TEAL); });
+          lanes(slots.map(o => o.f).filter(Boolean)); paint(0); }
         requestAnimationFrame(function tick() { if (run !== subRun) return; const t = performance.now() - t0; paint(t < T + 1200 ? t : Infinity); if (t < T + 1200) requestAnimationFrame(tick); });
       });
     }
     const inited = new Set();
-    /* a pause inside an animation:  Deck.gate(fn, ms): the next click runs fn instead of going on to the next step (not before ms have passed,
-       so that the part that is playing can end).  Gates can be nested.  Going back, or to another slide, cancels it */
-    let gate = null;
+    /* a pause inside an animation:  Deck.gate(fn, ms): the next click runs fn instead of going on to the next step.  ms: how long the part that is playing takes.
+       A click before that (Guy, 2026-12-29: forward got stuck on animations) shows the finished state of the step at once, and the click after it goes on;
+       only in the last moments of the part (HURRY) it waits for its end.  Gates can be nested.  Going back, or to another slide, cancels it.
+       It relies on data-onstep: called again with the same step, it must show the finished state without an animation */
+    let gate = null; const HURRY = 250;
     window.Deck.gate = (fn, ms = 0) => { gate = { fn, t: performance.now() + ms }; };
     function openGate() {
       const g = gate; if (!g) return false;
-      if (!g.waiting) { g.waiting = true; setTimeout(() => { if (gate === g) { gate = null; g.fn(); } }, Math.max(0, g.t - performance.now())); }
+      const left = g.t - performance.now(), run = () => { if (gate === g) { gate = null; g.fn(); } };
+      if (left <= 0) run();
+      else if (left < HURRY && !g.waiting) { g.waiting = true; setTimeout(run, left); }
+      else { mapped = null; show(); }                   // show() also cancels the gate
       return true;
     }
     let mapped = null;                                    // the last call of data-onstep: [slide, step]
@@ -200,7 +274,7 @@
       const mp = s.dataset.map ? +s.dataset.map.split(",")[step] : step;      // the same step of the map again: only a new line of text, the figure goes on undisturbed
       if (s.dataset.onstep && !(s.dataset.map && mapped && mapped[0] === s && mapped[1] === mp)) window[s.dataset.onstep](mp, s);
       mapped = [s, mp];
-      flyAnswers(s); substitute(s);
+      flyAnswers(s); stores(s); substitute(s); copies(s);
       const isTitle = s.classList.contains("titlepage");
       footer.style.display = isTitle ? "none" : "";
       counter.textContent = (cur + 1) + " / " + slides.length;

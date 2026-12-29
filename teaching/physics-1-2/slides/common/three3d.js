@@ -157,7 +157,7 @@ class Picture {
   text(x, y, m, size, color) { const k = [m, size, color].join("|"), i = this.nt++; let t = this.labels[i];
     if (!t || t.k !== k) { const g = mathLabel(this.over, x, y, m, size, color); if (t) t.g.replaceWith(g); this.labels[i] = t = { k, g, s: size / 40 }; }
     t.g.setAttribute("transform", `translate(${x} ${-y}) scale(${t.s})`); t.g.style.display = ""; return t.g; }
-  // the arrow with feathers of the notation slide, along +x, 6.4 long times s, its middle at p.  o: width of the outline (in units of the arrow)
+  // the arrow with feathers of the notation slide, no shading, like the drawing (Guy, 2026-12-29), along +x, 6.4 long times s, its middle at p.  o: width of the outline (in units of the arrow)
   dart(p, s, o) { const g = this.get("dart" + o, () => { const k = new THREE.Group(); for (const m of dartParts3D(o)) k.add(new THREE.Mesh(...m)); return k; }); g.position.set(...p); g.scale.setScalar(s); }
   draw(f) {
     const v = this.v, k = v.scale, [a, b, c] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(v.dir);
@@ -185,16 +185,17 @@ class Picture {
 const dartGeo = {};
 function dartParts3D(o) {
   if (dartGeo[o]) return dartGeo[o];
-  const merge = list => { const P = [], N = [], C = []; for (const [g, color] of list) { const q = g.index ? g.toNonIndexed() : g, c = new THREE.Color(color); P.push(...q.attributes.position.array); N.push(...q.attributes.normal.array); for (let i = 0; i < q.attributes.position.count; i++) C.push(c.r, c.g, c.b); }
+  const merge = list => { const P = [], N = [], C = []; for (const [g, color, edge] of list) { const q = g.index ? g.toNonIndexed() : g, c = new THREE.Color(color), e = new THREE.Color(edge || color), n = edge ? g.groups[0].count : Infinity; P.push(...q.attributes.position.array); N.push(...q.attributes.normal.array); for (let i = 0; i < q.attributes.position.count; i++) { const k = i < n ? c : e; C.push(k.r, k.g, k.b); } }
     const g = new THREE.BufferGeometry(); [["position", P], ["normal", N], ["color", C]].forEach(([k, a]) => g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(a), 3))); return g; };
   const rod = (a, b, r0, r1) => new THREE.CylinderGeometry(r1, r0, b - a, 48).rotateZ(-Math.PI / 2).translate((a + b) / 2, 0, 0);      // r1: at the +x end
   // a feather: a thin plate in the plane of the shaft, turned about it by w;  d: how much bigger (its outline)
   const feather = (w, d) => { const c = [[-3.2 - 1.2 * d, 0], [-3.32 - 1.2 * d, 0.62 + d], [-2.45 + 0.6 * d, 0.62 + d], [-1.9 + 1.8 * d, 0]], t = 0.045 + 2 * d;
     return new THREE.ExtrudeGeometry(new THREE.Shape(c.map(q => new THREE.Vector2(...q))), { depth: t, bevelEnabled: false }).translate(0, 0, -t / 2).rotateX(w); };
   const W = [1, 3, 5, 7].map(k => k * Math.PI / 4), tip = 3.2, base = 2, R = 0.6, sl = o * Math.hypot(1.2, R) / R, INKD = "#2b2b2b";
-  const body = [[rod(-3.2, base, 0.085, 0.085), "#4b525d"], [rod(base, tip, R, 0.0), "#dfe3e9"], [new THREE.SphereGeometry(0.12, 24, 16).translate(tip - 0.1, 0, 0), INKD]].concat(W.map(w => [feather(w, 0), "#cdd6e2"]));
+  // the thin edge of a feather is ink: seen from the tail each feather is one full line of the X, not two
+  const body = [[rod(-3.2, base, 0.085, 0.085), INKD], [rod(base, tip, R, 0.0), "#e4e7ec"], [new THREE.TorusGeometry(R, o * 0.8, 10, 64).rotateY(Math.PI / 2).translate(base, 0, 0), INKD], [new THREE.SphereGeometry(0.12, 24, 16).translate(tip - 0.1, 0, 0), INKD]].concat(W.map(w => [feather(w, 0), "#cfd5dc", INKD]));
   const line = [[rod(-3.2 - o, base, 0.085 + o, 0.085 + o), INKD], [rod(base - o, tip + sl * 0.6, R + 1.6 * o, 0), INKD]].concat(W.map(w => [feather(w, o), INKD]));
-  return dartGeo[o] = [[merge(body), new THREE.MeshPhongMaterial({ vertexColors: true, specular: "#333", shininess: 25 })], [merge(line), new THREE.MeshBasicMaterial({ color: INKD, side: THREE.BackSide })]];
+  return dartGeo[o] = [[merge(body), new THREE.MeshBasicMaterial({ vertexColors: true })], [merge(line), new THREE.MeshBasicMaterial({ color: INKD, side: THREE.BackSide })]];
 }
 function makeBattery() {
   const g = new THREE.Group(), r = 0.46, a = -1.03, b = 1.05, add = (R, y0, y1, m) => { const o = new THREE.Mesh(geos.cyl, m); o.scale.set(R, y1 - y0, R); o.position.y = (y0 + y1) / 2; g.add(o); };

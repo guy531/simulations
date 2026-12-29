@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>2.1 הכוח המגנטי על מטען נע</title>
-<link rel="stylesheet" href="../../common/deck.css?v=49">
-<script src="../../common/deck.js?v=28"></script>
-<script src="../../common/deck3d.js?v=38"></script>
+<link rel="stylesheet" href="../../common/deck.css?v=52">
+<script src="../../common/deck.js?v=33"></script>
+<script src="../../common/deck3d.js?v=42"></script>
 <script src="../../common/three.min.js"></script>
 <script src="../../common/three3d.js?v=10"></script>
 <script src="../../common/hand3d.js?v=10"></script>
@@ -1119,14 +1119,14 @@ function substituteT(sec, run, strike) {
   at(1100, () => { for (const e of [A, dot, eq2]) { e.style.transition = "opacity 0.5s"; e.style.opacity = 1; } });
   const p0 = mid(frac), p1 = mid(M), fl = ghost(frac.outerHTML, p0[0], p0[1], `opacity:0; color:${TEAL}; transition: transform 1.2s ease-in-out;`);
   at(1200, () => { rf.style.opacity = 1; move(rf, r0, r1); });
-  // every part waits for a click (Deck.gate): the value flies in;  the v's are struck out;  the rest closes up
+  // every part waits for a click (Deck.gate): the value flies in;  the v's are struck out and leave, and the rest closes up
   Deck.gate(() => { if (run !== circRun) return;
     fl.style.opacity = 1; move(fl, p0, p1);
     at(700, () => { rf.style.transition = "opacity 0.4s"; rf.style.opacity = 0; });
     at(1300, () => { rf.remove(); fl.remove(); M.style.color = TEAL; M.style.opacity = 1; });
     Deck.gate(() => { if (run !== circRun) return;
       const va = A.lastElementChild, vm = M.querySelectorAll("mi")[1], s1 = strike(va, 50), s2 = strike(vm, 450);
-      Deck.gate(() => { if (run !== circRun) return;
+      at(1150, () => {                               // at once, without a click
         const src = [...A.querySelectorAll("mn, mi")].slice(0, 2).concat([...M.querySelectorAll("mi")].filter((_, i) => i !== 1));   // 2 pi m q B
         const g = src.map(e => { const c = mid(e); return [ghost(e.outerHTML, c[0], c[1], "transition: transform 0.9s ease-in-out;"), c]; });
         src.forEach(e => { e.style.visibility = "hidden"; });
@@ -1134,12 +1134,12 @@ function substituteT(sec, run, strike) {
         at(450, () => { g.forEach(([f, c], i) => move(f, c, mid(E[i]))); end.style.transition = "opacity 0.6s"; end.style.opacity = 1; });
         at(1450, () => { E.forEach(e => { e.style.visibility = ""; }); m.remove(); rf.remove(); s1.remove(); s2.remove(); g.forEach(([f]) => f.remove());
           for (const r of [R0, R1]) r.style.color = ""; noV(true, true); });
-      }, 950);
+      });
     }, 1350);
   }, 2250);
 }
 /* step 4 -> 4.5 (Guy: before the line "radius of the path" appears): the v on the left and the square of v on the right are struck out in red;
-   the next click: they leave and the line closes up to qB = mv/R; it stays that way.
+   and leave at once: the line closes up to qB = mv/R; it stays that way.
    step 4.5 -> 5: copies of q, B, m, v, R fly into R = mv/(qB) and the new formula appears */
 let circPrev = -1;
 function noV(on, fade) {                          // "does not depend on the speed": the conclusion, shown only after the v's have cancelled
@@ -1173,8 +1173,7 @@ function stepCirc(step, sec) {
     if (delay >= 0) setTimeout(() => ln.setAttribute("stroke-dashoffset", 0), delay);
     return g;
   };
-  if (step === 4.5 && prev === 4) { strike(S[1], 150); strike(S[5], 750);
-    Deck.gate(() => { if (run === circRun) dropOut(sec, [S[1], S[5]], 900, () => run === circRun); }, 1250); }
+  if (step === 4.5 && prev === 4) strikeAway(sec, [S[1], S[5]], () => run === circRun);
   else dropOut(sec, [S[1], S[5]]);
   if (step === 7 && prev === 6) substituteT(sec, run, strike);
   if (step !== 5 || prev !== 4.5) return;

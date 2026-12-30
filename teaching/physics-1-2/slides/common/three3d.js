@@ -38,6 +38,7 @@ function spriteMat(name, color, opacity = 1) { const k = "sprite" + name + color
 function letterMat(t, ink) { const k = "letter" + t + ink; return mats[k] || (mats[k] = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false,
   map: texture(256, 256, g => { g.fillStyle = css(ink); g.font = "200px 'Cambria Math', Cambria, serif"; g.textAlign = "center"; g.fillText(t, 128, 196); }) })); }
 
+let SHADOW = null;                                 // the picture of a soft round shadow
 const plus = (a, n, k) => [a[0] + k * n[0], a[1] + k * n[1], a[2] + k * n[2]];
 const INK = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), FAINT = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, depthWrite: false }), tints = {};
 // a see-through line is drawn in the pale colour it has on a white page
@@ -141,6 +142,14 @@ class Picture {
   // a charge: a shaded ball;  its sign always faces the viewer
   dot(pt, sign, r) { r /= this.v.scale; const f = this.fade(), c = sign > 0 ? "var(--pos)" : "var(--neg)"; this.solid = true;      // a faint charge: pale, and its sign stays white
     const m = this.mesh("ball", "shiny", f < 1 ? "#" + new THREE.Color(...pale(c, f)).getHexString() : c); m.position.copy(vec(pt)); m.scale.setScalar(r); this.sprite(sign > 0 ? "+" : "-", "", pt, 1.95 * r, 1.03 * r); this.solid = false; }
+  // a floor at height y, from (x0, z0) to (x1, z1).  Use it with view.level = true, so that it is never seen from below
+  floor(y, x0, x1, z0, z1, color = "#eef0f4", edge = "#d3d8df") { const m = this.mesh("plane", "flat", color); m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); m.rotation.x = -Math.PI / 2; m.scale.set(x1 - x0, z1 - z0, 1);
+    this.poly([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], [x0, y, z0]], { stroke: edge, "stroke-width": 0.04 }); }
+  // the soft shadow of a ball of radius r (as given to dot3D) on a floor at height y, straight under the point pt;  the higher the ball, the wider and fainter
+  shadow(pt, r, y) { const h = Math.max(0, pt[1] - y), R = r / this.v.scale * (1.5 + 0.08 * h), o = Math.round(20 * Math.max(0.45, 1 - 0.09 * h)) / 20;
+    const m = this.get("shadow" + o, () => new THREE.Mesh(geos.plane, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: o, map: SHADOW || (SHADOW = texture(128, 128, g => {
+      const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, "rgba(40,46,58,.75)"); q.addColorStop(0.45, "rgba(40,46,58,.55)"); q.addColorStop(1, "rgba(40,46,58,0)"); g.fillStyle = q; g.fillRect(0, 0, 128, 128); })) })));
+    m.position.set(pt[0], y + 0.015, pt[2]); m.rotation.x = -Math.PI / 2; m.scale.setScalar(2 * R); }
   // see.turn: the box is turned by this angle (radians) about the vertical axis through the origin
   box(min, max, fill, text, see) { const W = see && see.turn || 0, cw = Math.cos(W), sw = Math.sin(W), R = p => W ? [cw * p[0] + sw * p[2], p[1], cw * p[2] - sw * p[0]] : p;
     const s = max.map((x, i) => x - min[i]), c = max.map((x, i) => (x + min[i]) / 2), m = this.mesh("box", "lit", fill, see ? see.opacity : 1); m.position.set(...R(c)); m.rotation.y = W; m.scale.set(...s);

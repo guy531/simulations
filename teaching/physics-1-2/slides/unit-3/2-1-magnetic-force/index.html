@@ -7,7 +7,7 @@
 <script src="../../common/deck.js?v=33"></script>
 <script src="../../common/deck3d.js?v=42"></script>
 <script src="../../common/three.min.js"></script>
-<script src="../../common/three3d.js?v=10"></script>
+<script src="../../common/three3d.js?v=11"></script>
 <script src="../../common/hand3d.js?v=10"></script>
 <script src="../../common/practice21.js?v=7"></script>
 <style>
@@ -379,6 +379,7 @@ function initRest() {
   document.getElementById("restAgain").onclick = () => { R2.t0 = null; };
   R2 = { t0: null, state: 0, t: 0 };
   R2.v = view3D(document.getElementById("figRest"), -0.65, 0.39, 0.78, v => scene3(v, () => drawRest(v)));
+  R2.v.level = true;                               // it stands over a floor: turned to the sides freely, seen from eye level up to 60 degrees above, never from below (Guy, 2026-12-30)
   ticks.push(t => { if (!isActive("figRest")) return; R2.t = t; R2.v.redraw(); });
 }
 function drawRest(v) {
@@ -407,6 +408,7 @@ function drawRest(v) {
     v.label([x + nx * 1.8 + tx * 0.85, y + ny * 1.8 + ty * 0.85, 0], VEC("F"), 0.85, fCol(1));
   }
   dot3D(v, [x, y, 0], 1, 0.32);
+  if (v.t3) { const Y = -4.3; v.t3.floor(Y, -7, 7, -2.8, 2.8); v.t3.shadow([x, y, 0], 0.32, Y); }      // the floor and the shadow of the charge, straight under it
 }
 function stepRest(step) {
   R2.state = step >= 1 ? 1 : 0;

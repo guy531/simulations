@@ -71,7 +71,7 @@ window.earth3D = function (svg, o = {}) {
 
 /* The big Earth of the slide after "the magnetic field of the Earth" (2026-12-30).   const e = earthTour(svg);  e.step(k)
    0: the whole Earth, turning.   1: zoom to the Arctic, a compass on the magnetic pole.   2: back, and the Earth stands still.
-   3: a wedge opens and shows the layers.   4: the wedge closes (today).   5: the poles are reversed;  e.onflip() is called when the new poles are there.
+   3: a wedge opens and shows the layers.   4: the wedge closes, and the Earth turns again (today).   5: the poles are reversed;  e.onflip() is called when the new poles are there.
    The compass can be dragged over the globe: its red end points to the magnetic pole.  Let go of it close to the pole, and it slides exactly onto it; a click on the label of the pole brings it back.
    The field is a dipole (tilted by 11 degrees).  In the reversal the dipole weakens, passes zero and grows the other way, while a few small off-centre dipoles
    make the field irregular;  the lines are really traced in that field, but the field itself is an illustration, not a geodynamo model. */
@@ -160,7 +160,7 @@ function buildTour() {
 }
 window.earthTour = function (svg) {
   const FAR = 4.1, NEAR = 15, TOP = 0.3, TILTED = 0.9, PAN = [1.8, -6.4], FRONT = -40 * Math.PI / 180;       // sizes in units of the figure;  FRONT: Greenland faces the viewer
-  const st = { zoom: 0, from: 0, to: 0, t0: -1e9, c: 1, q: 0, w: 0, flip: null, turn: -110 * Math.PI / 180, prev: -1, start: null, open: 0, goal: 0, seen: 0, mid: 0, wait: false }; let last = 0, U = null, key = "";
+  const st = { zoom: 0, from: 0, to: 0, t0: -1e9, c: 1, q: 0, w: 0, flip: null, turn: -110 * Math.PI / 180, prev: -1, start: null, open: 0, goal: 0, seen: 0, mid: 0, wait: false, spin: 1 }; let last = 0, U = null, key = "";
   const lab = el("g", { "pointer-events": "none" }), tag = (s, w) => { const g = el("g", {}, lab); el("rect", { x: -w / 2, y: -0.48, width: w, height: 0.96, rx: 0.22, fill: "#fcfcfa", "fill-opacity": 0.94 }, g); mathLabel(g, 0, 0, `<mtext>${s}</mtext>`, 0.72, "#222"); g.half = w / 2; return g; };
   // the compass: where it is (unit vector, in the frame of the magnetic axis), the angle and the speed of its needle
   const cp = { P: V(0, 1, 0), a: 0, s: 0, on: false, home: null }, SNAP = 9 * Math.PI / 180, SIZE = 1.35, Q = new THREE.Quaternion();
@@ -191,7 +191,7 @@ window.earthTour = function (svg) {
   ticks.push(t => { const dt = Math.min(100, t - last); last = t; if (!svg.closest(".slide").classList.contains("active")) return;
     const f = smooth(0, 1, (t - st.t0) / 2200), a = st.start;
     if (a) { st.zoom = a.zoom + (st.to - a.zoom) * f; v.scale = a.scale * ((st.to ? NEAR : FAR) / a.scale) ** f; v.yaw = a.yaw * (1 - f); v.pitch = a.pitch + ((st.to ? TILTED : TOP) - a.pitch) * f; if (st.to) st.turn = a.turn + a.way * f; if (f >= 1) st.start = null; }
-    if (!st.to && st.prev < 2) st.turn += 2 * Math.PI * dt / 24000;                    // from step 2 on the Earth stands still
+    st.spin += ((st.prev < 2 || st.prev > 3 && !st.open ? 1 : 0) - st.spin) * Math.min(1, dt / 400); if (!st.to) st.turn += st.spin * 2 * Math.PI * dt / 24000;      // it stands still at steps 2 and 3, and turns again when the wedge is closed
     if (st.open !== st.goal && (!st.goal || !st.start)) { if (!st.open) { const e = V(...[[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(q => v.dir(q)[2])); st.mid = Math.atan2(-e.z, e.x) - st.turn; }      // the wedge opens towards the viewer
       const d = Math.min(0.5, (t - st.seen) / 1700); st.open = st.goal ? Math.min(1, st.open + d) : Math.max(0, st.open - d); if (!st.start && !st.to) v.scale = FAR + 0.4 * smooth(0, 1, st.open); }
     st.seen = t; if (st.wait && !st.open) { st.wait = false; st.told = true; st.flip = t; }

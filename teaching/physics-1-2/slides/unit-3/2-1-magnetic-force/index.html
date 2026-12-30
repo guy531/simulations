@@ -202,7 +202,8 @@
       <li data-step="7">רדיוס המסלול:
         <div data-step="8" class="formula" id="circDst" style="width:300px; margin:8px auto;"><math><mi>R</mi><mo>=</mo><mfrac><mrow><mi>m</mi><mi>v</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math></div></li>
       <li data-step="9">זמן המחזור<span id="circColon">:</span><span id="circNoV"> <b>לא תלוי במהירות</b>:</span>
-        <div data-step="10" class="eq" id="circT"><math><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi><mi>R</mi></mrow><mi>v</mi></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi><mi>m</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math></div></li>
+        <div data-step="10" style="display:grid; align-items:center;"><div class="eq" id="circT" style="grid-area:1/1;"><math><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi><mi>R</mi></mrow><mi>v</mi></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi><mi>m</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math></div>
+          <div class="formula" id="circTfin" style="grid-area:1/1; width:300px; margin:8px auto;"><math><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi><mi>m</mi></mrow><mrow><mi>q</mi><mi>B</mi></mrow></mfrac></math></div></div></li>
     </ul>
   </div>
   <svg class="fig short drag interactive" id="figCirc" viewBox="-8.67 -5 17.33 10" style="overflow:visible"></svg>
@@ -334,7 +335,7 @@
 
 <!-- 17 ============ practice: six directions to find (solutions: the next slide) -->
 <section class="slide" data-steps="0" data-init="initPractice">
-  <h1>נסו בעצמכם</h1>
+  <h1>תרגול</h1>
   <div class="pgrid" id="pGrid"></div>
   <div class="handbox" style="left:135px; top:112px; width:300px;">
     <svg class="drag interactive" id="prHandR" viewBox="-3.2 -3.2 6.4 5.9" style="position:absolute; left:16px; top:4px; width:268px; height:247px; overflow:visible"></svg>
@@ -933,13 +934,13 @@ function initEB() {
   // v along x: F_E = qE along y; F_B = q v x B = (0, sin a, cos a) * qvB
   const fe = [0, 2.4, 0], fb = [0, 3.0 * Math.sin(a), 3.0 * Math.cos(a)], ft = [0, fe[1] + fb[1], fb[2]];
   const v = view3D(document.getElementById("figEB"), -0.7, 0.35, 0.8, v => scene3(v, () => {
-    const ec = "#2e8b4e", bcol = "#c77d1a", fc = fCol(1);
-    if (st.E) { for (const x of [-5.5, -2, 1.5]) for (const z of [-2.6, 2.6]) v.arrow([x, -4, z], [x, 4, z], { width: 0.06, head: 0.36, color: ec });
+    const ec = "#2e8b4e", bcol = "#c77d1a", fc = fCol(1), eL = "#b9dac5", bL = "#ecd3ae";   // eL, bL: the field lines, pale and thin, so that the forces stand out (Guy, 2026-12-30)
+    if (st.E) { for (const x of [-5.5, -2, 1.5]) for (const z of [-2.6, 2.6]) v.arrow([x, -4, z], [x, 4, z], { width: 0.04, head: 0.32, color: eL });
       v.label([-5.5, 4.6, 2.6], VEC("E"), 0.9, ec); }
     if (st.B) { for (const x of [-3.75, -0.25, 3.25]) for (const c of [-2.6, 2.6]) {
         const o = [x, -c * Math.sin(a), -c * Math.cos(a)];               // lines through points off the charge, along B
         v.arrow([o[0] - 4.2 * bd[0], o[1] - 4.2 * bd[1], o[2] - 4.2 * bd[2]], [o[0] + 4.2 * bd[0], o[1] + 4.2 * bd[1], o[2] + 4.2 * bd[2]],
-          { width: 0.06, head: 0.36, color: bcol }); }
+          { width: 0.04, head: 0.32, color: bL }); }
       v.label([3.25 + 4.6 * bd[0], 2.6 * -Math.sin(a) + 4.6 * bd[1], -2.6 * Math.cos(a) + 4.6 * bd[2]], VEC("B"), 0.9, bcol); }
     const dash = { stroke: "#e2554f", "stroke-width": 0.03, "stroke-dasharray": "0.12 0.1" };
     v.arrow([0, 0, 0], [4.0, 0, 0], { width: 0.07 }); v.label([4.6, -0.2, 0], VEC("v"), 0.85);
@@ -1087,7 +1088,8 @@ function collapseChain(sec, run) {
 }
 /* step 6 -> 7: R = mv/(qB) is substituted into T = 2 pi R / v: first R comes out of the fraction, (2 pi / v) R,
    then its value flies down from the box and takes its place,
-   the two v's are struck out, and the rest closes up into 2 pi m / (qB) */
+   the two v's are struck out, and the rest closes up into 2 pi m / (qB); at the same time 2 pi R / v vanishes, so that T = 2 pi m / (qB) is left,
+   and the blue frame draws itself around it, as for R (Guy, 2026-12-30) */
 function substituteT(sec, run, strike) {
   const k = 1920 / document.getElementById("stage").getBoundingClientRect().width, sr = sec.getBoundingClientRect();
   const T = [...document.querySelector("#circT math").children], eq2 = T[3], end = T[4], R1 = T[2].querySelectorAll("mi")[1];
@@ -1105,6 +1107,7 @@ function substituteT(sec, run, strike) {
   };
   const move = (f, from, to) => { f.style.transform = `translate(${(to[0] - from[0]) * k}px, ${(to[1] - from[1]) * k}px)`; };
   const E = [...end.querySelectorAll("mi, mn")];                        // 2 pi m q B
+  const fin = document.querySelector("#circTfin math"), G = [...fin.querySelectorAll("mi, mo, mn")];   // T = 2 pi m q B, in the frame
   // the middle stage, (2 pi / v)(mv / qB), starts where the final fraction will stand
   const [, ey] = mid(end), m = ghost("<mfrac><mrow><mn>2</mn><mi>&#x3C0;</mi></mrow><mi>v</mi></mfrac><mo>&#x22C5;</mo>" + frac.outerHTML, 0, ey, "");
   m.style.left = parseFloat(m.style.left) + (end.getBoundingClientRect().left - m.firstChild.getBoundingClientRect().left) * k + "px";
@@ -1128,11 +1131,15 @@ function substituteT(sec, run, strike) {
       const va = A.lastElementChild, vm = M.querySelectorAll("mi")[1], s1 = strike(va, 50), s2 = strike(vm, 450);
       at(1150, () => {                               // at once, without a click
         const src = [...A.querySelectorAll("mn, mi")].slice(0, 2).concat([...M.querySelectorAll("mi")].filter((_, i) => i !== 1));   // 2 pi m q B
+        src.unshift(T[0], T[1]);                     // T = ...
         const g = src.map(e => { const c = mid(e); return [ghost(e.outerHTML, c[0], c[1], "transition: transform 0.9s ease-in-out;"), c]; });
         src.forEach(e => { e.style.visibility = "hidden"; });
-        for (const e of [m, s1, s2]) { e.style.transition = "opacity 0.5s"; e.style.opacity = 0; }
-        at(450, () => { g.forEach(([f, c], i) => move(f, c, mid(E[i]))); end.style.transition = "opacity 0.6s"; end.style.opacity = 1; });
-        at(1450, () => { E.forEach(e => { e.style.visibility = ""; }); m.remove(); rf.remove(); s1.remove(); s2.remove(); g.forEach(([f]) => f.remove());
+        for (const e of [m, s1, s2, T[2], eq2]) { e.style.transition = "opacity 0.5s"; e.style.opacity = 0; }
+        const bar = fin.children[2], bc = mid(bar), gb = ghost(bar.outerHTML, bc[0], bc[1], "opacity:0; transition: opacity 0.6s;");   // only the fraction line
+        gb.querySelectorAll("mi, mn").forEach(e => { e.style.visibility = "hidden"; });
+        at(450, () => { g.forEach(([f, c], i) => move(f, c, mid(G[i]))); gb.style.opacity = 1; });
+        at(1450, () => { fin.style.opacity = ""; document.querySelector("#circT math").style.opacity = 0;      // the frame starts now (deck.css)
+          for (const f of [m, rf, s1, s2, gb, ...g.map(x => x[0])]) f.remove();
           for (const r of [R0, R1]) r.style.color = ""; noV(true, true); });
       });
     }, 1350);
@@ -1153,7 +1160,9 @@ function stepCirc(step, sec) {
   document.querySelector("#circSrc math").style.opacity = ""; putBack(document.getElementById("circSrc")); const run = ++circRun;
   document.querySelectorAll("#circT math *, #circDst math *").forEach(e => e.removeAttribute("style"));
   if (step < 7) [...document.querySelector("#circT math").children].slice(3).forEach(e => { e.style.transition = "none"; e.style.opacity = 0; });   // step 6 shows only T = 2 pi R / v
-  noV(step >= 7 && prev !== 6);
+  const done7 = step >= 7 && prev !== 6;            // the end of substituteT: only T = 2 pi m / (qB), in its frame
+  document.querySelector("#circT math").style.opacity = done7 ? 0 : ""; document.querySelector("#circTfin math").style.opacity = done7 ? "" : 0;
+  noV(done7);
   if (step === 4 && prev === 3) collapseChain(sec, run);
   if (step < 4.5) return;
   const st = document.getElementById("stage").getBoundingClientRect(), k = 1920 / st.width;

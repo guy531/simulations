@@ -65,7 +65,7 @@ footer a { color: var(--muted); white-space: nowrap; }
   .dated { grid-template-columns: 1fr; gap: 0; }
   .dated dd { margin-bottom: 8px; }
 }
-/* phones: the menu in two rows of three, larger and easier to tap (Guy: the links were too close together) */
+/* phones: the menu in two rows, three links in a row, larger and easier to tap (Guy: the links were too close together) */
 @media (max-width: 540px) {
   .site-nav { display: grid; grid-template-columns: repeat(3, max-content) 28px; justify-content: space-between; gap: 0 12px; font-size: 14px; }
   .site-nav a { justify-self: start; padding: 6px 0; }

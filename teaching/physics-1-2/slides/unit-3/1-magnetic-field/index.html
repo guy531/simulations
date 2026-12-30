@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>פרק 1 השדה המגנטי</title>
+<link rel="stylesheet" href="../../common/deck.css?v=52">
+<script src="../../common/deck.js?v=33"></script>
+<script src="../../common/deck3d.js?v=42"></script>
+<script src="../../common/three.min.js"></script>
+<script src="../../common/three3d.js?v=10"></script>
+<script src="../../common/earth.js?v=1"></script>
+<script src="../../common/earth3d.js?v=11"></script>
+<style>
+  .text li { margin-bottom: 20px; }
+  .slide .fig { overflow: visible; }
+  .res { color: var(--accent); }
+  .n { color: var(--pos); } .s { color: var(--neg); }
+  .ask { font-size: 36px; color: var(--accent); margin: 22px 0 10px; }
+  .ask:first-child { margin-top: 0; }
+  #solSlide li { margin-bottom: 10px; }
+  .parts { list-style-type: hebrew; margin: 26px 0 0; padding: 0 50px 0 0; }
+  table.cmp { position: absolute; right: 90px; top: 200px; width: 1740px; border-collapse: collapse; font-size: 36px; line-height: 1.35; table-layout: fixed; }
+  table.cmp th { font-size: 40px; color: var(--accent); text-align: right; padding: 12px 24px; border-bottom: 4px solid var(--accent); }
+  table.cmp td { padding: 17px 24px; border-bottom: 2px solid #dde1e8; vertical-align: middle; }
+  table.cmp tr > :first-child { width: 330px; font-weight: 700; }
+  .credit { position: absolute; left: 50px; top: 684px; width: 832px; text-align: center; font-size: 22px; color: var(--muted); direction: ltr; }
+  .titlepage .tphoto .credit { position: static; width: auto; }
+  /* title slide with two small pictures under the title: the compass on the right, the turning Earth to its left */
+  .titlepage .tphoto { display: block; top: 0; height: auto; }
+  .titlepage .tphoto img { position: absolute; right: 0; top: 500px; height: 235px; border-radius: 0; box-shadow: none; }
+  .titlepage .tphoto .cap { position: absolute; right: 0; top: 806px; width: 470px; font-size: 22px; }
+  #figGlobe { left: 700px; top: 404px; width: 520px; height: 400px; }
+  #figTour { left: 600px; top: 150px; width: 1300px; height: 900px; }
+  #tourSlide { overflow: hidden; }
+  .era { position: absolute; left: 90px; top: 340px; width: 560px; text-align: center; font-size: 38px; line-height: 1.4; opacity: 0; transition: opacity .6s; pointer-events: none; }
+  .era .when { font-size: 62px; font-weight: 700; color: var(--accent); }
+  .era.on { opacity: 1; }  #eraThen.on { transition-delay: 1.5s; }  .era .now { opacity: 0; transition: opacity .8s; }  .era.told .now { opacity: 1; }
+  #stage:has(#tourSlide.active.near) :is(#footer, #counter) { opacity: 0; }        /* the globe covers this corner */
+  .globecap { position: absolute; left: 700px; top: 806px; width: 520px; text-align: center; font-size: 22px; line-height: 1.5; color: var(--muted); }
+  .globecap b { font-weight: 600; color: var(--ink); }
+  .globecap .gcredit { font-size: 12px; color: #9aa0aa; margin-top: 10px; }
+</style>
+</head>
+<body data-footer="יחידה 3, פרק 1: השדה המגנטי" data-author="ד&quot;ר גיא עמית, המחלקה למדעי הטבע, האוניברסיטה הפתוחה">
+<div id="stage">
+
+<!-- 1 title -->
+<section class="slide titlepage" data-init="initGlobe">
+  <div class="course">יסודות הפיסיקה ב', יחידה 3: מגנטיות וזרם חילופין</div>
+  <div class="chap">השדה המגנטי</div>
+  <div class="sub">פרק 1</div>
+  <div class="tphoto"><img src="img/chinese_compass.png" alt="מצפן סיני קדום"><div class="cap"><b>מצפן סיני קדום</b>, בערך 200 לספירה (שחזור):<br>כף ממגנט טבעי, שהידית שלה פונה דרומה<div class="credit" dir="ltr">Encyclopaedia of the History of Science, Technology, and Medicine in Non-Western Cultures, Springer, p. 541</div></div></div>
+  <svg class="fig interactive drag" id="figGlobe" viewBox="-8 -6.15 16 12.3"></svg>
+  <div class="globecap"><b>השדה המגנטי של כדור הארץ</b><div class="gcredit" dir="ltr">Map of the Earth: NASA, Blue Marble</div></div>
+</section>
+
+<!-- 2 poles -->
+<section class="slide" data-steps="3" data-init="initHang" data-onstep="stepHang">
+  <h1>הקטבים של מגנט</h1>
+  <div class="text">
+    <ul>
+      <li>מגנט מושך אליו חפצים מברזל.</li>
+      <li data-step="1">מגנט מוט שתלוי בחוט מסתובב, ונעצר בכיוון <b>צפון-דרום</b>.</li>
+      <li data-step="2">הקצה שפונה צפונה נקרא <b class="n">קוטב צפוני</b>, <math><mi mathvariant="normal">N</mi></math>.<br>הקצה שפונה דרומה נקרא <b class="s">קוטב דרומי</b>, <math><mi mathvariant="normal">S</mi></math>.</li>
+      <li data-step="3">כך פועל <b>מצפן</b>: המחט שלו היא מגנט קטן שחופשי להסתובב.</li>
+    </ul>
+  </div>
+  <svg class="fig interactive drag" id="figHang" viewBox="-8.67 -5 17.33 10"></svg>
+</section>
+
+<!-- 3 forces between poles -->
+<section class="slide" data-steps="3" data-init="initPair" data-onstep="stepPair">
+  <h1>הכוח בין קטבים</h1>
+  <div class="text">
+    <ul>
+      <li>שני מגנטים מפעילים כוח זה על זה, גם בלי לגעת.</li>
+      <li data-step="1">קטבים <b>מנוגדים</b> <b class="res">נמשכים</b> זה לזה.</li>
+      <li data-step="2">קטבים <b>זהים</b> <b class="res">נדחים</b> זה מזה.</li>
+      <li data-step="3">זה מזכיר את הכוח בין מטענים חשמליים: מטענים מנוגדים נמשכים, ומטענים זהים נדחים.</li>
+    </ul>
+  </div>
+  <svg class="fig interactive" id="figPair" viewBox="-8.67 -5 17.33 10"></svg>
+</section>
+
+<!-- 4 no single pole -->
+<section class="slide" data-steps="3" data-init="initCut" data-onstep="stepCut">
+  <h1>אין קוטב מגנטי בודד</h1>
+  <div class="text">
+    <ul>
+      <li>מה קורה כששוברים מגנט באמצע?</li>
+      <li data-step="1">לא מקבלים קוטב צפוני לבד וקוטב דרומי לבד. לכל חצי יש <b>שני קטבים</b>.</li>
+      <li data-step="2">כך קורה גם אם ממשיכים לשבור.</li>
+      <li data-step="3">המקור הבסיסי של המגנטיות הוא <b class="res">דיפול מגנטי</b>: זוג קטבים שאי אפשר להפריד. בזה המגנטיות שונה מהחשמל, שבו יש מטען חיובי לבד ומטען שלילי לבד.</li>
+    </ul>
+  </div>
+  <svg class="fig interactive" id="figCut" viewBox="-8.67 -5 17.33 10"></svg>
+</section>
+
+<!-- 5 definition of the field -->
+<section class="slide" data-steps="4" data-init="initDef" data-onstep="stepDef">
+  <h1>השדה המגנטי</h1>
+  <div class="text">
+    <ul>
+      <li>מגנט יוצר סביבו <b>שדה מגנטי</b> <math><mover accent="true"><mi>B</mi><mo stretchy="false">&#x2192;</mo></mover></math>, והשדה מפעיל כוח על מגנטים אחרים.</li>
+      <li data-step="1"><b>כיוון השדה</b> הוא הכיוון של הכוח על <b class="n">קוטב צפוני</b>.</li>
+      <li data-step="2">על <b class="s">קוטב דרומי</b> פועל כוח בכיוון <b>הפוך</b> לשדה.</li>
+      <li data-step="3">שני הכוחות מסובבים את המגנט, עד שהוא <b class="res">מקביל לשדה</b>.</li>
+      <li data-step="4">את <b>גודל</b> השדה נגדיר בפרק 2, בעזרת הכוח על מטען נע.</li>
+    </ul>
+  </div>
+  <svg class="fig short interactive" id="figDef" viewBox="-8.67 -5 17.33 10"></svg>
+  <div class="panel interactive" data-step="3" style="left:416px; top:655px; width:100px; padding:10px 0; text-align:center"><button class="btn" id="defAgain">&#x21BB;</button></div>
+</section>
+
+<!-- 6 compasses around a magnet -->
+<section class="slide" data-steps="3" data-init="initMap" data-onstep="stepMap">
+  <h1>מצפן מראה את כיוון השדה</h1>
+  <div class="text">
+    <ul>
+      <li>מפזרים מצפנים קטנים סביב מגנט מוט.</li>
+      <li data-step="1">כל מחט מסתובבת, עד שהקוטב הצפוני שלה מצביע <b class="res">בכיוון השדה המגנטי</b> באותה נקודה.</li>
+      <li data-step="2">מחברים את הכיוונים, ומקבלים את <b>קווי השדה המגנטי</b>.</li>
+      <li data-step="3">המגנט חזק, ולכן לידו אפשר להזניח את השדה של כדור הארץ.</li>
+    </ul>
+  </div>
+  <svg class="fig interactive" id="figMap" viewBox="-8.67 -5 17.33 10"></svg>
+</section>
+
+<!-- 7 field lines -->
+<section class="slide" data-steps="4" data-init="initProp" data-onstep="stepProp">
+  <h1>קווי השדה המגנטי</h1>
+  <div class="text">
+    <ul>
+      <li><b>מחוץ</b> למגנט הקווים יוצאים מ- <math><mi mathvariant="normal">N</mi></math> <span style="white-space:nowrap">ונכנסים ל- <math><mi mathvariant="normal">S</mi></math>.</span></li>
+      <li data-step="1"><b>בתוך</b> המגנט הם ממשיכים מ- <math><mi mathvariant="normal">S</mi></math> אל <math><mi mathvariant="normal">N</mi></math>. כל קו הוא <b class="res">לולאה סגורה</b>.</li>
+      <li data-step="2">בכל נקודה השדה <math><mover accent="true"><mi>B</mi><mo stretchy="false">&#x2192;</mo></mover></math> <b class="res">משיק</b> לקו השדה.</li>
+      <li data-step="3">במקום שבו הקווים <b>צפופים</b> יותר, השדה <b class="res">חזק</b> יותר.</li>
+      <li data-step="4">קווי שדה <b class="res">אינם נחתכים</b>, כי בכל נקודה יש לשדה כיוון אחד בלבד.</li>
+    </ul>
+  </div>
+  <svg class="fig interactive" id="figProp" viewBox="-8.67 -5 17.33 10"></svg>
+</section>
+
+<!-- 8 Faraday -->
+<section class="slide" data-steps="2">
+  <h1>נסורת ברזל סביב מגנט</h1>
+  <div class="text">
+    <ul>
+      <li>כל גרגר ברזל נעשה מגנט קטן, ומסתדר לאורך קו השדה.</li>
+      <li data-step="1">הנסורת מראה את <b>צורת</b> קווי השדה, אבל לא את הכיוון שלהם.</li>
+      <li data-step="2">את הכיוון קובעים בעזרת מצפן.</li>
+    </ul>
+  </div>
+  <img src="img/faraday_magnet_1852.webp" alt="" style="position:absolute; left:50px; top:180px; width:832px; border-radius:12px; box-shadow:0 6px 22px rgba(0,0,0,.22)">
+  <div class="figcap credit">Michael Faraday, Experimental Researches in Electricity, 29th Series,<br>Phil. Trans. R. Soc. London, 1852 / Science Source</div>
+</section>
+
+<!-- 9 uniform field -->
+<section class="slide" data-steps="3" data-init="initUni" data-onstep="stepUni">
+  <h1>שדה מגנטי אחיד</h1>
+  <div class="text">
+    <ul>
+      <li>מכופפים את המגנט, כך ששני הקטבים שלו פונים זה אל זה.</li>
+      <li data-step="1">ברווח שבין הקטבים קווי השדה <b>מקבילים</b> ו<b>במרחקים שווים</b>.</li>
+      <li data-step="2">זהו, בקירוב, <b class="res">שדה אחיד</b>: אותו גודל ואותו כיוון בכל נקודה.</li>
+      <li data-step="3">בשולי הרווח הקווים מתעקמים, והשדה כבר אינו אחיד. כך גם בשדה החשמלי שבין לוחות של קבל.</li>
+    </ul>
+  </div>
+  <svg class="fig interactive" id="figUni" viewBox="-8.67 -5 17.33 10"></svg>
+</section>
+
+<!-- 10 electric and magnetic -->
+<section class="slide" data-steps="4">
+  <h1>שדה חשמלי ושדה מגנטי</h1>
+  <table class="cmp">
+    <tr><th></th><th>שדה חשמלי <math><mover accent="true"><mi>E</mi><mo stretchy="false">&#x2192;</mo></mover></math></th><th>שדה מגנטי <math><mover accent="true"><mi>B</mi><mo stretchy="false">&#x2192;</mo></mover></math></th></tr>
+    <tr data-step="1"><td>כיוון השדה</td><td>כיוון הכוח על מטען חיובי</td><td>כיוון הכוח על קוטב צפוני</td></tr>
+    <tr data-step="2"><td>הפרדה</td><td>יש מטען חיובי לבד ומטען שלילי לבד</td><td>אין קוטב בודד, תמיד יש <math><mi mathvariant="normal">N</mi></math> וגם <math><mi mathvariant="normal">S</mi></math></td></tr>
+    <tr data-step="3"><td>קווי השדה</td><td>יוצאים ממטען חיובי ונכנסים למטען שלילי</td><td>לולאות סגורות</td></tr>
+    <tr data-step="4"><td>מטען שאינו נע</td><td>פועל עליו כוח</td><td><b class="res">לא</b> פועל עליו כוח</td></tr>
+  </table>
+</section>
+
+<!-- 11 Earth -->
+<section class="slide" data-steps="4" data-init="initEarth" data-onstep="stepEarth">
+  <h1>השדה המגנטי של כדור הארץ</h1>
+  <div class="text">
+    <ul>
+      <li>מצפן מצביע צפונה כמעט בכל מקום בעולם, ולכן גם לכדור הארץ יש שדה מגנטי.</li>
+      <li data-step="1">השדה דומה לשדה של <b>מגנט מוט</b> ענק בתוך כדור הארץ.</li>
+      <li data-step="2">הקוטב הצפוני של המצפן נמשך צפונה, ולכן ליד הקוטב הגיאוגרפי הצפוני נמצא קוטב מגנטי <b class="s">דרומי</b>.</li>
+      <li data-step="3">הקטבים המגנטיים קרובים לקטבים הגיאוגרפיים, אבל לא נמצאים בדיוק באותו מקום.</li>
+      <li data-step="4">ליד קו המשווה השדה <b>מקביל</b> לקרקע. ככל שמתקרבים לקטבים הוא <b>נטוי</b> יותר.</li>
+    </ul>
+  </div>
+  <svg class="fig interactive" id="figEarth" viewBox="-8.67 -5 17.33 10"></svg>
+</section>
+
+<!-- 12 the Earth from near: the poles, the reversal -->
+<section class="slide" id="tourSlide" data-steps="4" data-init="initTour" data-onstep="stepTour">
+  <h1>השדה המגנטי של כדור הארץ</h1>
+  <svg class="fig interactive drag" id="figTour" viewBox="-13 -9 26 18"></svg>
+  <div class="era told" id="eraNow"><div class="when">היום, 2026</div><div class="now">בצפון: קוטב מגנטי <b class="s">דרומי</b></div></div>
+  <div class="era" id="eraThen"><div class="when">לפני 780 אלף שנה</div><div class="now">בצפון: קוטב מגנטי <b class="n">צפוני</b></div></div>
+</section>
+
+<!-- 13 magnetization -->
+<section class="slide" data-steps="3" data-init="initIron" data-onstep="stepIron">
+  <h1>למה מגנט מושך ברזל?</h1>
+  <div class="text">
+    <ul>
+      <li>בברזל יש המון <b>דיפולים מגנטיים</b> זעירים. בברזל רגיל הם פונים לכל הכיוונים, והשדות שלהם מבטלים זה את זה.</li>
+      <li data-step="1">כשמקרבים מגנט, הדיפולים מסתדרים בכיוון השדה, והברזל נעשה מגנט בעצמו. זהו <b class="res">מגנוט</b>.</li>
+      <li data-step="2">מול הקוטב <math><mi mathvariant="normal">N</mi></math> של המגנט נוצר בברזל קוטב <math><mi mathvariant="normal">S</mi></math>, ולכן הברזל <b class="res">נמשך</b>.</li>
+      <li data-step="3">אם הדיפולים נשארים מסודרים גם אחרי שהמגנט מתרחק, מקבלים <b class="res">מגנט תמידי</b>.</li>
+    </ul>
+  </div>
+  <svg class="fig interactive" id="figIron" viewBox="-8.67 -5 17.33 10"></svg>
+</section>
+
+<!-- 13 summary -->
+<section class="slide" data-steps="0" data-init="initSum">
+  <h1>סיכום</h1>
+  <div class="text">
+    <ul>
+      <li>לכל מגנט יש שני קטבים, ואי אפשר להפריד ביניהם. קטבים מנוגדים נמשכים וקטבים זהים נדחים.</li>
+      <li>כיוון השדה המגנטי <math><mover accent="true"><mi>B</mi><mo stretchy="false">&#x2192;</mo></mover></math> הוא הכיוון שאליו מצביע הקוטב הצפוני של <b>מצפן</b>.</li>
+      <li>קווי השדה הם <b>לולאות סגורות</b>: מחוץ למגנט מ- <math><mi mathvariant="normal">N</mi></math> אל <math><mi mathvariant="normal">S</mi></math>, ובתוכו מ- <math><mi mathvariant="normal">S</mi></math> אל <math><mi mathvariant="normal">N</mi></math>.</li>
+      <li>קווים צפופים יותר מראים שדה <b>חזק</b> יותר.</li>
+      <li>כדור הארץ הוא מגנט, והקוטב המגנטי שבצפון הוא קוטב <b>דרומי</b>.</li>
+    </ul>
+  </div>
+  <svg class="fig interactive" id="figSum" viewBox="-8.67 -5 17.33 10"></svg>
+</section>
+
+<!-- 14 exercise -->
+<section class="slide" data-steps="1" data-init="initQ">
+  <h1>תרגיל</h1>
+  <div class="text">
+    <div>מגנט מוט חזק מונח על שולחן, והקטבים שלו אינם מסומנים. מניחים מצפן קטן בנקודה 1, והמחט שלו מצביעה <b>ימינה</b>, אל המגנט.</div>
+    <ol class="parts" data-step="1">
+      <li>איזה קצה של המגנט הוא הקוטב הצפוני?</li>
+      <li>לאן תצביע המחט בנקודה 2 ובנקודה 3?</li>
+      <li>באיזו מהנקודות השדה המגנטי הוא החלש ביותר?</li>
+    </ol>
+  </div>
+  <svg class="fig interactive" id="figQ" viewBox="-8.67 -5 17.33 10"></svg>
+</section>
+
+<!-- 15 solution -->
+<section class="slide" id="solSlide" data-steps="8" data-map="0,0,1,1,2,3,3,4,5" data-init="initA" data-onstep="stepA">
+  <h1>תרגיל</h1>
+  <div class="text">
+    <div class="ask"><b>סעיף א':</b> איזה קצה הוא הקוטב הצפוני?</div>
+    <ul>
+      <li data-step="1">המחט מצביעה בכיוון השדה, ולכן בנקודה 1 השדה <b>נכנס</b> למגנט.</li>
+      <li data-step="2">מחוץ למגנט השדה נכנס לקוטב הדרומי. לכן השמאלי הוא <math><mi mathvariant="normal">S</mi></math>, <b class="final">והימני</b> הוא <math><mi mathvariant="normal">N</mi></math>.</li>
+    </ul>
+    <div class="ask" data-step="3"><b>סעיף ב':</b> לאן תצביע המחט בנקודות 2 ו- 3?</div>
+    <ul>
+      <li data-step="4">נקודה 2: השדה מ- <math><mi mathvariant="normal">N</mi></math> אל <math><mi mathvariant="normal">S</mi></math>, <b class="final">שמאלה</b>.</li>
+      <li data-step="5">נקודה 3: השדה יוצא מ- <math><mi mathvariant="normal">N</mi></math>, <b class="final">ימינה</b>.</li>
+    </ul>
+    <div class="ask" data-step="6"><b>סעיף ג':</b> היכן השדה החלש ביותר?</div>
+    <ul>
+      <li data-step="7">ליד הקטבים קווי השדה צפופים.</li>
+      <li data-step="8">בנקודה 2 הם מרוחקים: השדה <b class="final">החלש ביותר</b>.</li>
+    </ul>
+  </div>
+  <svg class="fig interactive" id="figA" viewBox="-8.67 -5 17.33 10"></svg>
+</section>
+
+</div>
+
+<script>
+const byId = id => document.getElementById(id), S = {};           // S: the state of every figure
+const NCOL = "var(--pos)", SCOL = "var(--neg)", LINE = "#9aa0a8", HEAD = "#6b7280", TEAL = "#1f6f8b", GREY = "#b9bec6";
+const NS_ = s => `<mi mathvariant="normal">${s}</mi>`, TXT = s => `<mtext>${s}</mtext>`, deg = 180 / Math.PI;
+const ease = k => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+// one animation per figure: a new one (or a new step) stops the one before
+function play(st, ms, f) { const run = st.run = (st.run || 0) + 1, t0 = performance.now();
+  (function fr(t) { if (run !== st.run) return; const k = Math.min(1, Math.max(0, (t - t0) / ms)); f(k); if (k < 1) requestAnimationFrame(fr); })(t0); }
+const stop = st => { st.run = (st.run || 0) + 1; };
+const fade = (e, on) => { e.style.transition = "opacity .6s"; e.style.opacity = on ? 1 : 0; };
+
+/* ---------- a bar magnet, N on the left: the field of two current sheets (B inside points to -x) ---------- */
+const L = 2.6, H = 0.6, SH = [];
+for (let i = 0; i < 100; i++) { const x = -L + 2 * L * (i + 0.5) / 100; SH.push([x, H, -1], [x, -H, 1]); }
+function field(x, y) { let bx = 0, by = 0; for (const [a, b, I] of SH) { const dx = x - a, dy = y - b, r2 = dx * dx + dy * dy + 1e-6; bx -= I * dy / r2; by += I * dx / r2; } return [bx, by]; }
+const unit = (x, y, s) => { const [a, b] = field(x, y), n = Math.hypot(a, b); return [s * a / n, s * b / n]; };
+const angB = (x, y) => { const [a, b] = field(x, y); return Math.atan2(b, a) * deg; };
+function trace(y0, dir) {
+  const pts = [[0, y0]]; let x = 0, y = y0;
+  for (let k = 0; k < 3500; k++) { const [a, b] = unit(x, y, 0.03 * dir), [c, d] = unit(x + a / 2, y + b / 2, 0.03 * dir), nx = x + c, ny = y + d;
+    if (k > 40 && Math.abs(ny) < H && x * nx <= 0) { pts.push([0, y0]); return { pts, closed: true }; }
+    x = nx; y = ny; pts.push([x, y]); if (Math.abs(x) > 8.5 || Math.abs(y) > 4.9) break; }
+  return { pts, closed: false };
+}
+let LINES;                                            // equal steps across the magnet, so that the density of the lines shows the strength
+function lines() {
+  if (LINES) return LINES; LINES = [];
+  const n = 20; for (let i = 0; i < n; i++) { const y0 = -H + 2 * H * (i + 0.5) / n, f = trace(y0, 1);
+    LINES.push(f.closed ? f.pts : trace(y0, -1).pts.reverse().concat(f.pts.slice(1))); }
+  return LINES;
+}
+const headAt = (g, x, y, a, s = 1) => el("path", { d: "M.2 0L-.14 .13L-.07 0L-.14 -.13Z", fill: HEAD, transform: `translate(${x} ${-y}) rotate(${-a}) scale(${s})` }, g);
+function drawLines(svg) {
+  const g = el("g", {}, svg); g.paths = [];
+  for (const pts of lines()) {
+    g.paths.push(el("path", { d: polyD(pts), fill: "none", stroke: LINE, "stroke-width": 0.045, pathLength: 1 }, g));
+    const heads = pts.filter((p, i) => i && Math.abs(p[1]) > H + 0.15 && Math.abs(p[1]) < 4.7 && p[0] * pts[i - 1][0] <= 0);
+    if (!heads.length) for (const s of [-1, 1]) { const p = pts.find(q => q[0] * s > 5.6 && Math.abs(q[1]) < 4.6); if (p) heads.push(p); }
+    for (const [x, y] of heads) headAt(g, x, y, angB(x, y));
+  }
+  return g;
+}
+// a bar magnet, w: half length;  s = 1: N on the left;  names: false = no letters
+function bar(svg, w, h, s, names, size = 0.8) {
+  const g = el("g", {}, svg);
+  el("rect", { x: -w, y: -h, width: w, height: 2 * h, fill: s > 0 ? NCOL : SCOL }, g); el("rect", { x: 0, y: -h, width: w, height: 2 * h, fill: s > 0 ? SCOL : NCOL }, g);
+  el("rect", { x: -w, y: -h, width: 2 * w, height: 2 * h, fill: "none", stroke: "#333", "stroke-width": 0.04 }, g);
+  if (names !== false) { mathLabel(g, -w + 0.5, 0, NS_(s > 0 ? "N" : "S"), size, "#fff"); mathLabel(g, w - 0.5, 0, NS_(s > 0 ? "S" : "N"), size, "#fff"); }
+  return g;
+}
+function compass(svg, x, y, r) {
+  const g = el("g", { transform: `translate(${x} ${-y}) scale(${r / 0.52})` }, svg);
+  el("circle", { r: 0.52, fill: "#fff", stroke: "#555", "stroke-width": 0.04 }, g);
+  const n = el("g", {}, g); el("path", { d: "M.44 0L0 .12L0 -.12Z", fill: NCOL }, n); el("path", { d: "M-.44 0L0 .12L0 -.12Z", fill: SCOL }, n); el("circle", { r: 0.04, fill: "#333" }, g);
+  return { g, n, x, y, set(a) { this.a = a; n.setAttribute("transform", `rotate(${-a})`); }, move(X, Y) { this.x = X; this.y = Y; g.setAttribute("transform", `translate(${X} ${-Y}) scale(${r / 0.52})`); } };   // a: degrees, counterclockwise from the right
+}
+const swing = (from, to, k) => { const d = ((to - from + 540) % 360 + 360) % 360 - 180; return from + d * ease(k) + Math.sin(k * Math.PI * 3) * (1 - k) * 12; };
+function dragOn(svg, g, move) {
+  let on = false; g.style.cursor = "grab";
+  g.addEventListener("pointerdown", e => { on = true; g.setPointerCapture(e.pointerId); e.preventDefault(); });
+  g.addEventListener("pointermove", e => { if (on) move(...svgPoint(svg, e)); });
+  g.addEventListener("pointerup", () => { on = false; });
+}
+
+/* ---------- 2: a magnet on a thread (3D, turns when dragged); north is +x ---------- */
+function magnet3D(v, a, w, len, h, colored) {
+  if (v.t3) { for (const [x0, x1, t, col] of [[0, len, "N", NCOL], [-len, 0, "S", SCOL]]) v.t3.box([x0, -h, -w], [x1, h, w], colored ? col : GREY, colored && t, { opacity: 1, turn: -a }); return; }
+  const u = [Math.cos(a), 0, Math.sin(a)], t = [-Math.sin(a), 0, Math.cos(a)], up = [0, 1, 0];
+  const at = (p, q, r) => [0, 1, 2].map(i => p * u[i] + q * up[i] + r * t[i]), neg = d => d.map(x => -x);
+  const halves = [[0, len, "N", NCOL], [-len, 0, "S", SCOL]].map(q => [v.dir(at((q[0] + q[1]) / 2, 0, 0))[2], q]).sort((A, B) => A[0] - B[0]);
+  for (const [, [x0, x1, , col]] of halves) {
+    const F = [[u, [[x1, -h, -w], [x1, h, -w], [x1, h, w], [x1, -h, w]]], [neg(u), [[x0, -h, -w], [x0, h, -w], [x0, h, w], [x0, -h, w]]],
+      [up, [[x0, h, -w], [x1, h, -w], [x1, h, w], [x0, h, w]]], [neg(up), [[x0, -h, -w], [x1, -h, -w], [x1, -h, w], [x0, -h, w]]],
+      [t, [[x0, -h, w], [x1, -h, w], [x1, h, w], [x0, h, w]]], [neg(t), [[x0, -h, -w], [x1, -h, -w], [x1, h, -w], [x0, h, -w]]]];
+    for (const [n, P] of F) { const dn = v.dir(n)[2]; if (dn <= 0) continue;
+      const d = polyD(P.map(p => v.p(at(...p)))) + " Z";
+      el("path", { d, fill: colored ? col : GREY, stroke: "#333", "stroke-width": 0.035, "stroke-linejoin": "round" }, v.g);
+      el("path", { d, fill: "#000", "fill-opacity": 0.22 * (1 - dn) }, v.g); }
+  }
+  if (colored) for (const [x, n] of [[len * 0.72, "N"], [-len * 0.72, "S"]]) {       // letters on the side face that is seen
+    const sd = v.dir(t)[2] >= 0 ? 1 : -1; v.label(at(x, 0, sd * w), NS_(n), 0.85, "#fff"); }
+}
+const HANG0 = 1.75;
+function initHang() {
+  const s = byId("figHang"); S.hang = { a: HANG0, col: false, comp: false, prev: -1 };
+  S.hang.v = view3D(s, -0.35, 0.5, 1, v => scene3(v, () => {
+    const st = S.hang, y = -2.5, above = v.dir([0, 1, 0])[2] > 0;
+    const floor = () => {
+      v.poly(circle3D([0, 0, 0], 5, "z", 60).map(([a, b]) => [a, y, b]), { fill: "#eef1f5", stroke: "#c5cad1", "stroke-width": 0.04 });
+      v.arrow([-4.4, y, 0], [4.4, y, 0], { width: 0.06, color: HEAD });
+      v.label([5.9, y, 0], TXT("צפון"), 0.75, HEAD); v.label([-5.9, y, 0], TXT("דרום"), 0.75, HEAD);
+      v.line([0, y, -4.4], [0, y, 4.4], { stroke: "#c5cad1", "stroke-width": 0.04 });
+    };
+    const thread = () => { v.line([0, 0.5, 0], [0, 4.6, 0], { stroke: "#444", "stroke-width": 0.05 }); v.line([-0.9, 4.6, 0], [0.9, 4.6, 0], { stroke: "#444", "stroke-width": 0.16, "stroke-linecap": "round" }); };
+    if (above) floor(); else thread();
+    magnet3D(v, st.a, 0.5, 3.1, 0.5, st.col);
+    if (above) thread(); else floor();
+  }));
+}
+function stepHang(step) {
+  const st = S.hang, fwd = step === 1 && st.prev === 0; st.prev = step; stop(st); st.col = step >= 2; st.a = step >= 1 ? 0 : HANG0;
+  if (fwd) play(st, 7000, k => { const t = 7 * k; st.a = k === 1 ? 0 : HANG0 * Math.exp(-t / 1.7) * Math.cos(2.4 * t); st.v.redraw(); });
+  st.v.redraw();
+}
+
+/* ---------- 3: two magnets.  gap: between the faces, turn: 0..1 half a turn of the right magnet ---------- */
+function initPair() {
+  const s = byId("figPair"); S.pair = { prev: -1 };
+  S.pair.draw = (gap, turn, force) => {
+    s.innerHTML = ""; const w = 2.1, h = 0.75, x = w + gap / 2;
+    const l = el("g", { transform: `translate(${-x} 0)` }, s), r = el("g", { transform: `translate(${x} 0) rotate(${180 * turn})` }, s);
+    bar(l, w, h, -1, false); bar(r, w, h, -1, false);
+    const nm = (cx, t) => mathLabel(s, cx, 0, NS_(t), 0.95, "#fff"), sw = turn === 1; nm(-x - w + 0.55, "S"); nm(-x + w - 0.55, "N");
+    if (turn === 0 || sw) { nm(x - w + 0.55, sw ? "N" : "S"); nm(x + w - 0.55, sw ? "S" : "N"); }
+    if (force) for (const q of [-1, 1]) { const a = q * x, b = a - q * force * 1.9; arrow(s, a, 1.4, b, 1.4, { width: 0.1, head: 0.4, color: "#111" }); mathLabel(s, (a + b) / 2, 2.15, VEC("F"), 0.9); }
+  };
+}
+function stepPair(step) {
+  const st = S.pair, p = st.prev, D = st.draw; st.prev = step; stop(st);
+  if (step === 1 && p === 0) { play(st, 1500, k => D(3 - 1.8 * ease(k), 0, 1)); return; }
+  if (step === 2 && p === 1) { play(st, 2600, k => { const a = Math.min(1, k / 0.55), b = Math.max(0, (k - 0.55) / 0.45);
+    if (b > 0) D(3 + 0.9 * ease(b), 1, -1); else D(1.2 + 1.8 * Math.sin(a * Math.PI / 2), a === 1 ? 1 : ease(a) * 0.999 + 0.0001, 0); }); return; }
+  if (step === 0) D(3, 0, 0); else if (step === 1) D(1.2, 0, 1); else D(3.9, 1, -1);
+}
+
+/* ---------- 4: breaking a magnet, one row per break ---------- */
+function initCut() {
+  const s = byId("figCut"); S.cut = { prev: -1 };
+  const row = (n, y, k) => { const W = 5.6, w = W / n, gap = (n === 2 ? 1.1 : 0.75) * k;
+    for (let i = 0; i < n; i++) { const g = el("g", { transform: `translate(${(i - (n - 1) / 2) * (2 * w + gap)} ${-y})` }, s); bar(g, w, 0.62, 1, true, 0.8); } };
+  S.cut.draw = (k1, k2) => { s.innerHTML = ""; row(1, 3, 1);
+    if (k1 >= 0) { arrow(s, 0, 2.1, 0, 0.95, { width: 0.06, color: HEAD }); row(2, 0, k1); }
+    if (k2 >= 0) { for (const x of [-3.35, 3.35]) arrow(s, x, -0.9, x, -2.05, { width: 0.06, color: HEAD }); row(4, -3, k2); } };
+}
+function stepCut(step) {
+  const st = S.cut, p = st.prev; st.prev = step; stop(st);
+  if (step === 1 && p === 0) play(st, 1200, k => st.draw(ease(k), -1)); else if (step === 2 && p === 1) play(st, 1200, k => st.draw(1, ease(k)));
+  else st.draw(step >= 1 ? 1 : -1, step >= 2 ? 1 : -1);
+}
+
+/* ---------- 5: a magnet in a uniform field ---------- */
+const DEF0 = 58 / deg;
+function initDef() {
+  const s = byId("figDef"); S.def = { prev: -1, a: DEF0 }; const st = S.def;
+  for (let y = -4.4; y <= 4.5; y += 1.1) arrow(s, -8.3, y, 8.0, y, { width: 0.045, head: 0.34, color: LINE });
+  mathLabel(s, 8.5, 4.95, VEC("B"), 0.95, HEAD); const g = el("g", {}, s);
+  st.draw = () => { g.innerHTML = ""; const w = 2.7, c = Math.cos(st.a), n = Math.sin(st.a), x = w * c, y = w * n;
+    const m = el("g", { transform: `rotate(${-st.a * deg})` }, g); bar(m, w, 0.55, -1, false);
+    mathLabel(g, 0.8 * x, 0.8 * y, NS_("N"), 0.85, "#fff"); mathLabel(g, -0.8 * x, -0.8 * y, NS_("S"), 0.85, "#fff");
+    if (st.step >= 1) { arrow(g, x, y, x + 2.4, y, { width: 0.12, head: 0.45, color: NCOL }); mathLabel(g, x + 2.0, y + 0.78, VEC("F"), 0.9, NCOL); }
+    if (st.step >= 2) { arrow(g, -x, -y, -x - 2.4, -y, { width: 0.12, head: 0.45, color: SCOL }); mathLabel(g, -x - 2.0, -y + 0.78, VEC("F"), 0.9, SCOL); } };
+  st.go = () => play(st, 6500, k => { const t = 6.5 * k; st.a = k === 1 ? 0 : DEF0 * Math.exp(-t / 1.6) * Math.cos(2.6 * t); st.draw(); });
+  byId("defAgain").onclick = st.go;
+}
+function stepDef(step) { const st = S.def, fwd = step === 3 && st.prev === 2; st.prev = st.step = step; stop(st); st.a = step >= 3 ? 0 : DEF0; if (fwd) st.go(); else st.draw(); }
+
+/* ---------- 6: compasses around the magnet, then the lines ---------- */
+function initMap() {
+  const s = byId("figMap"); S.map = { prev: -1 }; const st = S.map;
+  st.lines = drawLines(s); bar(s, L, H, 1); st.g = el("g", {}, s); st.c = [];
+  for (const [n, rx, ry, o] of [[10, 4.3, 2.2, 0], [14, 7.1, 4.0, 0.2]]) for (let i = 0; i < n; i++) { const t = 2 * Math.PI * i / n + o; st.c.push(compass(st.g, rx * Math.cos(t), ry * Math.sin(t), 0.56)); }
+  st.c.forEach((c, i) => { c.from = (i * 137.5 + 40) % 360; c.to = angB(c.x, c.y); });
+}
+function stepMap(step) {
+  const st = S.map, p = st.prev; st.prev = step; stop(st);
+  if (step === 1 && p === 0) play(st, 2200, k => st.c.forEach((c, i) => { const d = 0.3 * i / st.c.length; c.set(swing(c.from, c.to, Math.min(1, Math.max(0, (k - d) / 0.7)))); }));
+  else st.c.forEach(c => c.set(step >= 1 ? c.to : c.from));
+  fade(st.lines, step >= 2);
+}
+
+/* ---------- 7: properties of the field lines ---------- */
+function initProp() {
+  const s = byId("figProp"); S.prop = {}; const st = S.prop;
+  st.lines = drawLines(s); st.mag = bar(s, L, H, 1);
+  st.cut = el("g", {}, s); const g = st.cut;                 // the magnet turns transparent and the lines inside get their arrowheads
+  for (const pts of lines().filter((_, i) => i % 3 === 1)) headAt(g, 0, pts.find(p => p[0] === 0)[1], 180, 0.8);
+  st.dens = el("g", {}, s);
+  for (const [x, y, c, t, tx, ty] of [[-L - 0.45, 0, "#c77d10", "חזק", -L - 0.45, 1.5], [0, 4.0, TEAL, "חלש", 1.7, 4.0]]) {
+    el("circle", { cx: x, cy: -y, r: 0.9, fill: c, "fill-opacity": 0.14, stroke: c, "stroke-width": 0.07 }, st.dens);
+    el("rect", { x: tx - 0.72, y: -ty - 0.42, width: 1.44, height: 0.84, rx: 0.2, fill: "#fcfcfa", "fill-opacity": 0.92 }, st.dens); mathLabel(st.dens, tx, ty, TXT(t), 0.72, c); }
+  st.probe = el("g", {}, s); const arr = el("g", {}, st.probe), c = compass(st.probe, 0, 0, 0.62);
+  const put = (x, y) => { x = Math.max(-8, Math.min(8, x)); y = Math.max(-4.4, Math.min(4.4, y)); if (Math.abs(x) < L + 0.65 && Math.abs(y) < H + 0.65) return;
+    const [ux, uy] = unit(x, y, 1); c.move(x, y); c.set(Math.atan2(uy, ux) * deg); arr.innerHTML = "";
+    arrow(arr, x, y, x + 2.3 * ux, y + 2.3 * uy, { width: 0.1, head: 0.42, color: "#111" }); mathLabel(arr, x + 2.3 * ux + 0.55 * ux - 0.35 * uy, y + 2.3 * uy + 0.55 * uy + 0.35 * ux, VEC("B"), 0.9, "#111"); };
+  dragOn(s, c.g, put); let P = null, best = 1e9; for (const l of lines()) for (const p of l) { const d = Math.hypot(p[0] - 4.4, p[1] - 2.4); if (d < best) { best = d; P = p; } } put(...P);
+}
+function stepProp(step) {
+  const st = S.prop; st.mag.style.transition = "opacity .8s"; st.mag.style.opacity = step >= 1 ? 0.4 : 1; fade(st.cut, step >= 1);
+  fade(st.dens, step === 3); const on = step === 2 || step >= 4; fade(st.probe, on); st.probe.style.pointerEvents = on ? "auto" : "none";
+}
+
+/* ---------- 9: a bent magnet and the field in its gap ---------- */
+function initUni() {
+  const s = byId("figUni"); S.uni = {}; const st = S.uni, G = 2.1, h = 1.0, top = 2.2;       // gap from -G to G, pole faces of half height h, centred at y = top
+  const X = 6.4, yo = top + h, yb = -4.2, t = 2 * h;
+  el("path", { d: `M${-G} ${-yo}H${-X + 1}Q${-X} ${-yo} ${-X} ${-yo + 1}V${-yb - 1}Q${-X} ${-yb} ${-X + 1} ${-yb}H${X - 1}Q${X} ${-yb} ${X} ${-yb - 1}V${-yo + 1}Q${X} ${-yo} ${X - 1} ${-yo}H${G}V${-yo + t}H${X - t}V${-yb - t}H${-X + t}V${-yo + t}H${-G}Z`, fill: "#c9cdd4", stroke: "#333", "stroke-width": 0.05, "stroke-linejoin": "round" }, s);
+  const pole = (x, c, n) => { el("rect", { x: x > 0 ? G : -G - 2.2, y: -yo, width: 2.2, height: t, fill: c, stroke: "#333", "stroke-width": 0.05 }, s); mathLabel(s, x, top, NS_(n), 1.1, "#fff"); };
+  pole(-G - 1.1, NCOL, "N"); pole(G + 1.1, SCOL, "S");
+  const bow = (g, y0, b) => { const pts = []; for (let i = 0; i <= 40; i++) { const u = -1 + i / 20; pts.push([G * u, top + y0 + b * (1 - u * u)]); } el("path", { d: polyD(pts), fill: "none", stroke: LINE, "stroke-width": 0.055 }, g); headAt(g, 0, top + y0 + b, 0, 1.3); };
+  st.mid = el("g", {}, s); for (let i = -2; i <= 2; i++) bow(st.mid, i * 0.36, 0);
+  st.edge = el("g", {}, s); for (const q of [-1, 1]) { bow(st.edge, q * 0.95, q * 0.34); bow(st.edge, q * 1.0, q * 0.95); }
+  st.comp = el("g", {}, s); for (const x of [-1.3, 0, 1.3]) compass(st.comp, x, top, 0.5).set(0);
+}
+function stepUni(step) { const st = S.uni; fade(st.mid, step >= 1); fade(st.comp, step === 2); fade(st.edge, step >= 3); }
+
+/* ---------- 1: the turning Earth of the title slide (common/earth3d.js) ---------- */
+function initGlobe() { earth3D(byId("figGlobe"), { scale: 2.75 }); }
+
+/* ---------- 11: the Earth.  The magnetic axis is tilted; the imaginary magnet has its S end in the north ---------- */
+const ER = 2.55, TILT = 11 / deg;
+function dip(x, y) { const ax = [-Math.sin(TILT), Math.cos(TILT)], r = Math.hypot(x, y), u = [x / r, y / r], d = u[0] * ax[0] + u[1] * ax[1]; return [ax[0] - 3 * d * u[0], ax[1] - 3 * d * u[1]]; }   // dipole that points south
+function initEarth() {
+  const s = byId("figEarth"); S.earth = {}; const st = S.earth;
+  st.lines = el("g", {}, s);
+  for (const k of [1.35, 1.8, 2.6, 4.2, 9]) for (const q of [-1, 1]) {
+    let seg = []; const out = [], n = 240;
+    for (let i = 1; i < n; i++) { const th = Math.PI * i / n, r = k * ER * Math.sin(th) ** 2, a = Math.PI / 2 + TILT - q * th, x = r * Math.cos(a), y = r * Math.sin(a);
+      if (r > ER * 0.98 && Math.abs(x) < 8.5 && Math.abs(y) < 4.9) seg.push([x, y]); else if (seg.length) { out.push(seg); seg = []; } }
+    if (seg.length) out.push(seg);
+    for (const p of out) { if (p.length < 12) continue; el("path", { d: polyD(p), fill: "none", stroke: LINE, "stroke-width": 0.05 }, st.lines); const m = p[Math.floor(p.length / 2)], b = dip(...m); headAt(st.lines, m[0], m[1], Math.atan2(b[1], b[0]) * deg, 1.2); }
+  }
+  drawEarth(s, 0, 0, ER, 30, 0);
+  st.mag = el("g", { transform: `rotate(${-TILT * deg})` }, s);
+  el("rect", { x: -0.42, y: -1.9, width: 0.84, height: 1.9, fill: SCOL }, st.mag); el("rect", { x: -0.42, y: 0, width: 0.84, height: 1.9, fill: NCOL }, st.mag);
+  el("rect", { x: -0.42, y: -1.9, width: 0.84, height: 3.8, fill: "none", stroke: "#333", "stroke-width": 0.04 }, st.mag);
+  st.names = el("g", {}, s); const sn = 1.45; mathLabel(st.names, -sn * Math.sin(TILT), sn * Math.cos(TILT), NS_("S"), 0.75, "#fff"); mathLabel(st.names, sn * Math.sin(TILT), -sn * Math.cos(TILT), NS_("N"), 0.75, "#fff");
+  st.axis = el("g", {}, s); el("line", { x1: 0, y1: -ER - 1.5, x2: 0, y2: ER + 1.5, stroke: "#222", "stroke-width": 0.05, "stroke-dasharray": "0.2 0.13" }, st.axis);
+  const lab = (x, y, t, x2, y2) => { el("rect", { x: x - 2.75, y: -y - 0.42, width: 5.5, height: 0.84, rx: 0.2, fill: "#fcfcfa", "fill-opacity": 0.94 }, st.axis); mathLabel(st.axis, x, y, TXT(t), 0.66, "#222"); arrow(st.axis, x > 0 ? x - 2.0 : x + 2.0, y - 0.45, x2, y2, { width: 0.05, head: 0.26, color: "#222" }); };
+  lab(4.6, 4.2, "הקוטב הגיאוגרפי הצפוני", 0.1, ER + 0.05); lab(-4.6, 4.2, "קוטב מגנטי דרומי", -ER * Math.sin(TILT) - 0.1, ER * Math.cos(TILT) + 0.1);
+  st.comp = el("g", {}, s); const c = compass(st.comp, 0, 0, 0.62), R = ER + 0.62;
+  st.put = a => { const x = R * Math.cos(a), y = R * Math.sin(a), b = dip(x, y); st.a = a; c.move(x, y); c.set(Math.atan2(b[1], b[0]) * deg); };
+  dragOn(s, c.g, (x, y) => { stop(st); st.put(Math.atan2(y, x)); }); st.prev = -1;
+}
+function stepEarth(step) {
+  const st = S.earth, fwd = step === 4 && st.prev === 3; st.prev = step; stop(st);
+  fade(st.mag, step >= 1); fade(st.lines, step >= 1); fade(st.names, step >= 2); fade(st.axis, step === 3); fade(st.comp, step === 0 || step >= 4); st.comp.style.pointerEvents = step === 0 || step >= 4 ? "auto" : "none";
+  if (fwd) play(st, 5000, k => st.put(TILT + (Math.PI / 2) * ease(Math.max(0, (k - 0.2) / 0.8)))); else st.put(step >= 4 ? TILT + Math.PI / 2 : 0.6);
+}
+
+/* ---------- 12: the whole Earth, zoom to the Arctic, back, reversal of the poles (common/earth3d.js) ---------- */
+function initTour() { S.tour = earthTour(byId("figTour")); S.tour.onflip = () => byId("eraThen").classList.add("told"); }
+function stepTour(step) { byId("eraNow").classList.toggle("on", step === 2); byId("eraThen").classList.toggle("on", step === 4); byId("eraThen").classList.remove("told"); S.tour.step(step); }
+
+/* ---------- 13: dipoles in iron ---------- */
+function initIron() {
+  const s = byId("figIron"); S.iron = { prev: -1 }; const st = S.iron, x0 = -1.6, x1 = 7.6, h = 2.6, nx = 7, ny = 5;
+  el("rect", { x: x0, y: -h, width: x1 - x0, height: 2 * h, rx: 0.15, fill: "#e3e6ea", stroke: "#555", "stroke-width": 0.05 }, s); st.d = [];
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const x = x0 + (x1 - x0) * (i + 0.5) / nx, y = -h + 2 * h * (j + 0.5) / ny, g = el("g", {}, s);
+    el("rect", { x: 0, y: -0.14, width: 0.46, height: 0.28, fill: NCOL }, g); el("rect", { x: -0.46, y: -0.14, width: 0.46, height: 0.28, fill: SCOL }, g);
+    const n = i * ny + j; let a = (n * 137.5 + 25) % 360; if (a > 180) a -= 360; st.d.push({ g, x, y, a }); }
+  st.mag = el("g", {}, s); bar(st.mag, 2.1, 0.9, -1, true, 0.95);
+  st.names = el("g", {}, s); mathLabel(st.names, x0 + 0.3, h + 0.6, NS_("S"), 0.95, SCOL); mathLabel(st.names, x1 - 0.3, h + 0.6, NS_("N"), 0.95, NCOL);
+  st.force = el("g", {}, s); arrow(st.force, 3, -3.4, 0.6, -3.4, { width: 0.12, head: 0.45, color: "#111" }); mathLabel(st.force, 1.8, -4.2, VEC("F"), 0.95);
+  st.set = (k, m) => { st.d.forEach(d => d.g.setAttribute("transform", `translate(${d.x} ${-d.y}) rotate(${-d.a * (1 - 0.94 * k)})`)); st.mag.setAttribute("transform", `translate(${-5.0 - 9 * (1 - m)} 0)`); st.mag.style.opacity = m; };
+}
+function stepIron(step) {
+  const st = S.iron, p = st.prev; st.prev = step; stop(st); fade(st.names, step >= 2); fade(st.force, step === 2);
+  if (step === 1 && p === 0) play(st, 2800, k => st.set(ease(Math.max(0, (k - 0.35) / 0.65)), ease(Math.min(1, k / 0.6))));
+  else if (step === 3 && p === 2) play(st, 1600, k => st.set(1, 1 - ease(k))); else st.set(step >= 1 ? 1 : 0, step === 1 || step === 2 ? 1 : 0);
+}
+
+/* ---------- 13: summary ---------- */
+function initSum() {
+  const s = byId("figSum"); drawLines(s); bar(s, L, H, 1); for (const [x, y] of [[-4.1, 0], [4.1, 0], [0, 2.9], [0, -2.9], [-4.6, 2.6], [4.6, 2.6], [-4.6, -2.6], [4.6, -2.6]]) compass(s, x, y, 0.56).set(angB(x, y));
+}
+
+/* ---------- 14, 15: the exercise.  Here N is on the right, so the field is the opposite of field() ---------- */
+const PT = [[-3.95, 0], [0, 3.3], [3.95, 0]], R_ = 0.62;
+function exercise(s) {
+  const st = { prev: -1 }; st.lines = el("g", { transform: "scale(-1 1)" }, s); drawLines(st.lines); fade(st.lines, false); st.lines.style.transition = "none";
+  st.grey = el("g", {}, s); el("rect", { x: -L, y: -H, width: 2 * L, height: 2 * H, fill: GREY, stroke: "#333", "stroke-width": 0.04 }, st.grey); mathLabel(st.grey, -L + 0.5, 0, "<mo>?</mo>", 0.85, "#333"); mathLabel(st.grey, L - 0.5, 0, "<mo>?</mo>", 0.85, "#333");
+  st.mag = bar(s, L, H, -1); st.mag.style.opacity = 0;
+  st.mark = PT.map(([x, y], i) => { const c = i === 1 ? TEAL : "#c77d10", m = el("circle", { cx: x, cy: -y, r: 0.95, fill: c, "fill-opacity": 0.16, stroke: c, "stroke-width": 0.07 }, s); m.style.opacity = 0; return m; });
+  st.c = PT.map(([x, y], i) => { const c = compass(s, x, y, R_); if (i) c.n.style.opacity = 0; el("rect", { x: x - 0.33, y: -y - 1.55, width: 0.66, height: 0.74, rx: 0.15, fill: "#fcfcfa", "fill-opacity": 0.9 }, s); mathLabel(s, x, y + 1.17, `<mn>${i + 1}</mn>`, 0.8); c.set([0, 180, 0][i]); return c; });
+  return st;
+}
+function initQ() { exercise(byId("figQ")); }
+function initA() { S.ans = exercise(byId("figA")); }
+function stepA(step) {
+  const st = S.ans, p = st.prev; st.prev = step; stop(st);
+  fade(st.mag, step >= 1); fade(st.grey, step < 1); fade(st.lines, step >= 4); st.mark.forEach((m, i) => fade(m, step >= (i === 1 ? 5 : 4)));
+  [1, 2].forEach(i => { fade(st.c[i].n, step >= i + 1); st.c[i].set([0, 180, 0][i]); });
+  if ((step === 2 || step === 3) && p === step - 1) { const c = st.c[step - 1], to = step === 2 ? 180 : 0; play(st, 1400, k => c.set(k === 1 ? to : swing(to - 110, to, k))); }
+}
+</script>
+</body>
+</html>

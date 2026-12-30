@@ -56,7 +56,8 @@ class Batch {
 // the picture of one figure.  The bodies of the last frame are kept and used again
 class Picture {
   constructor(v, svg) {
-    this.v = v; const st = getComputedStyle(svg), px = n => parseFloat(st[n]) || 0, bd = px("borderLeftWidth"), MARGIN = svg.classList.contains("pfig") ? 0 : 100, w = px("width") - 2 * bd, h = px("height") - 2 * bd, b = svg.viewBox.baseVal, U = Math.min(w / b.width, h / b.height);
+    this.v = v; const st = getComputedStyle(svg), px = n => parseFloat(st[n]) || 0, bd = px("borderLeftWidth"), MARGIN = svg.classList.contains("pfig") ? 0 : +svg.dataset.margin || 100,      // data-margin on the svg: how far the picture may go outside its box, in pixels
+       w = px("width") - 2 * bd, h = px("height") - 2 * bd, b = svg.viewBox.baseVal, U = Math.min(w / b.width, h / b.height);
     const W = this.W = Math.round(w + 2 * MARGIN), H = this.H = Math.round(h + 2 * MARGIN), cx = b.x + b.width / 2, cy = -(b.y + b.height / 2);
     const c = this.canvas = document.createElement("canvas"); c.className = "pic3d";
     c.style.cssText = `position:absolute; left:${px("left") + bd - MARGIN}px; top:${px("top") + bd - MARGIN}px; width:${W}px; height:${H}px; pointer-events:none;`;
@@ -86,11 +87,11 @@ class Picture {
   rod(geo, a, b, r, kind, color, opacity, extra = 0) { const A = vec(a), d = vec(b).sub(A), L = d.length(); if (L < 1e-6) return;
     const m = this.last = this.mesh(geo, kind, color, opacity); m.position.copy(A).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(Y, d.divideScalar(L)); m.scale.set(r + extra, L + 2 * extra, r + extra); }
   wire(a, b, r, o) { this.rod("cyl", a, b, r, "lit", o.fill, o.opacity); if (o.opacity === 1) this.rod("cyl", a, b, r, "hull", o.stroke, 1, 0.03);
-    else { this.last.renderOrder = 1; const u = vec(b).sub(vec(a)).normalize(), e = u.clone().cross(this.eye), put = (c, d) => c.map((x, i) => x + d.getComponent(i)), ink = { stroke: o.stroke, "stroke-width": 0.04 };
+    else { this.last.renderOrder = 1; const u = vec(b).sub(vec(a)).normalize(), e = u.clone().cross(this.eye), put = (c, d) => c.map((x, i) => x + d.getComponent(i)), ink = { stroke: o.stroke, "stroke-width": 0.04 }, back = { stroke: o.stroke, "stroke-width": 0.04, opacity: 0.6 };
       if (e.length() > 0.05) { e.setLength(r); for (const s of [1, -1]) { const d = e.clone().multiplyScalar(s); this.line(put(a, d), put(b, d), ink); } }
       const p = new THREE.Vector3(1, 0, 0); if (Math.abs(u.x) > 0.9) p.set(0, 1, 0); p.cross(u).setLength(r); const q = u.clone().cross(p);
-      for (const c of [a, b]) { const far = c === (u.dot(this.eye) > 0 ? a : b); let last = null;      // of the far end only the near half is seen
-        for (let k = 0; k <= 40; k++) { const w = k * Math.PI / 20, d = p.clone().multiplyScalar(Math.cos(w)).addScaledVector(q, Math.sin(w)), n = put(c, d); if (last && !(far && d.dot(this.eye) < -0.02 * r)) this.line(last, n, ink); last = n; } } } }
+      for (const c of [a, b]) { const far = c === (u.dot(this.eye) > 0 ? a : b); let last = null;      // the far end is seen whole through the wall, its back half paler (Guy, 2026-12-30)
+        for (let k = 0; k <= 40; k++) { const w = k * Math.PI / 20, d = p.clone().multiplyScalar(Math.cos(w)).addScaledVector(q, Math.sin(w)), n = put(c, d); if (last) this.line(last, n, far && d.dot(this.eye) < -0.02 * r ? back : ink); last = n; } } } }
   line(a, b, o) { this.poly([a, b], o); }
   // a mesh whose shape changes from frame to frame.  P: points, F: triangles;  placed at its middle, so that see-through things are painted from far to near
   shape(P, F, kind, color, opacity, both) { opacity *= this.fade();
@@ -150,6 +151,14 @@ class Picture {
     const m = this.get("shadow" + o, () => new THREE.Mesh(geos.plane, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: o, map: SHADOW || (SHADOW = texture(128, 128, g => {
       const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, "rgba(40,46,58,.75)"); q.addColorStop(0.45, "rgba(40,46,58,.55)"); q.addColorStop(1, "rgba(40,46,58,0)"); g.fillStyle = q; g.fillRect(0, 0, 128, 128); })) })));
     m.position.set(pt[0], y + 0.015, pt[2]); m.rotation.x = -Math.PI / 2; m.scale.setScalar(2 * R); }
+  // the soft shadow of a rod of radius r from a to b, straight under it on a floor at height y;  the higher the rod, the wider and fainter
+  shade(a, b, r, y, dark = 0.34) { const d = [b[0] - a[0], b[2] - a[2]], L = Math.hypot(...d); if (L < 1e-6) return;
+    const u = d.map(x => x / L), g = p => { const h = Math.max(0, p[1] - y), R = r + 0.1 + 0.07 * h, o = dark * Math.min(1, 1.4 * r / R + 0.25) * this.fade(); return { R, on: [0.16, 0.18, 0.23, o], off: [0.16, 0.18, 0.23, 0] }; }, A = g(a), B = g(b);
+    const at = (p, q, s, w) => [p[0] + u[0] * s * q.R - u[1] * w * q.R, y + 0.015, p[2] + u[1] * s * q.R + u[0] * w * q.R];
+    this.to = this.faint; this.lift = 0.0003 * ++this.count;
+    const mid = [at(a, A, 0, 0), at(b, B, 0, 0)];
+    for (const w of [-1, 1]) { const p = at(a, A, 0, w), q = at(b, B, 0, w); this.tri(mid[0], mid[1], p, [A.on, B.on, A.off]); this.tri(mid[1], q, p, [B.on, B.off, A.off]); }
+    for (const [p, q, m, s] of [[a, A, mid[0], -1], [b, B, mid[1], 1]]) for (let i = 0; i < 8; i++) { const f = i * Math.PI / 8, k = (i + 1) * Math.PI / 8; this.tri(m, at(p, q, s * Math.sin(f), Math.cos(f)), at(p, q, s * Math.sin(k), Math.cos(k)), [q.on, q.off, q.off]); } }
   // see.turn: the box is turned by this angle (radians) about the vertical axis through the origin
   box(min, max, fill, text, see) { const W = see && see.turn || 0, cw = Math.cos(W), sw = Math.sin(W), R = p => W ? [cw * p[0] + sw * p[2], p[1], cw * p[2] - sw * p[0]] : p;
     const s = max.map((x, i) => x - min[i]), c = max.map((x, i) => (x + min[i]) / 2), m = this.mesh("box", "lit", fill, see ? see.opacity : 1); m.position.set(...R(c)); m.rotation.y = W; m.scale.set(...s);
@@ -159,9 +168,9 @@ class Picture {
       const ink = see && see.ink || "#fff", o = this.get("letter" + text + ink, () => new THREE.Mesh(geos.plane, letterMat(text, ink)));
       o.position.set(...R([c[0] + x * (s[0] / 2 + 0.012), c[1] - (see && see.drop || 0), c[2] + z * (s[2] / 2 + 0.012)])); o.rotation.y = Math.atan2(x, z) + W; o.scale.setScalar(1.25); } }
   // c: the middle;  to: unit vector towards the + end;  up, side: two directions across it (the signs are printed between them, and on the opposite side)
-  battery(c, to, up, side) {
+  battery(c, to, up, side, k = 1) {      // k: its size
     const g = this.get("battery", makeBattery), T = vec(to), A = vec(up), B = vec(side), right = T.clone().cross(A).dot(B) > 0;
-    g.position.copy(vec(c)); g.quaternion.setFromRotationMatrix(right ? new THREE.Matrix4().makeBasis(B, T, A) : new THREE.Matrix4().makeBasis(A, T, B)); }
+    g.position.copy(vec(c)); g.scale.setScalar(k); g.quaternion.setFromRotationMatrix(right ? new THREE.Matrix4().makeBasis(B, T, A) : new THREE.Matrix4().makeBasis(A, T, B)); }
   // the letters stay from frame to frame and are only moved: building them again is slow
   text(x, y, m, size, color) { const k = [m, size, color].join("|"), i = this.nt++; let t = this.labels[i];
     if (!t || t.k !== k) { const g = mathLabel(this.over, x, y, m, size, color); if (t) t.g.replaceWith(g); this.labels[i] = t = { k, g, s: size / 40 }; }

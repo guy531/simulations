@@ -34,7 +34,8 @@ function dragTurn(svg, v) {
     const w = v.level && v.level.redraw ? v.level : v;                  // a hand locked to a level figure (hand.level = the figure): dragging it turns the figure
     w.yaw += flip * (e.clientX - last[0]) * 0.008;
     w.pitch += (e.clientY - last[1]) * 0.008;      // no limit: the figure turns all the way round (360 degrees)
-    if (w.level) w.pitch = Math.max(0, Math.min(FROM_ABOVE, w.pitch));  // v.level: an apparatus that stands on a floor: from eye level up to 60 degrees above, never from below
+    if (w.level) w.pitch = Math.max(0, Math.min(w.above || FROM_ABOVE, w.pitch));  // v.above: another limit from above.  v.level: an apparatus that stands on a floor: from eye level up to 60 degrees above, never from below
+    if (w.sides) w.yaw = Math.max(-w.sides, Math.min(w.sides, w.yaw));  // v.sides: the largest turn to each side (radians), so that a level apparatus does not look sloped (Guy, 2026-12-30)
     last = [e.clientX, e.clientY]; w.redraw();
   });
   svg.addEventListener("pointerup", e => { const i = from && v.giz ? gizmoAt(v, svgPoint(svg, e)) : -1; if (i >= 0) faceAxis(v, i); });

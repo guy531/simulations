@@ -8,7 +8,7 @@
 <script src="../../common/deck3d.js?v=42"></script>
 <script src="../../common/three.min.js"></script>
 <script src="../../common/three3d.js?v=10"></script>
-<script src="../../common/hand3d.js?v=10"></script>
+<script src="../../common/hand3d.js?v=11"></script>
 <style>
   .reset { position: absolute; left: 890px; top: 200px; font-size: 30px; padding: 2px 12px; }
   .ask { font-size: 34px; color: var(--accent); margin-bottom: 26px; }
@@ -273,7 +273,7 @@ function stepA(step, sec) {                          // qV = mv^2/2  ->  v^2 = 2
   if (step === 1 && prev === 0) morphEq(sec, src, dst, { keys: ["vv", "two", "q", "V", "m"], keep: true, alive: () => run === aRun });
 }
 function initB() { // the hand is locked to the figure (they turn together): v to the right, B into the page, F up
-  FB = figure("figB", {}); const hand = handFig(byId("bHand"), { size: 0.85 }); hand.level = FB.view; lockHand(FB.view, hand, [[1, 0, 0], [0, 0, -1], [0, 1, 0]]); }
+  FB = figure("figB", {}); const hand = handFig(byId("bHand"), { size: 0.85 }); hand.level = FB.view; hand.reach = [[-1.6, 3.8], [1.6, 3.8]]; lockHand(FB.view, hand, [[1, 0, 0], [0, 0, -1], [0, 1, 0]]); }
 function stepB(step) { FB.F = step >= 1; FB.field = step >= 3; FB.path = step < 3; if (step < 3) stand(FB, ion(FB, 0).t2); else start(FB); }
 function initC() { FC = figure("figC", { field: true, path: true, F: true, dim: 0 }); start(FC); }
 let cPrev = -1, cRun = 0;

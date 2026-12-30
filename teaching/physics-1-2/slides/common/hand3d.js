@@ -61,11 +61,12 @@ window.handIn = (v, thumb, [x, b, f], k) => { const T = HAND_DATA.point.tips.F, 
   put(v, "point", [0, 1, 2].flatMap(r => [k * c[0][r], k * c[1][r], k * c[2][r], thumb[r] - k * (c[0][r] * T[0] + c[1][r] * T[1] + c[2][r] * T[2])]), s); };
 // only the hand itself and its arrows (and a little around them) can be grabbed, not the whole empty box around them
 const samples = {};
+// v.reach: points on the screen that belong to it too, up to the edge of the figure it turns with, so that there is no dead strip between the two (Guy, 2026-12-30)
 function grabOnly(v, ends) { if (!v.solid3) return; const [kind, m] = v.solid3, svg = v.svg;
   if (!samples[kind]) { const a = raw(HAND_DATA[kind].skin.v, Int16Array), S = samples[kind] = []; for (let i = 0; i + 2 < a.length; i += 3 * Math.max(1, Math.floor(a.length / 900))) S.push([a[i] / 10000, a[i + 1] / 10000, a[i + 2] / 10000]); }
   if (!v.hit) { v.hit = el("path", { fill: "#000", "fill-opacity": 0, stroke: "#000", "stroke-opacity": 0, "stroke-width": 0.7, "stroke-linejoin": "round" }); svg.prepend(v.hit); svg.style.pointerEvents = "none"; v.hit.style.pointerEvents = "all"; }
   const P = samples[kind].map(p => v.p([0, 1, 2].map(r => m[4 * r] * p[0] + m[4 * r + 1] * p[1] + m[4 * r + 2] * p[2] + m[4 * r + 3])));
-  v.hit.setAttribute("d", polyD(hull(P.concat(ends.map(v.p)))) + " Z"); }
+  v.hit.setAttribute("d", polyD(hull(P.concat(ends.map(v.p), v.reach || []))) + " Z"); }
 const unit = a => { const L = Math.hypot(...a); return a.map(x => x / L); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 // p: seen on the screen along +x of the figure, q: along +y (made perpendicular to p)

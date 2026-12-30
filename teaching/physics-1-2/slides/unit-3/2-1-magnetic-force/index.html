@@ -8,7 +8,7 @@
 <script src="../../common/deck3d.js?v=42"></script>
 <script src="../../common/three.min.js"></script>
 <script src="../../common/three3d.js?v=11"></script>
-<script src="../../common/hand3d.js?v=10"></script>
+<script src="../../common/hand3d.js?v=11"></script>
 <script src="../../common/practice21.js?v=8"></script>
 <style>
   #notText li { will-change: opacity; }             /* keeps the lines from shifting by a pixel when the fade-in ends */
@@ -150,7 +150,7 @@
     </ul>
   </div>
   <svg class="drag interactive" id="figArrow" viewBox="-6 -2.6 12 5.2" style="position:absolute; left:50px; top:150px; width:832px; height:300px;"></svg>
-  <svg class="drag interactive" id="figArrowField" viewBox="-6 -2.6 12 5.2" style="position:absolute; left:50px; top:455px; width:832px; height:300px;"></svg>
+  <svg class="drag interactive" id="figArrowField" viewBox="-6 -2.6 12 5.2" style="position:absolute; left:50px; top:450px; width:832px; height:300px;"></svg>
   <button class="btn" id="arToggle" style="position:absolute; left:640px; top:770px; font-size:30px;"></button>
 </section>
 
@@ -169,7 +169,7 @@
     <svg class="drag interactive" id="figHand" viewBox="-3.64 -3.2 7.28 6.4" style="position:absolute; left:0px; top:0px; width:640px; height:563px; overflow:visible"></svg>
     <div class="handcap" id="dirHandCap" style="position:absolute; left:0; right:0; top:553px;">יד ימין</div>
   </div>
-  <svg class="drag interactive" id="figTriad" viewBox="-4.2 -4.3 8.4 8.6" style="position:absolute; left:660px; top:190px; width:400px; height:410px;"></svg>
+  <svg class="drag interactive" id="figTriad" viewBox="-17.64 -5.355 21.84 11.34" style="position:absolute; left:20px; top:140px; width:1040px; height:540px;"></svg>
   <button class="btn qbtn" id="triSign" data-step="1" style="position:absolute; left:832px; top:620px;"></button>
 </section>
 
@@ -909,6 +909,7 @@ function initWhy() {
   }));
   // the hand is locked to the figure (they turn together): v to the right, B into the page, F up
   const hand = handFig(document.getElementById("whyHand"), { size: 0.85 });
+  hand.reach = [[-1.6, 3.1], [1.6, 3.1]];           // up to the figure above it
   lockHand(W.v, hand, [[1, 0, 0], [0, 0, -1], [0, 1, 0]]);
   // the sign of the charge: the motion starts again, with the left hand and the words that go with it
   signToggle("whySign", () => W.sign, s => { W.sign = s; W.ang = 0; hand.sign = s;

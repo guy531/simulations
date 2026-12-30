@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>2.3 הכוח המגנטי על תיל נושא זרם</title>
+<link rel="stylesheet" href="../../common/deck.css?v=52">
+<script src="../../common/deck.js?v=33"></script>
+<script src="../../common/deck3d.js?v=43"></script>
+<script src="../../common/three.min.js"></script>
+<script src="../../common/three3d.js?v=15"></script>
+<script src="../../common/hand3d.js?v=11"></script>
+<style>
+  .handbox { position: absolute; }
+  .handcap { text-align: center; font-size: 32px; margin-top: 6px; }
+  .reset { position: absolute; font-size: 30px; padding: 2px 12px; }
+  .eqstack { position: relative; height: 104px; direction: ltr; }
+  .eqstack math { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; }
+  /* the worked question */
+  .ask { font-size: 34px; color: var(--accent); margin-bottom: 26px; }
+  .slide .ask math { font-size: 36px; }
+  .given { direction: ltr; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 30px; margin: 22px 0; justify-items: start; padding-left: 40px; }
+  .parts { list-style-type: hebrew; margin: 0; padding: 0 50px 0 0; font-size: 36px; line-height: 1.35; }
+  .slide .text .parts li { margin-bottom: 10px; }
+  #rqSlide .text { width: 860px; }
+  /* title slide: the photo has a transparent background; caption to its left */
+  .titlepage .tphoto { top: 430px; height: 430px; gap: 40px; }
+  .titlepage .tphoto img { border-radius: 0; box-shadow: none; }
+  .titlepage .tphoto .cap { width: 430px; font-size: 30px; }
+  /* slide 11: v^2 = 4 m^2/s^2 becomes v = 2 m/s in the same line (stepRB).  squared: before;  rooted: v = sqrt(4 m^2/s^2);  solved: v = 2 m/s */
+  #rbBox { transition: color .5s; }  #rbBox.wait { color: var(--ink); }  #rbBox .dirw { display: inline-block; white-space: nowrap; }
+  #rbNum .sq2 { font-size: .71em; transition: font-size .7s ease-in-out, opacity .4s; }
+  #rbNum:not(.squared) > msup .sq2, #rbNum.solved .sq2 { font-size: 0; opacity: 0; }
+  #rbNum mrow.sqrt { background-size: 100% .05em, .6em 100%; transition: padding .7s ease-in-out, background-size .45s ease-out .55s, opacity .4s; }
+  #rbNum.squared mrow.sqrt { padding-left: 0; background-size: 0 .05em, .6em 0; }
+  #rbNum.solved mrow.sqrt { padding-left: 0; background-size: 0 .05em, .6em 0; transition: background-size .45s ease-in, padding .7s ease-in-out .35s; }
+  #rbNum .n2 { opacity: 0; }  #rbNum .n4, #rbNum .n2 { transition: opacity .5s .3s; }  #rbNum.solved .n4 { opacity: 0; }  #rbNum.solved .n2 { opacity: 1; }
+  #rbNum.still, #rbNum.still * { transition: none !important; }
+  /* slide 12: the forms of one equation lie on the same spot, and turn into each other (lineTo) */
+  .eq.oneline { display: grid; justify-items: center; align-items: center; }  .eq.oneline > * { grid-area: 1 / 1; margin: 0; }
+  .eq.oneline > .final { transition: color .5s; }  .eq.oneline > .final.wait { color: var(--ink); }
+.store { z-index: 2; }      /* over the floor of a turned figure */
+</style>
+</head>
+<body data-footer="יחידה 3, פרק 2.3: הכוח המגנטי על תיל נושא זרם" data-author="ד&quot;ר גיא עמית, המחלקה למדעי הטבע, האוניברסיטה הפתוחה">
+<div id="stage">
+
+<!-- 1 ============ title -->
+<section class="slide titlepage">
+  <div class="course">יסודות הפיסיקה ב', יחידה 3: מגנטיות וזרם חילופין</div>
+  <div class="chap">הכוח המגנטי על תיל נושא זרם</div>
+  <div class="sub">פרק 2.3</div>
+  <div class="tphoto"><img src="img/ecg_1911_clear.webp" alt="מכשיר אק&quot;ג משנת 1911"><div class="cap"><b>מכשיר אק"ג</b>, 1911:<br>הזרם מהלב עובר בתיל דק<br>שנמצא בשדה מגנטי.<br>הכוח המגנטי מזיז את התיל,<br>והתנועה מצולמת<div class="credit" dir="ltr">Cambridge Scientific Instrument Company, 1911<br>Wikimedia Commons, public domain</div></div></div>
+</section>
+
+<!-- 2 ============ a hanging wire between two poles -->
+<section class="slide" data-steps="2" data-init="initSwing" data-onstep="stepSwing">
+  <h1>תיל בשדה מגנטי</h1>
+  <div class="text">
+    <ul>
+      <li>תיל תלוי בתוך שדה מגנטי. כשלא זורם בו זרם, לא פועל עליו כוח מגנטי.</li>
+      <li data-step="1">כשזורם בתיל <b>זרם</b>, פועל עליו כוח מגנטי והתיל זז.</li>
+      <li data-step="2">כשהופכים את כיוון הזרם, גם כיוון הכוח <b>מתהפך</b>.</li>
+    </ul>
+  </div>
+  <svg class="fig short drag interactive" id="figSwing" viewBox="-8.67 -5 17.33 10" style="overflow:visible"></svg>
+  <div class="panel interactive under" data-step="2" style="top:655px; display:flex; gap:20px; justify-content:center;">
+    <button class="btn" id="swOn" style="font-size:30px;"></button><button class="btn" id="swRev" style="font-size:30px;">הפוך את כיוון הזרם</button>
+  </div>
+</section>
+
+<!-- 3 ============ why: the force on the moving charges -->
+<section class="slide" data-steps="3" data-init="initWhy" data-onstep="stepWhy">
+  <h1>למה פועל כוח על התיל?</h1>
+  <div class="text">
+    <ul>
+      <li>זרם חשמלי הוא <b>תנועה של מטענים</b> בתוך התיל.</li>
+      <li data-step="1">על כל מטען שנע בתיל פועל כוח מגנטי.</li>
+      <li data-step="2">המטענים לא יכולים לצאת מן התיל, ולכן הכוח פועל בעצם <b>על התיל כולו</b>.</li>
+      <li data-step="3">מטענים <b style="color:var(--neg)">שליליים</b> נעים נגד כיוון הזרם, אבל הכוח עליהם הוא <b>באותו כיוון</b>. לכן אפשר תמיד לחשב כאילו המטענים <b style="color:var(--pos)">חיוביים</b> ונעים בכיוון הזרם.</li>
+    </ul>
+  </div>
+  <svg class="fig short drag interactive" id="figWhy" data-margin="240" viewBox="-8.67 -5 17.33 10" style="overflow:visible"></svg>
+  <button class="btn interactive reset" id="whyReset" title="חזרה לתצוגה המקורית" style="left:820px; top:650px;">&#x27F2;</button>
+  <button class="btn qbtn interactive" id="whySign" data-step="3" style="position:absolute; left:436px; top:650px;"></button>
+</section>
+
+<!-- 4 ============ from qvB to BIl -->
+<section class="slide" data-steps="7" data-map="0,0,1,2,3,4,4,5" data-init="initDerive" data-onstep="stepDerive">
+  <h1>גודל הכוח כשהתיל מאונך לשדה</h1>
+  <div class="text">
+    <ul>
+      <li>בקטע תיל באורך <math><mi>&#x2113;</mi></math> נע מטען כולל <math><mi>q</mi></math> במהירות <math><mi>v</mi></math>. הכוח עליו:
+        <div data-step="1" class="eqstack" id="dvStack">
+          <math><mi data-k="F">F</mi><mo data-k="=">=</mo><mi data-k="q">q</mi><mi data-k="v">v</mi><mi data-k="B">B</mi></math>
+          <math><mi data-k="F">F</mi><mo data-k="=">=</mo><mi data-k="q">q</mi><mo>&#x22C5;</mo><mfrac data-k="lt"><mi data-k="l">&#x2113;</mi><mi data-k="t">t</mi></mfrac><mo>&#x22C5;</mo><mi data-k="B">B</mi></math>
+          <math><mi data-k="F">F</mi><mo data-k="=">=</mo><mfrac data-k="qt"><mi data-k="q">q</mi><mi data-k="t">t</mi></mfrac><mo>&#x22C5;</mo><mi data-k="l">&#x2113;</mi><mo>&#x22C5;</mo><mi data-k="B">B</mi></math>
+        </div></li>
+      <li data-step="2">המטען עובר את הקטע בזמן <math><mi>t</mi></math>, ולכן <math id="dvV" style="margin-right:14px"><mi>v</mi><mo>=</mo><mfrac><mi>&#x2113;</mi><mi>t</mi></mfrac></math></li>
+      <li data-step="3">הזרם הוא המטען ליחידת זמן: <math id="dvI" style="margin-right:14px"><mi>I</mi><mo>=</mo><mfrac><mi>q</mi><mi>t</mi></mfrac></math></li>
+      <li data-step="6">הכוח על תיל המאונך לשדה:
+        <div data-step="7" class="formula" id="dvBox" style="width:440px; margin:14px auto;"><math><mi data-k="F">F</mi><mo data-k="=">=</mo><mi data-k="B">B</mi><mi data-k="I">I</mi><mi data-k="l">&#x2113;</mi><mo separator="true">,</mo><mspace width="1em"/><mi>I</mi><mo>&#x22A5;</mo><mi>B</mi></math></div></li>
+    </ul>
+  </div>
+  <svg class="fig short drag interactive" id="figDerive" data-margin="240" viewBox="-8.67 -5 17.33 10" style="overflow:visible"></svg>
+  <button class="btn interactive reset" id="dvReset" title="חזרה לתצוגה המקורית" style="left:820px; top:650px;">&#x27F2;</button>
+</section>
+
+<!-- 5 ============ direction: right hand + triad -->
+<section class="slide" data-steps="3" data-init="initDir">
+  <h1>כיוון הכוח</h1>
+  <div class="text">
+    <ul>
+      <li>הכוח (<math><mover accent="true"><mi>F</mi><mo stretchy="false">&#x2192;</mo></mover></math>) תמיד <b>מאונך</b> גם לתיל וגם לשדה <span style="white-space:nowrap">(<math><mover accent="true"><mi>B</mi><mo stretchy="false">&#x2192;</mo></mover></math>).</span></li>
+      <li data-step="1">כיוון הכוח נקבע לפי <b>כלל יד ימין</b>:
+        <div data-step="2" class="note">האצבע המורה בכיוון הזרם <math><mi>I</mi></math>, האמה בכיוון <math><mover accent="true"><mi>B</mi><mo stretchy="false">&#x2192;</mo></mover></math>, והאגודל מראה את <math><mover accent="true"><mi>F</mi><mo stretchy="false">&#x2192;</mo></mover></math>.</div></li>
+      <li data-step="3">בתיל משתמשים <b>תמיד ביד ימין</b>, כי כיוון הזרם מוגדר לפי תנועה של מטענים <b style="color:var(--pos)">חיוביים</b>.</li>
+    </ul>
+  </div>
+  <div data-step="1" style="position:absolute; left:20px; top:140px; width:640px; height:610px;">
+    <svg class="drag interactive" id="dirHand" viewBox="-3.64 -3.2 7.28 6.4" style="position:absolute; left:0px; top:0px; width:640px; height:563px; overflow:visible"></svg>
+    <div class="handcap" style="position:absolute; left:0; right:0; top:553px;">יד ימין</div>
+  </div>
+  <svg class="drag interactive" id="figTriad" viewBox="-4.2 -4.3 8.4 8.6" style="position:absolute; left:660px; top:190px; width:400px; height:410px; overflow:visible"></svg>
+</section>
+
+<!-- 6 ============ general angle -->
+<section class="slide" data-steps="4" data-init="initAngle">
+  <h1>תיל בזווית כלשהי לשדה</h1>
+  <div class="text">
+    <ul>
+      <li>מפרקים את אורך התיל: רכיב לאורך השדה <math><mi>&#x2113;</mi><mspace width="0.17em"/><mi>cos</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></math>, ורכיב ניצב לו <math><mi>&#x2113;</mi><mspace width="0.17em"/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></math>.</li>
+      <li data-step="1">רק הרכיב <b>הניצב</b> תורם לכוח:
+        <div data-step="2" class="formula" style="width:460px; margin:12px auto;"><math><mi>F</mi><mo>=</mo><mi>B</mi><mi>I</mi><mi>&#x2113;</mi><mspace width="0.17em"/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></math></div></li>
+      <li data-step="3">על תיל <b>מקביל</b> לשדה לא פועל כוח מגנטי:
+        <div data-step="4" class="eq"><math><mi>&#x3B8;</mi><mo>=</mo><msup><mn>0</mn><mo>&#x2218;</mo></msup><mo>,</mo><msup><mn>180</mn><mo>&#x2218;</mo></msup><mspace width="0.6em"/><mo>&#x21D2;</mo><mspace width="0.6em"/><mi>F</mi><mo>=</mo><mn>0</mn></math></div></li>
+    </ul>
+  </div>
+  <svg class="fig short drag interactive" id="figAngle" viewBox="-8.67 -5 17.33 10" style="overflow:visible"></svg>
+  <div class="panel interactive under">
+    <div class="row"><math><mi>&#x3B8;</mi></math><input type="range" id="angTheta" min="0" max="180" step="0.1" value="60"><span id="angDeg" style="direction:ltr; min-width:80px"></span>
+      <span class="read" id="angRead" style="min-width:250px; font-size:34px"></span></div>
+  </div>
+</section>
+
+<!-- 7 ============ simulation -->
+<section class="slide" data-steps="0" data-init="initSim">
+  <h1>הכוח על תיל בשדה אחיד</h1>
+  <svg class="fig drag interactive" id="figSim" viewBox="-11.5 -3.9 22.5 7.8" style="left:100px; top:150px; width:1731px; height:600px; overflow:visible"></svg>
+  <div class="panel interactive" style="left:610px; top:765px; width:900px; padding:8px 22px;">
+    <div class="row"><span id="smBr" style="min-width:170px; direction:ltr"></span><input type="range" id="smB" min="0" max="2" step="0.01" value="1.5">
+      <span id="smIr" style="min-width:170px; direction:ltr"></span><input type="range" id="smI" min="0" max="3" step="0.01" value="2"></div>
+    <div class="row"><span id="smLr" style="min-width:170px; direction:ltr"></span><input type="range" id="smL" min="0.5" max="1.5" step="0.01" value="1">
+      <span id="smTr" style="min-width:170px; direction:ltr"></span><input type="range" id="smT" min="0" max="180" step="1" value="90"></div>
+    <div class="read" id="smRead" style="font-size:36px"></div>
+  </div>
+</section>
+
+<!-- 8 ============ a floating wire -->
+<section class="slide" data-steps="6" data-map="0,1,2,2,2,3,4" data-init="initFloat" data-onstep="stepFloat">
+  <h1>תיל מרחף</h1>
+  <div class="text">
+    <ul>
+      <li>תיל אופקי נמצא בשדה מגנטי אופקי שמאונך לו. באיזה זרם התיל <b>ירחף</b>?</li>
+      <li data-step="1">כוח הכבידה פועל מטה, והכוח המגנטי פועל <b>מעלה</b>.</li>
+      <li data-step="2">כשהתיל מרחף, הכוחות מאזנים זה את זה:
+        <div data-step="3" class="eq" id="flSrc"><math><mi data-k="B">B</mi><mi data-k="I">I</mi><mi data-k="l">&#x2113;</mi><mo data-k="=">=</mo><mi data-k="m">m</mi><mi data-k="g">g</mi></math></div></li>
+      <li data-step="4">הזרם הדרוש:
+        <div data-step="5" class="formula" id="flDst" style="width:300px; margin:8px auto;"><math><mi data-k="I">I</mi><mo data-k="=">=</mo><mfrac><mrow><mi data-k="m">m</mi><mi data-k="g">g</mi></mrow><mrow><mi data-k="B">B</mi><mi data-k="l">&#x2113;</mi></mrow></mfrac></math></div></li>
+      <li data-step="6">בזרם חזק יותר התיל יאיץ מעלה.</li>
+    </ul>
+  </div>
+  <svg class="fig short drag interactive" id="figFloat" viewBox="-8.67 -5 17.33 10" style="overflow:visible; height:440px;"></svg>
+  <div class="figcap" style="position:absolute; left:60px; top:592px; width:812px; text-align:center; font-size:25px; white-space:nowrap; color:var(--muted);">מסת התיל
+    <math><mi>m</mi><mo>=</mo><mn>0.1</mn><mspace width="0.3em"/><mi mathvariant="normal">kg</mi></math>, אורכו
+    <math><mi>&#x2113;</mi><mo>=</mo><mn>1</mn><mspace width="0.3em"/><mi mathvariant="normal">m</mi></math>,
+    <math><mi>g</mi><mo>=</mo><mn>10</mn><mspace width="0.3em"/><mi mathvariant="normal">m</mi><mo lspace="0" rspace="0">/</mo><msup><mi mathvariant="normal">s</mi><mn>2</mn></msup></math></div>
+  <div class="panel interactive under" style="top:632px;">
+    <div class="row"><span id="flIr" style="min-width:180px; direction:ltr"></span><input type="range" id="flI" min="0" max="2" step="0.01" value="0">
+      <span id="flBr" style="min-width:180px; direction:ltr"></span><input type="range" id="flB" min="0.5" max="2" step="0.01" value="1"></div>
+    <div class="read" id="flRead" style="font-size:30px"></div>
+  </div>
+</section>
+
+<!-- 9 ============ worked question -->
+<section class="slide" id="rqSlide" data-steps="2" data-init="initRQ">
+  <h1>תרגיל</h1>
+  <div class="text">
+    <div>מוט מוליך מונח במנוחה על שתי מסילות אופקיות חלקות. המוט מאונך למסילות. במקום שורר שדה מגנטי אחיד שכיוונו מעלה. ברגע מסוים מפעילים ספק, ובמוט זורם זרם קבוע מן המסילה הקדמית אל האחורית.</div>
+    <div class="given"><math data-g="m"><mi>m</mi><mo>=</mo><mn>0.1</mn><mspace width="0.3em"/><mi mathvariant="normal">kg</mi></math><math data-g="l"><mi>&#x2113;</mi><mo>=</mo><mn>0.5</mn><mspace width="0.3em"/><mi mathvariant="normal">m</mi></math><math data-g="B"><mi>B</mi><mo>=</mo><mn>0.4</mn><mspace width="0.3em"/><mi mathvariant="normal">T</mi></math><math data-g="I"><mi>I</mi><mo>=</mo><mn>2</mn><mspace width="0.3em"/><mi mathvariant="normal">A</mi></math></div>
+    <ol class="parts" data-step="1">
+      <li>מהם הגודל והכיוון של הכוח המגנטי על המוט?</li>
+      <li>מהי מהירות המוט אחרי שעבר <math><mn>0.5</mn><mspace width="0.3em"/><mi mathvariant="normal">m</mi></math>?</li>
+      <li>באותו רגע הופכים את כיוון הזרם. איזה מרחק נוסף יעבור המוט עד שייעצר?</li>
+      <li>מטים את המסילות בזווית <math><msup><mn>30</mn><mo>&#x2218;</mo></msup></math>, והשדה נשאר מאונך להן. באיזה זרם המוט יישאר במנוחה?</li>
+    </ol>
+  </div>
+  <div class="store" data-step="2" style="width:640px"><div class="it" data-g="m" style="--x:26px;--r:1" data-in="2" data-src=".given [data-g=m]"><math><mi>m</mi><mo>=</mo><mrow class="val"><mn>0.1</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">kg</mi></mrow></math></div><div class="it" data-g="l" style="--x:236px;--r:1" data-in="2" data-src=".given [data-g=l]"><math><mi>&#x2113;</mi><mo>=</mo><mrow class="val"><mn>0.5</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">m</mi></mrow></math></div><div class="it" data-g="B" style="--x:26px;--r:2" data-in="2" data-src=".given [data-g=B]"><math><mi>B</mi><mo>=</mo><mrow class="val"><mn>0.4</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">T</mi></mrow></math></div><div class="it" data-g="I" style="--x:236px;--r:2" data-in="2" data-src=".given [data-g=I]"><math><mi>I</mi><mo>=</mo><mrow class="val"><mn>2</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">A</mi></mrow></math></div></div>
+  <svg class="fig short drag interactive" id="figRQ" viewBox="-10.1 -5 17.33 10" style="overflow:visible"></svg>
+</section>
+
+<!-- 10 part a -->
+<section class="slide" data-steps="8" data-map="0,0,0,1,1,1,2,3,3" data-init="initRA" data-onstep="stepRA">
+  <h1>תרגיל</h1>
+  <div class="text">
+    <div class="ask"><b>סעיף א':</b> מהם הגודל והכיוון של הכוח המגנטי על המוט?</div>
+    <ul>
+      <li data-step="1">המוט מאונך לשדה, ולכן:<div data-step="2" class="eq" id="raEq"><math><mi>F</mi><mo>=</mo><mi>B</mi><mi>I</mi><mi>&#x2113;</mi></math></div></li>
+      <li data-step="3" class="nob">נציב:<div class="eq"><span class="final subst wait" data-copy="#raEq math" data-num="4" data-merge="5"><math><mi>F</mi><mpadded class="seg"><mrow><mspace class="base" width="0" height="0"/><mo form="infix">=</mo><mpadded class="slot" data-g="B"><mpadded class="num" width="0"><mrow><mrow class="to"><mn>0.4</mn></mrow></mrow></mpadded><mrow class="sym"><mi>B</mi></mrow></mpadded><mpadded class="slot" data-g="I"><mpadded class="num" width="0"><mrow><mo form="infix">&#x22C5;</mo><mrow class="to"><mn>2</mn></mrow></mrow></mpadded><mrow class="sym"><mi>I</mi></mrow></mpadded><mpadded class="slot" data-g="l"><mpadded class="num" width="0"><mrow><mo form="infix">&#x22C5;</mo><mrow class="to"><mn>0.5</mn></mrow></mrow></mpadded><mrow class="sym"><mi>&#x2113;</mi></mrow></mpadded></mrow></mpadded><mpadded class="res2" width="0"><mrow><mo form="infix">=</mo><mn>0.4</mn><mspace width="0.3em"/><mi mathvariant="normal">N</mi></mrow></mpadded></math></span></div></li>
+      <li data-step="6">כלל יד ימין: האצבע המורה בכיוון הזרם <math><mi>I</mi></math> (אל המסילה האחורית), והאמה בכיוון השדה <math><mover accent="true"><mi>B</mi><mo stretchy="false">&#x2192;</mo></mover></math> (מעלה).</li>
+      <li data-step="7">האגודל מצביע <b class="final">ימינה</b>, לאורך המסילות.</li>
+    </ul>
+  </div>
+  <div class="store" style="width:640px"><div class="it" data-g="m" style="--x:26px;--r:1"><math><mi>m</mi><mo>=</mo><mrow class="val"><mn>0.1</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">kg</mi></mrow></math></div><div class="it" data-g="l" style="--x:236px;--r:1"><math><mi>&#x2113;</mi><mo>=</mo><mrow class="val"><mn>0.5</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">m</mi></mrow></math></div><div class="it" data-g="B" style="--x:26px;--r:2"><math><mi>B</mi><mo>=</mo><mrow class="val"><mn>0.4</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">T</mi></mrow></math></div><div class="it" data-g="I" style="--x:236px;--r:2"><math><mi>I</mi><mo>=</mo><mrow class="val"><mn>2</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">A</mi></mrow></math></div><div class="it" data-g="F" style="--x:426px;--r:1" data-in="8" data-src=".final.subst math"><math><mi>F</mi><mo>=</mo><mrow class="val"><mn>0.4</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">N</mi></mrow></math></div></div>
+  <svg class="fig short drag interactive" id="figRA" viewBox="-10.1 -5 17.33 10" style="overflow:visible"></svg>
+  <svg class="drag interactive" id="raHand" data-step="6" viewBox="-3.2 -3.2 6.4 5.9" style="position:absolute; left:620px; top:640px; width:390px; height:360px; overflow:visible"></svg>
+</section>
+
+<!-- 11 part b -->
+<section class="slide" data-steps="13" data-map="0,0,0,0,0,0,0,0,0,0,0,0,1,2" data-init="initRB" data-onstep="stepRB">
+  <h1>תרגיל</h1>
+  <div class="text">
+    <div class="ask"><b>סעיף ב':</b> מהי מהירות המוט אחרי שעבר <math><mn data-give="dx">0.5</mn><mspace width="0.3em"/><mi mathvariant="normal">m</mi></math>?</div>
+    <ul>
+      <li data-step="1">המסילות חלקות, ולכן הכוח המגנטי הוא הכוח השקול:<div data-step="2" class="eq"><span class="subst" data-num="3" data-res="4"><math><mi>a</mi><mo form="infix">=</mo><mfrac><mrow><mpadded class="slot" data-g="F"><mpadded class="num" width="0"><mrow><mrow class="to"><mn>0.4</mn></mrow></mrow></mpadded><mrow class="sym"><mi>F</mi></mrow></mpadded></mrow><mrow><mpadded class="slot" data-g="m"><mpadded class="num" width="0"><mrow><mrow class="to"><mn>0.1</mn></mrow></mrow></mpadded><mrow class="sym"><mi>m</mi></mrow></mpadded></mrow></mfrac><mpadded class="res2" width="0"><mrow><mo form="infix">=</mo><mn data-give="a">4</mn><mspace width="0.3em"/><mi mathvariant="normal">m</mi><mo lspace="0" rspace="0">/</mo><msup><mi mathvariant="normal">s</mi><mn>2</mn></msup></mrow></mpadded></math></span></div></li>
+      <li data-step="5">הזרם קבוע, ולכן גם הכוח קבוע והתאוצה <b>קבועה</b>:<div data-step="6" class="eq" id="rbEq"><math><msup><mi>v</mi><mn>2</mn></msup><mo>=</mo><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><mo>+</mo><mn>2</mn><mi>a</mi><mtext>&#x394;</mtext><mi>x</mi></math></div></li>
+      <li data-step="7">המוט התחיל ממנוחה:<div data-step="8" class="eq rtl"><span class="final wait" id="rbBox"><span class="subst" data-copy="#rbEq math" data-num="9" data-res="10" data-merge="11"><math class="squared" id="rbNum"><msup><mi>v</mi><mn class="sq2">2</mn></msup><mpadded class="seg"><mrow><mspace class="base" width="0" height="0"/><mo form="infix">=</mo><mpadded class="slot"><mpadded class="num" width="0"><mrow><mn>0</mn></mrow></mpadded><mrow class="sym"><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup></mrow></mpadded><mo form="infix">+</mo><mn>2</mn><mpadded class="slot" data-g="a"><mpadded class="num" width="0"><mrow><mo form="infix">&#x22C5;</mo><mrow class="to"><mn>4</mn></mrow></mrow></mpadded><mrow class="sym"><mi>a</mi></mrow></mpadded><mpadded class="slot" data-g="dx"><mpadded class="num" width="0"><mrow><mo form="infix">&#x22C5;</mo><mrow class="to"><mn>0.5</mn></mrow></mrow></mpadded><mrow class="sym"><mtext>&#x394;</mtext><mi>x</mi></mrow></mpadded></mrow></mpadded><mpadded class="res2" width="0"><mrow><mo form="infix">=</mo><msqrt><mrow class="dig"><mpadded width="0"><mn class="n4">4</mn></mpadded><mn class="n2">2</mn></mrow><mspace width="0.3em"/><msup><mi mathvariant="normal">m</mi><mn class="sq2">2</mn></msup><mo lspace="0" rspace="0">/</mo><msup><mi mathvariant="normal">s</mi><mn class="sq2">2</mn></msup></msqrt></mrow></mpadded></math></span><span class="dirw">&nbsp;ימינה</span></span></div></li>
+    </ul>
+  </div>
+  <div class="store" style="width:640px"><div class="it" data-g="m" style="--x:26px;--r:1"><math><mi>m</mi><mo>=</mo><mrow class="val"><mn>0.1</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">kg</mi></mrow></math></div><div class="it" data-g="l" style="--x:236px;--r:1"><math><mi>&#x2113;</mi><mo>=</mo><mrow class="val"><mn>0.5</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">m</mi></mrow></math></div><div class="it" data-g="B" style="--x:26px;--r:2"><math><mi>B</mi><mo>=</mo><mrow class="val"><mn>0.4</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">T</mi></mrow></math></div><div class="it" data-g="I" style="--x:236px;--r:2"><math><mi>I</mi><mo>=</mo><mrow class="val"><mn>2</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">A</mi></mrow></math></div><div class="it" data-g="F" style="--x:426px;--r:1"><math><mi>F</mi><mo>=</mo><mrow class="val"><mn>0.4</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">N</mi></mrow></math></div><div class="it" data-g="v" style="--x:426px;--r:2" data-in="13" data-src="#rbNum"><math><mi>v</mi><mo>=</mo><mrow class="val"><mn>2</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">m</mi><mo lspace="0" rspace="0">/</mo><mi mathvariant="normal">s</mi></mrow></math></div></div>
+  <svg class="fig short drag interactive" id="figRB" viewBox="-10.1 -5 17.33 10" style="overflow:visible"></svg>
+</section>
+
+<!-- 12 part c -->
+<section class="slide" data-steps="11" data-map="0,0,1,1,1,1,1,1.1,1.2,1.3,2,3" data-init="initRC" data-onstep="stepRC">
+  <h1>תרגיל</h1>
+  <div class="text">
+    <div class="ask"><b>סעיף ג':</b> הופכים את כיוון הזרם. איזה מרחק נוסף יעבור המוט עד שייעצר?</div>
+    <ul>
+      <li data-step="1">כשהזרם מתהפך גם הכוח <b>מתהפך</b>: גודלו לא משתנה, וכיוונו שמאלה.</li>
+      <li data-step="2">המוט עדיין נע ימינה, ולכן הוא <b>מאט</b>:<div data-step="3" class="eq"><math><mi>a</mi><mo>=</mo><mrow data-give="a"><mo form="prefix" lspace="0" rspace="0">&#x2212;</mo><mn>4</mn></mrow><mspace width="0.3em"/><mi mathvariant="normal">m</mi><mo lspace="0" rspace="0">/</mo><msup><mi mathvariant="normal">s</mi><mn>2</mn></msup></math></div></li>
+      <li data-step="4">המוט נעצר כאשר <math><mi>v</mi><mo>=</mo><mn data-give="zero">0</mn></math>:<div data-step="5" class="eq oneline" id="rcLine"><span class="subst" id="rcNum" data-num="6"><math><mpadded class="slot" data-g="zero"><mpadded class="num" width="0"><mrow><mrow class="to" data-k="zero"><mn>0</mn></mrow></mrow></mpadded><mrow class="sym"><msup><mi>v</mi><mn>2</mn></msup></mrow></mpadded><mo data-k="eq" form="infix">=</mo><mpadded class="slot" data-g="v"><mpadded class="num" width="0"><mrow data-k="four"><msup><mn class="to">2</mn><mn>2</mn></msup></mrow></mpadded><mrow class="sym"><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup></mrow></mpadded><mo data-k="sign">+</mo><mn data-k="eight">2</mn><mpadded class="slot" data-g="a"><mpadded class="num" width="0"><mrow><mo form="infix">&#x22C5;</mo><mo stretchy="false">(</mo><mrow class="to"><mo form="prefix" lspace="0" rspace="0">&#x2212;</mo><mn>4</mn></mrow><mo stretchy="false">)</mo><mo form="infix">&#x22C5;</mo></mrow></mpadded><mrow class="sym"><mi>a</mi></mrow></mpadded><mrow data-k="dx"><mtext>&#x394;</mtext><mi>x</mi></mrow></math></span><math><mrow data-k="zero"><mn>0</mn></mrow><mo data-k="eq" form="infix">=</mo><mn data-k="four">4</mn><mo data-k="sign" form="infix">&#x2212;</mo><mn data-k="eight">8</mn><mrow data-k="dx"><mtext>&#x394;</mtext><mi>x</mi></mrow></math><math><mn data-k="eight">8</mn><mrow data-k="dx"><mtext>&#x394;</mtext><mi>x</mi></mrow><mo data-k="eq" form="infix">=</mo><mn data-k="four">4</mn></math><math><mrow data-k="dx"><mtext>&#x394;</mtext><mi>x</mi></mrow><mo data-k="eq" form="infix">=</mo><mfrac data-k="frac"><mn data-k="four">4</mn><mn data-k="eight">8</mn></mfrac></math><span class="final wait"><math><mrow data-k="dx"><mtext>&#x394;</mtext><mi>x</mi></mrow><mo data-k="eq" form="infix">=</mo><mrow data-k="res"><mn>0.5</mn><mspace width="0.3em"/><mi mathvariant="normal">m</mi></mrow></math></span></div></li>
+      <li data-step="11">אחרי העצירה הכוח ממשיך לפעול שמאלה, והמוט <b>חוזר</b>.</li>
+    </ul>
+  </div>
+  <div class="store" style="width:640px"><div class="it" data-g="m" style="--x:26px;--r:1"><math><mi>m</mi><mo>=</mo><mrow class="val"><mn>0.1</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">kg</mi></mrow></math></div><div class="it" data-g="l" style="--x:236px;--r:1"><math><mi>&#x2113;</mi><mo>=</mo><mrow class="val"><mn>0.5</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">m</mi></mrow></math></div><div class="it" data-g="B" style="--x:26px;--r:2"><math><mi>B</mi><mo>=</mo><mrow class="val"><mn>0.4</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">T</mi></mrow></math></div><div class="it" data-g="I" style="--x:236px;--r:2"><math><mi>I</mi><mo>=</mo><mrow class="val"><mn>2</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">A</mi></mrow></math></div><div class="it" data-g="F" style="--x:426px;--r:1"><math><mi>F</mi><mo>=</mo><mrow class="val"><mn>0.4</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">N</mi></mrow></math></div><div class="it" data-g="v" style="--x:426px;--r:2"><math><mi>v</mi><mo>=</mo><mrow class="val"><mn>2</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">m</mi><mo lspace="0" rspace="0">/</mo><mi mathvariant="normal">s</mi></mrow></math></div></div>
+  <svg class="fig short drag interactive" id="figRC" viewBox="-10.1 -5 17.33 10" style="overflow:visible"></svg>
+</section>
+
+<!-- 13 part d -->
+<section class="slide" data-steps="7" data-map="0,0,1,1,2,2,2,3" data-init="initRD" data-onstep="stepRD">
+  <h1>תרגיל</h1>
+  <div class="text">
+    <div class="ask"><b>סעיף ד':</b> מטים את המסילות בזווית <math><mi>&#x3B1;</mi><mo>=</mo><msup><mn>30</mn><mo>&#x2218;</mo></msup></math>. באיזה זרם המוט יישאר במנוחה? (<math><mi>g</mi><mo>=</mo><mn data-give="g">10</mn><mspace width="0.3em"/><mi mathvariant="normal">m</mi><mo lspace="0" rspace="0">/</mo><msup><mi mathvariant="normal">s</mi><mn>2</mn></msup></math>)</div>
+    <ul>
+      <li data-step="1">על המוט פועלים כוח הכבידה, הכוח הנורמלי והכוח המגנטי, שכיוונו <b>במעלה המסילות</b>.</li>
+      <li data-step="2">המוט במנוחה, ולכן הכוחות לאורך המסילות מאזנים זה את זה:<div data-step="3" class="eq" id="rdSrc"><math><mi data-k="B">B</mi><mi data-k="I">I</mi><mi data-k="l">&#x2113;</mi><mo data-k="=">=</mo><mi data-k="m">m</mi><mi data-k="g">g</mi><mrow data-k="s"><mspace width="0.17em"/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B1;</mi></mrow></math></div></li>
+      <li data-step="4" class="nob"><div class="eq" style="margin:0"><span class="final subst wait" id="rdDst" data-num="5" data-merge="6"><math><mi data-k="I">I</mi><mpadded class="seg"><mrow><mspace class="base" width="0" height="0"/><mo form="infix" data-k="=">=</mo><mfrac><mrow><mpadded class="slot" data-g="m"><mpadded class="num" width="0"><mrow><mrow class="to"><mn>0.1</mn></mrow></mrow></mpadded><mrow class="sym"><mi data-k="m">m</mi></mrow></mpadded><mpadded class="slot" data-g="g"><mpadded class="num" width="0"><mrow><mo form="infix">&#x22C5;</mo><mrow class="to"><mn>10</mn></mrow></mrow></mpadded><mrow class="sym"><mi data-k="g">g</mi></mrow></mpadded><mpadded class="slot"><mpadded class="num" width="0"><mrow><mo form="infix">&#x22C5;</mo><mn>0.5</mn></mrow></mpadded><mrow class="sym"><mrow data-k="s"><mspace width="0.17em"/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B1;</mi></mrow></mrow></mpadded></mrow><mrow><mpadded class="slot" data-g="B"><mpadded class="num" width="0"><mrow><mrow class="to"><mn>0.4</mn></mrow></mrow></mpadded><mrow class="sym"><mi data-k="B">B</mi></mrow></mpadded><mpadded class="slot" data-g="l"><mpadded class="num" width="0"><mrow><mo form="infix">&#x22C5;</mo><mrow class="to"><mn>0.5</mn></mrow></mrow></mpadded><mrow class="sym"><mi data-k="l">&#x2113;</mi></mrow></mpadded></mrow></mfrac></mrow></mpadded><mpadded class="res2" width="0"><mrow><mo form="infix">=</mo><mn>2.5</mn><mspace width="0.3em"/><mi mathvariant="normal">A</mi></mrow></mpadded></math></span></div></li>
+      <li data-step="7">בזרם חזק יותר המוט יעלה, ובזרם חלש יותר הוא ירד.</li>
+    </ul>
+  </div>
+  <div class="store" style="width:640px"><div class="it" data-g="m" style="--x:26px;--r:1"><math><mi>m</mi><mo>=</mo><mrow class="val"><mn>0.1</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">kg</mi></mrow></math></div><div class="it" data-g="l" style="--x:236px;--r:1"><math><mi>&#x2113;</mi><mo>=</mo><mrow class="val"><mn>0.5</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">m</mi></mrow></math></div><div class="it" data-g="B" style="--x:26px;--r:2"><math><mi>B</mi><mo>=</mo><mrow class="val"><mn>0.4</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">T</mi></mrow></math></div><div class="it" data-g="I" data-dim="0" style="--x:236px;--r:2"><math><mi>I</mi><mo>=</mo><mrow class="val"><mn>2</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">A</mi></mrow></math></div><div class="it" data-g="F" data-dim="0" style="--x:426px;--r:1"><math><mi>F</mi><mo>=</mo><mrow class="val"><mn>0.4</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">N</mi></mrow></math></div><div class="it" data-g="v" data-dim="0" style="--x:426px;--r:2"><math><mi>v</mi><mo>=</mo><mrow class="val"><mn>2</mn></mrow><mspace width="0.3em"/><mrow><mi mathvariant="normal">m</mi><mo lspace="0" rspace="0">/</mo><mi mathvariant="normal">s</mi></mrow></math></div></div>
+  <svg class="fig short drag interactive" id="figRD" viewBox="-10.1 -5 17.33 10" style="overflow:visible"></svg>
+  <div class="panel interactive under" data-step="7" style="left:605px; top:762px; width:450px;">
+    <div class="row"><span id="rdIr" style="min-width:180px; direction:ltr"></span><input type="range" id="rdI" min="0" max="5" step="0.01" value="2.5"></div>
+    <div class="read" id="rdRead" style="font-size:24px"></div>
+  </div>
+</section>
+
+<!-- 14 ============ summary -->
+<section class="slide" data-steps="0" data-init="initSummary">
+  <h1>סיכום</h1>
+  <div class="text">
+    <ul>
+      <li>שדה מגנטי מפעיל כוח על תיל נושא זרם, כי הוא מפעיל כוח על <b>המטענים שנעים</b> בתיל.</li>
+      <li>גודל הכוח:
+        <div class="formula" style="width:460px; margin:14px auto;"><math><mi>F</mi><mo>=</mo><mi>B</mi><mi>I</mi><mi>&#x2113;</mi><mspace width="0.17em"/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi></math></div></li>
+      <li>הכוח הגדול ביותר פועל על תיל <b>מאונך</b> לשדה. על תיל <b>מקביל</b> לשדה לא פועל כוח.</li>
+      <li>הכוח (<math><mover accent="true"><mi>F</mi><mo stretchy="false">&#x2192;</mo></mover></math>) מאונך לתיל ול- <math><mover accent="true"><mi>B</mi><mo stretchy="false">&#x2192;</mo></mover></math>.</li>
+      <li>כיוונו נקבע לפי כלל יד ימין, כשהאצבע המורה בכיוון הזרם.</li>
+    </ul>
+  </div>
+  <svg class="drag interactive" id="sumHand" viewBox="-3.64 -3.2 7.28 6.4" style="position:absolute; left:20px; top:140px; width:640px; height:563px; overflow:visible"></svg>
+  <div class="handcap" style="position:absolute; left:20px; width:640px; top:693px;">יד ימין</div>
+  <svg class="drag interactive" id="sumTriad" viewBox="-4.2 -4.3 8.4 8.6" style="position:absolute; left:660px; top:190px; width:400px; height:410px; overflow:visible"></svg>
+</section>
+
+</div>
+
+<script>
+const GREY = "#c3c7ce", FW = "var(--pos)";          // the force on a wire is red: the current is described by positive charges
+const byId = id => document.getElementById(id);
+const range = (a, b, d) => { const r = []; for (let x = a; x <= b + 1e-9; x += d) r.push(x); return r; };
+const mod = (x, m) => ((x % m) + m) % m;
+const qty = (s, v, unit, d) => `<math><mi>${s}</mi><mo>=</mo><mn>${v.toFixed(d ?? 2)}</mn><mspace width="0.3em"/><mi mathvariant="normal">${unit}</mi></math>`;
+// calls f(dt) on every frame while the slide of the figure is on screen
+function animate(id, f) {
+  let last = null;
+  ticks.push(t => { if (!isActive(id)) { last = null; return; }
+    const dt = last === null ? 0 : Math.min(0.05, (t - last) / 1000); last = t; f(dt); });
+}
+
+/* ---------- 2: a wire hanging between two poles.  I along x, B up (y) -> F along z ---------- */
+let SW;
+const SWG = { top: 3.9, L: 4.3, half: 3.3 };
+function initSwing() {
+  SW = { on: false, dir: 1, phi: 0, w: 0, s: 0 };
+  SW.v = view3D(byId("figSwing"), -0.6, 0.28, 1.18, v => scene3(v, () => drawSwing(v)));
+  SW.paint = () => { byId("swOn").textContent = SW.on ? "כבה זרם" : "הפעל זרם"; };
+  byId("swOn").onclick = () => { SW.on = !SW.on; SW.paint(); };
+  byId("swRev").onclick = () => { SW.dir = -SW.dir; };
+  animate("figSwing", dt => {
+    const goal = SW.on ? 0.36 * SW.dir : 0;                             // the angle where gravity balances the magnetic force
+    SW.w += (-9 * (SW.phi - goal) - 2.2 * SW.w) * dt; SW.phi += SW.w * dt;
+    if (SW.on) SW.s += SW.dir * dt * 1.6;
+    SW.v.redraw();
+  });
+}
+function stepSwing(step) { SW.on = step >= 1; SW.dir = step >= 2 ? -1 : 1; SW.paint(); }
+function drawSwing(v) {
+  const { top, L, half } = SWG;
+  const y = top - L * Math.cos(SW.phi), z = L * Math.sin(SW.phi), y0 = top - L;
+  // a bent magnet, as in the deck of chapter 1: N under the wire, S above it, open towards +z
+  const mx = 1.3, zf0 = 1.7, zb = -1.7, zy = -4.2, ye = -5.2, lo = y0 - 1.8, hi = y0 + 1.8, th = 1.3, steel = "#c9cdd4";
+  box3D(v, [-mx, lo - th, ye], [mx, hi + th, zy], steel);
+  box3D(v, [-mx, lo - th, zy], [mx, lo, zb], steel); box3D(v, [-mx, hi, zy], [mx, hi + th, zb], steel);
+  box3D(v, [-mx, lo - th, zb], [mx, lo, zf0], "var(--pos)", "N"); box3D(v, [-mx, hi, zb], [mx, hi + th, zf0], "var(--neg)", "S");
+  for (const x of [-0.8, 0, 0.8]) for (const zz of [-1.2, -0.4, 0.4, 1.2]) { v.arrow([x, lo, zz], [x, y0 + 0.75, zz], { width: 0.03, head: 0.26, color: "#8a8f99" }); v.line([x, y0 + 0.7, zz], [x, hi, zz], { stroke: "#8a8f99", "stroke-width": 0.03 }); }
+  v.label([-2.1, y0 - 1.7, 1.7], VEC("B"), 0.8, "#6b7280");
+  const bar = { fill: "#9aa0a8", stroke: "#6b7280" }, bw = 1.3;
+  wire3D(v, [-half - 0.8, top, 0], [half + 0.8, top, 0], 0.1, { fill: "#9aa0a8", stroke: "#6b7280" });
+  for (const s of [-1, 1]) v.line([s * half, top, 0], [s * half, y, z], { stroke: "#8a5a2b", "stroke-width": 0.07 });
+  wire3D(v, [-half, y, z], [half, y, z], 0.13);
+  if (SW.on) {
+    battery3D(v, (ds, h, x) => [x, top + h, ds], 1.3, -SW.dir);         // sits on the bar; the current leaves its + end
+    const T0 = 2 * L + 2 * half, T = T0 + 2 * half;                     // positive charges: down one lead, along the wire, up the other, and back through the battery
+    for (let i = 0; i < 17; i++) {
+      const s = mod(SW.s + i * T / 17, T), f = s < L ? s / L : s > T0 ? 0 : s > L + 2 * half ? (T0 - s) / L : 1;
+      const x = s < L ? -half : s > T0 ? half - (s - T0) : s > L + 2 * half ? half : -half + (s - L);
+      if (s < T0 || Math.abs(x) > 0.75) dot3D(v, [x, top + (y - top) * f, z * f], 1, 0.21);
+    }
+    const a = SW.dir, zf = z + a * 0.15;
+    v.arrow([2.3 - a * 0.75, y - 0.55, z], [2.3 + a * 0.75, y - 0.55, z], { width: 0.07 }); v.label([2.3, y - 1.1, z], "<mi>I</mi>", 0.85);
+    v.arrow([0, y, zf], [0, y, zf + a * 2.4], { width: 0.08, color: FW }); v.label([0.75, y + 0.1, zf + a * 2.6], VEC("F"), 0.85, FW);
+  }
+}
+
+/* ---------- 3 and 4: charges inside a wire.  I along +x, B into the page (-z) -> F up, for both signs ---------- */
+const LANES = [0.42, -0.4, 0.05, 0.5, -0.5, 0.1, -0.25, 0.35];
+function drawCharges(v, s, sign, { half, force, big, field, names }) {
+  if (field) { fieldIntoPage(v, range(-7.5, 7.5, 1.5), [-4.5, -3, -1.5, 0, 1.5, 3, 4.5], 0.9, GREY); v.label([8.3, 4.6, 0], VEC("B"), 0.85, "#6b7280"); }
+  wire3D(v, [-half, 0, 0], [half, 0, 0], 1.0, { opacity: 0.22 });
+  const n = LANES.length, W = 2 * half - 0.5;
+  const X = LANES.map((_, i) => -W / 2 + mod(s * sign + i * W / n, W));
+  const g0 = v.g;
+  X.forEach((x, i) => {
+    const y = LANES[i];
+    v.g = el("g", { opacity: Math.min(1, (W / 2 - Math.abs(x)) / 0.9) }, g0);   // charges fade in and out at the ends of the piece shown
+    v.arrow([x + sign * 0.25, y, 0], [x + sign * 1.05, y, 0], { width: 0.05, head: 0.24 });
+    if (force) v.arrow([x, y + 0.22, 0], [x, y + 1.35, 0], { width: 0.05, head: 0.24, color: fCol(sign) });
+    dot3D(v, [x, y, 0], sign, 0.24);
+    if (names) {                                    // every charge carries its own names, so nothing jumps from one to another
+      v.label([x + sign * 0.68, y + (y > 0 ? -0.46 : 0.42), 0], VEC("v"), 0.55);
+      if (force) v.label([x - 0.34, y + 1.2, 0], VEC("F"), 0.55, fCol(sign));
+    }
+  });
+  v.g = g0;
+  if (big) { v.arrow([0, 1.05, 0], [0, 3.5, 0], { width: 0.12, head: 0.5, color: fCol(sign) }); v.label([0.65, 3.3, 0], VEC("F"), 1.0, fCol(sign)); }
+}
+// an apparatus over a floor: seen from eye level up to ABOVE, and turned at most SIDES to each side (radians), so that what is level looks level (Guy, 2026-12-30)
+const SIDES = 0.45, ABOVE = 0.7;
+const standing = (v, sides = SIDES) => { v.level = true; v.sides = sides; v.above = ABOVE; v.redraw(); return v; };
+// a cable along a smooth curve (p: the 4 points of a cubic) over a floor at height y
+function cable(v, p, y) {
+  const at = t => [0, 1, 2].map(i => (1 - t) ** 3 * p[0][i] + 3 * t * (1 - t) ** 2 * p[1][i] + 3 * t * t * (1 - t) * p[2][i] + t ** 3 * p[3][i]), n = 32;
+  for (let k = 0; k < n; k++) { const a = at(k / n), b = at((k + 1) / n); if (v.t3) { v.t3.shade(a, b, 0.05, y, 0.12); v.t3.rod("cyl", a, b, 0.075, "lit", "#d9a066", 1); } else wire3D(v, a, b, 0.075); }
+  if (v.t3) v.poly(range(0, n, 1).map(k => at(k / n)), { fill: "none", stroke: "#8a5a2b", "stroke-width": 0.21 });      // the outline: a wider band behind the cable
+}
+// slides 3 and 4: the floor under the wire, and a battery on it that drives the current to the right: out of the + end (left), through the wire, back into the - end
+const WIRE_FLOOR = -4.9;
+function wireFloor(v, half) {
+  const y = WIRE_FLOOR, k = 1.4, c = y + 0.49 * k;
+  if (v.t3) { v.t3.floor(y, -7.9, 7.9, -1.8, 1.8); v.t3.shade([-half, 0, 0], [half, 0, 0], 1.0, y); v.t3.shade([-k, c, 0], [k, c, 0], 0.46 * k, y, 0.5); v.t3.battery([0, c, 0], [-1, 0, 0], [0, 1, 0], [0, 0, 1], k); }
+  else battery3D(v, (ds, h, z) => [z, c + h, ds], 1.3, -1);
+  for (const s of [-1, 1]) cable(v, [[s * 1.2 * k, c, 0], [s * (half + 1), c, 0], [s * (half + 2.6), 0, 0], [s * half, 0, 0]], y);
+}
+const flatReset = (id, v) => { byId(id).onclick = () => { v.base = null; v.yaw = 0; v.pitch = 0; v.redraw(); }; };
+let WY;
+function initWhy() {
+  WY = { step: 0, sign: 1, s: 0 };
+  WY.v = view3D(byId("figWhy"), 0, 0, 1, v => scene3(v, () => {
+    wireFloor(v, 6.6);
+    drawCharges(v, WY.s, WY.sign, { half: 6.6, field: WY.step >= 1, force: WY.step >= 1, big: WY.step >= 2, names: WY.step < 2 });
+    v.arrow([-1.2, -2.0, 0], [1.2, -2.0, 0], { width: 0.08 }); v.label([0, -2.6, 0], "<mi>I</mi>", 0.95);
+  }));
+  WY.paint = signToggle("whySign", () => WY.sign, s => { WY.sign = s; });
+  standing(WY.v, 0);                         // 0: turns freely to the sides, only up and down is limited (Guy, 2026-12-30)
+  flatReset("whyReset", WY.v);
+  animate("figWhy", dt => { WY.s += dt * 0.9; WY.v.redraw(); });
+}
+function stepWhy(step) { WY.step = step; WY.sign = step >= 3 ? -1 : 1; WY.paint(); }
+
+let DV;
+function initDerive() {
+  DV = { s: 0, prev: -1, run: 0 };
+  DV.v = view3D(byId("figDerive"), 0, 0, 1, v => scene3(v, () => {
+    wireFloor(v, 5);
+    drawCharges(v, DV.s, 1, { half: 5, field: true, big: true, names: true });
+    // the length of the segment, as a dimension line under it
+    const thin = { stroke: "#8a8f99", "stroke-width": 0.03 };
+    for (const x of [-5, 5]) v.line([x, -1.15, 0], [x, -2.4, 0], thin);
+    v.arrow([-0.5, -2.1, 0], [-5, -2.1, 0], { width: 0.04, head: 0.26, plain: true }); v.arrow([0.5, -2.1, 0], [5, -2.1, 0], { width: 0.04, head: 0.26, plain: true });
+    v.label([0, -2.1, 0], "<mi>&#x2113;</mi>", 0.9);
+    v.arrow([5.3, 0.7, 0], [7.1, 0.7, 0], { width: 0.08 }); v.label([6.2, 1.3, 0], "<mi>I</mi>", 0.9);
+  }));
+  standing(DV.v, 0); flatReset("dvReset", DV.v);
+  animate("figDerive", dt => { DV.s += dt * 0.9; DV.v.redraw(); });
+}
+/* step 3: v is replaced by l/t;  step 4: q and l change places;  step 5: q/t is replaced by I and the result lands in the box */
+function stepDerive(step, sec) {
+  const prev = DV.prev, run = ++DV.run; DV.prev = step;
+  sec.querySelectorAll(".flyer").forEach(f => f.remove());
+  const S = [...byId("dvStack").children], box = byId("dvBox").firstElementChild, V = byId("dvV"), I = byId("dvI");
+  [V, I, box, ...S].forEach(m => m.querySelectorAll("[style]").forEach(e => e.removeAttribute("style")));
+  const show = step >= 4 ? 2 : step >= 3 ? 1 : 0;
+  S.forEach((m, i) => { m.style.transition = "none"; m.style.opacity = i === show ? 1 : 0; });
+  box.style.transition = "none"; box.style.opacity = 1;
+  if (step !== prev + 1) return;
+  const alive = () => run === DV.run, k = (m, key) => m.querySelector(`[data-k="${key}"]`);
+  if (step === 3) morphEq(sec, S[0], S[1], { keys: ["F", "=", "q", "B"], extra: { lt: V.querySelector("mfrac") }, out: [k(S[0], "v"), V.firstElementChild], alive });
+  if (step === 4) morphEq(sec, S[1], S[2], { keys: ["F", "=", "q", "t", "l", "B"], alive });
+  if (step === 5) morphEq(sec, S[2], box, { keys: ["F", "=", "B", "l"], extra: { I: I.firstElementChild }, out: [k(S[2], "qt"), I.querySelector("mfrac")], keep: true, alive });
+}
+
+/* ---------- 5: direction ---------- */
+function handAndWire(hand, triad) {
+  const v = view3D(byId(triad), 0, 0, 1.0, v => scene3(v, () => {
+    wire3D(v, [-2.4, 0, 0], [2.4, 0, 0], 0.2);
+    v.arrow([0, 0, 0], [0, 2.9, 0], { width: 0.08 }); v.label([0, 3.6, 0], VEC("B"), 0.85);
+    v.arrow([0.9, 0, 0], [3.3, 0, 0], { width: 0.08 }); v.label([3.8, 0, 0], "<mi>I</mi>", 0.85);
+    v.arrow([0, 0, 0], [0, 0, 2.9], { width: 0.08, color: FW }); v.label([0.5, 0.4, 2.9], VEC("F"), 0.85, FW);
+  }));
+  const h = handFig(byId(hand), { first: "I" }); linkViews(v, h); h.redraw();      // the two turn together
+}
+function initDir() { handAndWire("dirHand", "figTriad"); }
+
+
+/* ---------- 6: a wire at an angle.  B along x, the wire in the x-y plane -> F along -z ---------- */
+let AN;
+function thetaArc(v, th, r) {
+  if (th < 0.02) return;
+  v.poly(range(0, 24, 1).map(k => [r * Math.cos(th * k / 24), r * Math.sin(th * k / 24), 0]), { fill: "none", stroke: "#333", "stroke-width": 0.04 });
+  v.label([(r + 0.45) * Math.cos(th / 2), (r + 0.45) * Math.sin(th / 2), 0], "<mi>&#x3B8;</mi>", 0.6);
+}
+function initAngle() {
+  AN = { theta: 60 };
+  AN.v = view3D(byId("figAngle"), 0.55, 0.32, 1.3, v => scene3(v, () => {
+    const th = AN.theta * Math.PI / 180, V = 3.2, c = Math.cos(th), s = Math.sin(th), sp = "<mspace width='0.17em'/>";
+    for (const [y, z] of [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]]) v.arrow([-3.6, y, z], [4.2, y, z], { width: 0.03, head: 0.25, color: GREY });
+    v.arrow([0, 0, 0], [4.2, 0, 0], { width: 0.08 }); v.label([4.4, -0.45, 0], VEC("B"), 0.85);
+    if (Math.abs(c) > 0.08) { v.line([0, 0, 0], [V * c, 0, 0], { stroke: "#8a8f99", "stroke-width": 0.09 });
+      v.label([V * c / 2, -0.5, 0], `<mi>&#x2113;</mi>${sp}<mi>cos</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi>`, 0.6, "#6b7280"); }
+    if (s > 0.08) { v.line([V * c, 0, 0], [V * c, V * s, 0], { stroke: "#1f6f8b", "stroke-width": 0.09, "stroke-dasharray": "0.2 0.12" });
+      if (s > 0.25) v.label([V * c + (c >= 0 ? 1.0 : -1.0), V * s * 0.6, 0], `<mi>&#x2113;</mi>${sp}<mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi>`, 0.6, "#1f6f8b"); }
+    wire3D(v, [0, 0, 0], [V * c, V * s, 0], 0.13);
+    v.arrow([V * c * 1.06, V * s * 1.06, 0], [V * c * 1.4, V * s * 1.4, 0], { width: 0.08 }); v.label([V * c * 1.55, V * s * 1.55, 0], "<mi>I</mi>", 0.85);
+    thetaArc(v, th, 0.9);
+    if (s > 0.02) { v.arrow([0, 0, 0], [0, 0, -3 * s], { width: 0.08, color: FW }); v.label([0.55, 0.35, -3 * s], VEC("F"), 0.85, FW); }
+  }));
+  const sl = byId("angTheta"), up = () => {
+    AN.theta = +sl.value; byId("angDeg").textContent = Math.round(AN.theta) + "°";
+    byId("angRead").innerHTML = `<math><mi>F</mi><mo>=</mo><mn>${Math.sin(AN.theta * Math.PI / 180).toFixed(2)}</mn><mspace width="0.3em"/><mi>B</mi><mi>I</mi><mi>&#x2113;</mi></math>`;
+    AN.v.redraw(); };
+  sl.addEventListener("input", up); up();
+}
+
+/* ---------- 7: simulation with B, I, l, theta ---------- */
+let SM;
+function initSim() {
+  SM = { s: 0 };
+  const read = () => { SM.B = +byId("smB").value; SM.I = +byId("smI").value; SM.L = +byId("smL").value; SM.th = +byId("smT").value * Math.PI / 180;
+    SM.F = SM.B * SM.I * SM.L * Math.sin(SM.th);
+    byId("smBr").innerHTML = qty("B", SM.B, "T"); byId("smIr").innerHTML = qty("I", SM.I, "A"); byId("smLr").innerHTML = qty("&#x2113;", SM.L, "m");
+    byId("smTr").innerHTML = `<math><mi>&#x3B8;</mi><mo>=</mo><msup><mn>${byId("smT").value}</mn><mo>&#x2218;</mo></msup></math>`;
+    byId("smRead").innerHTML = `<math><mi>F</mi><mo>=</mo><mi>B</mi><mi>I</mi><mi>&#x2113;</mi><mspace width="0.17em"/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B8;</mi><mo>=</mo><mn>${SM.F.toFixed(2)}</mn><mspace width="0.3em"/><mi mathvariant="normal">N</mi></math>`; };
+  ["smB", "smI", "smL", "smT"].forEach(i => byId(i).addEventListener("input", read)); read();
+  SM.v = view3D(byId("figSim"), 0.85, 0.32, 0.95, v => scene3(v, () => {
+    gizmo(v, -9.6, 1.6, 1.1);
+    // as in the tube of deck 2.1: the number of lines per area is proportional to B.  As B grows the lines move closer together and thicken, and new ones fade in at the rim
+    if (SM.B > 0) { const H = 2.6, d = 1.4 / Math.sqrt(SM.B), n = Math.floor(H / d), g0 = v.g, o = { width: 0.02 + 0.01 * SM.B, head: 0.2 + 0.05 * SM.B, color: GREY };
+      for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const op = Math.min(1, (H - d * Math.max(Math.abs(i), Math.abs(j))) / 0.6, SM.B / 0.15); if (op <= 0.03) continue;
+        if (op < 1) v.g = el("g", { opacity: op }, g0); v.arrow([-5.5, i * d, j * d], [5.5, i * d, j * d], o); v.g = g0; } }
+    if (SM.B > 0) v.label([6.2, 0.3, 3.2], VEC("B"), 0.85, "#6b7280");
+    const c = Math.cos(SM.th), s = Math.sin(SM.th), h = SM.L * 1.6, P = r => [r * c, r * s, 0];
+    if (SM.th > 0.02) { v.line([0, 0, 0], [1.5, 0, 0], { stroke: "#333", "stroke-width": 0.04, "stroke-dasharray": "0.12 0.1" }); thetaArc(v, SM.th, 0.8); }
+    wire3D(v, P(-h), P(h), 0.24, { opacity: 0.45 });
+    const m = Math.max(3, Math.round(h * 3.4));
+    if (SM.I > 0) { for (let i = 0; i < m; i++) dot3D(v, P(-h + 0.12 + mod(SM.s + i * (2 * h - 0.24) / m, 2 * h - 0.24)), 1, 0.17);
+      v.arrow(P(h + 0.15), P(h + 1.1), { width: 0.08 }); v.label(P(h + 1.5), "<mi>I</mi>", 0.85); }
+    if (SM.F > 0.02) { v.arrow([0, 0, 0], [0, 0, -0.6 * SM.F], { width: 0.1, head: 0.4, color: FW }); v.label([0, 0.1, -0.6 * SM.F - 0.75], VEC("F"), 0.9, FW); }
+  }));
+  animate("figSim", dt => { SM.s += dt * SM.I * 0.7; SM.v.redraw(); });
+}
+
+/* ---------- 8: a floating wire.  I along +x, B into the page (-z) -> F up ---------- */
+let FL;
+const FLM = { m: 0.1, L: 1, g: 10, lo: -2.6, hi: 3.0 };
+function initFloat() {
+  FL = { y: FLM.lo, vy: 0, s: 0, step: 0, prev: -1, run: 0 };
+  FL.read = () => { FL.I = +byId("flI").value; FL.B = +byId("flB").value; FL.F = FL.B * FL.I * FLM.L; FL.W = FLM.m * FLM.g;
+    byId("flIr").innerHTML = qty("I", FL.I, "A"); byId("flBr").innerHTML = qty("B", FL.B, "T");
+    byId("flRead").innerHTML = `<math><mi>B</mi><mi>I</mi><mi>&#x2113;</mi><mo>=</mo><mn>${FL.F.toFixed(2)}</mn><mspace width="0.3em"/><mi mathvariant="normal">N</mi><mo>,</mo><mspace width="1.2em"/>` +
+      `<mi>m</mi><mi>g</mi><mo>=</mo><mn>${FL.W.toFixed(2)}</mn><mspace width="0.3em"/><mi mathvariant="normal">N</mi></math>`; };
+  ["flI", "flB"].forEach(i => byId(i).addEventListener("input", FL.read)); FL.read();
+  FL.v = view3D(byId("figFloat"), -0.25, 0.22, 1, v => scene3(v, () => {
+    const y = FL.y, h = 4, Y = -4.4, zb = 2.3, on = FL.I > 0, c = Y + (on ? 0.49 : 0.09);
+    if (v.t3) { v.t3.floor(Y, -7.2, 7.2, -2.6, 3.2); v.t3.shade([-h, y, 0], [h, y, 0], 0.17, Y); }
+    if (on) { if (v.t3) { v.t3.shade([-1, c, zb], [1, c, zb], 0.46, Y, 0.5); v.t3.battery([0, c, zb], [-1, 0, 0], [0, 1, 0], [0, 0, 1]); } else battery3D(v, (ds, k, z) => [z, c + k, zb + ds], 1.3, -1); }      // only when there is a current
+    fieldIntoPage(v, range(-5.4, 5.5, 1.8), range(-3.6, 3.7, 1.8), 1.6, GREY); v.label([7.0, 4.0, -1.6], VEC("B"), 0.85, "#6b7280");
+    for (const s of [-1, 1]) {                                          // stands, and slack cables that bring the current from the battery on the floor
+      wire3D(v, [s * 3.4, -4.4, 0], [s * 3.4, FLM.lo - 0.18, 0], 0.16, { fill: "#d5d9df", stroke: "#8a8f99" });
+      cable(v, [[s * h, y, 0], [s * (h + 2.6), y, 0], [s * 5.6, c, zb], [s * 1.15, c, zb]], Y);
+    }
+    wire3D(v, [-h, y, 0], [h, y, 0], 0.17);
+    if (FL.I > 0) { for (let i = 0; i < 9; i++) dot3D(v, [-h + mod(FL.s + i * 8 / 9, 8), y, 0], 1, 0.23);
+      v.arrow([1.6, y + 0.55, 0], [3.2, y + 0.55, 0], { width: 0.07 }); v.label([2.4, y + 1.05, 0], "<mi>I</mi>", 0.85); }
+    if (FL.step >= 1) {
+      v.arrow([0, y - 0.17, 0], [0, y - 0.17 - 1.5 * FL.W, 0], { width: 0.08 }); v.label([1.1, y - 1.45, 0], "<mi>m</mi><mover accent='true'><mi>g</mi><mo stretchy='false'>&#x2192;</mo></mover>", 0.8);
+      if (FL.F > 0.03) { const l = 1.5 * FL.F; v.arrow([0, y + 0.17, 0], [0, y + 0.17 + l, 0], { width: 0.08, color: FW }); v.label([-0.6, y + 0.1 + l, 0], VEC("F"), 0.85, FW); }
+    }
+  }));
+  standing(FL.v);
+  animate("figFloat", dt => {
+    // slow motion; a little air drag, so that at balance the wire comes to rest and hovers
+    const a = (FL.F - FL.W) / FLM.m; FL.vy += (a * 0.35 - 1.6 * FL.vy) * dt; FL.y += FL.vy * dt;
+    if (FL.y <= FLM.lo) { FL.y = FLM.lo; FL.vy = Math.max(0, FL.vy); }
+    if (FL.y >= FLM.hi) { FL.y = FLM.hi; FL.vy = Math.min(0, FL.vy); }
+    FL.s += dt * FL.I * 1.2; FL.v.redraw();
+  });
+}
+function stepFloat(step, sec) {
+  const prev = FL.prev, run = ++FL.run; FL.prev = step; FL.step = step;
+  sec.querySelectorAll(".flyer").forEach(f => f.remove());
+  const src = byId("flSrc").firstElementChild, dst = byId("flDst").firstElementChild;
+  dst.style.transition = "none"; dst.style.opacity = 1;
+  if (step === 1 && prev === 0 && FL.I === 0) { byId("flI").value = 0.6; FL.read(); }   // some current, so that both forces are seen
+  if (step === 3 && prev === 2) morphEq(sec, src, dst, { keys: ["I", "=", "m", "g", "B", "l"], keep: true, alive: () => run === FL.run });
+}
+
+/* ---------- 9-13: worked question, a rod on two rails.  s along the rails, h normal to them, z across.
+   B along +h, I in the rod along -z (from the front rail to the back one) -> F along +s ---------- */
+const RL = { a0: -6.2, a1: 5.7, w: 2.3, s0: -3.6, M: 7 };   // M: units per metre along the rails
+const RVIEW = [-0.17, 0.55, 1.0];            // nearly from the front: the level rails lie almost level on the screen
+const RFLOOR = -1.5, BATT = 1.9;               // the height of the floor under the level rails;  how far from the rails the battery lies
+// the battery lies on the floor (height y) at x, and two cables go from its ends to the ends of the rails, A (back, z < 0) and B (front)
+function railBattery(v, x, y, A, B, pol) {
+  const c = y + 0.49;
+  if (v.t3) { v.t3.shade([x, c, -0.95], [x, c, 0.95], 0.46, y, 0.5); v.t3.battery([x, c, 0], [0, 0, pol], [0, 1, 0], [1, 0, 0]); } else battery3D(v, (ds, h, z) => [x + ds, c + h, z], 1.3, pol);
+  for (const [s, E] of [[-1, A], [1, B]]) {                                    // a smooth curve: out of the battery along z, into the rail along x
+    cable(v, [[x, c, s * 1.15], [x, c, s * 2.6], [E[0] - 1.1, E[1], E[2]], E], y);
+  }
+}
+// a battery (dark body, copper-coloured + end with a metal knob, + and - signs) lying along z between two leads that end at z = -w and z = w.
+// at(ds, h, z) -> 3D point;  pol = +1: the + end is at z > 0
+function battery3D(v, at, w, pol) {
+  if (v.t3) { const c = at(0, 0, 0), d = p => p.map((x, i) => x - c[i]);
+    for (const s of [-1, 1]) wire3D(v, at(0, 0, s * w), at(0, 0, s * 1.1), 0.06, {});
+    return v.t3.battery(c, d(at(0, 0, pol)), d(at(0, 1, 0)), d(at(1, 0, 0))); }
+  if (v.q) return record(v, { a: at(0, 0, -w), b: at(0, 0, w), r: 0.46 }, () => battery3D(v, at, w, pol));
+  const r = 0.46, steel = { fill: "#d5d9df", stroke: "#7b828c", sw: 0.03 }, n0 = v.dir(at(0, 0, 0));
+  const depth = (ds, h, z) => v.dir(at(ds, h, z))[2] - n0[2];                  // > 0: this direction points towards the viewer
+  const parts = [[-w, -1.1, 0.06, {}], [-1.1, -1.03, 0.38, steel], [-1.03, 0.5, r, { fill: "#2f343c", stroke: "#1d2126", sw: 0.03 }, 1],
+    [0.5, 1.05, r, { fill: "#cf8a3c", stroke: "#8a5a2b", sw: 0.03 }, 1], [1.05, 1.22, 0.17, steel], [1.22, w, 0.06, {}]];
+  if (depth(0, 0, pol) < 0) parts.reverse();                                   // from the far end to the near one
+  for (const [a, b, R, opt, body] of parts) {
+    wire3D(v, at(0, 0, a * pol), at(0, 0, b * pol), R, opt);
+    if (!body) continue;
+    const S = (q, z) => { const t = q * Math.PI / 180; return at(R * Math.cos(t), R * Math.sin(t), z * pol); };
+    for (let q = 0; q < 360; q += 12) {                                        // light from above, so that it looks round
+      const t = (q + 6) * Math.PI / 180, lit = Math.sin(t); if (depth(Math.cos(t), Math.sin(t), 0) <= 0.02) continue;
+      const hi = lit > 0.75 ? (lit - 0.75) * 1.8 : 0, lo = lit < 0.35 ? (0.35 - lit) * 0.35 : 0;
+      if (hi || lo) v.poly([S(q, a), S(q + 12, a), S(q + 12, b), S(q, b)], { fill: hi ? "#fff" : "#000", "fill-opacity": hi || lo, stroke: "none" });
+    }
+    const ink = { fill: "none", stroke: "#fff", "stroke-width": 0.075, "stroke-linecap": "round" }, z = a > 0 ? 0.77 : -0.72;
+    for (const q of [50, 230]) {                                               // the signs are printed on the battery, on two opposite sides, and turn with it
+      if (depth(Math.cos(q * Math.PI / 180), Math.sin(q * Math.PI / 180), 0) < 0.2) continue;
+      v.poly(range(-16, 16, 4).map(d => S(q + d, z)), ink);
+      if (a > 0) v.poly([S(q, z - 0.17), S(q, z + 0.17)], ink);
+    }
+  }
+}
+function drawRails(v, st) {
+  const al = st.tilt || 0, c = Math.cos(al), sn = Math.sin(al), P = (s, h, z) => [s * c - h * sn, s * sn + h * c, z];
+  const dir = st.dir === undefined ? 1 : st.dir, s = st.s, r = 0.17, w = RL.w, metal = { fill: "#c9ced6", stroke: "#7b828c" };
+  if (al) { const G = -4.1, A = P(RL.a0, 0, w), top = P(RL.a1, 0, w), y = A[1];        // the horizontal and the angle
+    v.line([A[0], y, w], [top[0], y, w], { stroke: "#8a8f99", "stroke-width": 0.04, "stroke-dasharray": "0.2 0.14" });
+    v.poly(range(0, 20, 1).map(k => [A[0] + 2.4 * Math.cos(al * k / 20), y + 2.4 * Math.sin(al * k / 20), w]), { fill: "none", stroke: "#333", "stroke-width": 0.04 });
+    v.label([A[0] + 3.1 * Math.cos(al / 2), y + 3.1 * Math.sin(al / 2), w], "<mi>&#x3B1;</mi>", 0.7); }
+  const Y = al ? P(RL.a0, 0, 0)[1] - 0.6 : RFLOOR, stand = { fill: "#e3e6eb", stroke: "#8a8f99" };      // the floor;  four stands of equal height under level rails
+  if (v.t3) { v.t3.floor(Y, -9, 6.6, -3.9, 3.9); for (const z of [-w, w]) v.t3.shade(P(RL.a0, 0, z), P(RL.a1, 0, z), 0.11, Y); v.t3.shade(P(s, 0.28, -w - 0.35), P(s, 0.28, w + 0.35), r, Y); }
+  for (const q of [RL.a0 + 0.5, RL.a1 - 0.5]) for (const z of [-w, w]) { const p = P(q, -0.1, z); wire3D(v, [p[0], Y, z], p, 0.13, stand); }
+  const tube = (a, b, r, o) => wire3D(v, a, b, r, o), vec = (a, b, o) => v.arrow(a, b, o);
+  for (const x of range(-4.6, 5.4, 2.3)) for (const z of [-1.15, 1.15]) vec(P(x, -1.0, z), P(x, 1.7, z), { width: 0.03, head: 0.24, color: GREY });
+  v.label(P(5.9, 2.0, -1.15), VEC("B"), 0.85, "#6b7280");
+  tube(P(RL.a0, 0, -w), P(RL.a1, 0, -w), 0.11, metal);
+  if (dir) railBattery(v, P(RL.a0, 0, 0)[0] - BATT, Y, P(RL.a0, 0, -w), P(RL.a0, 0, w), dir);            // beside the rails, joined to them by cables, only when there is a current; it leaves the + end
+  tube(P(s, 0.28, -w - 0.35), P(s, 0.28, w + 0.35), r);
+  tube(P(RL.a0, 0, w), P(RL.a1, 0, w), 0.11, metal);
+  if (st.F) vec(P(s, 0.28, 0), P(s + dir * (st.Flen || 2.1), 0.28, 0), { width: 0.1, head: 0.38, color: FW });
+  if (st.vel && Math.abs(st.vel) > 0.08) vec(P(s, 0.25, -w - 0.9), P(s + st.vel * 0.9, 0.25, -w - 0.9), { width: 0.07 });
+  if (dir && !al) {
+    const o = -dir * 0.55, z = dir > 0 ? [2.1, 0.1] : [0.1, 2.1], mid = (RL.a0 + s) / 2;
+    vec(P(s + o, 0.25, z[0]), P(s + o, 0.25, z[1]), { width: 0.07 });
+    if (s - RL.a0 > 2.2) vec(P(mid - dir * 0.6, 0, w + 0.5), P(mid + dir * 0.6, 0, w + 0.5), { width: 0.05, head: 0.26, color: "#6b7280" });
+  }
+  if (dir && al) {
+    const m = s - 2.25;                                                       // the figure is seen along the rod, so the current is shown on the front rail, on its way to the rod
+    if (m - 0.7 > RL.a0 + 0.3) { vec(P(m - 0.7, -0.45, w), P(m + 0.7, -0.45, w), { width: 0.07 }); v.label(P(m, -1.05, w), "<mi>I</mi>", 0.8); }
+  } else if (dir) {
+    const o = -dir * 0.55;
+    v.label(P(s + o * 2.1, 0.25, 1.35), "<mi>I</mi>", 0.85);
+  }
+  if (st.mark) for (const [m, n] of st.mark) {                                // distances along the front rail
+    const a = P(RL.s0 + m * RL.M, 0, w), b = P(RL.s0 + m * RL.M, 0, w + 1.5); v.line(a, b, { stroke: "#8a8f99", "stroke-width": 0.03 }); }
+  if (st.mark) for (let k = 1; k < st.mark.length; k++) {
+    const p = RL.s0 + st.mark[k - 1][0] * RL.M, q = RL.s0 + st.mark[k][0] * RL.M, mm = (p + q) / 2, z = w + 1.2;
+    v.arrow(P(mm - 0.9, 0, z), P(p, 0, z), { width: 0.04, head: 0.24, plain: true }); v.arrow(P(mm + 0.9, 0, z), P(q, 0, z), { width: 0.04, head: 0.24, plain: true });
+    v.label(P(mm, 0, z), st.mark[k][1], 0.65); }
+  const O = P(s, 0.25, 0);
+  if (st.F) { const d = dir * (st.Flen || 2.1); v.label(P(s + d + Math.sign(d) * 0.3, 1.3, 0), VEC("F"), 0.9, FW); }
+  if (st.vel && Math.abs(st.vel) > 0.08) { const d = st.vel * 0.9; const z = -w - 0.9; v.label(P(s + d / 2, 0.85, z), VEC("v"), 0.8); }
+  if (st.weight) {
+    v.arrow(O, [O[0], O[1] - 2.6, 0], { width: 0.08 }); v.label([O[0] + 0.75, O[1] - 2.7, 0], "<mi>m</mi>" + VEC("g"), 0.8);
+    v.arrow(O, P(s, 0.25 + 2.6 * c, 0), { width: 0.08 }); v.label(P(s - 0.5, 0.25 + 2.6 * c, 0), VEC("N"), 0.8);
+    if (st.comp) { const q = P(s - 2.6 * sn, 0.25, 0); v.arrow(O, q, { width: 0.07, color: "#1f6f8b" }); v.line(q, [O[0], O[1] - 2.6, 0], { stroke: "#8a8f99", "stroke-width": 0.04, "stroke-dasharray": "0.14 0.1" });
+      v.label(P(s - 2.6 * sn - 1.6, 0.85, 0), "<mi>m</mi><mi>g</mi><mspace width='0.17em'/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B1;</mi>", 0.65, "#1f6f8b"); }
+  }
+}
+function railFig(id, st, pose) { st = Object.assign({ s: RL.s0 }, st); st.v = view3D(byId(id), ...(pose || RVIEW), v => scene3(v, () => drawRails(v, st))); standing(st.v); return st; }
+let RA, RB, RC, RD;
+function initRQ() { railFig("figRQ", {}); }
+function initRA() { RA = railFig("figRA", { s: -1 });
+  RA.h = handFig(byId("raHand"), { first: "I", size: 0.85 }); RA.h.reach = [[-1.6, 3.5], [1.6, 3.5]]; lockHand(RA.v, RA.h, [[0, 0, -1], [0, 1, 0], [1, 0, 0]]); RA.h.level = RA.v; }      // locked to the figure (they turn together): I to the far rail, B up, F along the rails
+function stepRA(step) { RA.F = step >= 3; RA.v.redraw(); RA.h.hideF = step < 3; RA.v.relock(); }
+/* a = 4 m/s^2, 0.5 m in 0.5 s (v = 2 m/s); then the current is reversed.  Shown 4 times slower */
+const HALF_M = "<mn>0.5</mn><mspace width='0.3em'/><mi mathvariant='normal'>m</mi>";
+function railRun(st, t) {
+  const u = t - 0.5, x = u < 0 ? 2 * t * t : 0.5 + 2 * u - 2 * u * u;
+  st.x = x; st.s = RL.s0 + x * RL.M; st.vel = u < 0 ? 4 * t : 2 - 4 * u; st.dir = u < 0 || !st.rev ? 1 : -1;
+}
+function initRB() {
+  RB = railFig("figRB", { F: true, t: 0, wait: 0, mark: [[0], [0.5, HALF_M]] });
+  animate("figRB", dt => { RB.t += dt / 4; if (RB.t >= 0.5) { RB.t = 0.5; RB.wait += dt; if (RB.wait > 1.5) { RB.t = 0; RB.wait = 0; } } railRun(RB, RB.t); RB.v.redraw(); });
+}
+/* step 0 -> 1: the square leaves v and a root sign is drawn over 4 m^2/s^2; then the root is taken (4 -> 2, the squares go), the box is drawn.  All in one line (Guy, 2026-12-30) */
+let rbPrev = -1, rbRun = 0;
+function stepRB(step) {
+  const go = step === 1 && rbPrev === 0, run = ++rbRun, m = byId("rbNum"), box = byId("rbBox"), check = box.querySelector(".check"), word = box.querySelector(".dirw"), res = m.querySelector(".res2"); rbPrev = step;
+  const k = 1920 / byId("stage").getBoundingClientRect().width;
+  const look = (squared, solved) => { m.classList.toggle("squared", squared); m.classList.toggle("solved", solved); };
+  word.style.width = "auto"; const w0 = word.getBoundingClientRect().width * k;
+  const end = f => { word.style.width = w0 * f + "px"; word.style.opacity = f; check.style.width = 30 * f + "px"; check.style.marginInlineStart = 18 * f + "px"; };
+  m.classList.add("still"); look(step < 1 || go, step >= 1 && !go); end(go || step < 1 ? 0 : 1); box.classList.toggle("wait", go || step < 1);
+  if (!go) return;
+  m.getBoundingClientRect(); m.classList.remove("still");
+  const ramp = (t, a, b) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); }, t0 = performance.now();
+  requestAnimationFrame(function tick() {
+    if (run !== rbRun) return; const t = performance.now() - t0;
+    if (t > 200) look(false, t > 2200);
+    res.setAttribute("width", res.firstElementChild.getBoundingClientRect().width * k + "px");      // the place of the result follows its size
+    end(ramp(t, 3300, 3900)); if (t > 3950) box.classList.remove("wait");
+    if (t < 4100) requestAnimationFrame(tick);
+  });
+}
+function initRC() {
+  RC = railFig("figRC", { F: true, rev: true, t: 0.5, wait: 0 });
+  railRun(RC, 0.5); RC.step = 0;
+  animate("figRC", dt => {                                                   // starts at the moment of the reversal; goes back only in the last step
+    const end = RC.step >= 3 ? 1.7 : 1;
+    if (RC.step >= 1) RC.t += dt / 4; else RC.t = 0.5;
+    if (RC.t >= end) { RC.t = end; RC.wait += dt; if (RC.wait > 1.5) { RC.t = 0.5; RC.wait = 0; } }
+    railRun(RC, RC.t); RC.v.redraw(); });
+}
+/* the forms of one equation, one after the other on the same spot (Guy, 2026-12-30).  Children of .eq.oneline = the forms;  the parts with the same data-k move from the old form to their places in the new one.
+   A part that looks the same moves as it is; a part that changes (2^2 -> 4) fades in at its new place.  go: with animation */
+let lineRun = 0;
+function lineTo(line, n, go, arc = {}) {
+  const run = ++lineRun, forms = [...line.children], K = 1920 / byId("stage").getBoundingClientRect().width, to = forms[n], from = forms[n - 1];
+  line.querySelectorAll("[data-k]").forEach(e => { e.style.transform = ""; e.style.opacity = ""; });
+  forms.forEach((f, i) => { f.style.opacity = i === n ? 1 : 0; if (f.matches(".final")) f.classList.toggle("wait", i !== n || go); });
+  if (!go) return;
+  const at = e => { const r = (e.querySelector("mn, mtext") || e).getBoundingClientRect(); return [r.left * K, r.top * K]; }, ramp = (t, a, b) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
+  const parts = [...to.querySelectorAll("[data-k]")].filter(e => e.dataset.k !== "frac").map(e => {
+    const o = from.querySelector(`[data-k="${e.dataset.k}"]`), same = o && o.textContent === e.textContent, a = o && at(o), b = at(e);
+    return { e, o, same, k: e.dataset.k, d: same ? [a[0] - b[0], a[1] - b[1]] : null }; });
+  const eq = parts.find(q => q.k === "eq").d; parts.forEach(q => { if (q.same) q.o.style.opacity = 0; else q.d = [eq[0], 0]; });      // the old copy goes at once;  a new part travels with the equals sign
+  const bar = to.querySelector('[data-k="frac"]'), t0 = performance.now(), paint = t => {
+    from.style.opacity = 1 - ramp(t, 200, 700);
+    parts.forEach(q => { const p = ramp(t, 400, 1500);
+      q.e.style.transform = p < 1 ? `translate(${q.d[0] * (1 - p)}px, ${q.d[1] * (1 - p) - (arc[q.k] || 0) * Math.sin(Math.PI * p)}px)` : ""; if (!q.same) q.e.style.opacity = ramp(t, 700, 1200); });
+    if (bar) bar.style.color = t < 1350 ? "transparent" : "", bar.querySelectorAll("mn").forEach(e => { e.style.color = "var(--ink)"; }); };
+  paint(0);
+  requestAnimationFrame(function tick() { if (run !== lineRun) return; const t = performance.now() - t0; paint(t); if (t < 1900) requestAnimationFrame(tick); else if (to.matches(".final")) to.classList.remove("wait"); });
+}
+/* the map of the slide: whole numbers = the figure (1.1, 1.2, 1.3: only the equation goes on) */
+let rcFig = -1, rcLine = 0;
+function stepRC(m) {
+  const f = Math.floor(m), n = m >= 2 ? 4 : m >= 1 ? Math.round((m - 1) * 10) : 0, go = n === rcLine + 1; rcLine = n;
+  if (f !== rcFig) { rcFig = f; RC.step = f; RC.t = 0.5; RC.wait = 0; RC.mark = f >= 2 ? [[0.5], [1, HALF_M]] : null; }
+  lineTo(byId("rcLine"), n, go, { dx: n === 2 ? 60 : 0, eight: n === 2 ? 60 : n === 3 ? -45 : 0 });
+}
+function initRD() {
+  RD = railFig("figRD", { tilt: Math.PI / 6, s: 0.6, F: true, weight: true, u: 0, prev: -1, run: 0 }, [0, 0.22, 1.0]);
+  RD.read = () => { RD.I = +byId("rdI").value; RD.f = 0.4 * RD.I * 0.5; RD.dir = RD.I > 0 ? 1 : 0; RD.F = RD.I > 0.05; RD.Flen = 2.6 * RD.f;
+    byId("rdIr").innerHTML = qty("I", RD.I, "A");
+    byId("rdRead").innerHTML = `<math><mi>B</mi><mi>I</mi><mi>&#x2113;</mi><mo>=</mo><mn>${RD.f.toFixed(2)}</mn><mspace width="0.3em"/><mi mathvariant="normal">N</mi><mo>,</mo><mspace width="1.2em"/><mi>m</mi><mi>g</mi><mspace width="0.17em"/><mi>sin</mi><mo>&#x2061;</mo><mi>&#x3B1;</mi><mo>=</mo><mn>0.50</mn><mspace width="0.3em"/><mi mathvariant="normal">N</mi></math>`; };
+  byId("rdI").addEventListener("input", RD.read); RD.read();
+  animate("figRD", dt => {                                                   // slow motion, a little drag so that at balance the rod comes to rest
+    RD.u += ((RD.f - 0.5) / 0.1 * 0.5 - 1.6 * RD.u) * dt; RD.s += RD.u * dt;
+    if (RD.s < -4.6) { RD.s = -4.6; RD.u = Math.max(0, RD.u); } if (RD.s > 4.6) { RD.s = 4.6; RD.u = Math.min(0, RD.u); }
+    RD.v.redraw(); });
+}
+function stepRD(step, sec) {
+  const prev = RD.prev, run = ++RD.run; RD.prev = step; RD.comp = step >= 1;
+  if (step < 3) { byId("rdI").value = 2.5; RD.s = 0.6; RD.u = 0; RD.read(); }
+  sec.querySelectorAll(".flyer").forEach(f => f.remove());
+  const src = byId("rdSrc").firstElementChild, dst = byId("rdDst").firstElementChild; dst.style.transition = "none"; dst.style.opacity = 1;
+  if (step === 2 && prev === 1) morphEq(sec, src, dst, { keys: ["I", "=", "m", "g", "s", "B", "l"], keep: true, alive: () => run === RD.run });
+}
+
+/* ---------- 14: summary ---------- */
+function initSummary() { handAndWire("sumHand", "sumTriad"); }
+</script>
+</body>
+</html>

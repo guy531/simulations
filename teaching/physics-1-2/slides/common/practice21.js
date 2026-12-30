@@ -52,11 +52,11 @@ window.Practice = (function () {
     const perp = ex.ask === "B" || ex.ask === "v" ? `${VEC("v")}<mo>&#x22A5;</mo>${VEC("B")}<mo>,</mo><mspace width="0.6em"/>` : "";
     return `<math>${q}${perp}${ex.ask === "q" ? "<mi>q</mi><mo>&gt;</mo><mn>0</mn><mo>?</mo><mspace width='0.7em'/><mi>q</mi><mo>&lt;</mo><mn>0</mn><mo>?</mo>" : VEC(ex.ask) + "<mo>=</mo><mo>?</mo>"}</math>`;
   };
-  // the six panels, (1) on the right.  solved: with the missing part drawn and the answer in words
+  // the six panels, (1) on the right.  solved: with the missing part drawn and the answer in words.  Only the solved figures can be turned (Guy, 2026-12-30)
   function grid(box, solved) {
     EX.forEach((ex, k) => {
-      const c = document.createElement("div"); c.className = "pcell"; box.append(c);
-      const svg = el("svg", { viewBox: "-3.7 -3.4 7.4 6.8", class: "drag interactive pfig" }, c), [yaw, pitch] = solved && ex.tilt || [0, 0];
+      const c = document.createElement("div"); c.className = solved ? "pcell" : "pcell interactive"; box.append(c);
+      const svg = el("svg", { viewBox: "-3.7 -3.4 7.4 6.8", class: solved ? "drag interactive pfig" : "pfig", style: solved ? "" : "pointer-events:none" }, c), [yaw, pitch] = solved && ex.tilt || [0, 0];
       view3D(svg, yaw, pitch, 1, v => scene3(v, () => scene(v, ex, { hx: 3.4, hy: 3.1, solved, r: ex.at, len: 2.4, bAt: bSmall(ex) }))).redraw();
       const t = document.createElement("div"); t.className = "figcap pcap";
       t.innerHTML = `<span>(${k + 1})</span>` + (solved ? `<b dir="rtl">${ex.ans}</b>` : cap(ex)); c.append(t);

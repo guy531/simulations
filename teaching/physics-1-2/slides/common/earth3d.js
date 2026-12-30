@@ -71,7 +71,7 @@ window.earth3D = function (svg, o = {}) {
 
 /* The big Earth of the slide after "the magnetic field of the Earth" (2026-12-30).   const e = earthTour(svg);  e.step(k)
    0: the whole Earth, turning.   1: zoom to the Arctic, a compass on the magnetic pole.   2: back, and the Earth stands still.
-   3: a wedge opens and shows the layers.   4: the wedge closes, and then the poles are reversed;  e.onflip() is called when the new poles are there.
+   3: a wedge opens and shows the layers.   4: the wedge closes (today).   5: the poles are reversed;  e.onflip() is called when the new poles are there.
    The compass can be dragged over the globe: its red end points to the magnetic pole.  Let go of it close to the pole, and it slides exactly onto it; a click on the label of the pole brings it back.
    The field is a dipole (tilted by 11 degrees).  In the reversal the dipole weakens, passes zero and grows the other way, while a few small off-centre dipoles
    make the field irregular;  the lines are really traced in that field, but the field itself is an illustration, not a geodynamo model. */
@@ -208,7 +208,7 @@ window.earthTour = function (svg) {
       q.back.setAttribute("d", d); q.line.setAttribute("d", d); q.dot.setAttribute("cx", x); q.dot.setAttribute("cy", -y); } }
   const move = to => { const z = to ? 1 : 0; svg.closest(".slide").classList.toggle("near", !!to); if (st.to === z) return; st.to = z; st.t0 = performance.now(); const P = 2 * Math.PI, near = x => x - P * Math.round(x / P);
     st.start = { zoom: st.zoom, scale: v.scale, yaw: near(v.yaw), pitch: near(v.pitch), turn: st.turn, way: near(FRONT - st.turn) }; };
-  st.step = k => { const p = st.prev; st.prev = k; move(k === 1); if (k !== 1) { home(900); cp.on = false; } st.goal = k === 3 ? 1 : 0; st.wait = false; if (k === 4 && p === 3) { st.wait = true; st.flip = null; st.c = 1; st.q = 0; } else if (k === 4) { st.flip = null; st.c = -1; st.q = 0; if (st.onflip) st.onflip(); } else { st.flip = null; st.c = 1; st.q = 0; } };
+  st.step = k => { const p = st.prev; st.prev = k; move(k === 1); if (k !== 1) { home(900); cp.on = false; } st.goal = k === 3 ? 1 : 0; st.wait = false; if (k === 5 && p === 4) { st.wait = true; st.flip = null; st.c = 1; st.q = 0; } else if (k === 5) { st.flip = null; st.c = -1; st.q = 0; if (st.onflip) st.onflip(); } else { st.flip = null; st.c = 1; st.q = 0; } };
   st.compass = cp; st.v = v; v.redraw(); return st;
 };
 })();

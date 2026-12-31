@@ -27,10 +27,10 @@ window.Practice = (function () {
     else for (const z of [-1.8, 0, 1.8]) for (const u of steps(ex.B[0] ? hy : hx))
       v.arrow(ex.B[0] ? [-HB * ex.B[0], u, z] : [u, -HB * ex.B[1], z], ex.B[0] ? [HB * ex.B[0], u, z] : [u, HB * ex.B[1], z], o);
   }
-  // a vector from the charge, with its name beside it, 1.8 from the charge: midway between the field symbols.  at: another place for the name
+  // a vector from the charge, with its name beside it, 1.8 from the charge: midway between the field symbols; farther off above or below an arrow, where the letter is taller.  at: another place for the name
   function vector(v, r, d, len, name, side, color, at) {
     v.arrow(add(r, d, 0.3), add(r, d, 0.3 + len), { width: 0.075, head: 0.36, color });
-    v.label(at ? add(r, at) : add(add(r, d, 1.8), side, 0.5), VEC(name), 0.85, color);
+    v.label(at ? add(r, at) : add(add(r, d, 1.8), side, 0.5 + 0.24 * Math.abs(side[1])), VEC(name), 0.85, color);
   }
   function unknownCharge(v, r) {
     const [x, y] = v.p(r); if (v.t3) v.t3.ball(r, 0.32, "#fff", "#2b2b2b"); else el("circle", { cx: x, cy: -y, r: 0.32, fill: "#fff", stroke: "#2b2b2b", "stroke-width": 0.05 }, v.g);

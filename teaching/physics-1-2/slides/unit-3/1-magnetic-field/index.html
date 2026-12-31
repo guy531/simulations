@@ -9,7 +9,7 @@
 <script src="../../common/three.min.js"></script>
 <script src="../../common/three3d.js?v=10"></script>
 <script src="../../common/earth.js?v=1"></script>
-<script src="../../common/earth3d.js?v=13"></script>
+<script src="../../common/earth3d.js?v=18"></script>
 <style>
   .text li { margin-bottom: 20px; }
   .slide .fig { overflow: visible; }
@@ -34,7 +34,7 @@
   #tourSlide { overflow: hidden; }
   .era { position: absolute; left: 90px; top: 340px; width: 560px; text-align: center; font-size: 38px; line-height: 1.4; opacity: 0; transition: opacity .6s; pointer-events: none; }
   .era .when { font-size: 62px; font-weight: 700; color: var(--accent); }
-  .era.on { opacity: 1; }  #eraNow.on { transition-delay: 1.5s; }  #eraThen.on { transition-delay: .6s; }  .era .now { opacity: 0; transition: opacity .8s; }  .era.told .now { opacity: 1; }
+  .era.on { opacity: 1; }  .era .when { font-variant-numeric: tabular-nums; }  #eraThen .now b { font-size: 1.35em; }  #eraThen.on { transition-delay: .6s; }  .era .now { opacity: 0; transition: opacity .8s; }  .era.told .now { opacity: 1; }
   #stage:has(#tourSlide.active.near) :is(#footer, #counter) { opacity: 0; }        /* the globe covers this corner */
   .globecap { position: absolute; left: 700px; top: 806px; width: 520px; text-align: center; font-size: 22px; line-height: 1.5; color: var(--muted); }
   .globecap b { font-weight: 600; color: var(--ink); }
@@ -197,11 +197,11 @@
 </section>
 
 <!-- 12 the Earth from near: the poles, the reversal -->
-<section class="slide" id="tourSlide" data-steps="5" data-init="initTour" data-onstep="stepTour">
+<section class="slide" id="tourSlide" data-steps="6" data-init="initTour" data-onstep="stepTour">
   <h1>השדה המגנטי של כדור הארץ</h1>
   <svg class="fig interactive drag" id="figTour" viewBox="-13 -9 26 18"></svg>
-  <div class="era told" id="eraNow"><div class="when">היום, 2026</div><div class="now">בצפון: קוטב מגנטי <b class="s">דרומי</b></div></div>
-  <div class="era" id="eraThen"><div class="when">לפני 780 אלף שנה</div><div class="now">בצפון: קוטב מגנטי <b class="n">צפוני</b></div></div>
+  <div class="era" id="eraNow"><div class="when">2027</div></div>
+  <div class="era" id="eraThen"><div class="when">לפני 800 אלף שנה</div><div class="now">המצפן מצביע <b class="n">דרומה</b></div></div>
 </section>
 
 <!-- 13 magnetization -->
@@ -512,8 +512,10 @@ function stepEarth(step) {
 }
 
 /* ---------- 12: the whole Earth, zoom to the Arctic, back, reversal of the poles (common/earth3d.js) ---------- */
-function initTour() { S.tour = earthTour(byId("figTour")); S.tour.onflip = () => byId("eraThen").classList.add("told"); }
-function stepTour(step) { byId("eraNow").classList.toggle("on", step === 4); byId("eraThen").classList.toggle("on", step === 5); byId("eraThen").classList.remove("told"); S.tour.step(step); }
+function initTour() { S.tour = earthTour(byId("figTour")); const now = byId("eraNow").querySelector(".when"), then = byId("eraThen").querySelector(".when");
+  S.tour.onyear = y => { if (S.tour.prev <= 2) now.textContent = Math.floor(y); };
+  S.tour.onago = (n, done) => { byId("eraThen").classList.toggle("told", done); then.textContent = n < 2026 ? 2027 - Math.floor(n) : n < 1e4 ? `לפני ${(100 * Math.round(n / 100)).toLocaleString("en-US")} שנה` : `לפני ${Math.round(n / 1000)} אלף שנה`; }; }
+function stepTour(step) { byId("eraNow").classList.toggle("on", step === 2); byId("eraThen").classList.toggle("on", step === 6); S.tour.step(step); }
 
 /* ---------- 13: dipoles in iron ---------- */
 function initIron() {

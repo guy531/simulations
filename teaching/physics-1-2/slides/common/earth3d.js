@@ -72,6 +72,7 @@ window.earth3D = function (svg, o = {}) {
 /* The big Earth of the slide after "the magnetic field of the Earth" (2026-12-30).   const e = earthTour(svg);  e.step(k)
    0: the whole Earth, turning.   1: zoom to the Arctic, a compass on the magnetic pole.   2: a view from above the Arctic; the years run back to 1590 and the pole leaves a trail.
    3: back, and the Earth stands still.   4: a wedge opens and shows the layers.   5: the wedge closes, and the Earth turns again.   6: the years fall from 2027 to 800,000 years ago, and the poles are reversed when they pass 780,000 (the count slows down there).
+   Since 2027-01-01 a step was added after step 0, so the clicks are:  0 the field lines;  1 colours and compass arrows (class Skin) instead of the lines;  2 ... 7 = the old 1 ... 6, with the arrows up to 6;  at 7 the lines are back for the reversal.   In the code below the old numbers are kept (st.prev).
    e.onyear(y) is called when the year changes (step 2);  after it the field goes back to that of 2027.   e.onago(n, done): n years before 2027 (step 6), done: arrived.
    The compass can be dragged over the globe: its red end points to the magnetic pole.  Let go of it close to the pole, and it slides exactly onto it; a click on the label of the pole brings it back.
    Today's field is the measured one: the model IGRF-14 (NOAA / IAGA), for the start of 2027 (2026-12-31); back to 1900 the same model, and before that gufm1 (Jackson et al. 2000, from ships' logs).  So the pole is where a real compass finds it, on the Siberian side
@@ -225,6 +226,34 @@ class Lines {
       for (let k = 0; k < CONE; k++) { const u = 2 * Math.PI * k / CONE; this.put(b + 2 + k, E.x + R * (Math.cos(u) * N.x + Math.sin(u) * M.x), E.y + R * (Math.cos(u) * N.y + Math.sin(u) * M.y), E.z + R * (Math.cos(u) * N.z + Math.sin(u) * M.z), C, dim); } });
     const g = this.mesh.geometry; g.attributes.position.needsUpdate = g.attributes.color.needsUpdate = true; }
 }
+// The globe coloured by the strength of the field on the ground, covered with arrows along the ground: the direction a compass shows there (the horizontal part of the field), all of one length  (2027-01-01)
+const RAMP = [[20, "#3b0f5c"], [26, "#47307e"], [32, "#31688e"], [40, "#1f9a8a"], [50, "#5cc863"], [60, "#c8e020"], [68, "#fdf05a"]];      // microtesla, colour: many steps at the weak end, for the anomaly of South America
+const ramp = (() => { const Q = RAMP.map(([x, c]) => [x, [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16))]); return f => { f = Math.min(68, Math.max(20, f)); let i = 0; while (i < Q.length - 2 && Q[i + 1][0] < f) i++; const k = (f - Q[i][0]) / (Q[i + 1][0] - Q[i][0]); return Q[i][1].map((a, j) => a + k * (Q[i + 1][1][j] - a)); }; })();
+class Skin {
+  constructor() { const W = 96, H = 48; this.data = new Uint8Array(4 * W * H); this.at = []; this.group = new THREE.Group();
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const a = 2 * Math.PI * (i + 0.5) / W, b = Math.PI * (1 - (j + 0.5) / H); this.at.push([-Math.cos(a) * Math.sin(b), Math.cos(b), Math.sin(a) * Math.sin(b)]); }
+    const t = this.tex = new THREE.DataTexture(this.data, W, H); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = t.minFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; this.uni = { skin: { value: t }, skinK: { value: 0 } }; this.cut = { value: new THREE.Vector2(0, -1) };
+    this.far = this.set(340, -1, 0.155); this.near = this.set(1000, 0.05, 0.085); }      // near: smaller and denser, for the view of the Arctic
+  // white arrows with a dark rim: seen on every colour, on the dark sea and on the ice
+  set(n, low, len) { const P = []; for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + 0.5) / n, r = Math.sqrt(1 - y * y), a = i * Math.PI * (3 - Math.sqrt(5)); if (y > low) P.push(V(r * Math.cos(a), y, r * Math.sin(a))); }
+    // flat, painted on the ground like a needle of a compass: at the edge of the globe they become thin and do not stick out
+    const make = (e, color, z, opacity, order) => { const w = 0.026 + e, b = 0.115 + 2 * e, t = 0.5 + 2 * e, n0 = 0.17 - e, m = new THREE.InstancedMesh(new THREE.ShapeGeometry(new THREE.Shape([[-w, -0.5 - e], [w, -0.5 - e], [w, n0], [b, n0], [0, t], [-b, n0], [-w, n0]].map(q => new THREE.Vector2(...q)))).translate(0, 0, z), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity, depthWrite: false }), P.length); m.frustumCulled = false; m.renderOrder = order;      // thin and half transparent: the map is seen through them
+      this.group.add(m);
+      m.material.onBeforeCompile = s => { s.uniforms.cut = this.cut;      // the wedge cuts through the arrows exactly where it cuts the ground
+        s.vertexShader = s.vertexShader.replace("void main() {", "varying vec3 vAt;\nvoid main() {\nvAt = (instanceMatrix * vec4(position, 1.0)).xyz;"); s.fragmentShader = s.fragmentShader.replace("void main() {", "uniform vec2 cut; varying vec3 vAt;\nvoid main() {\nif (cut.y > 0.0) { float a = atan(-vAt.z, vAt.x) - cut.x; a -= 6.2831853 * floor(a / 6.2831853 + 0.5); if (abs(a) < cut.y) discard; }"); };
+      return m; };
+    return { P, len, year: 0, dir: [], body: make(0, "#ffffff", 0.03, 0.8, 0.6), rim: make(0.018, "#0b0b14", 0, 0.4, 0.5) }; }
+  arrows(A, k, hide) { A.body.visible = A.rim.visible = k > 0.01; if (!A.body.visible) return;
+    if (A.year !== YEAR) { A.year = YEAR; A.dir = A.P.map(p => { const b = level(p), n = b.length(); b.multiplyScalar(1 / (n || 1)); return [new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(b.clone().cross(p), b, p)), smooth(0.01, 0.06, n)]; }); }      // at the pole itself a compass has no direction
+    const M = new THREE.Matrix4(), C = V(), S = V();
+    A.P.forEach((p, i) => { const [q, f] = A.dir[i]; let l = A.len * k * f; if (hide) l *= smooth(0.1, 0.15, p.angleTo(hide)); l = Math.max(1e-4, l);
+      M.compose(C.copy(p).multiplyScalar(1.005), q, S.set(l, l, l)); A.body.setMatrixAt(i, M); A.rim.setMatrixAt(i, M); });
+    A.body.instanceMatrix.needsUpdate = A.rim.instanceMatrix.needsUpdate = true; }
+  // k: 0 ... 1, how much of it is seen;  from near the colours give way to the map, and the arrows stay
+  draw(k, zoom, hide) { this.group.visible = k > 0.01; this.uni.skinK.value = k * (1 - zoom); if (!this.group.visible) return;
+    if (this.uni.skinK.value > 0 && this.year !== YEAR) { this.year = YEAR; const o = [0, 0, 0]; this.at.forEach((p, i) => { LINE(p[0], p[1], p[2], 1, 1, o); this.data.set([...ramp(Math.hypot(...o) * B0 / 1000), 255], 4 * i); }); this.tex.needsUpdate = true; }
+    this.arrows(this.far, k * (1 - smooth(0, 0.6, zoom)), null); this.arrows(this.near, k * smooth(0.4, 1, zoom), hide); }
+}
 // the layers: outer radius (true to scale, only the crust is thicker), colours at the outer and at the inner side: the deeper, the hotter
 const LAYERS = [[1, "#6b5a4c", "#75604e"], [0.972, "#8a2417", "#d1431c"], [0.546, "#f07818", "#ffb52e"], [0.192, "#ffe27a", "#fffbe0"]], WEDGE = 55 * Math.PI / 180;
 // a face of the cut: half a disc on the side x > 0 of the axis
@@ -241,8 +270,14 @@ function currents() { const g = new THREE.Group(), W = () => [0.02, 0.03, 0.09, 
   g.add(mesh(o)); g.children[0].material.fog = false; return g; }
 function buildTour() {
   const all = new THREE.Group(), earth = new THREE.Group(), mag = new THREE.Group(), u = all.userData; all.add(earth); earth.add(mag);
-  const cut = u.cut = { value: new THREE.Vector2(0, -1) }, wedge = m => { m.onBeforeCompile = s => { s.uniforms.cut = cut;       // cut: the middle of the wedge and half its angle
-    s.vertexShader = s.vertexShader.replace("void main() {", "varying vec3 vAt;\nvoid main() {\nvAt = position;"); s.fragmentShader = s.fragmentShader.replace("void main() {", "uniform vec2 cut; varying vec3 vAt;\nvoid main() {\nif (cut.y > 0.0) { float a = atan(-vAt.z, vAt.x) - cut.x; a -= 6.2831853 * floor(a / 6.2831853 + 0.5); if (abs(a) < cut.y) discard; }"); }; return m; };
+  const skin = u.skin = new Skin(), cut = u.cut = skin.cut, wedge = m => { m.onBeforeCompile = s => { s.uniforms.cut = cut; Object.assign(s.uniforms, skin.uni);       // cut: the middle of the wedge and half its angle
+    s.vertexShader = s.vertexShader.replace("void main() {", "varying vec3 vAt;\nvoid main() {\nvAt = position;"); s.fragmentShader = s.fragmentShader.replace("void main() {", "uniform vec2 cut; varying vec3 vAt;\nvoid main() {\nif (cut.y > 0.0) { float a = atan(-vAt.z, vAt.x) - cut.x; a -= 6.2831853 * floor(a / 6.2831853 + 0.5); if (abs(a) < cut.y) discard; }")
+      .replace("uniform vec2 cut;", "uniform vec2 cut; uniform sampler2D skin; uniform float skinK;")
+      .replace("#include <map_fragment>", `#include <map_fragment>
+{ vec3 e = normalize(vAt); vec3 f = texture2D(skin, vec2(atan(e.z, -e.x) / 6.2831853, 1.0 - acos(clamp(e.y, -1.0, 1.0)) / 3.14159265)).rgb; float g = smoothstep(-0.007, 0.003, dot(diffuseColor.rgb, vec3(0.5, 0.5, -0.5)));
+  diffuseColor.rgb = mix(diffuseColor.rgb, mix(f * mix(1.0, 0.8, g), vec3(1.0), 0.75 * clamp(1.2 * fwidth(g), 0.0, 1.0)), skinK); }`)      // the land a little darker, its coast white
+      .replace("#include <opaque_fragment>", `outgoingLight = mix(outgoingLight, diffuseColor.rgb, skinK);      // no shadow on the colours: they are read against the scale
+#include <opaque_fragment>`); }; return m; };
   earth.add(new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), wedge(new THREE.MeshLambertMaterial({ map: picture(MAP), fog: false }))));
   u.inside = new THREE.Group(); u.faces = [face(1), face(0.88)]; u.inside.add(...u.faces); earth.add(u.inside); u.flow = currents(); u.eddy = new THREE.Group(); u.eddy.add(u.flow); mag.add(u.eddy);
   u.inside.add(new THREE.Mesh(new THREE.SphereGeometry(0.192, 64, 48), new THREE.MeshLambertMaterial({ color: "#c9a040", emissive: "#ffe9a0", emissiveIntensity: 0.72, fog: false })));
@@ -252,7 +287,7 @@ function buildTour() {
   for (let i = 0; i < I; i++) for (let j = 0; j < J; j++) { const a = i * (J + 1) + j, b = a + J + 1; f.push(a, b, a + 1, a + 1, b, b + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(n, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(t, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(c, 4)); g.setIndex(f);
   earth.add(new THREE.Mesh(g, wedge(new THREE.MeshLambertMaterial({ map: picture(CAP), vertexColors: true, transparent: true, fog: false }))));
-  all.add(u.air = air()); mag.quaternion.copy(tilted()); u.lines = new Lines(); earth.add(u.lines.mesh);
+  all.add(u.air = air()); mag.quaternion.copy(tilted()); u.lines = new Lines(); earth.add(u.lines.mesh, skin.group);
   // the compass that lies on the magnetic pole
   const k = u.compass = new THREE.Group(), flat = (geo, color, y) => { const m = new THREE.Mesh(geo.rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color, fog: false, side: THREE.DoubleSide })); m.position.y = y; return m; };
   k.add(flat(new THREE.CircleGeometry(0.066, 48), "#4a4f59", 0), flat(new THREE.CircleGeometry(0.06, 48), "#ffffff", 0.002)); const needle = u.needle = new THREE.Group(); needle.position.y = 0.004;
@@ -263,16 +298,17 @@ function buildTour() {
             // the place of the pole, seen when the compass is away
   const dot = u.dot = new THREE.Group(); dot.add(flat(new THREE.CircleGeometry(0.047, 40), "#3a3f4a", 1.004), flat(new THREE.CircleGeometry(0.037, 40), "#ffffff", 1.006)); all.add(dot);      // the point where the axis meets the ground
   // the axis of rotation: the dashes, and the arrow of the turn
-  const ax = none(), ring = none(), INK = new THREE.Color("#3a3f4a"), ink = () => [INK.r, INK.g, INK.b, 1], short = none();
-  for (const s of [1, -1]) for (let y = 1; y < 2.05; y += 0.14) tube([V(0, s * y, 0), V(0, s * (y + 0.085), 0)], 0.014, ink, ax);
+  const ring = none(), INK = new THREE.Color("#3a3f4a"), ink = () => [INK.r, INK.g, INK.b, 1], short = none();
+  u.axis = new THREE.Group(); for (let y = 1; y < 2.05; y += 0.14) { const q = none(); for (const s of [1, -1]) tube([V(0, s * y, 0), V(0, s * (y + 0.085), 0)], 0.014, ink, q); const m = mesh(q); m.userData.y = y; u.axis.add(m); }      // a mesh for each pair of dashes: the axis is shorter when the globe is big
   const R = [], r = 0.24; for (let i = 0; i <= 50; i++) { const w = 0.6 + 5 * i / 50; R.push(V(r * Math.sin(w), 0, r * Math.cos(w))); } tube(R, 0.014, ink, ring); const d = V(Math.cos(5.6), 0, -Math.sin(5.6)); cone(R[50].clone().addScaledVector(d, 0.13), d, 0.15, 0.055, ink(), ring);
   const W = () => [1, 1, 1, 1]; for (let y = 1; y < 1.3; y += 0.05) { tube([V(0, y, 0), V(0, y + 0.032, 0)], 0.0085, W, short); }                   // from near: short white dashes, seen over the dark sea
-  u.axis = mesh(ax); u.ring = mesh(ring); { const q = none(); tube(R, 0.014, W, q); cone(R[50].clone().addScaledVector(d, 0.13), d, 0.15, 0.055, W(), q); u.white = mesh(q); all.add(u.white); } u.near = mesh(short); all.add(u.axis, u.ring, u.near); u.earth = earth; return all;
+  u.ring = mesh(ring); { const q = none(); tube(R, 0.014, W, q); cone(R[50].clone().addScaledVector(d, 0.13), d, 0.15, 0.055, W(), q); u.white = mesh(q); all.add(u.white); } u.near = mesh(short); all.add(u.axis, u.ring, u.near); u.earth = earth; return all;
 }
+window.fieldRamp = RAMP;
 window.earthTour = function (svg) {
-  const FAR = 4.1, NEAR = 13, TOP = 0.3, TILTED = 0.78, FRONT = -125 * Math.PI / 180;       // sizes in units of the figure;  FRONT: Israel (35 E) faces the viewer, so the compass can be brought there
+  const FAR = 4.1, BIG = 6.4, NEAR = 13, TOP = 0.3, TILTED = 0.78, FRONT = -125 * Math.PI / 180;       // sizes in units of the figure;  FRONT: Israel (35 E) faces the viewer, so the compass can be brought there
   const VIEW = [{ zoom: 0, scale: FAR, pitch: TOP }, { zoom: 1, scale: NEAR, pitch: TILTED, turn: FRONT, pan: [1.8, -4.6] }, { zoom: 1, scale: 14, pitch: 1.1, turn: -60 * Math.PI / 180, pan: [1.8, -5.6] }], BACK = 15000, FALL = 5500;      // the last: from above the Arctic, 30 W in front;  BACK: how long the years run;  FALL: how long they fall before the reversal
-  const st = { zoom: 0, to: 0, pan: VIEW[1].pan.slice(), year: NOW, run: null, side: 0, t0: -1e9, c: 1, q: 0, w: 0, flip: null, turn: -110 * Math.PI / 180, prev: -1, start: null, open: 0, goal: 0, seen: 0, mid: 0, wait: false, spin: 1 }; let last = 0, U = null, key = "";
+  const st = { zoom: 0, to: 0, pan: VIEW[1].pan.slice(), year: NOW, run: null, side: 0, t0: -1e9, c: 1, q: 0, w: 0, flip: null, turn: -110 * Math.PI / 180, prev: -1, start: null, open: 0, goal: 0, seen: 0, mid: 0, wait: false, spin: 1, skin: 0, tint: 0 }; const far = () => FAR * (BIG / FAR) ** smooth(0, 1, st.skin); let last = 0, U = null, key = "", skinKey = "";
   const lab = el("g", { "pointer-events": "none" }), tag = (s, w) => { const g = el("g", {}, lab); el("rect", { x: -w / 2, y: -0.48, width: w, height: 0.96, rx: 0.22, fill: "#fcfcfa", "fill-opacity": 0.94 }, g); mathLabel(g, 0, 0, `<mtext>${s}</mtext>`, 0.72, "#222"); g.half = w / 2; return g; };
   // the compass: where it is (unit vector, in the frame of the globe), the angle and the speed of its needle
   const cp = { P: PN.clone(), a: 0, s: 0, on: false, home: null }, SNAP = 3 * Math.PI / 180, SIZE = 1.35, Q = new THREE.Quaternion();
@@ -292,8 +328,9 @@ window.earthTour = function (svg) {
   const v = view3D(svg, 0, TOP, FAR, v => scene3(v, () => { const p = v.t3; if (!p) return; const k = v.scale, z = st.zoom, open = smooth(0, 1, st.open);
     if (!p.scene.fog) p.scene.fog = new THREE.Fog(col("--bg"), 0, 1); p.scene.fog.near = 100 - 0.6 * k; p.scene.fog.far = 100 + 5 * k;
     U = p.get("tour", buildTour).userData; U.earth.rotation.y = st.turn; const half = WEDGE * open; U.cut.value.set(st.mid, half || -1); U.inside.visible = U.eddy.visible = open > 0; U.faces[0].rotation.y = st.mid - half; U.faces[1].rotation.y = st.mid + half; U.flow.rotation.y = -2 * Math.PI * last / 14000; names(open); const e = p.root.matrix.elements; e[12] += z * st.pan[0]; e[13] += z * st.pan[1];
-    setYear(st.year); const now = [st.c, st.q, st.w, z, open, st.year].map(x => x.toFixed(4)).join(); if (now !== key) { key = now; U.lines.draw(st.c, st.q, st.w, z, 1 - 0.68 * z, 1 - 0.94 * open); }
-    U.axis.visible = z < 0.5; U.near.visible = U.dot.visible = !U.axis.visible; U.ring.visible = U.axis.visible; U.white.visible = U.near.visible; U.air.scale.setScalar(1 - 0.05 * z); for (const o of [U.ring, U.white]) { o.position.y = 1.93 - 0.72 * z; o.scale.setScalar(1 - 0.72 * z); } U.compass.visible = z > 0.3; U.compass.scale.setScalar(Math.max(0.001, SIZE * (0.66 + 0.34 * (1 - st.side) * smooth(0.09, 0.25, cp.P.angleTo(Y))) * smooth(0.3, 1, z))); U.compass.position.copy(cp.P).multiplyScalar(1.009); U.compass.quaternion.setFromUnitVectors(Y, cp.P); U.spot.quaternion.setFromUnitVectors(Y, PN); U.trail.visible = z > 0.3 && st.year < NOW; U.trail.material.opacity = smooth(0.3, 1, z); U.trail.geometry.setDrawRange(0, U.piece * Math.floor(NOW - st.year)); U.spot.visible = U.compass.visible && cp.P.angleTo(PN) > 0.014;
+    setYear(st.year); const now = [st.c, st.q, st.w, z, open, st.year].map(x => x.toFixed(4)).join(); const sk = smooth(0, 1, st.skin); U.lines.mesh.visible = sk < 0.99; if (U.lines.mesh.visible && now + sk !== key) { key = now + sk; U.lines.draw(st.c, st.q, st.w, z, 1 - 0.68 * z, (1 - 0.94 * open) * (1 - sk)); }
+    const seenSkin = [st.year, z, sk, ...cp.P.toArray()].join(); if (seenSkin !== skinKey) { skinKey = seenSkin; U.skin.draw(sk, z, cp.P); } U.axis.children.forEach(m => { m.visible = m.userData.y < 2.05 - 0.77 * sk; });
+    U.axis.visible = z < 0.5; U.near.visible = U.dot.visible = !U.axis.visible; U.ring.visible = U.axis.visible; U.white.visible = U.near.visible; U.air.scale.setScalar(1 - 0.05 * z); for (const o of [U.ring, U.white]) { o.position.y = (1.93 - 0.68 * sk) * (1 - z) + 1.21 * z; o.scale.setScalar((1 - 0.3 * sk) * (1 - z) + 0.28 * z); } U.compass.visible = z > 0.3; U.compass.scale.setScalar(Math.max(0.001, SIZE * (0.66 + 0.34 * (1 - st.side) * smooth(0.09, 0.25, cp.P.angleTo(Y))) * smooth(0.3, 1, z))); U.compass.position.copy(cp.P).multiplyScalar(1.009); U.compass.quaternion.setFromUnitVectors(Y, cp.P); U.spot.quaternion.setFromUnitVectors(Y, PN); U.trail.visible = z > 0.3 && st.year < NOW; U.trail.material.opacity = smooth(0.3, 1, z); U.trail.geometry.setDrawRange(0, U.piece * Math.floor(NOW - st.year)); U.spot.visible = U.compass.visible && cp.P.angleTo(PN) > 0.014;
     U.needle.rotation.y = cp.a; { const c = cp.P.clone().multiplyScalar(1.009).applyAxisAngle(Y, st.turn).toArray(), [x, y] = v.p(c), seen = z > 0.95 && v.dir(c)[2] > 0.05;
       grip.at = [x + z * st.pan[0], y + z * st.pan[1]]; grip.setAttribute("cx", grip.at[0]); grip.setAttribute("cy", -grip.at[1]); grip.setAttribute("pointer-events", seen || cp.on ? "auto" : "none"); }
     const m = PN.clone().multiplyScalar(1.01).applyAxisAngle(Y, st.turn), at = (g, P, dx, dy) => { const [x, y] = v.p(P); const X = x + z * st.pan[0] + dx, U2 = y + z * st.pan[1] + dy; g.setAttribute("transform", `translate(${X} ${-U2})`);
@@ -301,12 +338,13 @@ window.earthTour = function (svg) {
     at(geo, [0, 1.3, 0], -3.6 + 7.2 * st.side, 0.2); at(pole, [m.x, m.y, m.z], 5.5 - 10.6 * st.side, 0); pole.setAttribute("pointer-events", z > 0.95 ? "auto" : "none"); lab.style.opacity = smooth(0.75, 1, z); }));
   svg.append(lab); lab.append(grip); pole.style.cursor = "pointer"; pole.addEventListener("pointerdown", e => { e.stopPropagation(); home(900); }); pole.addEventListener("click", e => e.stopPropagation());
   ticks.push(t => { const dt = Math.min(100, t - last); last = t; if (!svg.closest(".slide").classList.contains("active")) return;
-    const f = smooth(0, 1, (t - st.t0) / 2200), a = st.start;
-    if (a) { const T = VIEW[st.to]; st.zoom = a.zoom + (T.zoom - a.zoom) * f; v.scale = a.scale * (T.scale / a.scale) ** f; v.yaw = a.yaw * (1 - f); v.pitch = a.pitch + (T.pitch - a.pitch) * f; if (T.pan) st.pan = [0, 1].map(i => a.pan[i] + (T.pan[i] - a.pan[i]) * f); if (st.to) { st.turn = a.turn + a.way * f; st.side = a.side + ((st.to === 2 ? 1 : 0) - a.side) * f; } if (f >= 1) st.start = null; }
+    st.skin += Math.max(-dt / 1400, Math.min(dt / 1400, st.tint - st.skin)); const f = smooth(0, 1, (t - st.t0) / 2200), a = st.start;
+    if (a) { const T = VIEW[st.to]; st.zoom = a.zoom + (T.zoom - a.zoom) * f; v.scale = a.scale * ((st.to ? T.scale : far()) / a.scale) ** f; v.yaw = a.yaw * (1 - f); v.pitch = a.pitch + (T.pitch - a.pitch) * f; if (T.pan) st.pan = [0, 1].map(i => a.pan[i] + (T.pan[i] - a.pan[i]) * f); if (st.to) { st.turn = a.turn + a.way * f; st.side = a.side + ((st.to === 2 ? 1 : 0) - a.side) * f; } if (f >= 1) st.start = null; }
     if (st.run) { const k = Math.min(1, Math.max(0, (t - st.run.t0) / st.run.ms)), y = st.run.from + (st.run.to - st.run.from) * smooth(0, 1, k), on = !cp.on && !cp.home && cp.P.angleTo(PN) < 1e-3; st.year = k < 1 ? y : st.run.to; setYear(st.year); if (on) cp.P.copy(PN); if (k >= 1) st.run = null; if (st.onyear) st.onyear(st.year); }      // the compass goes with the pole, if it lies on it
     st.spin += ((st.prev < 3 || st.prev > 4 && !st.open ? 1 : 0) - st.spin) * Math.min(1, dt / 400); if (!st.to) st.turn += st.spin * 2 * Math.PI * dt / 24000;      // it stands still at steps 3 and 4, and turns again when the wedge is closed
     if (st.open !== st.goal && (!st.goal || !st.start)) { if (!st.open) { const e = V(...[[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(q => v.dir(q)[2])); st.mid = Math.atan2(-e.z, e.x) - st.turn; }      // the wedge opens towards the viewer
-      const d = Math.min(0.5, (t - st.seen) / 1700); st.open = st.goal ? Math.min(1, st.open + d) : Math.max(0, st.open - d); if (!st.start && !st.to) v.scale = FAR + 0.4 * smooth(0, 1, st.open); }
+      const d = Math.min(0.5, (t - st.seen) / 1700); st.open = st.goal ? Math.min(1, st.open + d) : Math.max(0, st.open - d); }
+    if (!st.start && !st.to) v.scale = far() + 0.4 * smooth(0, 1, st.open);
     st.seen = t; if (st.wait && !st.open) { st.wait = false; st.flip = t + 800 + FALL; }
     if (st.flip !== null) { const k = Math.min(1, Math.max(0, (t - st.flip) / 9000)), a = Math.min(1, Math.max(0, 1 + (t - st.flip) / FALL)); st.c = Math.cos(Math.PI * smooth(0, 1, k)); st.q = 0.17 * Math.sin(Math.PI * k) ** 1.5; st.w = 2.2 * k; if (k >= 1) { st.flip = null; st.c = -1; st.q = 0; }
       if (st.onago) st.onago(k >= 1 ? 8e5 : 7.6e5 * smooth(0, 1, a) ** 3 + 4e4 * k, k >= 1); }      // the middle of the reversal is at 780,000
@@ -316,15 +354,16 @@ window.earthTour = function (svg) {
   // the names of the layers: a point on the right face (radius, latitude), and the height of the label
   const NAMES = [["קרום", "", 0.986, 42, 5.2, 7.75], ["מעטפת", "", 0.77, 14, 2.1, 8.35], ["גרעין חיצוני", "ברזל נוזלי", 0.42, -22, -1.4, 9.15], ["גרעין פנימי", "ברזל מוצק", 0, 0, -5.2, 9.1]].map(([a, b, r, lat, h, x]) => { const g = el("g", { "pointer-events": "none", opacity: 0 }, svg), w = lat * Math.PI / 180;
     const back = el("path", { fill: "none", stroke: "#fcfcfa", "stroke-opacity": 0.55, "stroke-width": 0.09, "stroke-linejoin": "round" }, g), line = el("path", { fill: "none", stroke: "#3a3f4a", "stroke-width": 0.035, "stroke-linejoin": "round" }, g), dot = el("circle", { r: 0.085, fill: "#3a3f4a", stroke: "#fcfcfa", "stroke-width": 0.035 }, g);
-    mathLabel(g, x, h + (b ? 0.45 : 0), `<mtext>${a}</mtext>`, 1.0, "#222"); if (b) mathLabel(g, x, h - 0.65, `<mtext>${b}</mtext>`, 0.78, "#555"); return { g, back, line, dot, r, w, h }; });
+    x += 1.15; mathLabel(g, x, h + (b ? 0.45 : 0), `<mtext>${a}</mtext>`, 1.0, "#222"); if (b) mathLabel(g, x, h - 0.65, `<mtext>${b}</mtext>`, 0.78, "#555"); return { g, back, line, dot, r, w, h }; });
   function names(open) { const a = st.mid + WEDGE * open, W = a + st.turn, n = v.dir([-Math.sin(W), 0, -Math.cos(W)].map(x => -x))[2], o = smooth(0.75, 1, open) * smooth(0.1, 0.3, n);      // seen only when the face is turned to the viewer
-    for (const q of NAMES) { q.g.setAttribute("opacity", o); if (!o) continue; const [x, y] = q.r ? v.p([q.r * Math.cos(q.w) * Math.cos(W), q.r * Math.sin(q.w), -q.r * Math.cos(q.w) * Math.sin(W)]) : [0.09 * v.scale, -0.09 * v.scale], d = `M${x} ${-y} L5.4 ${-q.h} H6.3`;
+    for (const q of NAMES) { q.g.setAttribute("opacity", o); if (!o) continue; const [x, y] = q.r ? v.p([q.r * Math.cos(q.w) * Math.cos(W), q.r * Math.sin(q.w), -q.r * Math.cos(q.w) * Math.sin(W)]) : [0.09 * v.scale, -0.09 * v.scale], d = `M${x} ${-y} L6.6 ${-q.h} H7.4`;
       q.back.setAttribute("d", d); q.line.setAttribute("d", d); q.dot.setAttribute("cx", x); q.dot.setAttribute("cy", -y); } }
   const move = to => { svg.closest(".slide").classList.toggle("near", !!to); if (st.to === to) return; st.to = to; st.t0 = performance.now(); const P = 2 * Math.PI, near = x => x - P * Math.round(x / P);
     st.start = { zoom: st.zoom, scale: v.scale, yaw: near(v.yaw), pitch: near(v.pitch), turn: st.turn, way: to ? near(VIEW[to].turn - st.turn) : 0, pan: st.pan.slice(), side: st.side }; };
   // the years: they run at step 2;  at the next click the field goes back to today, when the Earth is small again
   const years = (k, p) => { const to = k === 2 ? FIRST : NOW; if (k === 2 && p < 2) { st.year = NOW; setYear(NOW); st.run = { from: NOW, to, t0: performance.now() + 2600, ms: BACK }; } else if (st.year !== to || st.run) st.run = { from: st.year, to, t0: performance.now() + (k === 3 ? 1400 : 0), ms: 700 }; if (st.onyear) st.onyear(st.year); };
-  st.step = k => { const p = st.prev; st.prev = k; if (k !== p) { cp.on = false; if (cp.P.angleTo(PN) > 1e-3) home(900); years(k, p); } move(k === 1 || k === 2 ? k : 0); st.goal = k === 4 ? 1 : 0; st.wait = false; if (k === 6 && p === 5) { st.wait = true; st.flip = null; st.c = 1; st.q = 0; if (st.onago) st.onago(0, false); } else if (k === 6) { st.flip = null; st.c = -1; st.q = 0; if (st.onago) st.onago(8e5, true); } else { st.flip = null; st.c = 1; st.q = 0; } };
+  const inner = k => { const p = st.prev; st.prev = k; if (k !== p) { cp.on = false; if (cp.P.angleTo(PN) > 1e-3) home(900); years(k, p); } move(k === 1 || k === 2 ? k : 0); st.goal = k === 4 ? 1 : 0; st.wait = false; if (k === 6 && p === 5) { st.wait = true; st.flip = null; st.c = 1; st.q = 0; if (st.onago) st.onago(0, false); } else if (k === 6) { st.flip = null; st.c = -1; st.q = 0; if (st.onago) st.onago(8e5, true); } else { st.flip = null; st.c = 1; st.q = 0; } };
+  st.step = k => { st.tint = k > 0 && k < 7 ? 1 : 0; if (st.prev < 0) st.skin = st.tint; inner(Math.max(0, k - 1)); };
   st.compass = cp; st.level = level; st.poles = [PN, PS]; st.setYear = setYear; st.v = v; v.redraw(); return st;
 };
 })();
